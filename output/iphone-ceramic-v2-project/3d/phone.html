@@ -1,0 +1,122 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+import {RoomEnvironment} from './lib/RoomEnvironment.js';
+const W=1080,H=1920,PR=window.PR||1;
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+R.setPixelRatio(PR);R.setSize(W,H);R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=0.95;R.outputColorSpace=THREE.SRGBColorSpace;
+document.body.appendChild(R.domElement);R.domElement.id='c';
+const scene=new THREE.Scene();
+const pm=new THREE.PMREMGenerator(R);
+const envS=new THREE.Scene();envS.background=new THREE.Color(0x0b0b0d);
+const panel=(w,h,x,y,z,ry,rx,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(i,i,i),side:THREE.DoubleSide}));m.position.set(x,y,z);m.rotation.set(rx,ry,0);envS.add(m)};
+panel(6,1.2,0,3.2,5,Math.PI,0,3);      // long softbox front-top
+panel(1.0,7,-5,0,1,Math.PI/2,0,6);     // left strip
+panel(1.0,7,5,0,-1,-Math.PI/2,0,4);    // right strip
+panel(8,8,0,8,0,0,Math.PI/2,0.35);      // ceiling fill
+panel(3,3,0,-3,6,Math.PI,0,0.35);       // low front bounce
+panel(0.9,9,-1.6,0,7,Math.PI,0,12);   // vertical reflection strips behind camera -> moving streaks
+panel(0.4,9,0.9,0,7,Math.PI,0,9);
+panel(0.6,9,2.6,0,7,Math.PI,0,8);
+scene.environment=pm.fromScene(envS,0.02).texture;scene.environmentIntensity=1.0;
+// background: dark radial gradient
+const bgc=document.createElement('canvas');bgc.width=540;bgc.height=960;const g=bgc.getContext('2d');
+const gr=g.createRadialGradient(270,560,20,270,560,700);gr.addColorStop(0,'#2a2c31');gr.addColorStop(0.45,'#141518');gr.addColorStop(1,'#050506');
+g.fillStyle=gr;g.fillRect(0,0,540,960);const bgt=new THREE.CanvasTexture(bgc);bgt.colorSpace=THREE.SRGBColorSpace;scene.background=bgt;
+const cam=new THREE.PerspectiveCamera(30,W/H,0.05,50);
+// lights
+const key=new THREE.DirectionalLight(0xffffff,1.3);key.position.set(-3,4,2);scene.add(key);
+const rim=new THREE.DirectionalLight(0xdfe8ff,2.5);rim.position.set(3,1,-2);scene.add(rim);
+const rim2=new THREE.DirectionalLight(0xfff2dd,1.4);rim2.position.set(-3,-1,-1);scene.add(rim2);
+const sweep=new THREE.PointLight(0xffffff,0,6,1.5);scene.add(sweep);
+// ---------- phone model (back faces +z) ----------
+const PW=0.776,PH=1.63,PD=0.07,CR=0.115;
+function rrShape(w,h,r){const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
+
+function gradTex(fn){const c=document.createElement('canvas');c.width=512;c.height=1024;fn(c.getContext('2d'),512,1024);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+const streakTex=gradTex((g,w,h)=>{const gr=g.createLinearGradient(0,0,w,h*0.5);gr.addColorStop(0.0,'rgba(255,255,255,0)');gr.addColorStop(0.40,'rgba(255,255,255,0)');
+  gr.addColorStop(0.47,'rgba(255,255,255,0.55)');gr.addColorStop(0.5,'rgba(255,255,255,1)');gr.addColorStop(0.53,'rgba(255,255,255,0.55)');gr.addColorStop(0.6,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=gr;g.fillRect(0,0,w,h)});
+streakTex.wrapS=THREE.RepeatWrapping;
+const shadeTex=gradTex((g,w,h)=>{const gr=g.createLinearGradient(w*0.2,0,w*0.8,h);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(0.55,'rgba(0,0,0,0.10)');gr.addColorStop(1,'rgba(0,0,0,0.42)');g.fillStyle=gr;g.fillRect(0,0,w,h)});
+function planarUV(geo,w,h){const p=geo.attributes.position,uv=geo.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/w+0.5,p.getY(i)/h+0.5);uv.needsUpdate=true;return geo}
+function makePhone(kind){
+  const ceramic=new THREE.MeshPhysicalMaterial({color:0xe9e5dc,roughness:0.35,metalness:0,clearcoat:1,clearcoatRoughness:0.04,sheen:0.4,sheenColor:new THREE.Color(0xffffff),sheenRoughness:0.5,emissive:0xFFD60A,emissiveIntensity:0});
+  const ceramicFrame=ceramic.clone();
+  const ti=new THREE.MeshPhysicalMaterial({color:0x8d9096,metalness:1,roughness:0.32,emissive:0xFFD60A,emissiveIntensity:0});
+  const frost=new THREE.MeshPhysicalMaterial({color:0x3a3d44,roughness:0.5,metalness:0.1,clearcoat:0.6,clearcoatRoughness:0.4,emissive:0xFFD60A,emissiveIntensity:0});
+  const black=new THREE.MeshPhysicalMaterial({color:0x050608,roughness:0.08,metalness:0.2,clearcoat:1});
+  const lensGlass=new THREE.MeshPhysicalMaterial({color:0x0a0d14,roughness:0.03,metalness:0.6,clearcoat:1,iridescence:0.6,iridescenceIOR:1.6});
+  const ringM=new THREE.MeshPhysicalMaterial({color:kind==='ceramic'?0xd9d6cf:0x9a9da3,metalness:1,roughness:0.25});
+  const grp=new THREE.Group();
+  const frameMat=kind==='ceramic'?ceramicFrame:ti, backMat=kind==='ceramic'?ceramic:frost;
+  const bodyGeo=new THREE.ExtrudeGeometry(rrShape(PW-0.03,PH-0.03,CR-0.015),{depth:PD-0.03,bevelEnabled:true,bevelThickness:0.015,bevelSize:0.015,bevelSegments:6,curveSegments:24});
+  bodyGeo.translate(0,0,-(PD-0.03)/2);const body=new THREE.Mesh(bodyGeo,frameMat);grp.add(body);
+  const back=new THREE.Mesh(new THREE.ShapeGeometry(rrShape(PW-0.05,PH-0.05,CR-0.025),24),backMat);back.position.z=PD/2+0.0008;grp.add(back);
+  const shade=new THREE.Mesh(planarUV(new THREE.ShapeGeometry(rrShape(PW-0.05,PH-0.05,CR-0.025),24),PW,PH),new THREE.MeshBasicMaterial({map:shadeTex,transparent:true,depthWrite:false}));shade.position.z=0.0012;back.add(shade);
+  const stMat=new THREE.MeshBasicMaterial({map:streakTex.clone(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:kind==='ceramic'?0.38:0.16});stMat.map.needsUpdate=true;
+  const streak=new THREE.Mesh(planarUV(new THREE.ShapeGeometry(rrShape(PW-0.05,PH-0.05,CR-0.025),24),PW,PH),stMat);streak.position.z=0.0024;back.add(streak);
+  const front=new THREE.Mesh(new THREE.ShapeGeometry(rrShape(PW-0.04,PH-0.04,CR-0.02),24),black);front.position.z=-PD/2-0.0008;front.rotation.y=Math.PI;grp.add(front);
+  // camera plateau
+  const cam3=new THREE.Group();const pw=0.34,ph=0.355;
+  const platGeo=new THREE.ExtrudeGeometry(rrShape(pw,ph,0.075),{depth:0.008,bevelEnabled:true,bevelThickness:0.006,bevelSize:0.006,bevelSegments:4,curveSegments:20});
+  const plat=new THREE.Mesh(platGeo,kind==='ceramic'?ceramic.clone():frost.clone());cam3.add(plat);
+  const lensPos=[[-0.075,0.085],[-0.075,-0.085],[0.08,0]];
+  for(const [x,y] of lensPos){const ring=new THREE.Mesh(new THREE.CylinderGeometry(0.068,0.07,0.03,48),ringM);ring.rotation.x=Math.PI/2;ring.position.set(x,y,0.022);cam3.add(ring);
+    const gl=new THREE.Mesh(new THREE.CircleGeometry(0.057,48),lensGlass);gl.position.set(x,y,0.0375);cam3.add(gl);
+    const inner=new THREE.Mesh(new THREE.RingGeometry(0.018,0.026,40),new THREE.MeshStandardMaterial({color:0x1a2333,metalness:1,roughness:0.2}));inner.position.set(x,y,0.038);cam3.add(inner)}
+  const fl=new THREE.Mesh(new THREE.CircleGeometry(0.02,24),new THREE.MeshStandardMaterial({color:0xfff6dc,roughness:0.6}));fl.position.set(0.085,0.12,0.0145);cam3.add(fl);
+  const li=new THREE.Mesh(new THREE.CircleGeometry(0.018,24),black);li.position.set(0.085,-0.12,0.0145);cam3.add(li);
+  cam3.position.set(-PW/2+0.035+pw/2,PH/2-0.035-ph/2,PD/2);grp.add(cam3);
+  // side buttons
+  const bm=frameMat;for(const [y,h,side] of [[0.33,0.16,1],[0.12,0.09,-1],[0.0,0.09,-1]]){const b=new THREE.Mesh(RoundedBox(0.012,h,0.03),bm);b.position.set(side*(PW/2+0.004),y,0);grp.add(b)}
+  return {grp,back,body,cam3,plat,streak:stMat,mats:{back:backMat,frame:frameMat,plat:plat.material}};
+}
+function RoundedBox(w,h,d){return new THREE.BoxGeometry(w,h,d)}
+const P1=makePhone('ceramic'), P2=makePhone('normal');scene.add(P1.grp);scene.add(P2.grp);
+// ---------- timeline ----------
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lin=(t,a,b)=>clamp((t-a)/(b-a)),sIO=p=>p*p*(3-2*p),expoOut=p=>p>=1?1:1-Math.pow(2,-10*p);
+const mix=(a,b,p)=>a+(b-a)*p;
+function reset(){for(const P of [P1,P2]){P.grp.position.set(0,0,0);P.grp.rotation.set(0,0,0);P.grp.scale.setScalar(1);P.grp.visible=false;P.back.position.z=PD/2+0.0008;P.cam3.position.z=PD/2;
+  for(const m of Object.values(P.mats))m.emissiveIntensity=0}sweep.intensity=0}
+function pulse(t,a,b){return Math.min(expoOut(lin(t,a,a+0.3)),1-sIO(lin(t,b-0.25,b)))}
+window.anchors={};
+function proj(obj,local){const v=new THREE.Vector3(...local);obj.localToWorld(v);v.project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H]}
+function render(t){reset();if(t<0){cam.position.set(0,0,5);cam.lookAt(0,0,0);R.render(scene,cam);return}let look=[0,0,0];
+  if(t<3.4){ // hook
+    const u=lin(t,0,3.4);P1.grp.visible=true;P1.grp.position.set(-0.07,-0.42,0);P1.grp.rotation.set(-0.12+0.05*u,mix(-0.75,-0.2,sIO(u)),0.08);
+    cam.position.set(0,0,mix(5.3,4.8,expoOut(u*1.1)));look=[0,0,0];
+    sweep.intensity=6*Math.sin(Math.PI*lin(t,0.6,2.6));sweep.position.set(mix(-1.2,1.2,lin(t,0.6,2.6)),0.4,1.2);
+  }else if(t<12){ // macro on camera plateau (8.05..10.0)
+    const u=lin(t,8.05,10.0);P1.grp.visible=true;P1.grp.rotation.set(-0.35,mix(-0.55,-0.25,sIO(u)),0.1);
+    const c=P1.cam3.position;cam.position.set(c.x+mix(-0.05,0.15,u),c.y-0.15,1.25-0.15*u);look=[c.x+0.05,c.y-0.1,0];
+    sweep.intensity=4*Math.sin(Math.PI*u);sweep.position.set(mix(-0.8,0.8,u),0.9,0.8);
+  }else if(t<20){ // orbit (14.45..16.45)
+    const u=lin(t,14.45,16.45);P1.grp.visible=true;P1.grp.position.set(0,-0.15,0);P1.grp.rotation.set(-0.2,mix(1.1,0.35,sIO(u)),-0.12);
+    cam.position.set(0,0.0,mix(3.6,3.3,u));look=[0,-0.15,0];
+    sweep.intensity=5*Math.sin(Math.PI*u);sweep.position.set(mix(1.2,-1.0,u),0.2,1.0);
+  }else if(t<30){ // which part (24.0..27.1)
+    const u=lin(t,24.0,27.1);P1.grp.visible=true;P1.grp.position.set(-0.08,-0.12,0);P1.grp.rotation.set(-0.1,mix(-0.45,-0.25,u),0.05);
+    cam.position.set(0,0,5.4);look=[0,0,0];
+    const pb=pulse(t,24.55,25.4),pf=pulse(t,25.4,26.1),pc=pulse(t,26.1,27.1);
+    P1.back.position.z=PD/2+0.0008+0.3*sIO(pb);P1.mats.back.emissiveIntensity=1.1*pb;
+    P1.mats.frame.emissiveIntensity=1.4*pf;
+    P1.cam3.position.z=PD/2+0.2*sIO(pc);P1.mats.plat.emissiveIntensity=1.1*pc;
+    if(pb>0)P1.cam3.position.z=Math.max(P1.cam3.position.z,P1.back.position.z-0.0008); // plateau rides with the back
+    P1.grp.updateMatrixWorld();
+  }else{ // compare (31.3..34.97)
+    const k1=expoOut(lin(t,31.3,31.9)),k2=expoOut(lin(t,32.65,33.25));
+    P1.grp.visible=true;P1.grp.position.set(mix(-0.09,0.29,k2),0.12+(1-k1)*-0.3,0);P1.grp.rotation.set(-0.1,-0.35+0.12*Math.sin((t-31.3)*0.9),0.04);
+    P1.grp.scale.setScalar(mix(0.85,0.7,k2));
+    if(k2>0){P2.grp.visible=true;P2.grp.position.set(-0.47,0.12+(1-k2)*-0.3,0);P2.grp.rotation.set(-0.1,0.35-0.12*Math.sin((t-32.65)*0.9),-0.04);P2.grp.scale.setScalar(0.7*mix(0.9,1,k2))}
+    cam.position.set(0,0.0,6.0);look=[0,-0.0,0];
+  }
+  for(const P of [P1,P2]){P.streak.map.offset.x=-P.grp.rotation.y*1.6-P.grp.rotation.x*0.6+0.05;}
+  cam.lookAt(...look);cam.updateMatrixWorld();P1.grp.updateMatrixWorld();
+  R.render(scene,cam);
+  window.anchors={back:proj(P1.grp,[0,-0.3,PD/2]),frame:proj(P1.grp,[PW/2,-0.2,0]),cam:proj(P1.cam3,[0,0,0.04])};
+}
+window.render=render;window.ready=Promise.resolve(true);window.R=R;
+</script></body></html>

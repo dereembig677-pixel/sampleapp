@@ -15,6 +15,9 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 
 ## The user's standing preferences (learned from feedback)
 - **Text colours: white and yellow only** (yellow `#FFD60A`). No neon, no red/green/cyan text.
+- **Respect the Instagram Reels safe zone too** (the user posts to both): Reels UI covers the top ~14% and the
+  bottom ~35% of a 9:16 frame, and the profile grid crops to 4:5 / 3:4. Combined Shorts + Reels safe zone for
+  1080×1920: keep all text and key subjects inside **x 65–900, y 285–1250**; subtitles sit at about y 1150–1200.
 - **Respect the YouTube Shorts safe zone** (1080×1920): keep all text inside x 60–900, y 250–1420
   (clear of the header, right-hand action buttons, and the title/description area at the bottom).
 - **Motion must look professional, not template-like**: blur-to-sharp reveals, expo ease-out,
@@ -27,7 +30,7 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Listen to what the user literally asks for: "بکس/box" in a mechanic context = socket wrench, not boxing.
   Ask or check context before picking a pun-based interpretation. Car names/labels: use what the user says.
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
-  main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
+  main text, Morabba (UltraLight / Light) for light secondary text, Morabba Bold for titles — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
