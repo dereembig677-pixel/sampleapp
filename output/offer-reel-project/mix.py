@@ -37,7 +37,7 @@ tt=np.arange(N)/SR; bump=np.ones(N)
 for tc in C.get('music_swells',[]): bump+=0.55*np.exp(-((tt-tc)/0.28)**2)   # music lifts ~+4 dB around each transition
 for a0,a1,gdb in C.get('music_lift',[]):   # music carries the moments with no voice (the before/after)
     w=np.clip((tt-a0)/0.25,0,1)*np.clip((a1-tt)/0.25,0,1); bump*=1+(10**(gdb/20)-1)*w
-mix=voice + mus*(10**(-22/20))*(duck*fade*bump)[:,None]
+mix=voice + mus*(10**(C.get('music_db',-22)/20))*(duck*fade*bump)[:,None]
 SFXL=C.get('sfx',[])
 def st_rms(x,win=int(0.1*SR)):   # loudest 100 ms RMS - a short-term loudness estimate, used to match effects by how loud they feel
     m=x.mean(1)**2; c=np.convolve(m,np.ones(win)/win,'valid'); return np.sqrt(c.max()+1e-12)
