@@ -1,0 +1,5 @@
+B-roll: clips and images found on Pinterest (see SOURCES.txt for each URL). Rights belong to their owners;
+they are not included in this repo. Download them into assets/ with the names in SOURCES.txt to re-render.
+Keynote footage: Apple Macworld 2007 iPhone introduction (via Pinterest).
+SFX: ghost-editor library. Music: Mixkit "Cyberpunk City" (ghost-editor library, Mixkit free licence).
+Subtitle timing: CTC forced alignment with jonatasgrosman/wav2vec2-large-xlsr-53-persian (align.py).

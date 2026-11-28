@@ -1,0 +1,16 @@
+hero.mp4  <- Pinterest search "phone drop slow motion", video https://v1.pinimg.com/videos/iht/hls/1f/d9/09/1fd909cef9823effb2832868421d68e9.m3u8
+keynote.mp4  <- Pinterest search "first iphone 2007 steve jobs", video https://v1.pinimg.com/videos/mc/hls/ee/fa/9b/eefa9b5374e6f3d8c118b22926bdba6a.m3u8
+bowl.mp4  <- Pinterest search "ceramic pottery wheel", video https://v1.pinimg.com/videos/iht/hls/e3/40/d3/e340d34493c5c9d56184d7fd1485a9f9.m3u8
+shaping.mp4  <- Pinterest search "ceramic pottery wheel", video https://v1.pinimg.com/videos/iht/hls/c9/3d/9b/c93d9bdd850e5ad0a1acfbd4744f39ea.m3u8
+factory.mp4  <- Pinterest search "iphone factory production", video https://v1.pinimg.com/videos/mc/hls/af/a9/be/afa9be2cc78a9ee83014a9d55b737cf9.m3u8
+shatter.mp4  <- Pinterest search "ceramic shatter slow motion", video https://v1.pinimg.com/videos/mc/hls/e8/fd/00/e8fd005a881900fc5b06d5c1a39ee252.m3u8
+exploded.mp4  <- Pinterest search "iphone exploded view", video https://v1.pinimg.com/videos/iht/hls/d7/60/ec/d760ec4635a74c7045d2e13303f6f1ec.m3u8
+money.mp4  <- Pinterest search "money falling aesthetic", video https://v1.pinimg.com/videos/iht/hls/7a/6d/be/7a6dbe01c3509cb1ff8456b04e6c3c82.m3u8
+white_iphone.jpg  <- Pinterest search "hand holding iphone aesthetic", https://i.pinimg.com/originals/b8/59/f2/b859f2765b85050e26d6f929cbd4f782.jpg
+gold_hands.jpg  <- Pinterest search "hand holding iphone aesthetic", https://i.pinimg.com/originals/d3/7e/35/d37e350d3b658897feba826d648abd22.jpg
+hands_pro.jpg  <- Pinterest search "hand holding iphone aesthetic", https://i.pinimg.com/originals/2e/d9/6b/2ed96baca1644eefcaf8a07a64593033.jpg
+blue_iphone.jpg  <- Pinterest search "hand holding iphone aesthetic", https://i.pinimg.com/originals/29/61/ec/2961ec7a15982deee5eefdce12719280.jpg
+ceramic_waves.jpg  <- Pinterest search "white ceramic texture", https://i.pinimg.com/originals/8a/4d/95/8a4d95a4c6ef3b550a5ced74bba0dff2.jpg
+marble.jpg  <- Pinterest search "white ceramic texture", https://i.pinimg.com/originals/37/91/5e/37915eede36e035cc96f83660077d087.jpg
+hammer.jpg  <- Pinterest search "phone scratch test", https://i.pinimg.com/originals/41/f4/d2/41f4d24b19fe78274c355284a18e97a0.jpg
+cracked.jpg  <- Pinterest search "phone scratch test", https://i.pinimg.com/originals/9e/20/7b/9e207be3856b4e5286c737e911e4281f.jpg
