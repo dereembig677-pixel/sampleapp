@@ -6,3 +6,4 @@ v2 of the ceramic iPhone Short.
   Safe zone used: x 65-900, y 285-1250 (YouTube Shorts + Instagram Reels).
 - B-roll: Pinterest, see SOURCES.txt (not included; owners' rights).
 - Music: Mixkit "Brainiac" (ghost-editor library), offset so a beat lands on the hook hit at 1.96 s. SFX: ghost-editor library.
+Final audio: ffmpeg ... -af "volume=0.6dB,alimiter=limit=0.85:level=disabled" -> -14.1 LUFS, TP -1.1 dB
