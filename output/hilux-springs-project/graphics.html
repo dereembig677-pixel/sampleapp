@@ -10,7 +10,7 @@ canvas{display:block}
 <body>
 <canvas id="c" width="1080" height="1920"></canvas>
 <script>
-const W=1080,H=1920, CX=480;            // centre of the Shorts safe zone (x 60–900)
+const W=1080,H=1920, CX=540;            // true horizontal centre; text kept within x 140–940 (clear of Shorts buttons)
 const YEL='#FFD60A', WHITE='#FFFFFF';
 const c=document.getElementById('c'), x=c.getContext('2d');
 const expo=t=>t>=1?1:1-Math.pow(2,-10*t);
@@ -68,13 +68,13 @@ function subtitle(t){
     x.fillStyle='rgba(12,12,14,0.62)'; roundRect(CX-pw/2,py+(1-p)*14,pw,ph,ph/2); x.fill();
     x.restore();
     // words inside the pill appear together (phrase-level) for calm reading
-    drawLine(s.w,'PeydaBold',60,CX,1182+(1-p)*14,s.a,t,0,840,{alpha:q});
+    drawLine(s.w,'PeydaBold',60,CX,1182+(1-p)*14,s.a,t,0,780,{alpha:q});
   }
 }
 function title(t){
   const e=env(t,TITLE.a,TITLE.b,0.3,0.25); if(!e) return;
-  drawLine([['نرم‌ترین',YEL],['فنرهای',YEL],['ایران',YEL]],'PeydaLight',46,CX,360,TITLE.a,t,0.06,820,{shadow:true,alpha:e.q});
-  drawLine([['فنر',WHITE],['شمش',WHITE],['هایلوکس',WHITE]],'PeydaBlack',112,CX,450,TITLE.a+0.15,t,0.12,830,{shadow:true,alpha:e.q});
+  drawLine([['نرم‌ترین',YEL],['فنرهای',YEL],['ایران',YEL]],'PeydaLight',46,CX,360,TITLE.a,t,0.06,780,{shadow:true,alpha:e.q});
+  drawLine([['فنر',WHITE],['شمش',WHITE],['هایلوکس',WHITE]],'PeydaBlack',112,CX,450,TITLE.a+0.15,t,0.12,780,{shadow:true,alpha:e.q});
 }
 function pill(t){
   const e=env(t,PILL.a,PILL.b,0.25,0.15); if(!e) return;
@@ -90,13 +90,13 @@ function pill(t){
 function keyword(t){
   for(const k of KEYS){
     const e=env(t,k.a,k.b,0.32,0.2); if(!e) continue;
-    const al=Math.min(e.p,e.q), xr=900, y=330;
+    const al=Math.min(e.p,e.q), y=330;
     x.save(); x.globalAlpha=al; x.filter=`blur(${(1-e.p)*12+(1-e.q)*10}px)`;
-    // yellow accent bar (grows), then the word slides in from the right
-    const bh=78*e.p; x.fillStyle=YEL; x.fillRect(xr-8,y-bh/2,8,bh);
-    x.font='84px PeydaBlack'; x.textBaseline='middle'; x.direction='rtl'; x.textAlign='right';
+    x.font='84px PeydaBlack'; x.textBaseline='middle'; x.direction='rtl'; x.textAlign='center';
     x.shadowColor='rgba(0,0,0,0.55)'; x.shadowBlur=26; x.shadowOffsetY=4;
-    x.fillStyle=WHITE; x.fillText(k.t,xr-28+(1-e.p)*40,y+4);
+    x.fillStyle=WHITE; x.fillText(k.t,CX,y+4+(1-e.p)*18);
+    // short yellow underline grows from the centre
+    x.shadowColor='transparent'; const lw=70*e.p; x.fillStyle=YEL; x.fillRect(CX-lw,y+62,lw*2,6);
     x.restore();
   }
 }
@@ -106,8 +106,8 @@ function endCard(t){
   const g=x.createLinearGradient(0,0,0,H);
   g.addColorStop(0,`rgba(0,0,0,${0.35*p})`); g.addColorStop(0.5,`rgba(0,0,0,${0.62*p})`); g.addColorStop(1,`rgba(0,0,0,${0.45*p})`);
   x.fillStyle=g; x.fillRect(0,0,W,H);
-  drawLine([['نرم‌ترین',YEL],['فنرهای',WHITE],['ایران',WHITE]],'PeydaBlack',108,CX,880,END.a+0.25,t,0.14,830,{shadow:true});
-  drawLine([['تست',WHITE],['واقعی',WHITE],['روی',WHITE],['هایلوکس',WHITE]],'PeydaLight',50,CX,1000,END.a+0.8,t,0.07,800,{shadow:true});
+  drawLine([['نرم‌ترین',YEL],['فنرهای',WHITE],['ایران',WHITE]],'PeydaBlack',108,CX,880,END.a+0.25,t,0.14,780,{shadow:true});
+  drawLine([['تست',WHITE],['واقعی',WHITE],['روی',WHITE],['هایلوکس',WHITE]],'PeydaLight',50,CX,1000,END.a+0.8,t,0.07,760,{shadow:true});
   // thin yellow rule draws out from the centre
   const lp=expo(clamp((t-END.a-0.6)/0.6,0,1)); x.fillStyle=YEL; x.fillRect(CX-110*lp,945,220*lp,4);
 }

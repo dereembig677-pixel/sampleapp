@@ -15,8 +15,12 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 
 ## The user's standing preferences (learned from feedback)
 - **Text colours: white and yellow only** (yellow `#FFD60A`). No neon, no red/green/cyan text.
-- **Respect the YouTube Shorts safe zone** (1080×1920): keep all text inside x 60–900, y 250–1420
-  (clear of the header, right-hand action buttons, and the title/description area at the bottom).
+- **Respect the YouTube Shorts safe zone** (1080×1920): keep all text inside y 250–1420
+  (clear of the header and the title/description area at the bottom) and x 140–940.
+  **Centre text on the real frame centre (x = 540)** — the user said text centred on the safe-zone
+  centre (x 480) looked "too far left". Keep line width ≤ ~780 px so it stays clear of the right-hand buttons.
+- **Speech must sit clearly above the music** (user asked for a louder narrator): duck music hard under
+  speech (~-20 dB below the voice), add presence EQ + compression to the voice.
 - **Motion must look professional, not template-like**: blur-to-sharp reveals, expo ease-out,
   directional motion blur on moving elements. No springy/bouncy overshoot, no camera shake,
   no gimmick widgets (crack lines, X stamps, padlocks, power meters, thermometers, badges).
