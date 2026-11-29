@@ -1,0 +1,225 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Inter;src:url(file:///usr/share/fonts/opentype/inter/Inter-SemiBold.otf);font-weight:600}
+@font-face{font-family:Inter;src:url(file:///usr/share/fonts/opentype/inter/Inter-ExtraBold.otf);font-weight:800}
+@font-face{font-family:Inter;src:url(file:///usr/share/fonts/opentype/inter/Inter-Black.otf);font-weight:900}
+@font-face{font-family:Inter;src:url(file:///usr/share/fonts/opentype/inter/Inter-Medium.otf);font-weight:500}
+@font-face{font-family:Serif;src:url(file:///home/user/work/fonts2/InstrumentSerif-Italic.ttf)}
+@font-face{font-family:Mono;src:url(file:///home/user/work/fonts2/JetBrainsMono)}
+html,body{margin:0;background:transparent}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const C=document.getElementById('c'), X=C.getContext('2d');
+const W=1080,H=1920, CX=480;               // text centre inside the Shorts safe zone (x 60–900)
+const Y='#FFD60A', WHITE='#FFFFFF';
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const expo=t=>t>=1?1:1-Math.pow(2,-10*t);
+const inout=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const prog=(t,a,d)=>clamp((t-a)/d);
+function rnd(i){let x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);}
+
+// ---------- timeline (output seconds, from forced alignment) ----------
+const S={host:[0,4.47], stage1:[5.73,8.92], broll1:[8.92,11.62], q:[16.62,26.93], crowd:[26.93,28.13], dots:[28.13,33.77], end:38.3};
+
+// captions: [start,end,[[text,style]...]]  style: s=small white, b=big white, y=big yellow serif glow
+const CAP=[
+ [0.07,1.00,[['What does','s']]],
+ [1.00,2.30,[['What does','s'],['Palantir','b'],['know about','s']]],
+ [2.30,3.94,[['the person watching this podcast','s']]],
+ [3.94,4.47,[['the person watching this','s'],['right now?','y']]],
+ [4.54,5.73,[['Palantir,','s']]],
+ [5.87,7.57,[['trying to take','s']]],
+ [7.57,8.92,[['all databases','s']]],
+ [8.94,10.68,[['and become the database','s']]],
+ [10.68,11.62,[['and become the database','s'],['to rule them all.','y']]],
+ [11.85,12.84,[["I'm able to",'s']]],
+ [12.84,14.02,[['project your life','s']]],
+ [14.02,14.34,[['for the next','s']]],
+ [15.02,15.98,[["I'll ask like",'s']]],
+ [15.98,16.62,[["I'll ask like",'s'],['5 questions','b']]],
+ [26.97,27.34,[["you think you're",'s']]],
+ [27.34,28.13,[["you think you're",'s'],['unique,','y']]],
+ [28.21,29.17,[['you fall into','s']]],
+ [29.17,30.44,[['a certain category','s']]],
+ [30.44,31.14,[['and the people','s']]],
+ [31.14,32.29,[['in this category','s']]],
+ [32.29,33.08,[['will behave','s']]],
+ [33.08,33.77,[['a certain way.','s']]],
+ [33.81,34.73,[["So it's not",'s']]],
+ [34.73,36.27,[['that complicated','s']]],
+ [36.27,36.44,[['what','s']]],
+ [36.44,38.3,[['what','s'],['Palantir','b'],['is doing.','s']]],
+];
+const QROWS=[[16.78,'Where did you grow up?'],[18.90,'Who was your father?  Your mother?'],[21.22,'Who are your 10 closest friends?'],[23.61,'What was your job history?'],[25.14,'What do you watch on YouTube?']];
+
+// ---------- helpers ----------
+function txt(s,x,y,font,color,alpha=1,blur=0,glow=0,align='center'){
+  X.save(); X.globalAlpha=alpha; X.font=font; X.textAlign=align; X.textBaseline='alphabetic';
+  if(blur>0.3) X.filter=`blur(${blur}px)`;
+  if(glow){X.shadowColor=color;X.shadowBlur=glow;X.fillStyle=color;X.fillText(s,x,y);X.shadowBlur=glow*0.4;X.fillText(s,x,y);}
+  X.shadowColor='rgba(0,0,0,0.55)';X.shadowBlur=18;X.shadowOffsetY=3;
+  X.fillStyle=color; X.fillText(s,x,y); X.restore();
+}
+const FONT={s:'600 52px Inter', b:'900 128px Inter', y:'112px Serif'};
+const LH={s:66,b:132,y:118};
+function shade(y){const g=X.createRadialGradient(CX,y,40,CX,y,520);g.addColorStop(0,'rgba(0,0,0,0.55)');g.addColorStop(1,'rgba(0,0,0,0)');X.fillStyle=g;X.fillRect(0,y-520,W,1040);}
+function captions(t,baseY){
+  for(const [a,b,parts] of CAP){
+    if(t<a-0.001||t>=b) continue;
+    // total block height
+    let h=0; parts.forEach(p=>h+=LH[p[1]]); let y=baseY-h/2;
+    parts.forEach((p,i)=>{
+      // each part reveals when its own caption first appeared
+      let first=a; for(const c of CAP){ if(c[1]>a-0.01 && c[0]<=a && c[2].length>i && c[2][i][0]===p[0]){ first=Math.min(first,c[0]); } }
+      // look back for earliest consecutive caption containing this part at same index
+      let k=CAP.findIndex(c=>c[0]===a); while(k>0 && CAP[k-1][2][i] && CAP[k-1][2][i][0]===p[0] && Math.abs(CAP[k-1][1]-CAP[k][0])<0.02){k--;} first=CAP[k][0];
+      const pr=expo(prog(t,first,0.28)); const st=p[1];
+      y+=LH[st];
+      const dy=(1-pr)*(st==='s'?14:26), bl=(1-pr)*14, sc=st==='s'?1:(0.92+0.08*pr);
+      X.save(); X.translate(CX,y-LH[st]*0.22+dy); X.scale(sc,sc);
+      txt(p[0],0,LH[st]*0.22,FONT[st], st==='y'?Y:WHITE, pr, bl, st==='y'?34:0);
+      X.restore();
+    });
+  }
+}
+function grain(alpha){
+  const n=900; X.save(); X.globalAlpha=alpha; X.fillStyle='#fff';
+  const f=Math.floor(T*30);
+  for(let i=0;i<n;i++){X.fillRect(rnd(i+f*1000)*W,rnd(i*3+f*777)*H,2,2);} X.restore();
+}
+function stageBG(alpha=1){
+  X.save(); X.globalAlpha=alpha;
+  let g=X.createLinearGradient(0,0,0,H); g.addColorStop(0,'#0b0c0e'); g.addColorStop(0.55,'#17181b'); g.addColorStop(0.72,'#202124'); g.addColorStop(1,'#060606');
+  X.fillStyle=g; X.fillRect(0,0,W,H);
+  let r=X.createRadialGradient(540,1380,20,540,1380,620); r.addColorStop(0,'rgba(255,255,255,0.20)'); r.addColorStop(1,'rgba(255,255,255,0)');
+  X.fillStyle=r; X.fillRect(0,0,W,H);
+  let v=X.createRadialGradient(540,900,300,540,900,1250); v.addColorStop(0,'rgba(0,0,0,0)'); v.addColorStop(1,'rgba(0,0,0,0.75)');
+  X.fillStyle=v; X.fillRect(0,0,W,H);
+  X.restore();
+}
+function stageIn(t,a,b){ // opacity/scale for a stage scene with 0.2s in and 0.18s out
+  const i=expo(prog(t,a,0.22)), o=1-prog(t,b-0.16,0.16); return Math.min(i,o);
+}
+function cylinder(x,y,r,h,color,alpha,fill){
+  X.save(); X.globalAlpha=alpha; X.strokeStyle=color; X.lineWidth=Math.max(2,r*0.07);
+  if(fill){X.shadowColor=color;X.shadowBlur=r*0.9;}
+  const ry=r*0.32;
+  for(let k=0;k<3;k++){ const yy=y-h/2+k*h/2.2;
+    X.beginPath(); X.ellipse(x,yy,r,ry,0,0,Math.PI*2); if(fill&&k==0){X.fillStyle='rgba(255,214,10,0.18)';X.fill();} X.stroke(); }
+  X.beginPath(); X.moveTo(x-r,y-h/2); X.lineTo(x-r,y-h/2+h/1.1); X.moveTo(x+r,y-h/2); X.lineTo(x+r,y-h/2+h/1.1); X.stroke();
+  X.beginPath(); X.ellipse(x,y-h/2+h/1.1,r,ry,0,0,Math.PI); X.stroke();
+  X.restore();
+}
+function nameTag(t,a,b){
+  const i=expo(prog(t,a,0.35)), o=1-prog(t,b-0.25,0.25), al=Math.min(i,o); if(al<=0) return;
+  X.save(); X.globalAlpha=al;
+  X.fillStyle=Y; X.shadowColor=Y; X.shadowBlur=14; X.fillRect(80,1010,5,88*i); X.restore();
+  txt('PROFESSOR JIANG',108,1046,'600 34px Mono',WHITE,al,(1-i)*10,0,'left');
+  txt('Predictive History',108,1088,'400 26px Mono','rgba(255,255,255,0.75)',al,(1-i)*10,0,'left');
+}
+
+// ---------- scenes ----------
+const DBS=['HEALTH RECORDS','POLICE RECORDS','SCHOOL','EMPLOYMENT','PURCHASES','PHONE DATA'];
+function sceneDatabases(t){
+  const [a,b]=S.stage1, al=stageIn(t,a,b); if(al<=0) return;
+  X.save(); X.globalAlpha=al; const sc=1.03-0.03*expo(prog(t,a,0.3)); X.translate(540,960); X.scale(sc,sc); X.translate(-540,-960);
+  stageBG();
+  const cx=480, cy=720, merge=inout(prog(t,7.55,0.85));
+  DBS.forEach((lab,i)=>{
+    const ang=-Math.PI/2+i*Math.PI*2/6, R=330;
+    const x0=cx+Math.cos(ang)*R, y0=cy+Math.sin(ang)*R*0.92;
+    const appear=expo(prog(t,a+0.15+i*0.17,0.35));
+    const x=x0+(cx-x0)*merge, y=y0+(cy-y0)*merge, s=1-0.5*merge;
+    // motion blur trail while merging
+    const v=merge>0&&merge<1?1:0;
+    for(let g=v?4:0; g>=0; g--){ const m2=Math.max(0,merge-g*0.04); const gx=x0+(cx-x0)*inout(m2)*1, gy=y0+(cy-y0)*inout(m2);
+      cylinder(g?gx:x,g?gy:y,62*s,96*s,WHITE,appear*(g?0.12:1)*(1-merge*0.75)*(1-prog(t,8.25,0.25)),false); }
+    X.save(); X.globalAlpha=appear*0.18*(1-merge); X.strokeStyle='#fff'; X.setLineDash([4,8]); X.beginPath(); X.moveTo(x,y); X.lineTo(cx,cy); X.stroke(); X.restore();
+    txt(lab,x,y+96*s,'500 28px Mono','rgba(255,255,255,0.8)',appear*(1-merge),(1-appear)*8);
+  });
+  // central database
+  const big=expo(prog(t,7.95,0.5));
+  if(big>0){ cylinder(cx,cy,120*(0.7+0.3*big),190*(0.7+0.3*big),Y,big,true);
+    txt('1 DATABASE',cx,cy+190,'600 34px Mono',Y,big,(1-big)*10,18); }
+  // floor caption
+  X.restore();
+  captions(t,1300);
+}
+function sceneQuestions(t){
+  const [a,b]=S.q, al=stageIn(t,a,b); if(al<=0) return;
+  X.save(); X.globalAlpha=al; stageBG();
+  // hole for the speaker card (python puts video underneath)
+  const cxr=90, cyr=1010, cw=780, ch=600, rr=28, cin=expo(prog(t,a+0.05,0.4));
+  X.globalCompositeOperation='destination-out'; X.beginPath(); X.roundRect(cxr,cyr+(1-cin)*40,cw,ch,rr); X.fill();
+  X.globalCompositeOperation='source-over';
+  X.strokeStyle='rgba(255,255,255,0.28)'; X.lineWidth=2; X.beginPath(); X.roundRect(cxr,cyr+(1-cin)*40,cw,ch,rr); X.stroke();
+  X.restore();
+  // header
+  const hi=expo(prog(t,a+0.1,0.4));
+  txt('THE 5 QUESTIONS',90,330,'600 30px Mono',Y,hi*al,(1-hi)*10,12,'left');
+  X.save(); X.globalAlpha=hi*al*0.35; X.fillStyle='#fff'; X.fillRect(90,352,780*hi,2); X.restore();
+  QROWS.forEach(([qs,q],i)=>{
+    const p=expo(prog(t,qs-0.05,0.35)); if(p<=0) return;
+    const next=i<4?QROWS[i+1][0]:99, active=t<next-0.05;
+    const y=430+i*112, dim=active?1:0.45;
+    txt(String(i+1).padStart(2,'0'),90+(1-p)*-30,y,'600 34px Mono',Y,p*al*dim,(1-p)*12,active?14:0,'left');
+    txt(q,160+(1-p)*-30,y,'600 44px Inter',WHITE,p*al*dim,(1-p)*12,0,'left');
+  });
+}
+function sceneDots(t){
+  const [a,b]=S.dots, al=stageIn(t,a,b); if(al<=0) return;
+  X.save(); X.globalAlpha=al; stageBG();
+  const N=150, cl=[[250,560],[700,520],[260,960],[700,980]], you=37;
+  const snap=inout(prog(t,29.55,0.9)), go=inout(prog(t,32.25,1.4)), lbl=expo(prog(t,29.9,0.5));
+  // cluster outlines
+  cl.forEach(([x,y],k)=>{ const yours=k===(you%4);
+    X.save(); X.globalAlpha=al*lbl*(yours?0.9:0.3); X.strokeStyle=yours?Y:'#fff'; X.lineWidth=2; X.setLineDash([8,10]);
+    const dx=go*(yours?0:0), mv=go*120; X.beginPath(); X.ellipse(x,y-mv,150,150,0,0,Math.PI*2); X.stroke(); X.restore();
+    txt('TYPE '+String(k+1).padStart(2,'0'),x,y-175-go*120,'500 24px Mono',yours?Y:'rgba(255,255,255,0.7)',al*lbl);
+    // arrows showing the shared path
+    if(go>0){ X.save(); X.globalAlpha=al*Math.min(1,go*3)*(yours?1:0.35); X.strokeStyle=yours?Y:'#fff'; X.lineWidth=3;
+      X.beginPath(); X.moveTo(x,y+160); X.lineTo(x,y+160-260*go); X.stroke(); X.restore(); }
+  });
+  for(let i=0;i<N;i++){
+    const rx=90+rnd(i)*800, ry=380+rnd(i+500)*780;
+    const wob=Math.sin(t*1.3+i)*6*(1-snap);
+    const k=i%4, ang=rnd(i+900)*Math.PI*2, rad=Math.sqrt(rnd(i+1300))*120;
+    const tx=cl[k][0]+Math.cos(ang)*rad, ty=cl[k][1]+Math.sin(ang)*rad - go*120;
+    const x=rx+(tx-rx)*snap+wob, y=ry+(ty-ry)*snap;
+    const isY=i===you, ap=expo(prog(t,a+0.05+rnd(i+77)*0.4,0.3));
+    X.save(); X.globalAlpha=al*ap*(isY?1:0.75); X.fillStyle=isY?Y:'#d8d8d8';
+    if(isY){X.shadowColor=Y;X.shadowBlur=24;}
+    X.beginPath(); X.arc(x,y,isY?13:7,0,Math.PI*2); X.fill(); X.restore();
+    if(isY) txt('YOU',x,y-26,'600 26px Mono',Y,al*ap,0,10);
+  }
+  X.restore();
+  captions(t,1330);
+}
+function fiftyYears(t){
+  const a=14.30, b=14.98; if(t<a||t>=b+0.25) return;
+  const p=expo(prog(t,a,0.3)), o=1-prog(t,b,0.25), al=Math.min(p,o);
+  txt('50',CX,1230,'900 230px Inter',WHITE,al,(1-p)*16);
+  txt('years',CX,1312,'92px Serif',Y,al,(1-p)*14,30);
+  // timeline
+  X.save(); X.globalAlpha=al*0.8; X.strokeStyle='#fff'; X.lineWidth=2; X.beginPath(); X.moveTo(CX-300,1370); X.lineTo(CX-300+600*p,1370); X.stroke(); X.restore();
+  txt('2026',CX-300,1405,'500 24px Mono','rgba(255,255,255,0.8)',al,0,0,'left');
+  txt('2076',CX+300,1405,'500 24px Mono',Y,al*p,0,0,'right');
+}
+let T=0;
+function render(t){
+  T=t; X.clearRect(0,0,W,H);
+  const inStage=(t>=S.stage1[0]&&t<S.stage1[1])||(t>=S.q[0]&&t<S.q[1])||(t>=S.dots[0]&&t<S.dots[1]);
+  if(t<S.stage1[0]||(t>=S.broll1[0]&&t<S.q[0])||(t>=S.crowd[0]&&t<S.dots[0])||t>=S.dots[1]){
+    if((t>=S.broll1[0]&&t<S.broll1[1])||(t>=S.crowd[0]&&t<S.crowd[1])) shade(1150);
+    if(!(t>=14.30&&t<15.2)) captions(t, t>=S.broll1[0]&&t<S.broll1[1]? 1150 : (t>=S.crowd[0]&&t<S.crowd[1]?1150:1250));
+  }
+  sceneDatabases(t); sceneQuestions(t); sceneDots(t); fiftyYears(t);
+  nameTag(t,11.75,14.25);
+  if(inStage) grain(0.035);
+  // end fade
+  const f=prog(t,37.75,0.5); if(f>0){X.save();X.globalAlpha=f;X.fillStyle='#000';X.fillRect(0,0,W,H);X.restore();}
+}
+window.render=render; window.ready=document.fonts.ready.then(()=>Promise.all(['600 52px Inter','900 128px Inter','800 40px Inter','112px Serif','600 30px Mono','500 24px Inter'].map(f=>document.fonts.load(f))));
+</script></body></html>
