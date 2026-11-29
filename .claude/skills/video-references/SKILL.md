@@ -53,6 +53,11 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
   (1–3 words, key word bigger, small words stacked, line grows from the centre); yellow on 2–3 words per reel at most;
   no symmetrical template widgets, HUDs or progress-bar gimmicks.
 - Deliver a version without music too, so a commercial song can be added from Instagram's library.
+- **Endings must breathe (user: "the end was too fast")**: no speed-up on the last section; after the last line hold
+  1.5–3 s on a reaction shot (host listening) with the last caption + a small comment prompt still on screen, like the
+  references. Trim the hold so the music ends on a bar line for a clean loop.
+- Only one thing to read at a time: hide captions while an on-screen document/card is up; captions groups ≥2 words;
+  only nouns/numbers get the big size; punch-ins only on 3–4 key words (not on every cut).
 - Podcast reels: cold-open on the strongest line, cut so the ending loops into the start, no fade-out, a comment prompt.
 - Podcast → reel: find the strongest viral hook yourself, 30–40 s, sound effects from the internet, and move to a
   separate background with motion graphics whenever an idea needs explaining; B-roll from Pinterest first, then the web.
