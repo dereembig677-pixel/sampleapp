@@ -94,6 +94,7 @@ def cut_amount(gi):
 # ---------- graphics ----------
 BLANK = os.path.getsize(f"{P}/blank.png")
 def overlay(f, gi):
+    if os.environ.get("NOGFX"): return f
     fn = f"{P}/gfx/{gi:05d}.png"
     if os.path.getsize(fn) == BLANK: return f
     g = cv2.imread(fn, cv2.IMREAD_UNCHANGED)
