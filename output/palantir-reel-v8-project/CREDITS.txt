@@ -1,0 +1,8 @@
+Source: Jack Neel Podcast with Professor Jiang (Predictive History), raw footage supplied by the user.
+  Clip: 1:18 hook, 0:04-0:09, 0:12-0:24, 1:36-1:59, 2:06-2:23, 2:30-2:34; host reactions from 0:24, 10:54 and 21:07.
+  Voice 1.08x → 1.04x → 1.0x (ending); 2.2 s hold on the host. Length = 17 bars of the song (clean loop).
+Glass UI: frosted panels made by blurring the actual frame under each panel (no stock assets). The hook card quotes the
+  guest and names him, so the claim is attributed, not stated as fact.
+Article: title of "Palantir to Rule Them All", Predictive History Substack.
+Music: "Timeless (Instrumental)" supplied by the user (commercial) — prefer the -no-music file + Instagram library audio.
+SFX: from the user-supplied UI sound packs (references 13–15). Cover: palantir-reel-v8-cover.jpg.

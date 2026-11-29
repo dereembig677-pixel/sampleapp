@@ -70,6 +70,15 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - **Glassy Apple-UI motion (user asked, v7)** — use only where it helps (hook card, document frame, CTA pill):
   real backdrop blur of the video under the panel (compositor blurs the frame inside the panel mask), light white
   tint, thin bright gradient edge, soft shadow, critically-damped spring (no overshoot); no brand logos/impersonation.
+- **Text and shot changes come in soft with Gaussian blur + motion blur** (user, v8): words rise ~34 px out of a
+  14 px blur with a short motion-blur trail (~0.3 s, quartic ease-out); every cut gets a ~0.24 s blur transition
+  (Gaussian + vertical motion blur peaking on the cut). Cards/pills enter the same way.
+- **The first 3–4 seconds must never be static**: text from frame 0, a visual change every ~1 s (words, punch-in,
+  camera change), and the key hook word must stay up long enough to read (add a short beat if needed).
+- Quote marks only for the speaker's exact words; paraphrases are attributed without quotes ("X says …").
+- Deliver a designed cover image (face + attributed hook line) with every reel.
+- UI SFX from the user's packs (references 13–15, extracted to `sfx/`): soft tick for list items, short click for big
+  words, soft pop for cards/pills, airy whoosh on scene cuts, low hit on the hook and the payoff — quiet, ~15 events max.
 - Podcast reels: cold-open on the strongest line, cut so the ending loops into the start, no fade-out, a comment prompt.
 - Podcast → reel: find the strongest viral hook yourself, 30–40 s, sound effects from the internet, and move to a
   separate background with motion graphics whenever an idea needs explaining; B-roll from Pinterest first, then the web.
@@ -156,3 +165,12 @@ Takeaway: UI-card explanations; too many effects for the user's taste — borrow
 **Applying the set with the standing preferences:** the red/magenta/lime glows in these references become
 **yellow `#FFD60A` glow** (white + yellow only). Use the dark-stage cutaway, small white subtitles,
 mono name tag, mixed-size keyword captions, and a short outro.
+
+## 13–15: sound-effect pack demos (given as the SFX source for v8, Nov 2026)
+- **13-sfx-demo-phone-ui-highlighter** (13.5 s): phone mockup on grey seamless; % counter, book page with a pink
+  highlighter sweep, chat bubbles stacking in with blur. Sounds: whoosh/riser, clicks, low boom, sparkle.
+- **14-sfx-demo-premium-ui-sounds-blur-text** (15.6 s): red/black, waveform timeline; title words arrive with
+  Gaussian + motion blur in Inter Display italic with pink glow. Sounds (no speech): 9 soft ticks, short clicks,
+  bright 1 s whoosh, soft pops, low hits, airy whooshes — the cleanest source; extracted files are in `sfx/`.
+- **15-sfx-demo-gold-kinetic-podcast** (11.8 s): talking head with gold kinetic keywords ("$30,000", "SELLING"),
+  a cutaway to a 3D illustration; audio is mostly music/hits (no speech detected) — less usable as SFX.
