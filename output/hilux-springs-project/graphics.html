@@ -106,15 +106,76 @@ function endCard(t){
   const g=x.createLinearGradient(0,0,0,H);
   g.addColorStop(0,`rgba(0,0,0,${0.35*p})`); g.addColorStop(0.5,`rgba(0,0,0,${0.62*p})`); g.addColorStop(1,`rgba(0,0,0,${0.45*p})`);
   x.fillStyle=g; x.fillRect(0,0,W,H);
-  drawLine([['نرم‌ترین',YEL],['فنرهای',WHITE],['ایران',WHITE]],'PeydaBlack',108,CX,880,END.a+0.25,t,0.14,780,{shadow:true});
-  drawLine([['تست',WHITE],['واقعی',WHITE],['روی',WHITE],['هایلوکس',WHITE]],'PeydaLight',50,CX,1000,END.a+0.8,t,0.07,760,{shadow:true});
+  drawLine([['نرم‌ترین',YEL],['فنرهای',WHITE],['ایران',WHITE]],'PeydaBlack',108,CX,800,END.a+0.25,t,0.14,780,{shadow:true});
+  drawLine([['تست',WHITE],['واقعی',WHITE],['روی',WHITE],['هایلوکس',WHITE]],'PeydaLight',50,CX,920,END.a+0.8,t,0.07,760,{shadow:true});
   // thin yellow rule draws out from the centre
-  const lp=expo(clamp((t-END.a-0.6)/0.6,0,1)); x.fillStyle=YEL; x.fillRect(CX-110*lp,945,220*lp,4);
+  const lp=expo(clamp((t-END.a-0.6)/0.6,0,1)); x.fillStyle=YEL; x.fillRect(CX-110*lp,865,220*lp,4);
+}
+
+// ---------- like / subscribe / bell (end card) ----------
+const ICON_THUMB=new Path2D('M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z');
+const ICON_BELL=new Path2D('M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z');
+const LS={in:35.2, like:35.95, sub:36.65, bell:37.35};
+function icon(path,cx,cy,size,color,rot=0){
+  x.save(); x.translate(cx,cy); x.rotate(rot); const s=size/24; x.scale(s,s); x.translate(-12,-12);
+  x.fillStyle=color; x.fill(path); x.restore();
+}
+function press(t,at){ // 0..1 press dip (no overshoot): quick in, eased out
+  const d=t-at; if(d<0||d>0.35) return 0; return d<0.08? d/0.08 : 1-expo((d-0.08)/0.27);
+}
+function ripple(t,at,cx,cy){
+  const d=t-at; if(d<0||d>0.6) return; const u=expo(d/0.6);
+  x.save(); x.globalAlpha=(1-u)*0.8; x.strokeStyle=WHITE; x.lineWidth=4;
+  x.beginPath(); x.arc(cx,cy,30+u*90,0,Math.PI*2); x.stroke(); x.restore();
+}
+function button(cx,cy,w,h,label,icn,on,pr,al,ap){
+  const sc=1-0.06*pr;
+  x.save(); x.globalAlpha=al; x.filter=`blur(${(1-ap)*12}px)`;
+  x.translate(cx,cy+(1-ap)*40); x.scale(sc,sc);
+  x.fillStyle=`rgba(255,214,10,${0.18*on})`; roundRect(-w/2,-h/2,w,h,h/2); x.fill();
+  x.fillStyle=`rgba(14,14,16,${0.72*(1-on)})`; roundRect(-w/2,-h/2,w,h,h/2); x.fill();
+  x.strokeStyle=on>0? `rgba(255,214,10,${0.4+0.6*on})` : 'rgba(255,255,255,0.35)'; x.lineWidth=3;
+  roundRect(-w/2,-h/2,w,h,h/2); x.stroke();
+  const col=on>0.5? YEL: WHITE;
+  x.font='50px PeydaBold'; x.textBaseline='middle'; x.direction='rtl'; x.textAlign='right';
+  const tw=x.measureText(label).width, gap=18, isz=50, total=tw+gap+isz;
+  // RTL: icon on the right, label to its left
+  icon(icn, total/2-isz/2, 0, isz, col);
+  x.fillStyle=col; x.fillText(label, total/2-isz-gap, 3);
+  x.restore();
+}
+function likeSub(t){
+  if(t<LS.in) return;
+  const ap=expo(clamp((t-LS.in)/0.45,0,1));
+  const y=1185;
+  // like (right) and subscribe (left): reading order RTL
+  const onL=expo(clamp((t-LS.like-0.08)/0.25,0,1)), onS=expo(clamp((t-LS.sub-0.08)/0.25,0,1));
+  x.font='50px PeydaBold';
+  const wL=x.measureText('لایک').width+50+18+90, wS=x.measureText('سابسکرایب شد').width+50+18+90, gp=26, tot=wL+wS+gp;
+  const xL=CX+tot/2-wL/2, xS=CX-tot/2+wS/2;
+  button(xL,y,wL,112,'لایک',ICON_THUMB,onL,press(t,LS.like),1,ap);
+  const apS=expo(clamp((t-LS.in-0.12)/0.45,0,1));
+  button(xS,y,wS,112,onS>0.5?'سابسکرایب شد':'سابسکرایب',ICON_BELL,onS,press(t,LS.sub),1,apS);
+  ripple(t,LS.like,xL,y); ripple(t,LS.sub,xS,y);
+  // bell: separate round button below; rings once after it is tapped (damped, small angle)
+  const apB=expo(clamp((t-LS.sub-0.3)/0.4,0,1));
+  if(apB>0){
+    const onB=expo(clamp((t-LS.bell-0.08)/0.25,0,1)), d=t-LS.bell;
+    const rot=d>0&&d<1.2? Math.sin(d*28)*0.32*Math.exp(-d*4) : 0;
+    const sc=1-0.08*press(t,LS.bell), by=1330;
+    x.save(); x.globalAlpha=apB; x.filter=`blur(${(1-apB)*10}px)`; x.translate(CX,by+(1-apB)*24); x.scale(sc,sc);
+    x.fillStyle=`rgba(14,14,16,${0.72*(1-onB)})`; x.beginPath(); x.arc(0,0,56,0,Math.PI*2); x.fill();
+    x.fillStyle=`rgba(255,214,10,${0.18*onB})`; x.beginPath(); x.arc(0,0,56,0,Math.PI*2); x.fill();
+    x.strokeStyle=onB>0? `rgba(255,214,10,${0.4+0.6*onB})`:'rgba(255,255,255,0.35)'; x.lineWidth=3; x.stroke();
+    x.restore();
+    x.save(); x.globalAlpha=apB; icon(ICON_BELL,CX,by+(1-apB)*24,54,onB>0.5?YEL:WHITE,rot); x.restore();
+    ripple(t,LS.bell,CX,by);
+  }
 }
 
 window.render=function(t){
   x.clearRect(0,0,W,H);
-  subtitle(t); title(t); pill(t); keyword(t); endCard(t);
+  subtitle(t); title(t); pill(t); keyword(t); endCard(t); likeSub(t);
 };
 window.isEmpty=function(t){
   return !(SUBS.some(s=>t>=s.a&&t<=s.b)||(t>=TITLE.a&&t<=TITLE.b)||(t>=PILL.a&&t<=PILL.b)||KEYS.some(k=>t>=k.a&&t<=k.b)||t>=END.a);

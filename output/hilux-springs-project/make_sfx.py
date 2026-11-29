@@ -1,6 +1,6 @@
 # Synthesises the few SFX used (no third-party samples): whoosh, soft tick, low hit.
 import numpy as np, wave
-SR=48000; D=36.5; out=np.zeros(int(SR*D))
+SR=48000; D=39.5; out=np.zeros(int(SR*D))
 rng=np.random.default_rng(7)
 def place(sig,t,g):
     i=int(t*SR); n=min(len(sig),len(out)-i); out[i:i+n]+=sig[:n]*g
@@ -25,5 +25,11 @@ for c in [6.2,7.6,9.0,10.4,11.4]: place(tick(),c,0.18)   # spring close-up cuts
 place(whoosh(0.5),12.75,0.22)         # into the road test
 place(hit(),30.7,0.55)                # smoke burst
 place(whoosh(0.9),33.6,0.2)           # into the end card
+place(whoosh(0.5),35.15,0.12)         # buttons appear
+for c in [35.95,36.65,37.35]: place(tick(),c,0.30)   # like / subscribe / bell taps
+def ding():
+    n=int(SR*0.9); t=np.arange(n)/SR
+    return (np.sin(2*np.pi*1320*t)+0.5*np.sin(2*np.pi*1980*t)+0.25*np.sin(2*np.pi*2640*t))*np.exp(-t*5)
+place(ding(),37.40,0.10)              # soft bell
 w=wave.open('audio/sfx.wav','w'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
 w.writeframes((np.clip(out,-1,1)*32767).astype(np.int16).tobytes()); w.close()
