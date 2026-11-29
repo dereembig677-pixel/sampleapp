@@ -9,7 +9,9 @@ SEGS = [  # id, output start frame, frames
     ("01", 0, 186), ("02", 186, 42), ("03", 228, 42), ("04", 270, 42), ("05", 312, 30), ("06", 342, 48),
     ("07", 390, 90), ("08", 480, 105), ("09", 585, 45), ("10", 630, 105), ("11", 735, 150), ("12", 885, 210)]
 TOTAL = 1095
-BIG_CUTS = [186, 390, 480, 585, 630, 735, 885]   # zoom-blur transitions
+BIG_CUTS = [44, 86, 186, 390, 480, 585, 630, 735, 885]   # zoom-blur transitions
+# spring B-roll cut into the hook on «نرم‌ترین فنرهای» (frames 44–85)
+HOOK_BROLL = [(44, 65, 'b1'), (65, 86, 'b2')]
 TR = 4                                             # frames each side
 
 def read_frames(cmd, w, h):
@@ -108,10 +110,20 @@ gi = 0
 for sid, start, n in SEGS:
     src = hook_frames() if sid == "01" else seg_frames(sid)
     first = None
+    broll = {}
+    if sid == "01":
+        for a, b, bid in HOOK_BROLL:
+            fr = list(seg_frames(bid))
+            for j in range(a, b): broll[j] = (bid, fr[min(j - a, len(fr) - 1)])
+    bfirst = {}
     for k, f in enumerate(src):
         if k >= n: break
         if first is None: first = f
-        o = grade(f, sid, first)
+        if k in broll:
+            bid, bf = broll[k]; bfirst.setdefault(bid, bf)
+            o = grade(bf, bid, bfirst[bid])
+        else:
+            o = grade(f, sid, first)
         o = zoom_blur(o, cut_amount(gi))
         o = overlay(o, gi)
         enc.stdin.write(o.tobytes()); gi += 1

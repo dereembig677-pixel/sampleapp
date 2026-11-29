@@ -17,6 +17,9 @@ def tick():
 def hit():
     n=int(SR*1.2); t=np.arange(n)/SR; f=55*np.exp(-t*1.5)+38
     return np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-t*3.2)+rng.standard_normal(n)*np.exp(-t*30)*0.15
+place(whoosh(0.45),1.30,0.16)          # cut to spring B-roll in the hook
+place(tick(),2.17,0.12)
+place(whoosh(0.45),2.72,0.14)          # back to the road
 place(whoosh(0.8),4.45,0.35)          # truck passes the camera
 for c in [6.2,7.6,9.0,10.4,11.4]: place(tick(),c,0.18)   # spring close-up cuts
 place(whoosh(0.5),12.75,0.22)         # into the road test
