@@ -45,6 +45,14 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - **Sound effects: very few** (the v2 mix was "too busy"): ~4 soft whooshes/sub on scene changes only, well under the voice.
 - The user may supply background songs: pick the one whose energy sits outside the voice band (bass-heavy, steady),
   start it on a strong downbeat, duck ~7 dB under speech, keep it ~14 LU below the voice.
+- **Always re-watch the reference videos before every edit** (contact sheet + a few seconds at 5 fps of the caption motion).
+- **Never put text on the speaker's face or head** — text sits on the chest/table area. Verify automatically: detect faces
+  on the rendered frames and check no opaque text pixels fall inside face boxes (+chin).
+- **Must not look AI-edited**: prefer real assets (the guest's actual article/website screenshot, real logos) over generic
+  UI cards; cut in host reaction shots; hard jump-cut punch-ins instead of animated zooms; captions like ref 08
+  (1–3 words, key word bigger, small words stacked, line grows from the centre); yellow on 2–3 words per reel at most;
+  no symmetrical template widgets, HUDs or progress-bar gimmicks.
+- Deliver a version without music too, so a commercial song can be added from Instagram's library.
 - Podcast reels: cold-open on the strongest line, cut so the ending loops into the start, no fade-out, a comment prompt.
 - Podcast → reel: find the strongest viral hook yourself, 30–40 s, sound effects from the internet, and move to a
   separate background with motion graphics whenever an idea needs explaining; B-roll from Pinterest first, then the web.

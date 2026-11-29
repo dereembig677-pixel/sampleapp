@@ -1,0 +1,90 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Inter;src:url(file:///usr/share/fonts/opentype/inter/Inter-SemiBold.otf);font-weight:600}
+@font-face{font-family:Inter;src:url(file:///usr/share/fonts/opentype/inter/Inter-Bold.otf);font-weight:700}
+@font-face{font-family:Inter;src:url(file:///usr/share/fonts/opentype/inter/Inter-ExtraBold.otf);font-weight:800}
+@font-face{font-family:Serif;src:url(file:///home/user/work/fonts2/InstrumentSerif-Italic.ttf)}
+html,body{margin:0;background:transparent}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="words.js"></script>
+<script>
+// v4 — captions in the style of reference 08 (1–3 words, key word bigger, small words stacked), real article card,
+// Inter + Instrument Serif only, white text with rare yellow, centred in the Instagram safe zone, never on a face.
+const C=document.getElementById('c'), X=C.getContext('2d');
+const W=1080,H=1920,CX=540,Y='#F5CE3E';
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), prog=(t,a,d)=>clamp((t-a)/d), soft=t=>1-Math.pow(1-t,3);
+WORDS[33][1]=10.05;
+const ws=i=>WORDS[i][1];
+const DISP={fifty:'50',ten:'10',five:'5'};
+function disp(i){let w=WORDS[i][0];const k=w.toLowerCase().replace(/[^a-z]/g,'');if(DISP[k])w=w.replace(/[A-Za-z]+/,DISP[k]);return w;}
+const CUTS=[2.81,6.51,8.58,12.50,14.01,22.31,23.21,25.53];
+const CARD=[ws(33)-0.12, 12.50];
+const CAPY=()=>1230;
+// groups: [first,last,bigFrom(-1 none),yellow]
+const G=[[0,2,-1],[3,5,5],[6,10,9,1],
+ [11,12,-1],[13,13,13],[14,15,-1],[16,17,-1],[18,20,-1],[21,22,21],
+ [23,23,-1],[24,26,-1],[27,29,-1],[30,31,-1],[32,32,32],[33,34,-1],[35,36,36],[37,40,38,1],
+ [41,43,-1],[44,45,44],
+ [46,50,-1],[51,54,-1],[55,58,-1],[59,61,-1],[62,64,62],[65,69,-1],[70,73,-1],[74,77,77],
+ [78,80,-1],[81,81,81,1],[82,84,-1],[85,86,-1],[87,87,87],[88,90,-1],[91,93,-1],[94,95,-1],[96,98,98]];
+function gEnd(k){ let e=k+1<G.length? ws(G[k+1][0])-0.03 : 99; const st=ws(G[k][0]); for(const c of CUTS){ if(c>st+0.05){ e=Math.min(e,c); break; } } return e; }
+function drawWord(s,x,y,font,color,p,align='center'){ if(p<=0) return; X.save(); X.globalAlpha=Math.min(1,p*1.4); X.font=font; X.textAlign=align;
+  if(p<0.98) X.filter=`blur(${(1-p)*5}px)`; X.fillStyle=color; X.shadowColor='rgba(0,0,0,0.5)'; X.shadowBlur=18; X.shadowOffsetY=3;
+  const sc=1+0.04*(1-p); X.translate(x,y); X.scale(sc,sc); X.fillText(s,0,0); X.restore(); }
+function fitSize(text,font0,size,maxW){ X.font=font0.replace('$',size); let w=X.measureText(text).width; return w>maxW? size*maxW/w : size; }
+function group(k,t,y){
+  const [a,b,big,yel]=G[k]; const e=gEnd(k); if(t<ws(a)-0.05||t>=e) return;
+  const out=1-prog(t,e-0.06,0.06);
+  const pw=i=>soft(prog(t,ws(i)-0.04,0.14))*out;
+  if(big<0){ // plain line, medium
+    const size=66; X.font=`700 ${size}px Inter`; const gap=17; let ws_=[],tw=0;
+    for(let i=a;i<=b;i++){const w=X.measureText(disp(i)).width; ws_.push(w); tw+=w+(i>a?gap:0);}
+    let vis=0; for(let i=a;i<=b;i++){ const q=soft(prog(t,ws(i)-0.04,0.16)); vis+=(i>a?gap*Math.min(1,q*3):0)+ws_[i-a]*q; } let x=CX-vis/2;
+    for(let i=a;i<=b;i++){const w=ws_[i-a]; drawWord(disp(i),x+w/2,y,`700 ${size}px Inter`,'#fff',pw(i)); x+=w+gap;}
+    return;
+  }
+  // stacked: small words (before big) on a line above, big word(s) below
+  const small=[], bigw=[]; for(let i=a;i<=b;i++) (i<big?small:bigw).push(i);
+  const btxt=bigw.map(disp).join(' '); const bf=fitSize(btxt,'800 $px Inter',138,840);
+  const col=yel?Y:'#fff';
+  if(small.length){ const ss=46; X.font=`600 ${ss}px Inter`; let tw=0,wl=[]; small.forEach((i,n)=>{const w=X.measureText(disp(i)).width; wl.push(w); tw+=w+(n?12:0);});
+    let vis=0; small.forEach((i,n)=>{const q=soft(prog(t,ws(i)-0.04,0.16)); vis+=(n?12*Math.min(1,q*3):0)+wl[n]*q;}); let x=CX-vis/2; small.forEach((i,n)=>{ drawWord(disp(i),x+wl[n]/2,y-bf*0.80,`600 ${ss}px Inter`,'#fff',pw(i)); x+=wl[n]+12; }); }
+  X.font=`800 ${bf}px Inter`; let tw=0,wl=[]; bigw.forEach((i,n)=>{const w=X.measureText(disp(i)).width; wl.push(w); tw+=w+(n?bf*0.25:0);});
+  let x=CX-tw/2; const pb=pw(bigw[0]); bigw.forEach((i,n)=>{ drawWord(disp(i),x+wl[n]/2,y+bf*0.20,`800 ${bf}px Inter`,col,pb); x+=wl[n]+bf*0.25; });
+}
+// real article card (screenshot), sits under the speaker's face; highlighter swipe on "Rule Them All"
+const img=new Image(); img.src='file:///home/user/work/v4/article_card.png';
+function card(t){ const [a,b]=CARD; if(t<a||t>=b) return; const p=soft(prog(t,a,0.35)), o=1-prog(t,b-0.15,0.15), al=Math.min(p,o);
+  const w=760, h=w*445/1200, x=CX-w/2, y=935+(1-p)*24;
+  X.save(); X.globalAlpha=al; X.shadowColor='rgba(0,0,0,0.45)'; X.shadowBlur=40; X.shadowOffsetY=12;
+  X.beginPath(); X.roundRect(x,y,w,h,22); X.fillStyle='#fff'; X.fill(); X.shadowColor='transparent';
+  X.save(); X.beginPath(); X.roundRect(x,y,w,h,22); X.clip(); X.drawImage(img,x,y,w,h);
+  // highlighter (multiply so the dark text stays readable)
+  const s=w/1200, hp=soft(prog(t,ws(38)-0.05,0.45)); X.globalCompositeOperation='multiply'; X.fillStyle='rgba(245,206,62,0.85)';
+  const l1=[548,60,500,90], l2=[48,168,128,90];  // in card px (crop coords)
+  const tot=l1[2]+l2[2], d=tot*hp;
+  X.fillRect(x+l1[0]*s,y+l1[1]*s,Math.min(d,l1[2])*s,l1[3]*s); if(d>l1[2]) X.fillRect(x+l2[0]*s,y+l2[1]*s,(d-l1[2])*s,l2[3]*s);
+  X.restore(); X.restore();
+}
+// question counter: small, quiet
+const QS=[46,51,59,65,70];
+function counter(t){ if(t<14.01||t>=22.31) return; let q=0; QS.forEach((wi,i)=>{ if(t>=ws(wi)-0.1) q=i+1; }); if(!q) return;
+  const al=soft(prog(t,ws(QS[0])-0.1,0.3))*(1-prog(t,22.2,0.1));
+  X.save(); X.globalAlpha=al; X.font='600 34px Inter'; X.textAlign='center'; X.fillStyle='rgba(255,255,255,0.75)'; X.shadowColor='rgba(0,0,0,0.5)'; X.shadowBlur=12;
+  X.fillText(`question ${q} of 5`,CX,1080); X.restore();
+  // five small dots
+  for(let i=0;i<5;i++){ X.save(); X.globalAlpha=al*(i<q?1:0.35); X.fillStyle=i<q?Y:'#fff'; X.beginPath(); X.arc(CX-48+i*24,1112,6,0,7); X.fill(); X.restore(); }
+}
+function nameTag(t){ const a=6.62,e=8.5; if(t<a||t>=e) return; const al=soft(prog(t,a,0.3))*(1-prog(t,e-0.2,0.2));
+  X.save(); X.globalAlpha=al; X.font='700 38px Inter'; X.textAlign='center'; X.fillStyle='#fff'; X.shadowColor='rgba(0,0,0,0.5)'; X.shadowBlur=14; X.fillText('Professor Jiang',CX,1080);
+  X.font='36px Serif'; X.fillStyle=Y; X.fillText('Predictive History',CX,1122); X.restore(); }
+function render(t){ X.clearRect(0,0,W,H);
+  const g=X.createLinearGradient(0,980,0,1560); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,0.32)'); X.fillStyle=g; X.fillRect(0,980,W,940);
+  card(t); counter(t); nameTag(t);
+  const inCard=t>=CARD[0]&&t<CARD[1];
+  G.forEach((_,k)=>group(k,t, inCard?1400:CAPY()));
+}
+window.render=render; window.ready=Promise.all([document.fonts.ready, new Promise(r=>{ if(img.complete) r(); else img.onload=r; })]).then(()=>Promise.all(['600 30px Inter','700 30px Inter','800 30px Inter','40px Serif'].map(f=>document.fonts.load(f))));
+</script></body></html>
