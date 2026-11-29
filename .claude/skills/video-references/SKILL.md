@@ -70,9 +70,14 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - **Glassy Apple-UI motion (user asked, v7)** — use only where it helps (hook card, document frame, CTA pill):
   real backdrop blur of the video under the panel (compositor blurs the frame inside the panel mask), light white
   tint, thin bright gradient edge, soft shadow, critically-damped spring (no overshoot); no brand logos/impersonation.
-- **Text and shot changes come in soft with Gaussian blur + motion blur — but SHORT** (user, v8→v9: "blur too long,
-  text unreadable"): words rise ~16 px out of a ≤5 px blur in ~0.16 s (sharp by the 2nd frame), faint 2-ghost trail;
-  cut blur ≤0.14 s total and light (≤70 % mix). Captions often live <1 s, so never spend >15 % of that blurred.
+- **(v10, latest) NO motion on text — the blur/motion-blur text animations looked bad.** Text cuts on and off.
+  Shot changes are plain cuts. No glass panels unless asked again.
+- **Follow ONE reference style consistently** (user: "watch the Drive references and follow one style"). For podcast
+  clips the chosen one is **reference 10**: small white bold subtitles (~46 px @1080, 1–3 words, y≈64% of height,
+  static); explanation moments cut to a dark "stage" = the episode's own wide shot placed low with dark space above,
+  big heavy italic serif statements (Playfair Display Black Italic with lining numerals: white first line + yellow
+  glowing second line) that swap by cutting; a year/number counter for numbers; mono name strap with a thin bar;
+  cooler, darker grade. Visuals are built in code — no user-made images needed.
 - **The first 3–4 seconds must never be static**: text from frame 0, a visual change every ~1 s (words, punch-in,
   camera change), and the key hook word must stay up long enough to read (add a short beat if needed).
 - Quote marks only for the speaker's exact words; paraphrases are attributed without quotes ("X says …").

@@ -1,0 +1,66 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Inter;src:url(file:///usr/share/fonts/opentype/inter/Inter-Bold.otf);font-weight:700}
+@font-face{font-family:Inter;src:url(file:///usr/share/fonts/opentype/inter/Inter-SemiBold.otf);font-weight:600}
+@font-face{font-family:PF;src:url(file:///home/user/work/fonts2/PlayfairDisplay-Italic.ttf);font-weight:400 900;font-style:italic;font-feature-settings:'lnum' 1}
+@font-face{font-family:Mono;src:url(file:///home/user/work/fonts2/JetBrainsMono);font-weight:100 800}
+html,body{margin:0;background:transparent}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="words.js"></script>
+<script>
+// v10 — follows reference 10 only: static small white subtitles, stage cutaways with heavy italic serif
+// statements (white line + yellow glowing line) that CUT ON (no motion), mono name strap. No animation on text.
+const C=document.getElementById('c'), X=C.getContext('2d'); const W=1080,H=1920,CX=540,Y='#F5CE3E';
+const ws=i=>WORDS[i][1], PO=CFG.PO, SE=CFG.SE, END=CFG.TOT;
+WORDS[33][1]=9.55; WORDS[37][1]=11.30;
+const DISP={fifty:'50',ten:'10',five:'5'};
+function disp(i){let w=WORDS[i][0];const k=w.toLowerCase().replace(/[^a-z]/g,'');if(DISP[k])w=w.replace(/[A-Za-z]+/,DISP[k]);return w;}
+// scene table (same as compose10.py)
+const ST=[[0,PO[1]],[ws(14)-0.03,PO[3]],[ws(34)-0.05,PO[9]],[ws(50)-0.05,PO[13]],[ws(105)-0.03,SE]];
+const inStage=t=>ST.some(([a,b])=>t>=a&&t<b);
+// ---- subtitles: 1–3 words, static, cut on/off ----
+const GROUPS=[]; (function(){ let cur=[]; const brk=i=>/[.,?!]$/.test(WORDS[i][0]);
+  for(let i=0;i<WORDS.length;i++){ cur.push(i); const next=i+1<WORDS.length?ws(i+1):99; const gap=next-ws(i);
+    const isNum=/^(fifty|ten|five|\d+)$/i.test(WORDS[i][0].replace(/[^A-Za-z0-9]/g,''));
+    if(!isNum && (cur.length>=3||brk(i)||gap>0.45)){ GROUPS.push(cur); cur=[]; } }
+  if(cur.length) GROUPS.push(cur);
+  // avoid single-word groups when possible: merge with the next group if it stays ≤3 words
+  for(let k=0;k<GROUPS.length-1;k++){ if(GROUPS[k].length===1 && GROUPS[k+1].length<=2 && !/[.?!]$/.test(WORDS[GROUPS[k][0]][0])){ GROUPS[k]=GROUPS[k].concat(GROUPS[k+1]); GROUPS.splice(k+1,1);} }
+})();
+function subtitle(t){ if(inStage(t)) return; if(t>=SE) { line('What would your 5 answers say?'); return; }
+  for(let k=0;k<GROUPS.length;k++){ const g=GROUPS[k], a=ws(g[0])-0.04, e=k+1<GROUPS.length? ws(GROUPS[k+1][0])-0.04 : SE;
+    if(t>=a&&t<e){ line(g.map(disp).join(' ')); return; } } }
+function line(s){ X.save(); X.font='700 46px Inter'; X.textAlign='center'; X.fillStyle='#fff'; X.shadowColor='rgba(0,0,0,0.55)'; X.shadowBlur=12; X.shadowOffsetY=2; X.fillText(s,CX,1232); X.restore(); }
+// ---- stage statements ----
+function serif(s,y,size,col,glow){ X.save(); X.font=`italic 900 ${size}px PF`; X.textAlign='center';
+  if(glow){ X.fillStyle=col; X.shadowColor=col; X.shadowBlur=size*0.45; X.fillText(s,CX,y); X.shadowBlur=size*0.18; X.fillText(s,CX,y); }
+  X.shadowColor='rgba(0,0,0,0.35)'; X.shadowBlur=10; X.fillStyle=col; X.fillText(s,CX,y); X.restore(); }
+function small(s,y){ X.save(); X.font='700 40px Inter'; X.textAlign='center'; X.fillStyle='rgba(255,255,255,0.92)'; X.shadowColor='rgba(255,255,255,0.35)'; X.shadowBlur=14; X.fillText(s,CX,y); X.restore(); }
+function statements(t){
+  // hook
+  if(t<ST[0][1]){ serif('Palantir',560,132,'#fff',false); if(t>=ws(4)-0.05) serif('can predict',710,140,Y,true); return; }
+  if(t>=ST[1][0]&&t<ST[1][1]){ serif('your next',560,110,'#fff',false); serif('50 years.',710,150,Y,true); return; }
+  // databases
+  if(t>=ST[2][0]&&t<ST[2][1]){
+    if(t<ws(37)-0.05){ small('Your',470); const L=['health records.','police records.','purchases.','phone data.','school history.']; const i=Math.min(L.length-1,Math.floor((t-ST[2][0])/0.30)); serif(L[i],610,104,Y,true); }
+    else if(t<ws(41)-0.05){ serif('One',560,110,'#fff',false); serif('database.',700,140,Y,true); }
+    else { serif('to rule',560,110,'#fff',false); serif('them all.',700,140,Y,true); }
+    return; }
+  // questions 1–3
+  if(t>=ST[3][0]&&t<ST[3][1]){ serif('5 questions.',540,104,'#fff',false);
+    const q = t<ws(55)-0.05 ? 'Where you grew up.' : (t<ws(59)-0.05 ? 'Your father.' : 'Your 10 closest friends.');
+    let size=96; X.font=`italic 900 ${size}px PF`; const w=X.measureText(q).width; if(w>860) size=size*860/w; serif(q,680,size,Y,true); return; }
+  // callback: your next 50 years (year counter, like the reference's revenue counter)
+  if(t>=ST[4][0]&&t<ST[4][1]){ small('Your life, projected to',470);
+    const a=ws(107)-0.05, b=ws(110)-0.05; const yr = t<a?2026 : (t>=b?2076 : Math.round(2026+50*((t-a)/(b-a))));
+    serif(String(yr),640,170,Y,true); if(t>=b) small('the next 50 years.',760); return; }
+}
+// ---- name strap (mono, like the reference) on the guest's first appearance ----
+function strap(t){ const a=PO[1], e=ST[1][0]; if(t<a||t>=e) return;
+  X.save(); X.fillStyle=Y; X.fillRect(92,990,4,96); X.font='500 38px Mono'; X.fillStyle='#fff'; X.textAlign='left'; X.shadowColor='rgba(0,0,0,0.5)'; X.shadowBlur=10;
+  X.fillText('PROFESSOR JIANG',118,1028); X.font='400 26px Mono'; X.fillStyle='rgba(255,255,255,0.8)'; X.fillText('Predictive History',118,1070); X.restore(); }
+function render(t){ X.clearRect(0,0,W,H); statements(t); strap(t); subtitle(t); return []; }
+window.render=render; window.ready=document.fonts.ready.then(()=>Promise.all(['700 30px Inter','600 30px Inter','italic 900 40px PF','500 30px Mono'].map(f=>document.fonts.load(f))));
+</script></body></html>
