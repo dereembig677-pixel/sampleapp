@@ -1,0 +1,6 @@
+Source: Jack Neel Podcast with Professor Jiang (Predictive History), raw footage supplied by the user.
+  Clip: 1:18 hook, 0:04-0:24, 1:36-1:59, 2:06-2:23, 2:30-2:34 (callback); host reaction shots from 0:24 and 10:54.
+  Voice 1.08x until "You think you're unique", 1.04x for 1.6 s, then normal speed; 2 s hold on the host's reaction.
+Article card: title of "Palantir to Rule Them All", Predictive History Substack (predictivehistory.substack.com).
+Music: "Timeless (Instrumental)" supplied by the user (commercial song) — use the -no-music file and add it from Instagram's library to avoid muting.
+SFX (2, Freesound CC0): 428073, 243400. No stock B-roll. Fonts: Inter + Instrument Serif Italic (OFL).

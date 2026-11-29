@@ -58,6 +58,13 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
   references. Trim the hold so the music ends on a bar line for a clean loop.
 - Only one thing to read at a time: hide captions while an on-screen document/card is up; captions groups ≥2 words;
   only nouns/numbers get the big size; punch-ins only on 3–4 key words (not on every cut).
+- **Story first**: end on a payoff line that calls back to the hook (but not the identical sentence, so the loop doesn't
+  repeat); the hook title must be a full thought with a subject ("Palantir can predict your next 50 years").
+- **No stock/Pinterest B-roll that may itself be AI-generated** — prefer the podcast's own footage (other angles, host
+  reaction shots found by scanning the episode) and real documents.
+- **Crop each shot on the detected face automatically** (Haar frontal + profile incl. mirrored, restricted to the speakers'
+  zone so background statues/posters are ignored), never from hand-guessed camera positions; check previews.
+- Speed changes ramp in steps (1.08 → 1.04 → 1.0), never a sudden jump.
 - Podcast reels: cold-open on the strongest line, cut so the ending loops into the start, no fade-out, a comment prompt.
 - Podcast → reel: find the strongest viral hook yourself, 30–40 s, sound effects from the internet, and move to a
   separate background with motion graphics whenever an idea needs explaining; B-roll from Pinterest first, then the web.

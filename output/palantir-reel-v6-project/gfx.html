@@ -1,0 +1,86 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Inter;src:url(file:///usr/share/fonts/opentype/inter/Inter-SemiBold.otf);font-weight:600}
+@font-face{font-family:Inter;src:url(file:///usr/share/fonts/opentype/inter/Inter-Bold.otf);font-weight:700}
+@font-face{font-family:Inter;src:url(file:///usr/share/fonts/opentype/inter/Inter-ExtraBold.otf);font-weight:800}
+@font-face{font-family:Serif;src:url(file:///home/user/work/fonts2/InstrumentSerif-Italic.ttf)}
+html,body{margin:0;background:transparent}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="words.js"></script>
+<script>
+// v6 — ref-08 style captions (consistent rule: ≥2 words, only nouns/numbers big, long lines wrap at constant size),
+// numbered questions inline, real article card, hook title with a subject, breathing ending + comment prompt.
+const C=document.getElementById('c'), X=C.getContext('2d');
+const W=1080,H=1920,CX=540,Y='#F5CE3E';
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), prog=(t,a,d)=>clamp((t-a)/d), soft=t=>1-Math.pow(1-t,3);
+const ws=i=>WORDS[i][1], PO=CFG.PO, END=CFG.TOT;
+const DISP={fifty:'50',ten:'10',five:'5'};
+function disp(i){let w=WORDS[i][0];const k=w.toLowerCase().replace(/[^a-z]/g,'');if(DISP[k])w=w.replace(/[A-Za-z]+/,DISP[k]);return w;}
+const CUTS=[PO[3],PO[5],PO[10],PO[11],PO[12],PO[13],PO[14],PO[15],PO[16],PO[17],PO[21]];
+const CARD=[ws(38)-0.08, PO[10]-0.04];
+// [first,last,bigFrom(-1),yellow,qnum]
+const G=[[16,18,18],[19,22,-1],[23,25,-1],[26,27,-1],
+ [28,31,-1],[32,34,-1],[35,37,37],
+ [46,50,49],
+ [51,55,-1,0,1],[56,59,-1,0,2],[60,63,-1],[64,69,-1,0,3],[70,74,-1,0,4],[75,82,-1,0,5],
+ [83,86,86,1],[87,89,-1],[90,92,92],[93,95,-1],[96,98,-1],[99,100,-1],[101,103,-1],
+ [104,106,-1],[107,109,-1],[110,111,-1],[112,116,115,1]];
+function gEnd(k){ if(k===G.length-1) return END+1; let e=ws(G[k+1][0])-0.03; if(G[k][0]===35) e=Math.min(e,CARD[0]);
+  const st=ws(G[k][0]); for(const c of CUTS){ if(c>st+0.05){ e=Math.min(e,c); break; } } return e; }
+function word(s,x,y,font,color,p){ if(p<=0) return; X.save(); X.globalAlpha=Math.min(1,p*1.4); X.font=font; X.textAlign='center';
+  if(p<0.98) X.filter=`blur(${(1-p)*5}px)`; X.fillStyle=color; X.shadowColor='rgba(0,0,0,0.5)'; X.shadowBlur=18; X.shadowOffsetY=3;
+  const sc=1+0.04*(1-p); X.translate(x,y); X.scale(sc,sc); X.fillText(s,0,0); X.restore(); }
+function group(k,t,y){
+  const [a,b,big,yel,qn]=G[k]; const e=gEnd(k); if(t<ws(a)-0.05||t>=e) return;
+  const out=1-prog(t,e-0.06,0.06), pw=i=>soft(prog(t,ws(i)-0.04,0.14))*out;
+  if(big<0){
+    const size=66, gap=16, font=`700 ${size}px Inter`; X.font=font;
+    const toks=[]; if(qn) toks.push({s:qn+'.',w:X.measureText(qn+'.').width,p:pw(a),col:Y});
+    for(let i=a;i<=b;i++) toks.push({s:disp(i),w:X.measureText(disp(i)).width,p:pw(i),col:'#fff'});
+    // wrap into rows of max 840px at a constant size
+    const rows=[[]]; let rw=0; toks.forEach(tk=>{ if(rw>0&&rw+gap+tk.w>840){rows.push([]);rw=0;} rows[rows.length-1].push(tk); rw+=(rw>0?gap:0)+tk.w; });
+    const lh=size*1.2, y0=y-(rows.length-1)*lh/2;
+    rows.forEach((row,ri)=>{ let vis=0; row.forEach((tk,n)=>{ vis+=(n?gap*Math.min(1,tk.p*3):0)+tk.w*tk.p; }); let x=CX-vis/2;
+      row.forEach(tk=>{ word(tk.s,x+tk.w/2,y0+ri*lh,font,tk.col,tk.p); x+=tk.w+gap; }); });
+    return;
+  }
+  const small=[], bigw=[]; for(let i=a;i<=b;i++) (i<big?small:bigw).push(i);
+  const bf=Math.min(138, 840/Math.max(1,(()=>{X.font='800 100px Inter'; return X.measureText(bigw.map(disp).join(' ')).width/100;})()));
+  if(small.length){ const ss=54, font=`600 ${ss}px Inter`; X.font=font; let wl=small.map(i=>X.measureText(disp(i)).width);
+    let vis=0; small.forEach((i,n)=>{const q=pw(i); vis+=(n?13*Math.min(1,q*3):0)+wl[n]*q;}); let x=CX-vis/2;
+    small.forEach((i,n)=>{ word(disp(i),x+wl[n]/2,y-bf*0.80,font,'#fff',pw(i)); x+=wl[n]+13; }); }
+  const font=`800 ${bf}px Inter`; X.font=font; const wl=bigw.map(i=>X.measureText(disp(i)).width), gap=bf*0.25;
+  const tw=wl.reduce((s,w)=>s+w,0)+gap*(bigw.length-1); let x=CX-tw/2; const pb=pw(bigw[0]);
+  bigw.forEach((i,n)=>{ word(disp(i),x+wl[n]/2,y+bf*0.20,font,yel?Y:'#fff',pb); x+=wl[n]+gap; });
+}
+function hook(t){ const e=ws(16)-0.06; if(t>=e) return; const o=1-prog(t,e-0.15,0.15);
+  const p0=t<0.034?1:soft(prog(t,0,0.2));
+  const draw=(s,y,font,col)=>{ X.save(); X.globalAlpha=p0*o; X.font=font; X.textAlign='center'; X.fillStyle=col; X.shadowColor='rgba(0,0,0,0.55)'; X.shadowBlur=20; X.shadowOffsetY=3; X.fillText(s,CX,y); X.restore(); };
+  draw('Palantir can predict',1010,'600 54px Inter','#fff'); draw('your next',1110,'800 96px Inter','#fff'); draw('50 years',1260,'800 150px Inter',Y); }
+const img=new Image(); img.src='file:///home/user/work/v6/article_title.png';
+function card(t){ const [a,b]=CARD; if(t<a||t>=b) return; const p=soft(prog(t,a,0.3)), o=1-prog(t,b-0.15,0.15), al=Math.min(p,o);
+  const iw=800, ih=iw*225/1050, pad=34, w=iw+pad*2, h=ih+pad*2+44, x=CX-w/2, y=920+(1-p)*20;
+  X.save(); X.globalAlpha=al; X.shadowColor='rgba(0,0,0,0.5)'; X.shadowBlur=50; X.shadowOffsetY=16;
+  X.beginPath(); X.roundRect(x,y,w,h,24); X.fillStyle='#fff'; X.fill(); X.shadowColor='transparent';
+  X.font='500 28px Inter'; X.fillStyle='#8a8a8a'; X.textAlign='left'; X.fillText('predictivehistory.substack.com',x+pad,y+pad+20);
+  const ix=x+pad, iy=y+pad+44; X.drawImage(img,ix,iy,iw,ih);
+  const s=iw/1050, hp=soft(prog(t,a+0.4,0.5)); X.globalCompositeOperation='multiply'; X.fillStyle='rgba(245,206,62,0.9)';
+  const l1=[512,14,505,100], l2=[12,124,135,100], tot=l1[2]+l2[2], d=tot*hp;
+  X.fillRect(ix+l1[0]*s,iy+l1[1]*s,Math.min(d,l1[2])*s,l1[3]*s); if(d>l1[2]) X.fillRect(ix+l2[0]*s,iy+l2[1]*s,(d-l1[2])*s,l2[3]*s);
+  X.restore(); }
+function nameTag(t){ const a=PO[5]+0.1, e=PO[7]; if(t<a||t>=e) return; const al=soft(prog(t,a,0.3))*(1-prog(t,e-0.2,0.2));
+  X.save(); X.globalAlpha=al; X.shadowColor='rgba(0,0,0,0.6)'; X.shadowBlur=14; X.fillStyle=Y; X.fillRect(92,904,5,100);
+  X.font='700 46px Inter'; X.textAlign='left'; X.fillStyle='#fff'; X.fillText("Professor Jiang",114,944);
+  X.font='42px Serif'; X.fillStyle=Y; X.fillText("Predictive History",114,994); X.restore(); }
+function cta(t){ const a=CFG.SE+0.25; if(t<a) return; const p=soft(prog(t,a,0.35));
+  X.save(); X.globalAlpha=p; X.font='700 48px Inter'; X.textAlign='center'; X.fillStyle='#fff'; X.shadowColor='rgba(0,0,0,0.6)'; X.shadowBlur=16;
+  X.fillText('What would your 5 answers say?',CX,1430); X.restore(); }
+function render(t){ X.clearRect(0,0,W,H);
+  const g=X.createLinearGradient(0,980,0,1600); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,0.32)'); X.fillStyle=g; X.fillRect(0,980,W,940);
+  hook(t); card(t); nameTag(t); cta(t);
+  const inCard=t>=CARD[0]&&t<CARD[1]; if(!inCard) G.forEach((_,k)=>group(k,t,1235));
+}
+window.render=render; window.ready=Promise.all([document.fonts.ready,new Promise(r=>{ if(img.complete) r(); else img.onload=r; })]).then(()=>Promise.all(['600 30px Inter','700 30px Inter','800 30px Inter','40px Serif'].map(f=>document.fonts.load(f))));
+</script></body></html>
