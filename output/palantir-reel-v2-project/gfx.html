@@ -1,0 +1,175 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Inter;src:url(file:///usr/share/fonts/opentype/inter/Inter-Medium.otf);font-weight:500}
+@font-face{font-family:Inter;src:url(file:///usr/share/fonts/opentype/inter/Inter-SemiBold.otf);font-weight:600}
+@font-face{font-family:Inter;src:url(file:///usr/share/fonts/opentype/inter/Inter-Bold.otf);font-weight:700}
+@font-face{font-family:Inter;src:url(file:///usr/share/fonts/opentype/inter/Inter-ExtraBold.otf);font-weight:800}
+@font-face{font-family:Inter;src:url(file:///usr/share/fonts/opentype/inter/Inter-Black.otf);font-weight:900}
+@font-face{font-family:Serif;src:url(file:///home/user/work/fonts2/InstrumentSerif-Italic.ttf)}
+html,body{margin:0;background:transparent}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="words.js"></script>
+<script>
+// Two fonts only: Inter (sans) + Instrument Serif Italic (accent). Colours: white + yellow.
+// Instagram Reels safe zone: text centred on x=540, inside x 120–960, y 270–1450.
+const C=document.getElementById('c'), X=C.getContext('2d');
+const W=1080,H=1920,CX=540,Y='#FFD60A';
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), prog=(t,a,d)=>clamp((t-a)/d);
+const expo=t=>t>=1?1:1-Math.pow(2,-10*t), quint=t=>1-Math.pow(1-t,5), inout=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function rnd(i){let x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);}
+const ws=i=>WORDS[i][1];
+const DISP={fifty:'50',ten:'10'};
+function disp(i){let w=WORDS[i][0];const k=w.toLowerCase().replace(/[^a-z]/g,'');if(DISP[k])w=w.replace(/[A-Za-z]+/,DISP[k]);return w;}
+
+// ---- scene table (output seconds) — must match compose.py ----
+const SC={data:[9.27,12.15], dc:[12.15,13.5], q:[15.13,24.1], uniq:[24.1,25.07], cross:[25.07,29.6], END:31.0};
+
+// ---- caption lines: [firstWord,lastWord,keywordIdx[],mode]  mode: 'cap' (chest captions) | 'title' (big centre) | 'q' (question)
+const LINES=[
+ [0,2,[], 'cap'],[3,5,[5],'cap'],[6,8,[],'cap'],[9,10,[9,10],'fifty'],
+ [11,13,[13],'cap'],[14,17,[],'cap'],[18,20,[],'cap'],[21,22,[21,22],'cap'],
+ [23,23,[],'cap'],[24,26,[],'cap'],[27,29,[],'cap'],
+ [30,32,[31,32],'title'],[33,36,[35,36],'title'],[37,40,[38,39,40],'title'],
+ [41,43,[],'cap'],[44,45,[44,45],'five'],
+ [46,50,[],'q'],[51,54,[],'q'],[55,58,[],'q'],[59,64,[],'q'],[65,69,[],'q'],[70,77,[],'q'],
+ [78,81,[81],'cap'],
+ [82,84,[],'cap'],[85,87,[86,87],'cap'],[88,90,[],'cap'],[91,93,[93],'cap'],[94,95,[],'cap'],[96,98,[97,98],'cap'],
+];
+const QNUM={46:'01',51:'02',55:'02',59:'03',65:'04',70:'05'};
+const CUTS=[3.03,7.03,9.27,12.15,13.5,15.13,16.73,18.77,21.0,22.2,24.1,25.07,29.6];
+function lineEnd(k){ let e=k+1<LINES.length? ws(LINES[k+1][0])-0.03 : SC.END; const st=ws(LINES[k][0]); for(const c of CUTS){ if(c>st+0.05){ e=Math.min(e,c); break; } } return e; }
+
+// ---- word layout + reveal ----
+function measure(i,size,isKw,font){ X.font=isKw?`${size*1.45}px Serif`:`${font} ${size}px Inter`; return X.measureText(disp(i)).width; }
+function drawLine(k,t,cfg){
+  const [a,b,kws]=LINES[k]; const end=lineEnd(k); if(t<ws(a)-0.06||t>=end) return;
+  const out=1-prog(t,end-0.07,0.07);
+  const size=cfg.size, weight=cfg.weight, gap=size*0.27, maxW=cfg.maxW||840;
+  // split into rows that fit maxW
+  let rows=[[]], rw=[0];
+  for(let i=a;i<=b;i++){ const w=measure(i,size,kws.includes(i),weight); const r=rows.length-1;
+    if(rw[r]>0 && rw[r]+gap+w>maxW){rows.push([]);rw.push(0);} const rr=rows.length-1; rw[rr]+=(rw[rr]>0?gap:0)+w; rows[rr].push([i,w]); }
+  const lh=size*1.22, y0=cfg.y-(rows.length-1)*lh/2;
+  rows.forEach((row,ri)=>{
+    let vis=0; row.forEach(([i,w],n)=>{ const p=quint(prog(t,ws(i)-0.04,0.22)); vis+=(n>0?gap:0)*Math.min(1,p*3)+w*p; });
+    let x=CX-vis/2;
+    row.forEach(([i,w])=>{
+      const st=ws(i)-0.04, p=quint(prog(t,st,0.22)); if(p<=0){x+=w+gap;return;}
+      const kw=kws.includes(i), y=y0+ri*lh;
+      X.save(); X.globalAlpha=Math.min(1,p*1.6)*out;
+      // mask-style rise: clip to the row band, word rises from below
+      X.beginPath(); X.rect(x-40,y-size*1.9,w+80,size*2.5); X.clip();
+      const dy=(1-p)*size*0.55, sc=kw?1+0.08*(1-p):1;
+      X.translate(x+w/2,y+dy); X.scale(sc,sc);
+      if(1-p>0.05) X.filter=`blur(${(1-p)*6}px)`;
+      X.textAlign='center'; X.textBaseline='alphabetic';
+      if(kw){ X.font=`${size*1.45}px Serif`; X.fillStyle=Y; X.shadowColor='rgba(255,214,10,0.45)'; X.shadowBlur=26; X.fillText(disp(i),0,size*0.05); X.shadowBlur=0; }
+      X.font=kw?`${size*1.45}px Serif`:`${weight} ${size}px Inter`;
+      X.shadowColor='rgba(0,0,0,0.6)'; X.shadowBlur=22; X.shadowOffsetY=4; X.fillStyle=kw?Y:'#fff'; X.fillText(disp(i),0,kw?size*0.05:0);
+      X.restore(); x+=w+gap;
+    });
+  });
+}
+function textAt(s,x,y,font,color,alpha=1,align='center',blur=0,glow=0){
+  X.save(); X.globalAlpha=alpha; X.font=font; X.textAlign=align; X.fillStyle=color;
+  if(blur>0.3) X.filter=`blur(${blur}px)`;
+  if(glow){X.shadowColor=color;X.shadowBlur=glow;X.fillText(s,x,y);}
+  X.shadowColor='rgba(0,0,0,0.6)';X.shadowBlur=20;X.shadowOffsetY=4; X.fillText(s,x,y); X.restore();
+}
+function shade(y,r=560,a=0.55){const g=X.createRadialGradient(CX,y,30,CX,y,r);g.addColorStop(0,`rgba(0,0,0,${a})`);g.addColorStop(1,'rgba(0,0,0,0)');X.fillStyle=g;X.fillRect(0,y-r,W,2*r);}
+function bottomShade(){const g=X.createLinearGradient(0,900,0,1600);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,0.45)');X.fillStyle=g;X.fillRect(0,900,W,1020);}
+
+// ---- special moments ----
+function fifty(t){ // "for the next 50 years" -> big title
+  const a=ws(9)-0.04, e=3.03; if(t<a||t>=e) return; const p=quint(prog(t,a,0.3));
+  shade(1000,600,0.5);
+  X.save(); X.globalAlpha=Math.min(1,p*1.5); X.translate(CX,1010); const s=1.12-0.12*p; X.scale(s,s); if(p<0.95)X.filter=`blur(${(1-p)*10}px)`;
+  X.textAlign='center'; X.font='900 300px Inter'; X.fillStyle='#fff'; X.shadowColor='rgba(0,0,0,0.6)'; X.shadowBlur=30; X.fillText('50',0,0); X.restore();
+  const p2=quint(prog(t,ws(10)-0.02,0.3));
+  textAt('years',CX,1130+(1-p2)*30,'150px Serif',Y,Math.min(1,p2*1.5),'center',(1-p2)*8,28);
+}
+function five(t){
+  const a=ws(44)-0.04, e=SC.q[0]; if(t<a||t>=e) return; const p=quint(prog(t,a,0.3));
+  shade(1000,600,0.5);
+  X.save(); X.globalAlpha=Math.min(1,p*1.5); X.translate(CX,1010); const s=1.15-0.15*p; X.scale(s,s); if(p<0.95)X.filter=`blur(${(1-p)*10}px)`;
+  X.textAlign='center'; X.font='900 300px Inter'; X.fillStyle='#fff'; X.shadowColor='rgba(0,0,0,0.6)'; X.shadowBlur=30; X.fillText('5',0,0); X.restore();
+  const p2=quint(prog(t,ws(45)-0.02,0.3));
+  textAt('questions',CX,1130+(1-p2)*30,'140px Serif',Y,Math.min(1,p2*1.5),'center',(1-p2)*8,28);
+}
+function rec(t){ const a=ws(18)-0.05, e=7.03; if(t<a||t>=e) return; const p=expo(prog(t,a,0.25));
+  X.save(); X.globalAlpha=p; X.strokeStyle='#fff'; X.lineWidth=4; const m=120, top=300, bot=1450, L=70;
+  [[m,top,1,1],[W-m,top,-1,1],[m,bot,1,-1],[W-m,bot,-1,-1]].forEach(([x,y,sx,sy])=>{X.beginPath();X.moveTo(x+sx*L,y);X.lineTo(x,y);X.lineTo(x,y+sy*L);X.stroke();});
+  const blink=Math.floor(t*2.2)%2===0; X.fillStyle=Y; if(blink){X.beginPath();X.arc(m+36,top+50,11,0,7);X.fill();}
+  X.restore();
+  textAt('REC',m+60,top+61,'700 32px Inter','#fff',p,'left');
+  const f=Math.floor((t-a)*30), ss=Math.floor((t-a)); textAt(`00:00:${String(12+ss).padStart(2,'0')}:${String(f%30).padStart(2,'0')}`,W-m-10,top+61,'600 30px Inter','#fff',p,'right');
+}
+function nameTag(t){ const a=7.10, e=9.20; if(t<a||t>=e) return; const p=quint(prog(t,a,0.4)), o=1-prog(t,e-0.2,0.2), al=Math.min(p,o);
+  X.save(); X.globalAlpha=al; X.fillStyle=Y; X.fillRect(150,860,5,110*p); X.restore();
+  textAt('Professor Jiang',178+(1-p)*-20,905,'700 44px Inter','#fff',al,'left',(1-p)*6);
+  textAt('Predictive History',178+(1-p)*-20,955,'40px Serif',Y,al,'left',(1-p)*6);
+}
+function stageBG(){ let g=X.createLinearGradient(0,0,0,H); g.addColorStop(0,'#070707'); g.addColorStop(0.5,'#141416'); g.addColorStop(1,'#050505'); X.fillStyle=g; X.fillRect(0,0,W,H);
+  let r=X.createRadialGradient(CX,960,10,CX,960,700); r.addColorStop(0,'rgba(255,214,10,0.07)'); r.addColorStop(1,'rgba(0,0,0,0)'); X.fillStyle=r; X.fillRect(0,0,W,H); }
+const LABELS=['HEALTH RECORDS','POLICE RECORDS','PURCHASES','PHONE DATA','SCHOOL HISTORY','EMPLOYMENT','LOCATION','SEARCH HISTORY','FRIENDS','SMART HOME'];
+function dataSlam(t){ const [a,b]=SC.data; if(t<a||t>=b) return; stageBG();
+  const t0=a+0.02, step=0.115, conv=inout(prog(t,ws(34)-0.15,0.55));
+  LABELS.forEach((lab,i)=>{ const st=t0+i*step; if(t<st) return; const p=quint(prog(t,st,0.18));
+    const POS=[[300,420],[760,520],[330,640],[740,760],[560,330],[290,1180],[780,1260],[420,1380],[700,1120],[540,1480]]; const x0=POS[i][0], y0=POS[i][1];
+    const x=x0+(CX-x0)*conv, y=y0+(960-y0)*conv; const latest=(t<st+step)&&conv<0.01;
+    X.save(); X.globalAlpha=(latest?1:0.55)*Math.min(1,p*1.5)*(1-conv); X.translate(x,y); const s=(1.25-0.25*p)*(1-0.6*conv); X.scale(s,s);
+    if(p<0.95) X.filter=`blur(${(1-p)*8}px)`; X.font='800 50px Inter'; X.textAlign='center'; const w=X.measureText(lab).width;
+    X.strokeStyle=latest?Y:'rgba(255,255,255,0.5)'; X.lineWidth=2; X.beginPath(); X.roundRect(-w/2-28,-56,w+56,78,39); X.stroke();
+    X.fillStyle=latest?Y:'#fff'; X.fillText(lab,0,0); X.restore(); });
+  // merged core
+  const core=quint(prog(t,ws(34)+0.3,0.4)); if(core>0){ X.save(); X.globalAlpha=core; const r=X.createRadialGradient(CX,940,0,CX,940,300*core); r.addColorStop(0,'rgba(255,214,10,0.55)'); r.addColorStop(1,'rgba(255,214,10,0)'); X.fillStyle=r; X.fillRect(0,500,W,800); X.restore(); }
+  grain(0.04);
+}
+function questionNum(t){ for(const [k,num] of Object.entries(QNUM)){ const li=LINES.findIndex(l=>l[0]==k); const a=ws(+k)-0.08, e=lineEnd(li); if(t<a||t>=e) continue;
+    if(+k===55) continue; const p=quint(prog(t,a,0.3)); const e2=(+k===51)?lineEnd(li+1):e; }
+  // draw number for whichever question is active (Q2 spans two lines)
+  const groups=[[46,46,50],[51,51,58],[59,59,64],[65,65,69],[70,70,77]];
+  groups.forEach(([k,a0,b0],gi)=>{ const a=ws(a0)-0.1, li=LINES.findIndex(l=>l[1]==b0), e=lineEnd(li); if(t<a||t>=e) return;
+    const p=quint(prog(t,a,0.35)); const lo=(gi===1||gi===3)?200:0; textAt(String(gi+1).padStart(2,'0'),CX,770+lo+(1-p)*30,'150px Serif',Y,Math.min(1,p*1.5),'center',(1-p)*8,26);
+    textAt('QUESTION',CX,620+lo+(1-p)*20,'700 30px Inter','rgba(255,255,255,0.85)',p,'center');
+  });
+}
+function crossHUD(t){ const [a,b]=SC.cross; if(t<a||t>=b) return; const p=quint(prog(t,a+0.1,0.4));
+  // category box
+  const bx=230,by=520,bw=620,bh=520; X.save(); X.globalAlpha=p; X.strokeStyle=Y; X.lineWidth=3;
+  const L=60; [[bx,by,1,1],[bx+bw,by,-1,1],[bx,by+bh,1,-1],[bx+bw,by+bh,-1,-1]].forEach(([x,y,sx,sy])=>{X.beginPath();X.moveTo(x+sx*L,y);X.lineTo(x,y);X.lineTo(x,y+sy*L);X.stroke();});
+  const sy=by+((t-a)*0.9%1)*bh; X.globalAlpha=p*0.5; X.fillStyle=Y; X.fillRect(bx+8,sy,bw-16,2); X.restore();
+  textAt('CATEGORY 07',bx,by-22,'700 30px Inter',Y,p,'left');
+  const n=Math.floor(4812000+ (t-a)*1400); textAt(n.toLocaleString('en-US')+' people',bx+bw,by-22,'500 28px Inter','#fff',p,'right');
+  // "behave a certain way": arrows all pointing the same way
+  const g=quint(prog(t,ws(94)-0.05,0.5)); if(g>0){ X.save(); X.globalAlpha=g*0.9; X.strokeStyle='#fff'; X.lineWidth=3;
+    for(let i=0;i<5;i++)for(let j=0;j<4;j++){ const x=bx+70+i*120, y=by+90+j*120 - ((t*120)%120);
+      if(y<by+30||y>by+bh-30) continue; X.beginPath(); X.moveTo(x,y+26); X.lineTo(x,y-20); X.moveTo(x-14,y-6); X.lineTo(x,y-22); X.lineTo(x+14,y-6); X.stroke(); }
+    X.restore(); }
+}
+function cta(t){ const a=SC.cross[0]+0.4, e=SC.END; if(t<a) return; const p=quint(prog(t,a,0.45));
+  X.save(); X.globalAlpha=p*0.9; X.fillStyle='rgba(0,0,0,0.45)'; X.beginPath(); X.roundRect(170,290,740,92,46); X.fill(); X.restore();
+  X.save(); X.globalAlpha=p; X.font='600 42px Inter'; const s1='What would your ', s2='5 answers', s3=' say?';
+  X.font='600 42px Inter'; const w1=X.measureText(s1).width, w3=X.measureText(s3).width; X.font='58px Serif'; const w2=X.measureText(s2).width; X.restore();
+  let x=CX-(w1+w2+w3)/2; textAt(s1,x,350,'600 42px Inter','#fff',p,'left'); x+=w1; textAt(s2,x,352,'58px Serif',Y,p,'left'); x+=w2; textAt(s3,x,350,'600 42px Inter','#fff',p,'left');
+}
+let T=0; function grain(a){const f=Math.floor(T*30);X.save();X.globalAlpha=a;X.fillStyle='#fff';for(let i=0;i<1100;i++)X.fillRect(rnd(i+f*997)*W,rnd(i*3+f*577)*H,2,2);X.restore();}
+
+function render(t){ T=t; X.clearRect(0,0,W,H);
+  dataSlam(t);
+  const inQ=t>=SC.q[0]&&t<SC.q[1];
+  if(!inQ && !(t>=SC.data[0]&&t<SC.dc[1])) bottomShade();
+  if(t>=SC.dc[0]&&t<SC.dc[1]) shade(960,620,0.6);
+  if(t>=SC.uniq[0]&&t<SC.cross[1]) shade(1250,480,0.6);
+  if(inQ) shade(960,640,0.55);
+  rec(t); nameTag(t); fifty(t); five(t); questionNum(t); crossHUD(t); cta(t);
+  LINES.forEach((L,k)=>{ const m=L[3];
+    if(m==='cap') drawLine(k,t,{size:64,weight:800,y:1250});
+    else if(m==='title') drawLine(k,t,{size:84,weight:900,y:960,maxW:860});
+    else if(m==='q') drawLine(k,t,{size:80,weight:800,y:(LINES[k][0]>=51&&LINES[k][0]<=58)||(LINES[k][0]===65)?1200:1000,maxW:860});
+  });
+}
+window.render=render; window.ready=document.fonts.ready.then(()=>Promise.all(['500 30px Inter','600 30px Inter','700 30px Inter','800 30px Inter','900 30px Inter','40px Serif'].map(f=>document.fonts.load(f))));
+</script></body></html>

@@ -17,6 +17,8 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - **Text colours: white and yellow only** (yellow `#FFD60A`). No neon, no red/green/cyan text.
 - **Respect the YouTube Shorts safe zone** (1080×1920): keep all text inside x 60–900, y 250–1420
   (clear of the header, right-hand action buttons, and the title/description area at the bottom).
+- **Instagram Reels: use the Instagram safe zone** — text **centred on x=540**, inside x 120–960, y 270–1450
+  (the user said text pushed to the left looked wrong). Ask which platform if unclear; Reels is the default for podcast clips.
 - **Motion must look professional, not template-like**: blur-to-sharp reveals, expo ease-out,
   directional motion blur on moving elements. No springy/bouncy overshoot, no camera shake,
   no gimmick widgets (crack lines, X stamps, padlocks, power meters, thermometers, badges).
@@ -29,6 +31,14 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- **Exactly two fonts per video**, like the references: a clean sans (Inter) + an italic serif accent
+  (Instrument Serif) for keywords in yellow. No third (mono) font.
+- **Text animation must look pro, not amateur**: words appear exactly on their spoken onset, rising out of a mask
+  with a short blur (≈0.22 s quint ease-out); the line grows from the centre; lines cut cleanly at the next line or at a
+  scene cut (never linger onto the next shot). Big title moments (numbers, key nouns) as separate kinetic lockups.
+- **Sound effects: good, popular ones from the internet** (Freesound CC0 sorted by downloads works from the container;
+  Mixkit's generic whooshes were judged bad). Add a ducked music bed (Mixkit music works).
+- Podcast reels: cold-open on the strongest line, cut so the ending loops into the start, no fade-out, a comment prompt.
 - Podcast → reel: find the strongest viral hook yourself, 30–40 s, sound effects from the internet, and move to a
   separate background with motion graphics whenever an idea needs explaining; B-roll from Pinterest first, then the web.
 
