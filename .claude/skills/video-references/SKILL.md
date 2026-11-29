@@ -29,6 +29,8 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- Podcast → reel: find the strongest viral hook yourself, 30–40 s, sound effects from the internet, and move to a
+  separate background with motion graphics whenever an idea needs explaining; B-roll from Pinterest first, then the web.
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital
@@ -50,3 +52,65 @@ Persian talking head on a dark red-curtain set — **the user's preferred motion
 - Title moments: heavy Persian bold text revealed word by word with blur, layered over photo-cutout
   collages; collage photos fly in with blur/glow and settle with a slow float.
 - Overall: clean, restrained, every effect serves the story.
+
+---
+## Podcast-clip reference set (03–12), given together with a raw English podcast (Nov 2026)
+The user's chosen style for **podcast → reel** work. Common DNA across the set:
+dark, moody, cinematic podcast footage cropped to 9:16 (single speaker per frame, cut between cameras);
+**small, clean white sans subtitles (2–4 words) at chest height**, word-by-word or phrase-by-phrase;
+a few **keyword moments** where one word gets big/bold (or a script/serif font with glow);
+**cutaways to a dedicated "stage" or plain background** where an idea is explained with motion graphics;
+minimal effects, nothing cheesy; short logo/CTA outro.
+
+### 03-pink-script-keyword-captions-podcast.mp4 (25 s, 720×1280)
+Bright studio, one woman, punch-in on second half. Captions = single words, white medium sans, under the chin.
+Key phrases stacked as a 3-level lockup (small sans + huge bold script keyword in magenta + small sans),
+placed upper-right next to the head; blur/wipe in. Takeaway: the 3-level lockup for key phrases.
+Weak: magenta script is busy and hard to read.
+
+### 04-dark-podcast-white-explainer-cutaways.mp4 (30 s)
+Dark interview (host + 17-year-old founder). Opening Q in mixed sizes ("How much **money** do you make?"),
+white flash transition, "$1,000,000 per month" with money falling. **Cutaway to a white page**: Cal AI logo,
+burger photo with "Calculating…" scanning frame, "this burger has **310** calories" counter — a mini product
+explainer on a clean background, then back to the speaker. Phone mockups floating beside the speaker.
+Outro: brand word with purple glow on black. Takeaway: explain the product/idea on its own clean background.
+
+### 05-dual-cam-minimal-small-subtitles.mp4 (15 s)
+Two singles cut on every line (reaction shots), tiny white subtitles, warm red diner set, no graphics.
+Takeaway: reaction cutaways sell the moment; subtitles can be very small when the footage carries it.
+
+### 06-landscape-keyword-hook-broll-ending.mp4 (10 s, 16:9) — same podcast as the user's raw footage
+Hook question with a **lens-flare light leak** on the "?", subtitle words scaling up for the key word
+("p*ssy" huge), then a B-roll montage (office meeting, photo studio, suits) to illustrate the answer.
+
+### 07-landscape-two-cam-phrase-subtitles.mp4 (14 s, 16:9) — same podcast
+Plain cut-between-two-cameras, small white phrase subtitles low-centre. The baseline treatment.
+
+### 08-mixed-size-word-captions-number-pop.mp4 (39 s) — same channel
+Captions one/two words at a time, **mixed sizes**: normal words medium, key nouns/numbers large & bold,
+a dimmed grey "ghost" of the next word, numbers swap ("$20,000" → green "$80,000,000"), "4 hours / a night"
+stacked. Camera alternates host/guest; punch-ins every few seconds; occasional zoom-blur transition.
+
+### 09-dark-stage-glow-diagram-cutaways.mp4 (38 s)
+Hook text on a **dark seamless "stage" with two tiny silhouettes at a glowing table** (wide shot), then a
+**diagram on that stage**: a pyramid that fills from the bottom, a bracket marking "the line", red glow when
+"you're f*cked". Speaker name lower-third in a mono font with a thin red vertical bar.
+Takeaway: concept → one clean glowing diagram on a dark stage, built in sync with the words.
+
+### 10-dark-stage-glowing-serif-statements.mp4 (37 s)
+Same system: big **glowing italic serif** statements on the dark stage ("No Girlfriends. No Going Out.
+No Nothing."), white word + coloured glow word, revenue counter "$7 million → $95 million", mono name tag.
+Calm pacing, mostly speaker shots with small subtitles in between.
+
+### 11-yellow-jacket-word-captions-logo-outro.mp4 (12 s)
+Small word captions, one or two big bold words ("extremely", "incredibly", "it's a skill"), glowing logo
+outro "Follow → Growth".
+
+### 12-lime-glow-kinetic-ui-cards.mp4 (23 s)
+Busier: lime glow keywords, strike-through on "Content", ring/focus circle around the face, REC viewfinder
+frame, glassy UI alert cards ("what to say?"), icon tiles (PLAN / SHOOT / SCRIPT / EDIT / POST).
+Takeaway: UI-card explanations; too many effects for the user's taste — borrow sparingly.
+
+**Applying the set with the standing preferences:** the red/magenta/lime glows in these references become
+**yellow `#FFD60A` glow** (white + yellow only). Use the dark-stage cutaway, small white subtitles,
+mono name tag, mixed-size keyword captions, and a short outro.
