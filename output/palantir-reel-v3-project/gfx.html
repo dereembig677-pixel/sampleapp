@@ -1,0 +1,113 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Inter;src:url(file:///usr/share/fonts/opentype/inter/Inter-Medium.otf);font-weight:500}
+@font-face{font-family:Inter;src:url(file:///usr/share/fonts/opentype/inter/Inter-SemiBold.otf);font-weight:600}
+@font-face{font-family:Inter;src:url(file:///usr/share/fonts/opentype/inter/Inter-Bold.otf);font-weight:700}
+@font-face{font-family:Serif;src:url(file:///home/user/work/fonts2/InstrumentSerif-Italic.ttf)}
+html,body{margin:0;background:transparent}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="words.js"></script>
+<script>
+// v3 — minimal & soft. Two fonts (Inter + Instrument Serif Italic), white + yellow, Instagram safe zone (centred, x 120–960, y 270–1450).
+const C=document.getElementById('c'), X=C.getContext('2d');
+const W=1080,H=1920,CX=540,Y='#F5CE3E';
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), prog=(t,a,d)=>clamp((t-a)/d);
+const soft=t=>1-Math.pow(1-t,3);                       // gentle ease-out
+const sm=t=>t*t*(3-2*t);
+const ws=i=>WORDS[i][1];
+const DISP={fifty:'50',ten:'10'};
+function disp(i){let w=WORDS[i][0];const k=w.toLowerCase().replace(/[^a-z]/g,'');if(DISP[k])w=w.replace(/[A-Za-z]+/,DISP[k]);return w;}
+
+const SC={stage:[8.58,12.50], q:[14.01,22.31], END:28.70};
+const CUTS=[2.81,6.51,8.58,12.50,14.01,22.31,23.21];
+// phrases: [first,last,keywords[]]  — short, readable chunks
+const LINES=[[0,2,[]],[3,5,[]],[6,10,[]],
+ [11,13,[13]],[14,17,[]],[18,20,[]],[21,22,[]],
+ [23,23,[23]],[24,29,[]],
+ [30,32,[32]],[33,36,[36]],[37,40,[]],
+ [41,45,[44,45]],
+ [78,81,[81]],[82,84,[]],[85,87,[87]],[88,90,[]],[91,93,[]],[94,95,[]],[96,98,[97,98]]];
+function lineEnd(k){ let e=k+1<LINES.length? ws(LINES[k+1][0])-0.02 : SC.END+1; if(LINES[k][0]===41) e=SC.q[0];
+  const st=ws(LINES[k][0]); for(const c of CUTS){ if(c>st+0.05){ e=Math.min(e,c); break; } } return e; }
+
+function txt(s,x,y,font,color,alpha=1,align='center'){ if(alpha<=0)return; X.save(); X.globalAlpha=alpha; X.font=font; X.textAlign=align; X.fillStyle=color;
+  X.shadowColor='rgba(0,0,0,0.45)'; X.shadowBlur=16; X.shadowOffsetY=2; X.fillText(s,x,y); X.restore(); }
+
+// ---- captions: a short phrase, words fade in softly on their spoken onset, line centred ----
+function caption(k,t,y){
+  const [a,b,kws]=LINES[k], end=lineEnd(k); if(t<ws(a)-0.08||t>=end) return;
+  const out=1-prog(t,end-0.12,0.12), size=60, gap=15;
+  X.font=`600 ${size}px Inter`; const ws_=[]; let tw=0;
+  for(let i=a;i<=b;i++){ const w=X.measureText(disp(i)).width; ws_.push(w); tw+=w+(i>a?gap:0); }
+  // soft pill behind the phrase (like the reference's frosted labels)
+  const pa=soft(prog(t,ws(a)-0.08,0.25))*out;
+  X.save(); X.globalAlpha=pa*0.55; X.fillStyle='rgba(10,10,10,0.55)'; X.beginPath(); X.roundRect(CX-tw/2-34,y-size*0.95,tw+68,size*1.5,size*0.75); X.fill(); X.restore();
+  const ph=soft(prog(t,ws(a)-0.08,0.25)); let x=CX-tw/2;
+  for(let i=a;i<=b;i++){ const w=ws_[i-a]; const lit=kws.includes(i)?soft(prog(t,ws(i)-0.05,0.25)):0;
+    txt(disp(i),x+w/2,y+(1-ph)*6,`600 ${size}px Inter`,'#fff',ph*out*(1-lit)); if(lit>0) txt(disp(i),x+w/2,y+(1-ph)*6,`600 ${size}px Inter`,Y,ph*out*lit); x+=w+gap; }
+}
+// ---- 1. hook title: visible from frame 0 ----
+function hook(t){ const e=CUTS[0]; if(t>=e) return; const o=1-prog(t,e-0.2,0.2);
+  const p1=soft(prog(t,0,0.35)), p2=soft(prog(t,0.12,0.45));
+  txt('your next',CX,860+(1-p1)*10,'500 54px Inter','rgba(255,255,255,0.92)',p1*o);
+  txt('50 years',CX,1035+(1-p2)*12,'188px Serif',Y,p2*o);
+}
+// ---- name tag ----
+function nameTag(t){ const a=6.65,e=8.45; if(t<a||t>=e) return; const al=soft(prog(t,a,0.35))*(1-prog(t,e-0.25,0.25));
+  txt('Professor Jiang',CX,330,'600 40px Inter','#fff',al); txt('Predictive History',CX,380,'38px Serif',Y,al); }
+// ---- 2. the profile card: databases fill one profile ----
+const ROWS=['Health records','Police records','Purchases','Location','Phone data'];
+function stage(t){ const [a,b]=SC.stage; if(t<a-0.01||t>=b) return;
+  const al=Math.min(soft(prog(t,a,0.3)),1-prog(t,b-0.25,0.25));
+  X.save(); X.globalAlpha=al;
+  const g=X.createLinearGradient(0,0,0,H); g.addColorStop(0,'#121110'); g.addColorStop(0.5,'#1b1a18'); g.addColorStop(1,'#0d0c0b'); X.fillStyle=g; X.fillRect(0,0,W,H);
+  const cx=CX, top=470, cw=720, ch=640, x0=cx-cw/2;
+  const cin=soft(prog(t,a+0.1,0.5));
+  X.translate(0,(1-cin)*20);
+  X.fillStyle='rgba(255,255,255,0.045)'; X.strokeStyle='rgba(255,255,255,0.14)'; X.lineWidth=2; X.beginPath(); X.roundRect(x0,top,cw,ch,34); X.fill(); X.stroke();
+  // avatar
+  X.fillStyle='rgba(255,255,255,0.16)'; X.beginPath(); X.arc(x0+90,top+92,38,0,7); X.fill();
+  X.beginPath(); X.arc(x0+90,top+80,15,0,7); X.fillStyle='rgba(255,255,255,0.45)'; X.fill(); X.beginPath(); X.ellipse(x0+90,top+118,25,15,0,Math.PI,0); X.fill();
+  X.restore();
+  txt('You',x0+150,top+86+(1-cin)*20,'600 44px Inter','#fff',al*cin,'left');
+  txt('Profile #48 213 907',x0+150,top+128+(1-cin)*20,'500 28px Inter','rgba(255,255,255,0.55)',al*cin,'left');
+  // rows fill in as he says "take all databases"
+  const fillStart=ws(30)-0.05;
+  ROWS.forEach((r,i)=>{ const y=top+230+i*80+(1-cin)*20, st=fillStart+i*0.26, p=soft(prog(t,st,0.45));
+    txt(r,x0+60,y,'500 34px Inter','rgba(255,255,255,0.85)',al*cin,'left');
+    X.save(); X.globalAlpha=al*cin; X.fillStyle='rgba(255,255,255,0.10)'; X.beginPath(); X.roundRect(x0+390,y-20,270,12,6); X.fill();
+    X.fillStyle=Y; X.globalAlpha=al*cin*0.9; X.beginPath(); X.roundRect(x0+390,y-20,270*p,12,6); X.fill(); X.restore(); });
+  // "the database to rule them all": the card gets one calm yellow outline
+  const d=soft(prog(t,ws(36)-0.05,0.5));
+  if(d>0){ X.save(); X.globalAlpha=al*d; X.strokeStyle=Y; X.lineWidth=3; X.beginPath(); X.roundRect(x0,top+(1-cin)*20,cw,ch,34); X.stroke(); X.restore(); }
+}
+// ---- 3. five questions: one calm list that builds up ----
+const QS=[[46,'Where did you grow up?'],[51,'Who are your parents?'],[59,'Your 10 closest friends'],[65,'Your job history'],[70,'What you watch on YouTube']];
+function questions(t){ const [a,b]=SC.q; if(t<a||t>=b) return; const al=Math.min(soft(prog(t,a,0.3)),1-prog(t,b-0.25,0.25));
+  const hp=soft(prog(t,a,0.45));
+  txt('5 questions',CX,470+(1-hp)*10,'120px Serif',Y,al*hp);
+  X.font='600 46px Inter'; const bw=Math.max(...QS.map(q=>X.measureText(q[1]).width))+90; const bx=CX-bw/2;
+  QS.forEach(([wi,q],i)=>{ const st=ws(wi)-0.1, p=soft(prog(t,st,0.35)); if(p<=0) return;
+    const next=i<4?ws(QS[i+1][0])-0.1:99, active=t<next; const y=640+i*118, dim=active?1:0.42;
+    X.save(); X.globalAlpha=al*p*dim; X.strokeStyle=active?Y:'rgba(255,255,255,0.6)'; X.lineWidth=2.5; X.beginPath(); X.arc(bx+30,y-17,30,0,7); X.stroke(); X.restore();
+    txt(String(i+1),bx+30,y-4,'600 32px Inter',active?Y:'#fff',al*p*dim);
+    txt(q,bx+90+(1-p)*10,y,'600 46px Inter','#fff',al*p*dim,'left'); });
+}
+// ---- comment prompt, last 2.4 s ----
+function cta(t){ const a=SC.END-2.6; if(t<a) return; const p=soft(prog(t,a,0.4));
+  X.save(); X.globalAlpha=p; X.font='600 40px Inter'; const s1='What would your ', s3=' say?'; const w1=X.measureText(s1).width, w3=X.measureText(s3).width;
+  X.font='54px Serif'; const s2='5 answers', w2=X.measureText(s2).width; const tw=w1+w2+w3;
+  X.fillStyle='rgba(10,10,10,0.5)'; X.beginPath(); X.roundRect(CX-tw/2-36,300,tw+72,90,45); X.fill(); X.restore();
+  let x=CX-tw/2; txt(s1,x,358,'600 40px Inter','#fff',p,'left'); x+=w1; txt(s2,x,360,'54px Serif',Y,p,'left'); x+=w2; txt(s3,x,358,'600 40px Inter','#fff',p,'left');
+}
+function render(t){ X.clearRect(0,0,W,H);
+  // gentle bottom vignette for legibility everywhere
+  const g=X.createLinearGradient(0,1000,0,1600); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,0.35)'); X.fillStyle=g; X.fillRect(0,1000,W,920);
+  stage(t); questions(t); hook(t); nameTag(t); cta(t);
+  const inStage=t>=SC.stage[0]&&t<SC.stage[1];
+  LINES.forEach((L,k)=>caption(k,t,inStage?1320:1290));
+}
+window.render=render; window.ready=document.fonts.ready.then(()=>Promise.all(['500 30px Inter','600 30px Inter','700 30px Inter','40px Serif'].map(f=>document.fonts.load(f))));
+</script></body></html>

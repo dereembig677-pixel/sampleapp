@@ -38,6 +38,13 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
   scene cut (never linger onto the next shot). Big title moments (numbers, key nouns) as separate kinetic lockups.
 - **Sound effects: good, popular ones from the internet** (Freesound CC0 sorted by downloads works from the container;
   Mixkit's generic whooshes were judged bad). Add a ducked music bed (Mixkit music works).
+- **Minimal and soft (user, v3 feedback)**: nothing that tires the eye, easy for the brain to process, not complex.
+  Calm phrase captions (whole 2–4-word phrase fades in, centred, in a soft dark pill; only the keyword turns yellow
+  when spoken), soft crossfades instead of punch-ins, slow drifts, lifted blacks / soft contrast, one consistent warm
+  grade, no gimmick HUDs, at most ~3 simple graphic ideas per reel, bright B-roll toned down.
+- **Sound effects: very few** (the v2 mix was "too busy"): ~4 soft whooshes/sub on scene changes only, well under the voice.
+- The user may supply background songs: pick the one whose energy sits outside the voice band (bass-heavy, steady),
+  start it on a strong downbeat, duck ~7 dB under speech, keep it ~14 LU below the voice.
 - Podcast reels: cold-open on the strongest line, cut so the ending loops into the start, no fade-out, a comment prompt.
 - Podcast → reel: find the strongest viral hook yourself, 30–40 s, sound effects from the internet, and move to a
   separate background with motion graphics whenever an idea needs explaining; B-roll from Pinterest first, then the web.
