@@ -65,6 +65,11 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - **Crop each shot on the detected face automatically** (Haar frontal + profile incl. mirrored, restricted to the speakers'
   zone so background statues/posters are ignored), never from hand-guessed camera positions; check previews.
 - Speed changes ramp in steps (1.08 → 1.04 → 1.0), never a sudden jump.
+- **Attribute claims**: never state a guest's claim about a real company/person as fact in a title — quote it and name
+  the speaker (e.g. a notification card "Professor Jiang: “Palantir can predict…”").
+- **Glassy Apple-UI motion (user asked, v7)** — use only where it helps (hook card, document frame, CTA pill):
+  real backdrop blur of the video under the panel (compositor blurs the frame inside the panel mask), light white
+  tint, thin bright gradient edge, soft shadow, critically-damped spring (no overshoot); no brand logos/impersonation.
 - Podcast reels: cold-open on the strongest line, cut so the ending loops into the start, no fade-out, a comment prompt.
 - Podcast → reel: find the strongest viral hook yourself, 30–40 s, sound effects from the internet, and move to a
   separate background with motion graphics whenever an idea needs explaining; B-roll from Pinterest first, then the web.
