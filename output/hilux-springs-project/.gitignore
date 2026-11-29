@@ -1,0 +1,8 @@
+fonts/
+segs/
+gfx/
+base.mov
+vid_gfx.mp4
+blank.png
+audio/*.wav
+audio/*.mp3

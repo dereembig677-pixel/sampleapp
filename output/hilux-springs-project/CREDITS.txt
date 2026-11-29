@@ -1,0 +1,3 @@
+Music: "House One" by Francisco Alvear, Mixkit (https://mixkit.co/free-stock-music/), Mixkit Stock Music Free License - https://assets.mixkit.co/music/662/662.mp3 (used from 1.8 s)
+SFX: synthesised in make_sfx.py
+Fonts: Peyda (user-provided, licensed, not committed)
