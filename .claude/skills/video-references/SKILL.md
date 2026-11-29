@@ -70,9 +70,9 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - **Glassy Apple-UI motion (user asked, v7)** — use only where it helps (hook card, document frame, CTA pill):
   real backdrop blur of the video under the panel (compositor blurs the frame inside the panel mask), light white
   tint, thin bright gradient edge, soft shadow, critically-damped spring (no overshoot); no brand logos/impersonation.
-- **Text and shot changes come in soft with Gaussian blur + motion blur** (user, v8): words rise ~34 px out of a
-  14 px blur with a short motion-blur trail (~0.3 s, quartic ease-out); every cut gets a ~0.24 s blur transition
-  (Gaussian + vertical motion blur peaking on the cut). Cards/pills enter the same way.
+- **Text and shot changes come in soft with Gaussian blur + motion blur — but SHORT** (user, v8→v9: "blur too long,
+  text unreadable"): words rise ~16 px out of a ≤5 px blur in ~0.16 s (sharp by the 2nd frame), faint 2-ghost trail;
+  cut blur ≤0.14 s total and light (≤70 % mix). Captions often live <1 s, so never spend >15 % of that blurred.
 - **The first 3–4 seconds must never be static**: text from frame 0, a visual change every ~1 s (words, punch-in,
   camera change), and the key hook word must stay up long enough to read (add a short beat if needed).
 - Quote marks only for the speaker's exact words; paraphrases are attributed without quotes ("X says …").
