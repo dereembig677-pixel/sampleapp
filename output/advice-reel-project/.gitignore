@@ -1,3 +1,4 @@
 fonts/
 *.png
 frames/
+__pycache__/
