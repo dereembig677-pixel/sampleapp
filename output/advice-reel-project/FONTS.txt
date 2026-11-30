@@ -1,0 +1,3 @@
+Fonts are not committed. Put these files from the user's Google Drive font folder into fonts/ before rendering:
+  BarlowCondensed-ExtraBold.ttf   (Barlow Condensed, OFL)
+  Newsreader_60pt-Italic.ttf      (Newsreader static, OFL)

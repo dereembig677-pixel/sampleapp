@@ -1,0 +1,125 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Caps;src:url(fonts/BarlowCondensed-ExtraBold.ttf)}
+@font-face{font-family:NewsIt;src:url(fonts/Newsreader_60pt-Italic.ttf)}
+html,body{margin:0;background:transparent}
+</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Typography system (see STYLE.md):
+//  Caps  = Barlow Condensed ExtraBold, UPPERCASE  -> the words that carry meaning (BEST, CHASE, STICKS)
+//  Serif = Newsreader 60pt Italic, lowercase       -> connective words (small) and the emotional word (large: advice, p*ssy.)
+//  White only; one yellow accent on the proper noun (GAY TALESE).
+const FPS = 24000/1001, LEAD = 2/FPS, W = 1080, H = 1920, YEL = '#FFD60A';
+const c = document.getElementById('c'), x = c.getContext('2d');
+let E;
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), lin=(t,a,b)=>clamp((t-a)/(b-a));
+const expoOut=p=>p>=1?1:1-Math.pow(2,-10*p), cubicIn=p=>p*p*p;
+const font=(f,s)=> f==='C' ? `${s}px Caps` : `${s}px NewsIt`;
+const ASC={C:0.70,S:0.74};  // visual ascent (cap height / ascender) per em, used for stacking
+
+function measure(it){ x.font=font(it.f,it.s); x.letterSpacing = it.f==='C' ? `${-0.005*it.s}px` : '0px'; return x.measureText(it.txt).width; }
+
+// Lay a group out: rows stacked from the bottom anchor upward, centred on x=540.
+function layout(g){
+  if(g._l) return g._l;
+  const rows=g.rows.map(r=>{
+    if(r.fit){ const w0=r.items.reduce((a,it,i)=>a+measure(it)+(i?r.gap??0.18*it.s:0),0); const k=r.fit/w0; r.items.forEach(it=>it.s*=k); }
+    const ws=r.items.map(measure); const gaps=r.items.map((it,i)=>i? (r.gap??0.2*Math.min(it.s,r.items[i-1].s)) :0);
+    const w=ws.reduce((a,b)=>a+b,0)+gaps.reduce((a,b)=>a+b,0);
+    const asc=Math.max(...r.items.map(it=>ASC[it.f]*it.s));
+    let cx=540-w/2; const pos=r.items.map((it,i)=>{cx+=gaps[i]; const p=cx; cx+=ws[i]; return p;});
+    return {r,ws,pos,asc,w};
+  });
+  // stack: baseline_i = baseline_{i-1} + asc_i + lead
+  let y=0; rows.forEach((R,i)=>{ y += (i? R.asc + (R.r.lead??g.lead??-6) : 0); R.y=y; });
+  const top = -rows[0].asc, off = g.anchor==='center' ? g.y - (y+top)/2 : g.y - y;
+  rows.forEach(R=>R.y+=off);
+  g._l={rows,cy:(off+top+off+y)/2}; return g._l;
+}
+
+function drawItem(it,X,Y,t,g){
+  const on=E.words[it.on]-LEAD; let a=1,dy=0,sc=1,bl=0;
+  if(g.preview!==undefined){            // card mode: word waits in grey, turns white when spoken
+    const pv=lin(t,g.t0,g.t0+0.12); const act=expoOut(lin(t,on,on+3/FPS));
+    a=pv; x.globalAlpha=1; it._col = act;
+  } else {
+    if(t<on) return;
+    const d = it.f==='C'?0.22:0.30, p=expoOut(lin(t,on,on+d));
+    a = it.f==='C' ? clamp(lin(t,on,on+d)*2.5) : Math.pow(lin(t,on,on+d),0.8);
+    dy = (it.f==='C'?0.16*it.s:14)*(1-p); sc = it.f==='C'? 1.10-0.10*p : 1; bl=(it.f==='C'?10:8)*(1-p);
+  }
+  if(g.t_exit!==undefined && t>g.t_exit){ const q=cubicIn(lin(t,g.t_exit,g.t_exit+0.17)); a*=1-q; dy-=26*q; bl+=10*q; }
+  if(a<=0.003) return;
+  x.save(); x.font=font(it.f,it.s); x.letterSpacing = it.f==='C' ? `${-0.005*it.s}px` : '0px';
+  const w=measure(it); x.translate(X+w/2,Y+dy); x.scale(sc,sc);
+  if(bl>0.3) x.filter=`blur(${bl.toFixed(2)}px)`;
+  x.shadowColor= it.f==='C' ? 'rgba(0,0,0,0.55)' : 'rgba(0,0,0,0.5)'; x.shadowBlur= it.f==='C'?38:22; x.shadowOffsetY= it.f==='C'?12:6;
+  let col = it.col||'#fff';
+  if(g.preview!==undefined){ const k=it._col; const v=Math.round(255*(0.30+0.70*k)); col=`rgb(${v},${v},${v})`; x.shadowColor='rgba(0,0,0,0)'; }
+  x.globalAlpha=a; x.fillStyle=col; x.textBaseline='alphabetic'; x.fillText(it.txt,-w/2,0);
+  x.restore();
+}
+
+function drawGroup(g,t){
+  if(t<g.t0 || t>=g.t1) return;
+  const L=layout(g);
+  // slow drift: the whole lockup grows 2.5% over its life (keeps a static frame alive)
+  const k=1+0.025*lin(t,g.t0,g.t1);
+  x.save(); x.translate(540,L.cy); x.scale(k,k); x.translate(-540,-L.cy);
+  // rows drawn top->bottom so each new (lower) line overlaps the one above it, shadow giving depth
+  L.rows.forEach(R=>R.r.items.forEach((it,i)=>drawItem(it,R.pos[i],R.y,t,g)));
+  x.restore();
+}
+
+let G=[];
+function build(){
+  const s=E.seg_t0, w=E.words, end=E.total/FPS, ev=E.events;
+  const C=(txt,sz,on,col)=>({f:'C',txt,s:sz,on,col}), S=(txt,sz,on,col)=>({f:'S',txt,s:sz,on,col});
+  G=[
+   {t0:0, t1:ev.card_in, y:1450, lead:-4, rows:[
+      {items:[S("what's",78,"what's"),S('the',78,'the')]},
+      {lead:22,items:[C('BEST',260,'best')]},
+      {items:[C('PIECE',140,'piece'),S('of',124,'of')]},
+      {items:[S('advice',220,'advice')]} ]},
+   {t0:ev.card_in, t1:ev.card_out, preview:true, anchor:'center', y:960, lead:-2, rows:[
+      {fit:700,items:[C("YOU'VE",300,"you've")]},
+      {fit:700,items:[C('EVER',300,'ever')]},
+      {fit:700,items:[C('RECEIVED?',300,'received')]} ]},
+   {t0:ev.card_out, t1:s.laugh, y:1450, lead:-10, rows:[
+      {items:[C("DON'T",240,"don't")]},
+      {items:[C('CHASE',240,'chase')]},
+      {items:[S('p*ssy.',250,'pussy')]} ]},
+   {t0:s.source, t1:s.sticks, y:1420, lead:6, rows:[
+      {items:[S('famous',84,'famous'),S('American',84,'american'),S('writer,',84,'writer')]},
+      {lead:22,items:[C('GAY',210,'gay',YEL),C('TALESE',210,'talese',YEL)]} ]},
+   {t0:s.sticks, t1:w.which-LEAD-0.01, t_exit:w.which-LEAD-0.18, y:1400, lead:4, rows:[
+      {items:[S('the',88,'the2'),S('best',88,'best2'),S('advice',88,'advice2')]},
+      {lead:22,items:[C('HE',220,'he'),C('GAVE',220,'gave'),C('ME',220,'me')]} ]},
+   {t0:w.which-LEAD-0.01, t1:w["don't2"]-LEAD-0.01, t_exit:w["don't2"]-LEAD-0.18, y:1440, lead:-4, rows:[
+      {items:[S('which',90,'which'),S('still',90,'still')]},
+      {lead:22,items:[C('STICKS',280,'sticks')]},
+      {lead:4,items:[S('in',104,'in'),S('my',104,'my'),C('MIND.',190,'mind')]} ]},
+   {t0:w["don't2"]-LEAD-0.01, t1:end+1, y:1450, lead:-10, rows:[
+      {items:[C("DON'T",240,"don't2")]},
+      {items:[C('CHASE',240,'chase2')]},
+      {items:[S('p*ssy.',250,'pussy2')]} ]},
+  ];
+}
+
+window.render=function(t){
+  x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,W,H); x.filter='none'; x.globalAlpha=1;
+  const ev=E.events;
+  if(t>=ev.card_in && t<ev.card_out){ x.fillStyle='#070707'; x.fillRect(0,0,W,H); }
+  G.forEach(g=>drawGroup(g,t));
+  // camera-flash into the Gay Talese photo (pairs with the shutter SFX)
+  const fp=lin(t,ev.photo_cut,ev.photo_cut+5/FPS);
+  if(t>=ev.photo_cut && fp<1){ x.globalAlpha=0.55*Math.pow(1-fp,2); x.fillStyle='#fff'; x.fillRect(0,0,W,H); x.globalAlpha=1; }
+};
+window.ready=(async()=>{
+  E=await (await fetch('edl.json')).json();
+  await Promise.all([document.fonts.load('100px Caps'),document.fonts.load('100px NewsIt')]);
+  build(); return true;
+})();
+</script></body></html>
