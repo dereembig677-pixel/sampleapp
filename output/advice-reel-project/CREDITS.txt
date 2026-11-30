@@ -1,4 +1,6 @@
 Footage: the user's raw podcast file (Google Drive), Q&A at 1:49:37. The Gay Talese photo is part of that raw edit.
 Music: "4 Raws" by EsDeeKid, supplied by the user (Google Drive); instrumental via Demucs htdemucs vocal separation. Commercial track: not cleared by us.
-SFX (ghost-editor library, Mixkit): cinematic-deep-boom (#553), tech-camera-flash (#1432).
+SFX (ghost-editor library, Mixkit free SFX licence): cinematic-deep-boom (#553), tech-camera-flash (#1432), arrow whoosh (#1491),
+  fast small sweep (#166), cinematic trailer riser (#790), reverse whoosh (cc0).
+Upscaling: Real-ESRGAN realesr-general-x4v3 (BSD-3-Clause), weights from github.com/xinntao/Real-ESRGAN releases.
 Transcript: faster-whisper large-v3, onsets checked against the RMS envelope.
