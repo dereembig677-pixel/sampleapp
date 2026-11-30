@@ -1,8 +1,9 @@
-# Audio: speech pieces from the EDL (contiguous pieces merged, 8 ms fades at splices), a quiet ducked
-# piano bed, 4 sparse SFX on real moments, then loudness to -14 LUFS / -1 dBTP.
-# usage: python3 mix.py <raw.mp4> <video_noaudio.mp4> <out.mp4> <library dir>
+# Audio: speech pieces from the EDL (contiguous pieces merged, 8 ms fades at splices), the song's instrumental
+# (Demucs htdemucs 'no_vocals' stem) with its drop landing on "DON'T", 2 sparse SFX, loudness -14 LUFS / -1.5 dBTP.
+# usage: python3 mix.py <raw.mp4> <video_noaudio.mp4> <out.mp4> <sfx library dir> <instrumental.wav>
 import json, subprocess, sys, os
-RAW, VID, OUT, LIB = sys.argv[1:5]
+RAW, VID, OUT, LIB, SONG = sys.argv[1:6]
+DROP_SONG = 13.40          # first downbeat of the beat in the song (after the quiet intro)
 E = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'edl.json')))
 FPS, total = E['fps'], E['total'] / E['fps']; w, ev = E['words'], E['events']
 pieces = []
@@ -16,14 +17,17 @@ for i, (a, b) in enumerate(pieces):
     labels.append(f"[p{i}]")
 f.append("".join(labels) + f"concat=n={len(pieces)}:v=0:a=1,aresample=48000,highpass=f=70,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=2,asplit=2[sp][sc]")
 LEAD = 2 / FPS
-sfx = [("sfx/cinematic-deep-boom.wav", ev['card_in'], -13), ("sfx/cinematic-cine-hit.wav", w['pussy'] - LEAD, -19),
-       ("sfx/tech-camera-flash.wav", ev['photo_cut'], -12), ("sfx/cinematic-cine-hit.wav", w['pussy2'] - LEAD, -19)]
-inputs = ['-i', RAW, '-ss', '18', '-i', f'{LIB}/music/silent-descent.mp3']
+sfx = [("sfx/cinematic-deep-boom.wav", ev['card_in'], -14), ("sfx/tech-camera-flash.wav", ev['photo_cut'], -12)]
+drop_out = w["don't"]                        # the beat drops on the spoken "DON'T"
+song_in = DROP_SONG - drop_out
+inputs = ['-i', RAW, '-ss', f'{song_in:.3f}', '-i', SONG]
 for k, (p, t, g) in enumerate(sfx):
     inputs += ['-i', f'{LIB}/{p}']
     f.append(f"[{k + 2}:a]aresample=48000,volume={g}dB,adelay={int(t * 1000)}|{int(t * 1000)}[s{k}]")
-f.append(f"[1:a]aresample=48000,atrim=0:{total:.3f},volume=-27dB,afade=t=in:d=0.4,afade=t=out:st={total - 0.5:.3f}:d=0.5[mu]")
-f.append("[mu][sc]sidechaincompress=threshold=0.03:ratio=4:attack=20:release=350[mud]")
+# quiet intro at -10.5 dB so the build is audible; from the drop on the beat sits at -17 dB (ducked under the voice)
+f.append(f"[1:a]aresample=48000,atrim=0:{total:.3f},volume='if(lt(t,{drop_out - 0.02:.3f}),0.30,0.14)':eval=frame,"
+         f"afade=t=in:d=0.25,afade=t=out:st={total - 0.35:.3f}:d=0.35[mu]")
+f.append("[mu][sc]sidechaincompress=threshold=0.04:ratio=3:attack=15:release=300[mud]")
 f.append("[sp][mud]" + "".join(f"[s{k}]" for k in range(len(sfx))) +
          f"amix=inputs={2 + len(sfx)}:normalize=0:duration=first,atrim=0:{total:.3f}[mix]")
 f.append("[mix]loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000[aout]")

@@ -45,7 +45,7 @@ Timeline (output seconds):
 | t | Picture | Text |
 |---|---------|------|
 | 0.00–1.29 | Host asks (cut "I guess" so it starts on the question) | `what's the` (serif) / **BEST** / **PIECE** *of* / *advice* — built word by word |
-| 1.29–2.63 | **Black card**, audio continues; the host's 0.44 s pause is removed under the card | **YOU'VE / EVER / RECEIVED?** grey → white on each word (ref 07) |
+| 1.29–2.63 | **Black card**, audio continues; the host's 0.44 s pause is removed under the card | **YOU'VE / EVER / RECEIVED?** arrive **one by one**: each slides up faded (34% grey, blur→sharp), then turns white when spoken (v2, user request) |
 | 2.63–4.67 | Guest: 0.7 s silent beat, then the answer; punch-in on the last word | **DON'T / CHASE** / *p\*ssy.* overlapping stack (ref 08) |
 | 4.67–6.05 | Host laughs | none |
 | 6.05–7.87 | Guest names the source → raw cuts to a photo of Gay Talese (camera-flash + shutter) | *famous American writer,* / **GAY TALESE** (the one yellow accent) |
@@ -56,8 +56,15 @@ Timeline (output seconds):
   loops cleanly back into the question when Instagram replays it.
 - Fonts (2): **Barlow Condensed ExtraBold** (caps) + **Newsreader 60pt Italic** (serif), both from the supplied folder.
 - Colour: white; yellow `#FFD60A` only on the name. Safe zone: all text between y 960 and 1460, x 80–1000.
-- Sound: dialogue untouched (8 ms fades at splices), a quiet ducked piano bed (Mixkit "Silent Descent"), 4 SFX:
-  low boom on the black card, soft cine-hit on each "p\*ssy", camera flash on the photo.
+- Music (v2): the user's song "4 Raws" (EsDeeKid), instrumental only. Song map: 0–12.5 s quiet intro, vocal tag
+  12.9–13.35 s, beat drops at 13.40 s (143.5 BPM), 13.4–26 s full beat with no vocals, then vocals to 2:12.
+  Used the Demucs htdemucs `no_vocals` stem from song 10.04 s so the **drop lands on "DON'T"**: quiet build under
+  the question and the guest's silent beat, then the beat hits on the punchline. Intro −10.5 dB, beat −17 dB,
+  sidechain-ducked under the voice (dialogue −13…−15 LUFS momentary, beat alone ≈ −20).
+- SFX: low boom on the black card, camera flash on the photo (the cine-hits were dropped; the beat carries the joke).
+- Colour grade (v2, `grade()` in composite.py): filmic S-curve (60%), lifted blacks (≈ 2–4%), highlight shoulder
+  above 85%, split-tone teal shadows / warm highlights via per-channel curves, saturation −16%. Applied to footage
+  only (never the text), plus the vignette / bottom gradient / fine grain.
 
 ## Rebuild
 ```
@@ -65,6 +72,7 @@ python3 edl.py                                   # frame-accurate EDL + word tim
 for i in 0 1 2 3; do node render.js <gfx> 23.976023976 301 - $i 4 & done; wait
 python3 composite.py <raw.mp4> <gfx> <video_noaudio.mp4>
 ffmpeg -i <video_noaudio.mp4> -c:v libx264 -preset slow -crf 18 -maxrate 16M -bufsize 32M -pix_fmt yuv420p <video_ig.mp4>
-python3 mix.py <raw.mp4> <video_ig.mp4> <out.mp4> ~/.claude/skills/ghost-editor/library
+python3 -m demucs --two-stems=vocals -n htdemucs -o sep song.wav     # -> sep/htdemucs/song/no_vocals.wav
+python3 mix.py <raw.mp4> <video_ig.mp4> <out.mp4> ~/.claude/skills/ghost-editor/library <no_vocals.wav>
 ```
 Fonts go in `fonts/` (see FONTS.txt; not committed).

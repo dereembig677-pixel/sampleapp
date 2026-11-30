@@ -31,6 +31,10 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Never use Gemini / Nano Banana for any asset.
 - **One or two fonts at most** per video. For English podcast reels the proven pair is a heavy condensed CAPS
   grotesk (Barlow Condensed ExtraBold) + a serif italic (Newsreader / Libre Baskerville Italic) — see refs 03, 07–09.
+- **Black text card**: words arrive one by one, first faded (grey), then turn white when spoken — never all at once.
+- **Colour grade every edit** (filmic contrast, teal shadows / warm highlights, slightly lower saturation; skin natural).
+- **Music**: when the user supplies a song, use only instrumental parts (or separate the vocals with Demucs
+  htdemucs); put the drop / strongest downbeat on the punchline.
 - **Strong hook**: open on the question itself with text already on frame 0; the answer within ~4 s.
 - As a "super professional editor": study the references' text entry, text animation, text style and font use in
   detail before building, and write the analysis down (example: `output/advice-reel-project/STYLE.md`).

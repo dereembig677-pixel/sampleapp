@@ -1,4 +1,4 @@
 Footage: the user's raw podcast file (Google Drive), Q&A at 1:49:37. The Gay Talese photo is part of that raw edit.
-Music: Mixkit "Silent Descent" (Eugenio Mininni), Mixkit Free Music licence, via ghost-editor library.
-SFX (ghost-editor library, Mixkit): cinematic-deep-boom (#553), cinematic-cine-hit (#2901), tech-camera-flash (#1432).
+Music: "4 Raws" by EsDeeKid, supplied by the user (Google Drive); instrumental via Demucs htdemucs vocal separation. Commercial track: not cleared by us.
+SFX (ghost-editor library, Mixkit): cinematic-deep-boom (#553), tech-camera-flash (#1432).
 Transcript: faster-whisper large-v3, onsets checked against the RMS envelope.

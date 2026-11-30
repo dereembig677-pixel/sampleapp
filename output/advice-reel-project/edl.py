@@ -47,8 +47,8 @@ WORDS_SRC = [  # word onsets: Whisper large-v3 on the trimmed clips, checked aga
     ("which", 6654.56), ("still", 6655.06), ("sticks", 6655.24), ("in", 6655.38), ("my", 6655.50), ("mind", 6655.56),
     ("don't2", 6656.38), ("chase2", 6656.70), ("pussy2", 6657.06),
 ]
-words = {w: round(map_src(t), 3) for w, t in WORDS_SRC}
-events = {"photo_cut": round(map_src(6606.767), 3), "card_in": round(card["t0"], 3), "card_out": round(SEGS[2]["t0"], 3)}
+words = {w: map_src(t) for w, t in WORDS_SRC}
+events = {"photo_cut": map_src(6606.767), "card_in": card["t0"], "card_out": SEGS[2]["t0"]}
 json.dump(dict(fps=FPS, total=TOTAL, segs=SEGS, audio=AUDIO, words=words, events=events,
-               seg_t0={s["name"]: round(s["t0"], 3) for s in SEGS}), open("edl.json", "w"), indent=1)
+               seg_t0={s["name"]: s["t0"] for s in SEGS}), open("edl.json", "w"), indent=1)
 print("frames", TOTAL, "dur %.2f s" % (TOTAL / FPS)); print(words); print(events); print({s["name"]: (s["f0"], s["n"]) for s in SEGS})

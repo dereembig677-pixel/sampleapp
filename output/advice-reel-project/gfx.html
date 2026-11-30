@@ -41,9 +41,11 @@ function layout(g){
 
 function drawItem(it,X,Y,t,g){
   const on=E.words[it.on]-LEAD; let a=1,dy=0,sc=1,bl=0;
-  if(g.preview!==undefined){            // card mode: word waits in grey, turns white when spoken
-    const pv=lin(t,g.t0,g.t0+0.12); const act=expoOut(lin(t,on,on+3/FPS));
-    a=pv; x.globalAlpha=1; it._col = act;
+  if(g.preview!==undefined){            // card mode: words arrive one by one, faded first, then turn white when spoken
+    const ent=Math.max(g.t0, on-0.26); if(t<ent) return;
+    const pe=expoOut(lin(t,ent,ent+0.30));
+    a=pe; dy=34*(1-pe); bl=10*(1-pe); sc=1.04-0.04*pe;
+    const wOn=Math.max(on, ent+0.16); const k=lin(t,wOn,wOn+0.16); it._col = k*k*(3-2*k);
   } else {
     if(t<on) return;
     const d = it.f==='C'?0.22:0.30, p=expoOut(lin(t,on,on+d));
@@ -57,13 +59,14 @@ function drawItem(it,X,Y,t,g){
   if(bl>0.3) x.filter=`blur(${bl.toFixed(2)}px)`;
   x.shadowColor= it.f==='C' ? 'rgba(0,0,0,0.55)' : 'rgba(0,0,0,0.5)'; x.shadowBlur= it.f==='C'?38:22; x.shadowOffsetY= it.f==='C'?12:6;
   let col = it.col||'#fff';
-  if(g.preview!==undefined){ const k=it._col; const v=Math.round(255*(0.30+0.70*k)); col=`rgb(${v},${v},${v})`; x.shadowColor='rgba(0,0,0,0)'; }
+  if(g.preview!==undefined){ const k=it._col; const v=Math.round(255*(0.34+0.66*k)); col=`rgb(${v},${v},${v})`; x.shadowColor='rgba(0,0,0,0)'; }
   x.globalAlpha=a; x.fillStyle=col; x.textBaseline='alphabetic'; x.fillText(it.txt,-w/2,0);
   x.restore();
 }
 
+const fi=v=>Math.ceil(v*FPS-1e-3);   // frame-index boundaries (avoids 1-frame rounding flashes at cuts)
 function drawGroup(g,t){
-  if(t<g.t0 || t>=g.t1) return;
+  const F=Math.round(t*FPS); if(F<fi(g.t0) || F>=fi(g.t1)) return;
   const L=layout(g);
   // slow drift: the whole lockup grows 2.5% over its life (keeps a static frame alive)
   const k=1+0.025*lin(t,g.t0,g.t1);
@@ -111,7 +114,7 @@ function build(){
 window.render=function(t){
   x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,W,H); x.filter='none'; x.globalAlpha=1;
   const ev=E.events;
-  if(t>=ev.card_in && t<ev.card_out){ x.fillStyle='#070707'; x.fillRect(0,0,W,H); }
+  const F=Math.round(t*FPS); if(F>=fi(ev.card_in) && F<fi(ev.card_out)){ x.fillStyle='#070707'; x.fillRect(0,0,W,H); }
   G.forEach(g=>drawGroup(g,t));
   // camera-flash into the Gay Talese photo (pairs with the shutter SFX)
   const fp=lin(t,ev.photo_cut,ev.photo_cut+5/FPS);

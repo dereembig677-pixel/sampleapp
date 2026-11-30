@@ -2,6 +2,7 @@
 # 9:16 reframe of the 16:9 podcast with eased digital zooms, light grade, grain, and the typography layer on top.
 import sys, json, subprocess, numpy as np, cv2, os
 RAW, GFX, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+NOGRADE = os.environ.get('NOGRADE') == '1'
 STILLS = [int(v) for v in sys.argv[4].split(',')] if len(sys.argv) > 4 else None
 E = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'edl.json')))
 FPS, W, H, LEAD = E['fps'], 1080, 1920, 2 / E['fps']
@@ -30,6 +31,25 @@ def reframe(src, z, cx, A):
     M = np.float32([[S, 0, 540 - S * ccx], [0, S, 960 - S * ccy]])
     out = cv2.warpAffine(src, M, (W, H), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REFLECT)
     b = cv2.GaussianBlur(out, (0, 0), 1.2); return cv2.addWeighted(out, 1.3, b, -0.3, 0)
+
+
+# ---- colour grade: filmic S-curve + lifted blacks + teal shadows / warm highlights + soft highlight roll-off ----
+def _curve(lift, gain, sh, hi):
+    x = np.arange(256, dtype=np.float32) / 255
+    s = x * x * (3 - 2 * x)                       # S-curve
+    y = 0.40 * x + 0.60 * s                       # contrast amount
+    y = y + sh * (1 - x) ** 2.2 * x * 4 + hi * x ** 2.2 * (1 - x) * 4   # tint shadows / highlights, ends pinned
+    y = lift + (gain - lift) * y                  # lifted black, rolled-off white
+    y = np.where(y > 0.85, 0.85 + (y - 0.85) * 0.75, y)   # highlight shoulder
+    return np.clip(y * 255 + 0.5, 0, 255).astype(np.uint8)
+LUT_B = _curve(0.040, 0.975, +0.075, -0.065)    # blue up in shadows, down in highlights (teal / warm)
+LUT_G = _curve(0.030, 0.985, +0.030, +0.006)
+LUT_R = _curve(0.020, 0.995, -0.050, +0.055)
+def grade(img):
+    if NOGRADE: return img.astype(np.float32)
+    g = cv2.merge([cv2.LUT(img[..., 0], LUT_B), cv2.LUT(img[..., 1], LUT_G), cv2.LUT(img[..., 2], LUT_R)]).astype(np.float32)
+    l = g[..., 0:1] * 0.114 + g[..., 1:2] * 0.587 + g[..., 2:3] * 0.299
+    return l + (g - l) * 0.84                      # 16% less saturation
 
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
 r = np.sqrt(((xx - 540) / 540) ** 2 + ((yy - 900) / 1050) ** 2)
@@ -79,7 +99,7 @@ for seg in E['segs']:
         else:
             ts = seg['src_in'] + (f - seg['f0']) / FPS
             z, cx, A = camera(seg, t, ts)
-            img = (reframe(src, z, cx, A).astype(np.float32) * (PHOTO_SHADE if ts >= 6606.767 else SHADE)).astype(np.uint8)
+            img = (grade(reframe(src, z, cx, A)) * (PHOTO_SHADE if ts >= 6606.767 else SHADE)).astype(np.uint8)
         out = finish(img, f)
         if STILLS: cv2.imwrite(f'{OUT}_stills/{f:05d}.jpg', out, [cv2.IMWRITE_JPEG_QUALITY, 88])
         else: enc.stdin.write(out.tobytes())
