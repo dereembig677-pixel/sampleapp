@@ -19,3 +19,21 @@ face (§25.6 outranks); its length runs to the block's first word rather than a 
 64 px (the guide's floor) because the line needs the 86 %-width rule. (3) Music is the user's own track
 ("4 Raws", instrumental via Demucs, +8 % tempo) rather than a minimal lo-fi bed; it now sits 22 dB under the voice
 per §29.3, which is quieter than the v3/v4 mixes. (4) The source is 23.976 fps; it is delivered at 30 fps per §16.
+
+---
+# v2 — AdviceReel_GlowText_PodcastShort_v2.mp4 (user asked for all 8 improvements)
+1080×1920 · 23.976 fps · H.264 11.3 Mbps · 12.39 s · −14.4 LUFS / −1.4 dBTP.
+
+Deliberate departures from the guide, each chosen by the user over the strict v1:
+1. **Hook-first teaser** (0–0.58 s): the guest's "P*ssy." with its glowing hero already on frame 0, inside a 0.4 s
+   inset open (guide: 0.8 s); then the question. Card shortened to 1.33 s (guide: exactly 2.0 s) — glow timings scaled ×0.67.
+2. **Readability:** base lines Playfair Display Medium 62–70 px (was Regular 56–62) + a soft dark backing behind each line;
+   the long last line is now its own two-line block.
+3. **Ending:** after "…sticks in my mind." the host cracks up (1:53:10, 0.96 s) — loops back into the teaser
+   (guide §28.3 says end on the payoff and cut to black).
+4. **Music** 15 dB under the voice (guide: 22–28 dB) so the drop on "Don't" is felt.
+5. **Card** on two lines (1.15× spacing, line 2 +0.15 s) at a larger size — within the guide (§15).
+6. **Photo:** lighter darkening/halftone (40 %), slow push toward his eyes (105 → 120 %), name block moved to the upper
+   third, clear of his hand — closer to the guide's ≈30 % rule height.
+7. **23.976 fps** delivery (guide: 30 fps) — no repeated-frame judder.
+8. **Bleep:** soft 950 Hz tone over both "p*ssy" (the "p-" kept).

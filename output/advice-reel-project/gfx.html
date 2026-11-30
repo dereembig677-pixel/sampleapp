@@ -8,79 +8,80 @@ html,body{margin:0;background:transparent}
 </style></head>
 <body><canvas id="c" width="1080" height="1920"></canvas>
 <script>
-// v5 — "Glow Text Animation — Complete Production Guide" (Vaylop Studio, ed. 1.4)
-//  Part II voices: A Serif Base = Playfair Display Regular, white  ·  B Hero = Playfair Display Italic Bold,
-//  #FF8A3D→#FF3D00 gradient + neon glow, one per block  ·  (C gold / D running caption not needed in this cut)
-//  Part I card: "Glowing" style, Poppins SemiBold, Title Case, stage #050505 + ember glow, settles to pure white.
-const FPS=30, W=1080, H=1920;
+// v6 — Glow Text guide (Vaylop ed. 1.4) + readability fixes.
+//  Voice A base = Playfair Display Medium 64–70 px, white, soft dark backing per line (v6: readability on bright shirts)
+//  Voice B hero = Playfair Display Italic Bold, #FF8A3D→#FF3D00 + neon glow, one per block
+//  Part I card  = "Glowing", Poppins SemiBold, two lines (1.15× spacing, line 2 +0.15 s), timings compressed to a 1.33 s card
+let FPS=30; const W=1080, H=1920;
 const c=document.getElementById('c'), x=c.getContext('2d');
 let E;
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), lin=(t,a,b)=>clamp((t-a)/(b-a));
 const easeOut=p=>1-Math.pow(1-p,3), easeIn=p=>p*p*p;
 let STAGE_R=1120, STAGE_A=1.0;
 const SAFE={x0:120,x1:900,y0:300,y1:1248};
-const A_SH='rgba(0,0,0,0.35)';
+const A_SH='rgba(0,0,0,0.45)';
 
-function fontOf(v,s){ return v==='B' ? `italic 700 ${s}px PF` : `400 ${s}px PF`; }
+function fontOf(v,s){ return v==='B' ? `italic 700 ${s}px PF` : `500 ${s}px PF`; }
 function wordW(w){ x.font=fontOf(w.v,w.s); return x.measureText(w.t).width; }
 
-// ---- Part II word-by-word block -------------------------------------------------------------
-// lines: [{words:[{t,v,s,on}], gap}] laid out centred (or right-aligned), stacked from a bottom anchor.
 function layoutBlock(b){
   if(b._L) return b._L;
   const ASC={A:0.74,B:0.80};
   const lines=b.lines.map(L=>{
     const sp=L.words.map((w,i)=> i? 0.26*Math.min(w.s,L.words[i-1].s):0);
     const ws=L.words.map(wordW); const tw=ws.reduce((a,v)=>a+v,0)+sp.reduce((a,v)=>a+v,0);
-    let xx = b.align==='right' ? b.xr - tw : 540 - tw/2;
+    let xx = b.align==='left' ? b.xl : (b.align==='right' ? b.xr - tw : 540 - tw/2);
     const xs=L.words.map((w,i)=>{xx+=sp[i]; const p=xx; xx+=ws[i]; return p;});
     return {L,ws,xs,tw,asc:Math.max(...L.words.map(w=>ASC[w.v]*w.s)),desc:Math.max(...L.words.map(w=>(w.v==='B'?0.22:0.24)*w.s))};
   });
   let y=0; lines.forEach((R,i)=>{ if(i) y+=R.asc+(R.L.lead??0); R.y=y; });
   const off=(b.yBottom-lines[lines.length-1].desc)-y; lines.forEach(R=>R.y+=off);
-  // safe-zone check (§33 / §20): every glyph inside x 120–900, y 300–1248
   lines.forEach(R=>{ const top=R.y-R.asc, bot=R.y+R.desc;
     if(R.xs[0]<SAFE.x0-1||R.xs[0]+R.tw>SAFE.x1+1||top<SAFE.y0||bot>SAFE.y1+1) console.log('SAFE-ZONE', b.id, R.L.words.map(w=>w.t).join(' '), Math.round(R.xs[0]), Math.round(R.xs[0]+R.tw), Math.round(top), Math.round(bot)); });
   b._L=lines; return lines;
 }
 
-function drawHero(w,X,Y,width,p,t){
-  // entrance 7 frames: scale 70% → 103% → 100%, glow blooms 0 → full in the same window (§22.3, §24.1)
+function drawHero(w,X,Y,width,p){
   const k = p<5/7 ? 0.70+0.33*easeOut(p/(5/7)) : 1.03-0.03*easeOut((p-5/7)/(2/7));
   const g = easeOut(p);
   x.save(); x.translate(X+width/2, Y); x.scale(k,k); x.translate(-width/2,0);
   x.font=fontOf('B',w.s); x.textBaseline='alphabetic';
-  // glow copies (§21): #FF3D00 blur 18 @85%, blur 46 @55%
-  x.globalAlpha=0.55*g; x.filter=`blur(${46*0.9}px)`; x.fillStyle='#FF3D00'; x.fillText(w.t,0,0);
-  x.globalAlpha=0.85*g; x.filter=`blur(${18*0.9}px)`; x.fillText(w.t,0,0);
+  x.globalAlpha=0.55*g; x.filter='blur(41px)'; x.fillStyle='#FF3D00'; x.fillText(w.t,0,0);
+  x.globalAlpha=0.85*g; x.filter='blur(16px)'; x.fillText(w.t,0,0);
   x.filter='none'; x.globalAlpha=clamp(p*2.5);
-  // soft drop shadow (black 45%, distance 0, size 18) + gradient fill lit from inside
   x.shadowColor='rgba(0,0,0,0.45)'; x.shadowBlur=18;
   const gr=x.createRadialGradient(width/2,-w.s*0.32,0,width/2,-w.s*0.32,width*0.62);
   gr.addColorStop(0,'#FF8A3D'); gr.addColorStop(1,'#FF3D00'); x.fillStyle=gr; x.fillText(w.t,0,0);
-  // inner "Glow" pass (threshold 60%, radius 40, intensity 1.0): a light additive bloom of the core colour
   x.shadowColor='rgba(0,0,0,0)'; x.globalCompositeOperation='lighter'; x.globalAlpha=0.35*g; x.filter='blur(6px)';
   x.fillStyle='#FF8A3D'; x.fillText(w.t,0,0);
   x.restore();
 }
 function drawBase(w,X,Y,width,p){
-  // entrance 4 frames: scale 92% → 100% + opacity 0 → 100, ease out (§22.2)
   const e=easeOut(p), k=0.92+0.08*e;
   x.save(); x.translate(X+width/2,Y); x.scale(k,k); x.translate(-width/2,0);
   x.globalAlpha=e; x.font=fontOf('A',w.s); x.textBaseline='alphabetic';
   x.shadowColor=A_SH; x.shadowBlur=12; x.fillStyle='#FFFFFF'; x.fillText(w.t,0,0);
   x.restore();
 }
+function backing(R,t){
+  // v6: soft dark pill behind each base line so the thin serif reads on white shirts / bright B-roll
+  if(R.L.words[0].v!=='A') return;
+  const on=E.words[R.L.words[0].on]; if(t<on-1e-6) return;
+  const a=easeOut(lin(t,on,on+4/FPS)); const s=R.L.words[0].s;
+  x.save(); x.globalAlpha=0.58*a; x.filter='blur(10px)'; x.fillStyle='#000';
+  const pad=s*0.42; x.beginPath(); x.roundRect(R.xs[0]-pad, R.y-s*0.80, R.tw+2*pad, s*1.15, s*0.5); x.fill(); x.restore();
+}
 function drawBlock(b,t){
-  const F=Math.round(t*FPS); if(F<Math.round(b.t0*FPS)||F>=Math.round(b.t1*FPS)) return;   // holds, then cuts with the shot
-  layoutBlock(b).forEach(R=>R.L.words.forEach((w,i)=>{
-    const on=E.words[w.on]; if(t<on-1e-6) return;                                          // on the exact spoken frame
+  const F=Math.round(t*FPS); if(F<Math.round(b.t0*FPS)||F>=Math.round(b.t1*FPS)) return;
+  const L=layoutBlock(b);
+  L.forEach(R=>backing(R,t));
+  L.forEach(R=>R.L.words.forEach((w,i)=>{
+    const on=b.instant?-1:E.words[w.on]; if(t<on-1e-6) return;
     const p = w.v==='B' ? lin(t,on,on+7/FPS) : lin(t,on,on+4/FPS);
-    if(w.v==='B') drawHero(w,R.xs[i],R.y,R.ws[i],p,t); else drawBase(w,R.xs[i],R.y,R.ws[i],p);
+    if(w.v==='B') drawHero(w,R.xs[i],R.y,R.ws[i],p); else drawBase(w,R.xs[i],R.y,R.ws[i],p);
   }));
 }
 
-// ---- Part I stage + "Glowing" card (§4, §7, §10, §14 vertical) ----------------------------------
 function stage(){
   x.fillStyle='#050505'; x.fillRect(0,0,W,H);
   x.save(); x.filter='blur(140px)';
@@ -91,60 +92,59 @@ function stage(){
 }
 let CARD_SIZE=null;
 function drawCard(t){
-  const t0=E.seg_t0.card, ct=t-t0; if(ct<0||ct>=2.0-1e-6) return false;
+  const t0=E.seg_t0.card, dur=E.seg_t0.answer-t0, ct=t-t0; const F=Math.round(t*FPS);
+  if(F<Math.round(t0*FPS)||F>=Math.round(E.seg_t0.answer*FPS)) return false;
   stage();
-  const txt="You've Ever Received?";
-  if(!CARD_SIZE){ let s=118; x.font=`600 ${s}px Pop`; while(x.measureText(txt).width>0.86*W && s>64){ s-=6; x.font=`600 ${s}px Pop`; } CARD_SIZE=s; }
+  const L1="You've Ever", L2="Received?", K=dur/2.0;                 // guide timings compressed to the 1.33 s card
+  if(!CARD_SIZE){ let s=128; x.font=`600 ${s}px Pop`; while(Math.max(x.measureText(L1).width,x.measureText(L2).width)>0.86*W && s>64){ s-=6; x.font=`600 ${s}px Pop`; } CARD_SIZE=s; }
   const s=CARD_SIZE; x.font=`600 ${s}px Pop`; x.textAlign='center'; x.textBaseline='middle';
-  const cy=H*0.5;
-  const sc=1.03-0.03*lin(ct,0,1.25);                                   // 103% → 100% across 1.25 s
-  const op=lin(ct,0,0.45);                                             // CORE opacity 0 → 100 % (linear) 0–0.45 s
-  const hot=lin(ct,0.3,1.2);                                           // fill #FF9A1F → #FFFFFF, 0.3–1.2 s
-  const gl=1-easeIn(lin(ct,0.4,1.25));                                 // GLOW intensity/opacity → 0, 0.4–1.25 s, ease-in tail
-  const mix=(a,b,k)=>Math.round(a+(b-a)*k);
-  const col=`rgb(${mix(0xFF,0xFF,hot)},${mix(0x9A,0xFF,hot)},${mix(0x1F,0xFF,hot)})`;
-  x.save(); x.translate(540,cy); x.scale(sc,sc);
-  if(gl>0.001){                                                        // GLOW layer: #FF6A00 copy, blur 30 + glow intensity 2.0
-    x.globalAlpha=op*gl; x.fillStyle='#FF6A00';
-    x.filter='blur(30px)'; x.fillText(txt,0,0); x.fillText(txt,0,0);
-    x.filter='blur(12px)'; x.globalAlpha=op*gl*0.8; x.fillText(txt,0,0);
-    x.filter='none';
-  }
-  x.globalAlpha=op; x.fillStyle=col; x.fillText(txt,0,0);
-  x.restore(); x.textAlign='left';
+  const lh=1.15*s, ys=[H*0.5-lh/2, H*0.5+lh/2];
+  [L1,L2].forEach((txt,i)=>{
+    const tt=ct-i*0.15;                                                  // line 2 enters 0.15 s after line 1
+    if(tt<0) return;
+    const sc=1.03-0.03*lin(tt,0,1.25*K), op=lin(tt,0,0.45*K), hot=lin(tt,0.3*K,1.2*K), gl=1-easeIn(lin(tt,0.4*K,1.25*K));
+    const col=`rgb(255,${Math.round(0x9A+(0xFF-0x9A)*hot)},${Math.round(0x1F+(0xFF-0x1F)*hot)})`;
+    x.save(); x.translate(540,ys[i]); x.scale(sc,sc);
+    if(gl>0.001){ x.globalAlpha=op*gl; x.fillStyle='#FF6A00'; x.filter='blur(30px)'; x.fillText(txt,0,0); x.fillText(txt,0,0);
+      x.filter='blur(12px)'; x.globalAlpha=op*gl*0.8; x.fillText(txt,0,0); x.filter='none'; }
+    x.globalAlpha=op; x.fillStyle=col; x.fillText(txt,0,0); x.restore();
+  });
+  x.textAlign='left';
   return true;
 }
 
-// ---- halftone rule (§23.2): 2 px white line drawn on over 8 frames, block hangs from it ----------
 function drawRule(b,t){
   const t0=E.seg_t0.photo; const F=Math.round(t*FPS);
   if(F<Math.round(t0*FPS)||F>=Math.round(E.seg_t0.sticks*FPS)) return;
-  const L=layoutBlock(b); const R=L[0]; const xEnd=R.xs[0]-18;
-  const p=easeOut(lin(t,t0,t0+8/FPS));
+  const R=layoutBlock(b)[0]; const p=easeOut(lin(t,t0,t0+8/FPS));
   x.save(); x.fillStyle='#FFFFFF'; x.shadowColor=A_SH; x.shadowBlur=6;
-  x.fillRect(0,R.y-Math.round(0.30*b.lines[0].words[0].s)-1,xEnd*p,2); x.restore();
+  x.fillRect(0,R.y+16,0.55*W*p,2); x.restore();                         // a 55 %-width shelf under the first line
 }
 
 let B=[], RULEB=null;
 function build(){
-  const s=E.seg_t0, A=(t,on,sz=58)=>({t,v:'A',s:sz,on}), H_=(t,on,sz)=>({t,v:'B',s:sz,on});
+  const s=E.seg_t0, A=(t,on,sz=66)=>({t,v:'A',s:sz,on}), H_=(t,on,sz)=>({t,v:'B',s:sz,on});
   B=[
+    {id:'teaser', t0:s.teaser, t1:s.question, yBottom:1236, instant:true, lines:[{words:[H_('P*ssy.','pussy0',236)]}]},
     {id:'hook', t0:s.question, t1:s.card, yBottom:1236, lines:[
-      {words:[A("What's",'what\'s',62),A('the','the',62),A('best','best',62),A('piece','piece',62),A('of','of',62)]},
-      {lead:2, words:[H_('Advice','advice',196)]} ]},
+      {words:[A("What's",'what\'s'),A('the','the'),A('best','best'),A('piece','piece'),A('of','of')]},
+      {lead:10, words:[H_('Advice','advice',196)]} ]},
     {id:'answer', t0:s.answer, t1:s.laugh, yBottom:1236, lines:[
-      {words:[A("Don't","don't",64),A('chase','chase',64)]},
-      {lead:0, words:[H_('P*ssy.','pussy',214)]} ]},
-    {id:'talese', t0:s.photo, t1:s.sticks, yBottom:1236, align:'right', xr:896, lines:[
-      {words:[A('Famous','famous',56),A('American','american',56),A('writer,','writer',56)]},
-      {lead:6, words:[H_('Gay','gay',150),H_('Talese','talese',150)]} ]},
-    {id:'sticks', t0:s.sticks, t1:s.black, yBottom:1236, lines:[
-      {words:[A('The','the2',56),A('best','best2',56),A('advice','advice2',56),A('he','he',56),A('gave','gave',56),A('me,','me',56)]},
-      {lead:26, words:[A('which','which',60),A('still','still',60)]},
-      {lead:8, words:[H_('Sticks','sticks',204)]},
-      {lead:20, words:[A('in','in',60),A('my','my',60),A('mind.','mind',60)]} ]},
+      {words:[A("Don't","don't",70),A('chase','chase',70)]},
+      {lead:6, words:[H_('P*ssy.','pussy',214)]} ]},
+    {id:'talese', t0:s.photo, t1:s.sticks, yBottom:520, align:'left', xl:126, lines:[
+      {words:[A('Famous','famous',62),A('American','american',62),A('writer,','writer',62)]},
+      {lead:34, words:[H_('Gay','gay',132),H_('Talese','talese',132)]} ]},
+    {id:'sticks1', t0:s.sticks, t1:null, yBottom:1236, lines:[
+      {words:[A('The','the2',70),A('best','best2',70),A('advice','advice2',70)]},
+      {lead:30, words:[A('he','he',70),A('gave','gave',70),A('me,','me',70)]} ]},
+    {id:'sticks2', t0:null, t1:s.reaction, yBottom:1236, lines:[
+      {words:[A('which','which',66),A('still','still',66)]},
+      {lead:12, words:[H_('Sticks','sticks',204)]},
+      {lead:26, words:[A('in','in',66),A('my','my',66),A('mind.','mind',66)]} ]},
   ];
-  RULEB=B[2];
+  B[4].t1=E.words.which; B[5].t0=E.words.which;
+  RULEB=B[3];
 }
 window.render=function(t){
   x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,W,H); x.filter='none'; x.globalAlpha=1; x.globalCompositeOperation='source-over';
@@ -153,8 +153,8 @@ window.render=function(t){
   B.forEach(b=>drawBlock(b,t));
 };
 window.ready=(async()=>{
-  E=await (await fetch('edl.json')).json();
-  await Promise.all([document.fonts.load('400 60px PF'),document.fonts.load('italic 700 60px PF'),document.fonts.load('600 60px Pop')]);
+  E=await (await fetch('edl.json')).json(); FPS=E.fps;
+  await Promise.all([document.fonts.load('500 60px PF'),document.fonts.load('italic 700 60px PF'),document.fonts.load('600 60px Pop')]);
   build(); return true;
 })();
 </script></body></html>

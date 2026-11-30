@@ -1,6 +1,6 @@
 # v5 compositor (Glow Text guide). usage: python3 composite.py <raw.mp4> <gfx_dir> <out_video.mp4> [frame list for stills]
 # env: SR_WEIGHTS=<realesr-general-x4v3.pth> SR_CACHE=<dir>   (Real-ESRGAN detail, blended 70/30 with Lanczos)
-# 30 fps output from 23.976 fps source · inset open · speaker push-ins 103→108 % · photo B-roll darkened + halftone ·
+# 23.976 fps output (v6) · inset open · speaker push-ins 103→108 % · photo B-roll darkened + halftone ·
 # colour grade · grain · typography layer on top (the Part I card is drawn opaque by gfx.html).
 import sys, json, subprocess, numpy as np, cv2, os
 RAW, GFX, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -13,10 +13,9 @@ sIO = lambda p: p * p * (3 - 2 * p); easeOut = lambda p: 1 - (1 - p) ** 3
 def camera(seg, t):
     """(zoom, crop centre x, anchor). Speakers: barely-there push 103→108 % per sentence; B-roll drift ≤ 2 % (§22.5)."""
     p = lin(t, seg['t0'], seg['t0'] + seg['dur']); n = seg['name']
-    if n in ('inset', 'question'):            # one sentence across both segments
-        p = lin(t, E['seg_t0']['inset'], E['seg_t0']['card'])
-        return 1.03 + 0.05 * sIO(p), seg['cx'], seg['anchor']
-    if n == 'photo': return 1.05 + 0.02 * p, seg['cx'], seg['anchor']
+    if n == 'teaser': return 1.06, seg['cx'], seg['anchor']
+    if n == 'photo': return 1.05 + 0.15 * sIO(p), seg['cx'], seg['anchor']          # v6: slow push toward his eyes
+    if n == 'reaction': return 1.04 + 0.03 * p, seg['cx'], seg['anchor']
     if n == 'laugh': return 1.03 + 0.03 * p, seg['cx'], seg['anchor']
     return 1.03 + 0.05 * sIO(p), seg['cx'], seg['anchor']
 
@@ -67,11 +66,11 @@ GRAD = (1 - 0.38 * np.clip((yy - 950) / 970, 0, 1) ** 1.3)[..., None]
 SHADE = (VIG * GRAD).astype(np.float32)
 # §23.1 B-roll darkening: about -0.8 stop, radial vignette (feather ~40 % of width) to near-black edges
 rv = np.sqrt(((xx - 540) / 620) ** 2 + ((yy - 820) / 1000) ** 2)
-BROLL = (0.46 * (1 - 0.85 * np.clip((rv - 0.55) / 0.6, 0, 1) ** 1.4) * (1 - 0.35 * np.clip((yy - 1000) / 900, 0, 1)))[..., None].astype(np.float32)
+BROLL = (0.62 * (1 - 0.85 * np.clip((rv - 0.55) / 0.6, 0, 1) ** 1.4) * (1 - 0.35 * np.clip((yy - 1000) / 900, 0, 1)))[..., None].astype(np.float32)
 # §23.2 halftone: uniform dot grid (dot ≈ 7 px, spacing ≈ 14 px at 1080 wide), multiply ~60 %
 gx = (xx % 14) - 7; gy = (yy % 14) - 7
 DOTS = np.clip(3.9 - np.sqrt(gx * gx + gy * gy), 0, 1)
-HALFTONE = (1 - 0.60 * DOTS)[..., None].astype(np.float32)
+HALFTONE = (1 - 0.40 * DOTS)[..., None].astype(np.float32)
 rng = np.random.default_rng(7)
 
 def source_frames(seg):
@@ -98,8 +97,8 @@ def overlay(img, f):
     return np.clip(out, 0, 255).astype(np.uint8)
 
 def inset(img, t):
-    """§23.3 inset open: centred rectangle at 62 % width on white, ease-out to full-bleed over 0.8 s, soft shadow"""
-    p = easeOut(lin(t, 0, 0.8))
+    """§23.3 inset open (v6: shortened to 0.4 s): centred rectangle at 62 % width on white, ease-out to full-bleed"""
+    p = easeOut(lin(t, 0, 0.4))
     if p >= 1: return img
     k = 0.62 + 0.38 * p; w, h = int(W * k), int(H * k)
     small = cv2.resize(img, (w, h), interpolation=cv2.INTER_AREA)
@@ -113,7 +112,7 @@ def inset(img, t):
 
 enc = None
 if not STILLS:
-    enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS),
+    enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '24000/1001',
                             '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '14', '-pix_fmt', 'yuv420p', OUT], stdin=subprocess.PIPE)
 else: os.makedirs(OUT + '_stills', exist_ok=True)
 for seg in E['segs']:
@@ -130,7 +129,7 @@ for seg in E['segs']:
             g = g * (BROLL * HALFTONE) if seg['name'] == 'photo' else g * SHADE
             img = np.clip(g, 0, 255).astype(np.uint8)
         out = overlay(img, f)
-        if t < 0.8: out = inset(out, t)
+        if t < 0.4: out = inset(out, t)
         if seg['kind'] == 'black': out = np.zeros((H, W, 3), np.uint8)   # true black end
         if STILLS: cv2.imwrite(f'{OUT}_stills/{f:05d}.jpg', out, [cv2.IMWRITE_JPEG_QUALITY, 90])
         else: enc.stdin.write(out.tobytes())

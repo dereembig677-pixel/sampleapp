@@ -19,23 +19,31 @@ for i, p in enumerate(E['audio']):
     if p[0] == 'sil':
         f.append(f"anullsrc=r=48000:cl=stereo,atrim=0:{p[1]:.4f}[p{i}]")
     else:
-        a, b = p; d = b - a; fo = 0.10 if abs(a - 6585.04) < 0.01 else 0.03      # laugh tail gets a longer release
+        a, b = p; d = b - a; fo = 0.10 if abs(a - 6585.04) < 0.01 else (0.18 if i == len(E['audio']) - 1 else 0.03)
         f.append(f"[0:a]atrim={a:.4f}:{b:.4f},asetpts=PTS-STARTPTS,aresample=48000,afade=t=in:d=0.03,afade=t=out:st={d - fo:.4f}:d={fo}[p{i}]")
     labels.append(f"[p{i}]")
-f.append("".join(labels) + f"concat=n={len(labels)}:v=0:a=1,highpass=f=70,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=2[v]")
-run(['-i', RAW, '-filter_complex', ";".join(f), '-map', '[v]', f'{tmp}/voice.wav'])
+BL = E.get('bleeps', [])
+mute = "+".join(f"between(t,{a:.3f},{b:.3f})" for a, b in BL) or "0"
+f.append("".join(labels) + f"concat=n={len(labels)}:v=0:a=1,highpass=f=70,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=2,"
+         f"volume='if({mute},0.0,1)':eval=frame[v]")
+run(['-i', RAW, '-filter_complex', ";".join(f), '-map', '[v]', f'{tmp}/voice0.wav'])
+env = "+".join(f"between(t,{a:.3f},{b:.3f})*min(1,min((t-{a:.3f}),({b:.3f}-t))/0.012)" for a, b in BL) or "0"
+run(['-i', f'{tmp}/voice0.wav', '-filter_complex',
+     f"aevalsrc='0.10*sin(2*PI*950*t)*({env})':s=48000:d={total:.3f},aformat=channel_layouts=stereo[tone];[0:a][tone]amix=inputs=2:normalize=0[v]",
+     '-map', '[v]', f'{tmp}/voice.wav'])
 
 # 2) music stem: the song's instrumental (+8 % tempo), its drop on "Don't", 0.5 s fades in/out
 m = E['music']
 run(['-ss', f"{m['song_in']:.3f}", '-i', SONG, '-af',
      f"atempo={m['tempo']},aresample=48000,atrim=0:{total:.3f},afade=t=in:d=0.5,afade=t=out:st={total - 0.5:.3f}:d=0.5",
      f'{tmp}/music.wav'])
-gain = (lufs(f'{tmp}/voice.wav') - 22.0) - lufs(f'{tmp}/music.wav')        # bed exactly 22 dB under the voice
+gain = (lufs(f'{tmp}/voice.wav') - 15.0) - lufs(f'{tmp}/music.wav')        # v6: bed 15 dB under the voice (guide: 22–28)
 
 # 3) SFX palette (§29.2), every sound tied to a visible event, density ≤ 1 accent / 1.5 s
 TWO = 2 / FPS
 hero = lambda t: [("sfx/whoosh-cine.wav", t - TWO, -18, None), ("sfx/cc0-swell-short.wav", t - 1.55, -32, 1.55)]  # whoosh + faint riser tail
-sfx = (hero(s0['card'] + TWO)                                      # Part I card entrance
+sfx = ([("sfx/whoosh-cine.wav", 0.0, -18, None)]                   # v6: teaser hero on frame 0
+       + hero(s0['card'] + TWO)                                    # Part I card entrance
        + hero(w['pussy'])                                          # hero "P*ssy."
        + [("sfx/cc0-paper-flip.wav", s0['photo'], -22, None)]      # halftone / print treatment enters (once) = cut to B-roll
        + hero(w['gay'])                                            # hero "Gay Talese"
@@ -54,7 +62,7 @@ f.append("[mu][sc]sidechaincompress=threshold=0.02:ratio=2:attack=20:release=300
 f.append("[vo][mud]" + "".join(f"[s{k}]" for k in range(len(sfx))) + f"amix=inputs={2 + len(sfx)}:normalize=0:duration=first,atrim=0:{total:.3f}[mix]")
 f.append("[mix]loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000[aout]")
 run(inputs + ['-i', VID, '-filter_complex', ";".join(f), '-map', f'{len(sfx) + 2}:v', '-map', '[aout]',
-              '-c:v', 'libx264', '-preset', 'slow', '-b:v', '11M', '-maxrate', '12M', '-bufsize', '22M', '-r', '30',
+              '-c:v', 'libx264', '-preset', 'slow', '-b:v', '11M', '-maxrate', '12M', '-bufsize', '22M', '-r', '24000/1001',
               '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',
               '-movflags', '+faststart', '-shortest', OUT])
 print('ok  music gain %.1f dB  accents %s' % (gain, accents))
