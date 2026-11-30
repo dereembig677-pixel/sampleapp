@@ -5,7 +5,7 @@ shatter.mp4  <- Pinterest search "ceramic shatter slow motion", video https://v1
 money.mp4  <- Pinterest search "money falling aesthetic", video https://v1.pinimg.com/videos/iht/hls/7a/6d/be/7a6dbe01c3509cb1ff8456b04e6c3c82.m3u8
 white_dark.jpg  <- Pinterest search "white phone product render dark", https://i.pinimg.com/originals/ff/60/7b/ff607b1c2221e654d2cfa3dcee8b2018.jpg
 white_teal.jpg  <- Pinterest search "white phone product render dark", https://i.pinimg.com/originals/49/27/59/49275921fdb8fc3271212dfa7ea7001d.jpg
-ceramic_concept.jpg  <- Pinterest search "ceramic iphone concept", https://i.pinimg.com/originals/f7/46/a6/f746a6b29a72401fa583702289f226cb.jpg
+white_closeup.jpg  <- Pinterest search "iphone white ceramic back", https://i.pinimg.com/originals/ec/c1/c3/ecc1c3c35280eb2223a18d688ead584d.jpg
 broken_plate.jpg  <- Pinterest search "broken ceramic plate", https://i.pinimg.com/originals/d7/53/c7/d753c7ebdab3afbef21dcc7932686ed8.jpg
 white_hands.jpg  <- Pinterest search "hand holding iphone aesthetic", https://i.pinimg.com/originals/c3/69/ed/c369edb82df4b626cb385d638f7d73aa.jpg
 3D phone shots: rendered in three.js (proj3d/phone.html), original model, no third-party assets
