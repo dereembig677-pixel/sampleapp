@@ -1,128 +1,160 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
 <style>
-@font-face{font-family:Caps;src:url(fonts/BarlowCondensed-ExtraBold.ttf)}
-@font-face{font-family:NewsIt;src:url(fonts/Newsreader_60pt-Italic.ttf)}
+@font-face{font-family:PF;src:url(fonts/PlayfairDisplay-VF.ttf);font-weight:400 900;font-style:normal}
+@font-face{font-family:PF;src:url(fonts/PlayfairDisplay-Italic-VF.ttf);font-weight:400 900;font-style:italic}
+@font-face{font-family:Pop;src:url(fonts/Poppins-SemiBold.ttf);font-weight:600}
 html,body{margin:0;background:transparent}
 </style></head>
 <body><canvas id="c" width="1080" height="1920"></canvas>
 <script>
-// Typography system (see STYLE.md):
-//  Caps  = Barlow Condensed ExtraBold, UPPERCASE  -> the words that carry meaning (BEST, CHASE, STICKS)
-//  Serif = Newsreader 60pt Italic, lowercase       -> connective words (small) and the emotional word (large: advice, p*ssy.)
-//  White only; one yellow accent on the proper noun (GAY TALESE).
-const FPS = 24000/1001, LEAD = 2/FPS, W = 1080, H = 1920, YEL = '#FFD60A';
-const c = document.getElementById('c'), x = c.getContext('2d');
+// v5 — "Glow Text Animation — Complete Production Guide" (Vaylop Studio, ed. 1.4)
+//  Part II voices: A Serif Base = Playfair Display Regular, white  ·  B Hero = Playfair Display Italic Bold,
+//  #FF8A3D→#FF3D00 gradient + neon glow, one per block  ·  (C gold / D running caption not needed in this cut)
+//  Part I card: "Glowing" style, Poppins SemiBold, Title Case, stage #050505 + ember glow, settles to pure white.
+const FPS=30, W=1080, H=1920;
+const c=document.getElementById('c'), x=c.getContext('2d');
 let E;
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), lin=(t,a,b)=>clamp((t-a)/(b-a));
-const expoOut=p=>p>=1?1:1-Math.pow(2,-10*p), cubicIn=p=>p*p*p;
-const font=(f,s)=> f==='C' ? `${s}px Caps` : `${s}px NewsIt`;
-const ASC={C:0.70,S:0.74};  // visual ascent (cap height / ascender) per em, used for stacking
+const easeOut=p=>1-Math.pow(1-p,3), easeIn=p=>p*p*p;
+let STAGE_R=1120, STAGE_A=1.0;
+const SAFE={x0:120,x1:900,y0:300,y1:1248};
+const A_SH='rgba(0,0,0,0.35)';
 
-function measure(it){ x.font=font(it.f,it.s); x.letterSpacing = it.f==='C' ? `${-0.005*it.s}px` : '0px'; return x.measureText(it.txt).width; }
+function fontOf(v,s){ return v==='B' ? `italic 700 ${s}px PF` : `400 ${s}px PF`; }
+function wordW(w){ x.font=fontOf(w.v,w.s); return x.measureText(w.t).width; }
 
-// Lay a group out: rows stacked from the bottom anchor upward, centred on x=540.
-function layout(g){
-  if(g._l) return g._l;
-  const rows=g.rows.map(r=>{
-    if(r.fit){ const w0=r.items.reduce((a,it,i)=>a+measure(it)+(i?r.gap??0.18*it.s:0),0); const k=r.fit/w0; r.items.forEach(it=>it.s*=k); }
-    const ws=r.items.map(measure); const gaps=r.items.map((it,i)=>i? (r.gap??0.2*Math.min(it.s,r.items[i-1].s)) :0);
-    const w=ws.reduce((a,b)=>a+b,0)+gaps.reduce((a,b)=>a+b,0);
-    const asc=Math.max(...r.items.map(it=>ASC[it.f]*it.s));
-    let cx=540-w/2; const pos=r.items.map((it,i)=>{cx+=gaps[i]; const p=cx; cx+=ws[i]; return p;});
-    return {r,ws,pos,asc,w};
+// ---- Part II word-by-word block -------------------------------------------------------------
+// lines: [{words:[{t,v,s,on}], gap}] laid out centred (or right-aligned), stacked from a bottom anchor.
+function layoutBlock(b){
+  if(b._L) return b._L;
+  const ASC={A:0.74,B:0.80};
+  const lines=b.lines.map(L=>{
+    const sp=L.words.map((w,i)=> i? 0.26*Math.min(w.s,L.words[i-1].s):0);
+    const ws=L.words.map(wordW); const tw=ws.reduce((a,v)=>a+v,0)+sp.reduce((a,v)=>a+v,0);
+    let xx = b.align==='right' ? b.xr - tw : 540 - tw/2;
+    const xs=L.words.map((w,i)=>{xx+=sp[i]; const p=xx; xx+=ws[i]; return p;});
+    return {L,ws,xs,tw,asc:Math.max(...L.words.map(w=>ASC[w.v]*w.s)),desc:Math.max(...L.words.map(w=>(w.v==='B'?0.22:0.24)*w.s))};
   });
-  // stack: baseline_i = baseline_{i-1} + asc_i + lead
-  let y=0; rows.forEach((R,i)=>{ y += (i? R.asc + (R.r.lead??g.lead??-6) : 0); R.y=y; });
-  const top = -rows[0].asc, off = g.anchor==='center' ? g.y - (y+top)/2 : g.y - y;
-  rows.forEach(R=>R.y+=off);
-  g._l={rows,cy:(off+top+off+y)/2}; return g._l;
+  let y=0; lines.forEach((R,i)=>{ if(i) y+=R.asc+(R.L.lead??0); R.y=y; });
+  const off=(b.yBottom-lines[lines.length-1].desc)-y; lines.forEach(R=>R.y+=off);
+  // safe-zone check (§33 / §20): every glyph inside x 120–900, y 300–1248
+  lines.forEach(R=>{ const top=R.y-R.asc, bot=R.y+R.desc;
+    if(R.xs[0]<SAFE.x0-1||R.xs[0]+R.tw>SAFE.x1+1||top<SAFE.y0||bot>SAFE.y1+1) console.log('SAFE-ZONE', b.id, R.L.words.map(w=>w.t).join(' '), Math.round(R.xs[0]), Math.round(R.xs[0]+R.tw), Math.round(top), Math.round(bot)); });
+  b._L=lines; return lines;
 }
 
-function drawItem(it,X,Y,t,g){
-  const on=E.words[it.on]-LEAD; let a=1,dy=0,sc=1,bl=0;
-  if(g.preview!==undefined){            // card mode: words arrive one by one, faded first, then turn white when spoken
-    const ent=Math.max(g.t0, on-0.26); if(t<ent) return;
-    const pe=expoOut(lin(t,ent,ent+0.30));
-    a=pe; dy=34*(1-pe); bl=10*(1-pe); sc=1.04-0.04*pe;
-    const wOn=Math.max(on, ent+0.16); const k=lin(t,wOn,wOn+0.16); it._col = k*k*(3-2*k);
-  } else {
-    if(t<on) return;
-    const d = it.f==='C'?0.22:0.30, p=expoOut(lin(t,on,on+d));
-    a = it.f==='C' ? clamp(lin(t,on,on+d)*2.5) : Math.pow(lin(t,on,on+d),0.8);
-    dy = (it.f==='C'?0.16*it.s:14)*(1-p); sc = it.f==='C'? 1.10-0.10*p : 1; bl=(it.f==='C'?10:8)*(1-p);
+function drawHero(w,X,Y,width,p,t){
+  // entrance 7 frames: scale 70% → 103% → 100%, glow blooms 0 → full in the same window (§22.3, §24.1)
+  const k = p<5/7 ? 0.70+0.33*easeOut(p/(5/7)) : 1.03-0.03*easeOut((p-5/7)/(2/7));
+  const g = easeOut(p);
+  x.save(); x.translate(X+width/2, Y); x.scale(k,k); x.translate(-width/2,0);
+  x.font=fontOf('B',w.s); x.textBaseline='alphabetic';
+  // glow copies (§21): #FF3D00 blur 18 @85%, blur 46 @55%
+  x.globalAlpha=0.55*g; x.filter=`blur(${46*0.9}px)`; x.fillStyle='#FF3D00'; x.fillText(w.t,0,0);
+  x.globalAlpha=0.85*g; x.filter=`blur(${18*0.9}px)`; x.fillText(w.t,0,0);
+  x.filter='none'; x.globalAlpha=clamp(p*2.5);
+  // soft drop shadow (black 45%, distance 0, size 18) + gradient fill lit from inside
+  x.shadowColor='rgba(0,0,0,0.45)'; x.shadowBlur=18;
+  const gr=x.createRadialGradient(width/2,-w.s*0.32,0,width/2,-w.s*0.32,width*0.62);
+  gr.addColorStop(0,'#FF8A3D'); gr.addColorStop(1,'#FF3D00'); x.fillStyle=gr; x.fillText(w.t,0,0);
+  // inner "Glow" pass (threshold 60%, radius 40, intensity 1.0): a light additive bloom of the core colour
+  x.shadowColor='rgba(0,0,0,0)'; x.globalCompositeOperation='lighter'; x.globalAlpha=0.35*g; x.filter='blur(6px)';
+  x.fillStyle='#FF8A3D'; x.fillText(w.t,0,0);
+  x.restore();
+}
+function drawBase(w,X,Y,width,p){
+  // entrance 4 frames: scale 92% → 100% + opacity 0 → 100, ease out (§22.2)
+  const e=easeOut(p), k=0.92+0.08*e;
+  x.save(); x.translate(X+width/2,Y); x.scale(k,k); x.translate(-width/2,0);
+  x.globalAlpha=e; x.font=fontOf('A',w.s); x.textBaseline='alphabetic';
+  x.shadowColor=A_SH; x.shadowBlur=12; x.fillStyle='#FFFFFF'; x.fillText(w.t,0,0);
+  x.restore();
+}
+function drawBlock(b,t){
+  const F=Math.round(t*FPS); if(F<Math.round(b.t0*FPS)||F>=Math.round(b.t1*FPS)) return;   // holds, then cuts with the shot
+  layoutBlock(b).forEach(R=>R.L.words.forEach((w,i)=>{
+    const on=E.words[w.on]; if(t<on-1e-6) return;                                          // on the exact spoken frame
+    const p = w.v==='B' ? lin(t,on,on+7/FPS) : lin(t,on,on+4/FPS);
+    if(w.v==='B') drawHero(w,R.xs[i],R.y,R.ws[i],p,t); else drawBase(w,R.xs[i],R.y,R.ws[i],p);
+  }));
+}
+
+// ---- Part I stage + "Glowing" card (§4, §7, §10, §14 vertical) ----------------------------------
+function stage(){
+  x.fillStyle='#050505'; x.fillRect(0,0,W,H);
+  x.save(); x.filter='blur(140px)';
+  const cx=540, cy=H*1.12, r=STAGE_R;
+  const g=x.createRadialGradient(cx,cy,0,cx,cy,r);
+  g.addColorStop(0,'#D95D0A'); g.addColorStop(0.30,'#7A2403'); g.addColorStop(0.62,'rgba(122,36,3,0.30)'); g.addColorStop(1,'rgba(122,36,3,0)');
+  x.globalAlpha=STAGE_A; x.fillStyle=g; x.beginPath(); x.ellipse(cx,cy,r*0.9,r,0,0,Math.PI*2); x.fill(); x.restore();
+}
+let CARD_SIZE=null;
+function drawCard(t){
+  const t0=E.seg_t0.card, ct=t-t0; if(ct<0||ct>=2.0-1e-6) return false;
+  stage();
+  const txt="You've Ever Received?";
+  if(!CARD_SIZE){ let s=118; x.font=`600 ${s}px Pop`; while(x.measureText(txt).width>0.86*W && s>64){ s-=6; x.font=`600 ${s}px Pop`; } CARD_SIZE=s; }
+  const s=CARD_SIZE; x.font=`600 ${s}px Pop`; x.textAlign='center'; x.textBaseline='middle';
+  const cy=H*0.5;
+  const sc=1.03-0.03*lin(ct,0,1.25);                                   // 103% → 100% across 1.25 s
+  const op=lin(ct,0,0.45);                                             // CORE opacity 0 → 100 % (linear) 0–0.45 s
+  const hot=lin(ct,0.3,1.2);                                           // fill #FF9A1F → #FFFFFF, 0.3–1.2 s
+  const gl=1-easeIn(lin(ct,0.4,1.25));                                 // GLOW intensity/opacity → 0, 0.4–1.25 s, ease-in tail
+  const mix=(a,b,k)=>Math.round(a+(b-a)*k);
+  const col=`rgb(${mix(0xFF,0xFF,hot)},${mix(0x9A,0xFF,hot)},${mix(0x1F,0xFF,hot)})`;
+  x.save(); x.translate(540,cy); x.scale(sc,sc);
+  if(gl>0.001){                                                        // GLOW layer: #FF6A00 copy, blur 30 + glow intensity 2.0
+    x.globalAlpha=op*gl; x.fillStyle='#FF6A00';
+    x.filter='blur(30px)'; x.fillText(txt,0,0); x.fillText(txt,0,0);
+    x.filter='blur(12px)'; x.globalAlpha=op*gl*0.8; x.fillText(txt,0,0);
+    x.filter='none';
   }
-  if(g.t_exit!==undefined && t>g.t_exit){ const q=cubicIn(lin(t,g.t_exit,g.t_exit+0.17)); a*=1-q; dy-=26*q; bl+=10*q; }
-  if(a<=0.003) return;
-  x.save(); x.font=font(it.f,it.s); x.letterSpacing = it.f==='C' ? `${-0.005*it.s}px` : '0px';
-  const w=measure(it); x.translate(X+w/2,Y+dy); x.scale(sc,sc);
-  if(bl>0.3) x.filter=`blur(${bl.toFixed(2)}px)`;
-  x.shadowColor= it.f==='C' ? 'rgba(0,0,0,0.55)' : 'rgba(0,0,0,0.5)'; x.shadowBlur= it.f==='C'?38:22; x.shadowOffsetY= it.f==='C'?12:6;
-  let col = it.col||'#fff';
-  if(g.preview!==undefined){ const k=it._col; const v=Math.round(255*(0.34+0.66*k)); col=`rgb(${v},${v},${v})`; x.shadowColor='rgba(0,0,0,0)'; }
-  x.globalAlpha=a; x.fillStyle=col; x.textBaseline='alphabetic'; x.fillText(it.txt,-w/2,0);
-  x.restore();
+  x.globalAlpha=op; x.fillStyle=col; x.fillText(txt,0,0);
+  x.restore(); x.textAlign='left';
+  return true;
 }
 
-const fi=v=>Math.ceil(v*FPS-1e-3);   // frame-index boundaries (avoids 1-frame rounding flashes at cuts)
-function drawGroup(g,t){
-  const F=Math.round(t*FPS); if(F<fi(g.t0) || F>=fi(g.t1)) return;
-  const L=layout(g);
-  // slow drift: the whole lockup grows 2.5% over its life (keeps a static frame alive)
-  const k=1+0.025*lin(t,g.t0,g.t1);
-  x.save(); x.translate(540,L.cy); x.scale(k,k); x.translate(-540,-L.cy);
-  // rows drawn top->bottom so each new (lower) line overlaps the one above it, shadow giving depth
-  L.rows.forEach(R=>R.r.items.forEach((it,i)=>drawItem(it,R.pos[i],R.y,t,g)));
-  x.restore();
+// ---- halftone rule (§23.2): 2 px white line drawn on over 8 frames, block hangs from it ----------
+function drawRule(b,t){
+  const t0=E.seg_t0.photo; const F=Math.round(t*FPS);
+  if(F<Math.round(t0*FPS)||F>=Math.round(E.seg_t0.sticks*FPS)) return;
+  const L=layoutBlock(b); const R=L[0]; const xEnd=R.xs[0]-18;
+  const p=easeOut(lin(t,t0,t0+8/FPS));
+  x.save(); x.fillStyle='#FFFFFF'; x.shadowColor=A_SH; x.shadowBlur=6;
+  x.fillRect(0,R.y-Math.round(0.30*b.lines[0].words[0].s)-1,xEnd*p,2); x.restore();
 }
 
-let G=[];
+let B=[], RULEB=null;
 function build(){
-  const s=E.seg_t0, w=E.words, end=E.total/FPS, ev=E.events;
-  const C=(txt,sz,on,col)=>({f:'C',txt,s:sz,on,col}), S=(txt,sz,on,col)=>({f:'S',txt,s:sz,on,col});
-  G=[
-   {t0:0, t1:ev.card_in, y:1450, lead:-4, rows:[
-      {items:[S("what's",78,"what's"),S('the',78,'the')]},
-      {lead:22,items:[C('BEST',260,'best')]},
-      {items:[C('PIECE',140,'piece'),S('of',124,'of')]},
-      {items:[S('advice',220,'advice')]} ]},
-   {t0:ev.card_in, t1:ev.card_out, preview:true, anchor:'center', y:960, lead:-2, rows:[
-      {fit:700,items:[C("YOU'VE",300,"you've")]},
-      {fit:700,items:[C('EVER',300,'ever')]},
-      {fit:700,items:[C('RECEIVED?',300,'received')]} ]},
-   {t0:ev.card_out, t1:s.laugh, y:1450, lead:-10, rows:[
-      {items:[C("DON'T",240,"don't")]},
-      {items:[C('CHASE',240,'chase')]},
-      {items:[S('p*ssy.',250,'pussy')]} ]},
-   {t0:s.source, t1:s.sticks, y:1420, lead:6, rows:[
-      {items:[S('famous',84,'famous'),S('American',84,'american'),S('writer,',84,'writer')]},
-      {lead:22,items:[C('GAY',210,'gay',YEL),C('TALESE',210,'talese',YEL)]} ]},
-   {t0:s.sticks, t1:w.which-LEAD-0.01, t_exit:w.which-LEAD-0.18, y:1400, lead:4, rows:[
-      {items:[S('the',88,'the2'),S('best',88,'best2'),S('advice',88,'advice2')]},
-      {lead:22,items:[C('HE',220,'he'),C('GAVE',220,'gave'),C('ME',220,'me')]} ]},
-   {t0:w.which-LEAD-0.01, t1:w["don't2"]-LEAD-0.01, t_exit:w["don't2"]-LEAD-0.18, y:1440, lead:-4, rows:[
-      {items:[S('which',90,'which'),S('still',90,'still')]},
-      {lead:22,items:[C('STICKS',280,'sticks')]},
-      {lead:4,items:[S('in',104,'in'),S('my',104,'my'),C('MIND.',190,'mind')]} ]},
-   {t0:w["don't2"]-LEAD-0.01, t1:s.reaction, y:1450, lead:-10, rows:[
-      {items:[C("DON'T",240,"don't2")]},
-      {items:[C('CHASE',240,'chase2')]},
-      {items:[S('p*ssy.',250,'pussy2')]} ]},
+  const s=E.seg_t0, A=(t,on,sz=58)=>({t,v:'A',s:sz,on}), H_=(t,on,sz)=>({t,v:'B',s:sz,on});
+  B=[
+    {id:'hook', t0:s.question, t1:s.card, yBottom:1236, lines:[
+      {words:[A("What's",'what\'s',62),A('the','the',62),A('best','best',62),A('piece','piece',62),A('of','of',62)]},
+      {lead:2, words:[H_('Advice','advice',196)]} ]},
+    {id:'answer', t0:s.answer, t1:s.laugh, yBottom:1236, lines:[
+      {words:[A("Don't","don't",64),A('chase','chase',64)]},
+      {lead:0, words:[H_('P*ssy.','pussy',214)]} ]},
+    {id:'talese', t0:s.photo, t1:s.sticks, yBottom:1236, align:'right', xr:896, lines:[
+      {words:[A('Famous','famous',56),A('American','american',56),A('writer,','writer',56)]},
+      {lead:6, words:[H_('Gay','gay',150),H_('Talese','talese',150)]} ]},
+    {id:'sticks', t0:s.sticks, t1:s.black, yBottom:1236, lines:[
+      {words:[A('The','the2',56),A('best','best2',56),A('advice','advice2',56),A('he','he',56),A('gave','gave',56),A('me,','me',56)]},
+      {lead:26, words:[A('which','which',60),A('still','still',60)]},
+      {lead:8, words:[H_('Sticks','sticks',204)]},
+      {lead:20, words:[A('in','in',60),A('my','my',60),A('mind.','mind',60)]} ]},
   ];
+  RULEB=B[2];
 }
-
 window.render=function(t){
-  x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,W,H); x.filter='none'; x.globalAlpha=1;
-  const ev=E.events;
-  const F=Math.round(t*FPS); if(F>=fi(ev.card_in) && F<fi(ev.card_out)){ x.fillStyle='#070707'; x.fillRect(0,0,W,H); }
-  G.forEach(g=>drawGroup(g,t));
-  // camera-flash into the Gay Talese photo (pairs with the shutter SFX)
-  const fp=lin(t,ev.photo_cut,ev.photo_cut+5/FPS);
-  if(t>=ev.photo_cut && fp<1){ x.globalAlpha=0.55*Math.pow(1-fp,2); x.fillStyle='#fff'; x.fillRect(0,0,W,H); x.globalAlpha=1; }
+  x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,W,H); x.filter='none'; x.globalAlpha=1; x.globalCompositeOperation='source-over';
+  if(drawCard(t)) return;
+  drawRule(RULEB,t);
+  B.forEach(b=>drawBlock(b,t));
 };
 window.ready=(async()=>{
   E=await (await fetch('edl.json')).json();
-  await Promise.all([document.fonts.load('100px Caps'),document.fonts.load('100px NewsIt')]);
+  await Promise.all([document.fonts.load('400 60px PF'),document.fonts.load('italic 700 60px PF'),document.fonts.load('600 60px Pop')]);
   build(); return true;
 })();
 </script></body></html>
