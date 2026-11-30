@@ -59,8 +59,9 @@ Timeline (output seconds):
 - Music (v2): the user's song "4 Raws" (EsDeeKid), instrumental only. Song map: 0–12.5 s quiet intro, vocal tag
   12.9–13.35 s, beat drops at 13.40 s (143.5 BPM), 13.4–26 s full beat with no vocals, then vocals to 2:12.
   Used the Demucs htdemucs `no_vocals` stem from song 10.04 s so the **drop lands on "DON'T"**: quiet build under
-  the question and the guest's silent beat, then the beat hits on the punchline. Intro −10.5 dB, beat −17 dB,
-  sidechain-ducked under the voice (dialogue −13…−15 LUFS momentary, beat alone ≈ −20).
+  the question and the guest's silent beat, then the beat hits on the punchline. v3 (user request): music +3 dB
+  (intro −7.5 dB, beat −14 dB) and 8% faster (≈155 BPM, pitch kept), sidechain-ducked under the voice
+  (dialogue ≈ −13 LUFS momentary, beat alone ≈ −17).
 - SFX: low boom on the black card, camera flash on the photo (the cine-hits were dropped; the beat carries the joke).
 - Colour grade (v2, `grade()` in composite.py): filmic S-curve (60%), lifted blacks (≈ 2–4%), highlight shoulder
   above 85%, split-tone teal shadows / warm highlights via per-channel curves, saturation −16%. Applied to footage

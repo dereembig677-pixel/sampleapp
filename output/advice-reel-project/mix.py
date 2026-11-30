@@ -4,6 +4,7 @@
 import json, subprocess, sys, os
 RAW, VID, OUT, LIB, SONG = sys.argv[1:6]
 DROP_SONG = 13.40          # first downbeat of the beat in the song (after the quiet intro)
+TEMPO = 1.08               # v3: music 8% faster (143.5 -> 155 BPM), pitch kept (atempo)
 E = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'edl.json')))
 FPS, total = E['fps'], E['total'] / E['fps']; w, ev = E['words'], E['events']
 pieces = []
@@ -19,13 +20,13 @@ f.append("".join(labels) + f"concat=n={len(pieces)}:v=0:a=1,aresample=48000,high
 LEAD = 2 / FPS
 sfx = [("sfx/cinematic-deep-boom.wav", ev['card_in'], -14), ("sfx/tech-camera-flash.wav", ev['photo_cut'], -12)]
 drop_out = w["don't"]                        # the beat drops on the spoken "DON'T"
-song_in = DROP_SONG - drop_out
+song_in = DROP_SONG - drop_out * TEMPO           # keeps the drop on "DON'T" after the speed-up
 inputs = ['-i', RAW, '-ss', f'{song_in:.3f}', '-i', SONG]
 for k, (p, t, g) in enumerate(sfx):
     inputs += ['-i', f'{LIB}/{p}']
     f.append(f"[{k + 2}:a]aresample=48000,volume={g}dB,adelay={int(t * 1000)}|{int(t * 1000)}[s{k}]")
-# quiet intro at -10.5 dB so the build is audible; from the drop on the beat sits at -17 dB (ducked under the voice)
-f.append(f"[1:a]aresample=48000,atrim=0:{total:.3f},volume='if(lt(t,{drop_out - 0.02:.3f}),0.30,0.14)':eval=frame,"
+# v3 (+3 dB): quiet intro at -7.5 dB so the build is audible; from the drop on the beat sits at -14 dB (ducked under the voice)
+f.append(f"[1:a]atempo={TEMPO},aresample=48000,atrim=0:{total:.3f},volume='if(lt(t,{drop_out - 0.02:.3f}),0.42,0.20)':eval=frame,"
          f"afade=t=in:d=0.25,afade=t=out:st={total - 0.35:.3f}:d=0.35[mu]")
 f.append("[mu][sc]sidechaincompress=threshold=0.04:ratio=3:attack=15:release=300[mud]")
 f.append("[sp][mud]" + "".join(f"[s{k}]" for k in range(len(sfx))) +
