@@ -1,0 +1,125 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:MorS;src:url(2d0ca265-Morabba-SemiBold.ttf)}
+@font-face{font-family:MorR;src:url(e8f23fe7-Morabba-Regular.ttf)}
+@font-face{font-family:Doran;src:url(78bc6812-DoranNoEn-Regular.ttf)}
+body{margin:0;background:transparent}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+const GOLD='#F2CF7E',GOLD2='#D9A955',CREAM='#F4EBDD',WAL='rgba(38,27,20,0.80)',WALS='#2A1E17',PLUM='#8A3466',SKY='#7CC8EA';
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const eo=p=>p>=1?1:1-Math.pow(2,-10*p);            // expo out
+const ei=p=>p<=0?0:Math.pow(2,10*p-10);            // expo in
+const prog=(t,a,d)=>cl((t-a)/d);
+// in/out envelope: returns {a:alpha,b:blur,dy}
+function env(t,t0,t1,din=0.22,dout=0.12,rise=26){
+  const pi=eo(prog(t,t0,din)), po=ei(prog(t,t1-dout,dout));
+  return {a:pi*(1-po), b:(1-pi)*16+po*8, dy:(1-pi)*rise-po*rise*0.6, s:1+(1-pi)*0.06};
+}
+function rr(X,Y,W,H,r){x.beginPath();x.roundRect(X,Y,W,H,r);}
+function txt(s,X,Y,font,fill,align='center'){x.font=font;x.textAlign=align;x.direction='rtl';x.textBaseline='middle';x.fillStyle=fill;x.fillText(s,X,Y);}
+// segments: [text, color]
+function pill(t,t0,t1,segs,y,size=60,big=false){
+  if(t<t0-0.01||t>t1+0.01)return; const e=env(t,t0,t1); if(e.a<=0.003)return;
+  x.save(); x.font=`${size}px Doran`; x.direction='rtl';
+  const sp=size*0.28, ws=segs.map(s=>x.measureText(s[0]).width), tw=ws.reduce((a,b)=>a+b,0)+sp*(segs.length-1);
+  const padX=size*0.62, h=size*1.62, w=tw+padX*2, X=540-w/2, Y=y-h/2+e.dy;
+  x.globalAlpha=e.a; x.filter=`blur(${e.b.toFixed(1)}px)`;
+  x.translate(540,y); x.scale(e.s,e.s); x.translate(-540,-y);
+  x.shadowColor='rgba(20,12,8,0.35)'; x.shadowBlur=30; x.shadowOffsetY=10;
+  rr(X,Y,w,h,h/2); x.fillStyle=WAL; x.fill(); x.shadowColor='transparent';
+  x.lineWidth=2; x.strokeStyle='rgba(244,235,221,0.28)'; x.stroke();
+  // RTL: first segment on the right
+  let cx=X+w-padX;
+  segs.forEach((s,i)=>{txt(s[0],cx,Y+h/2+size*0.06,`${size}px Doran`,s[1],'right'); cx-=ws[i]+sp;});
+  x.restore();
+}
+function kicker(t){ // top hook tag
+  const e=env(t,0.0,1.12,0.30,0.18,-20); if(e.a<=0.003)return;
+  x.save(); x.globalAlpha=e.a; x.filter=`blur(${e.b.toFixed(1)}px)`;
+  const s='سؤالِ پرتکرارِ دایرکت'; x.font='44px MorR'; const w=x.measureText(s).width+150, h=78, X=540-w/2, Y=300+e.dy;
+  rr(X,Y,w,h,h/2); x.fillStyle='rgba(38,27,20,0.62)'; x.fill(); x.lineWidth=2.5; x.strokeStyle=GOLD; x.stroke();
+  txt(s,540+18,Y+h/2+3,'44px MorR','#fff');
+  // small sky-blue dot (palette accent from the flowers)
+  x.beginPath(); x.arc(X+w-38,Y+h/2,9,0,7); x.fillStyle=GOLD; x.fill();
+  // underline sweep
+  const p=eo(prog(t,0.25,0.6)); x.fillStyle=GOLD; x.fillRect(540-170*p,Y+h+18,340*p,4);
+  x.restore();
+}
+// DM card
+const MSG=['سلام! آکادمی خانلو چطور شروع شد؟','چی شد که تأسیسش کردید؟','داستانِ شروعتون رو می‌گید؟'];
+function dm(t){
+  const t0=1.04,t1=2.30; if(t<t0||t>t1)return;
+  const pi=eo(prog(t,t0,0.30)), po=ei(prog(t,t1-0.20,0.20));
+  const dy=-(1-pi)*140 - po*420, a=pi*(1-po), bl=(1-pi)*18+po*26;
+  x.save(); x.globalAlpha=a; x.filter=`blur(${bl.toFixed(1)}px)`; x.translate(0,dy);
+  const X=90,Y=270,W=900,H=560;
+  x.shadowColor='rgba(25,15,8,0.45)'; x.shadowBlur=60; x.shadowOffsetY=24;
+  rr(X,Y,W,H,44); x.fillStyle='rgba(36,26,20,0.90)'; x.fill(); x.shadowColor='transparent';
+  x.lineWidth=2; x.strokeStyle='rgba(242,207,126,0.45)'; x.stroke();
+  // header (RTL)
+  x.beginPath(); x.arc(X+W-80,Y+78,38,0,7); const g=x.createLinearGradient(0,Y+40,0,Y+116); g.addColorStop(0,GOLD); g.addColorStop(1,'#9A6A3C'); x.fillStyle=g; x.fill();
+  txt('خ',X+W-80,Y+82,'44px MorS','#2A1E17');
+  txt('دایرکت',X+W-140,Y+64,'44px MorS','#fff','right');
+  txt('پیام‌های جدید',X+W-140,Y+108,'30px Doran','rgba(255,255,255,0.62)','right');
+  // count badge
+  const cnt=Math.round(12+87*eo(prog(t,1.15,0.9)));
+  const cs=('+'+cnt).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+  rr(X+40,Y+52,130,54,27); x.fillStyle=PLUM; x.fill(); txt(cs,X+105,Y+81,'34px MorS','#fff');
+  x.fillStyle='rgba(244,235,221,0.12)'; x.fillRect(X+40,Y+150,W-80,2);
+  // bubbles
+  MSG.forEach((m,i)=>{
+    const ta=1.18+i*0.22, p=eo(prog(t,ta,0.28)); if(p<=0)return;
+    x.save(); x.globalAlpha*=p; x.filter=`blur(${((1-p)*10).toFixed(1)}px)`;
+    x.font='40px Doran'; const tw=x.measureText(m).width, bw=tw+70, bh=86, by=Y+185+i*112+(1-p)*30;
+    const bx=X+W-50-bw+(1-p)*40;
+    rr(bx,by,bw,bh,30); x.fillStyle=i==1?'rgba(242,207,126,0.16)':'rgba(244,235,221,0.10)'; x.fill();
+    if(i==1){x.lineWidth=2;x.strokeStyle=GOLD;x.stroke();}
+    txt(m,bx+bw-35,by+bh/2+3,'40px Doran',i==1?GOLD:'#fff','right');
+    x.restore();
+  });
+  x.restore();
+}
+// big title behind the subject
+function title(t){
+  const t0=2.18,t1=3.20; if(t<t0-0.02||t>t1)return;
+  x.save();
+  const e1=env(t,t0,t1,0.28,0.18,40);
+  x.globalAlpha=e1.a; x.filter=`blur(${e1.b.toFixed(1)}px)`;
+  txt('آکادمی',540,560+e1.dy,'150px MorR','#fff');
+  x.restore(); x.save();
+  const p=eo(prog(t,t0+0.12,0.40)), po=ei(prog(t,t1-0.18,0.18)), a=p*(1-po);
+  if(a>0.003){
+    x.globalAlpha=a; x.filter=`blur(${((1-p)*22+po*16).toFixed(1)}px)`;
+    const s=1.18-0.18*p; x.translate(540,900); x.scale(s,s);
+    const g=x.createLinearGradient(0,-150,0,150); g.addColorStop(0,'#FFF1CC'); g.addColorStop(0.55,GOLD); g.addColorStop(1,GOLD2);
+    x.shadowColor='rgba(60,36,18,0.35)'; x.shadowBlur=40; x.shadowOffsetY=14;
+    txt('خانلو',0,0,'360px MorS',g);
+  }
+  x.restore();
+}
+function frontTitleLine(t){ // thin gold rule under "آکادمی", in front
+  const p=eo(prog(t,2.30,0.5)), po=ei(prog(t,3.04,0.16)); if(p<=0||po>=1)return;
+  x.save(); x.globalAlpha=1-po; x.fillStyle=GOLD;
+  x.fillRect(540-110*p,650,220*p,4); x.restore();
+}
+function brollLabel(t){
+  const sh=[[3.30,3.92,'کلاس‌های آکادمی'],[3.92,4.78,'از روزِ اول']];
+  sh.forEach(([a,b,s])=>{const e=env(t,a+0.12,b,0.22,0.14,14); if(e.a<=0.003)return;
+    x.save(); x.globalAlpha=e.a; x.filter=`blur(${e.b.toFixed(1)}px)`;
+    x.font='34px Doran'; const w=x.measureText(s).width+64,h=62,X=90+900-36-w,Y=270+540-36-h+e.dy;
+    rr(X,Y,w,h,h/2); x.fillStyle='rgba(36,26,20,0.78)'; x.fill(); x.lineWidth=2; x.strokeStyle='rgba(242,207,126,0.6)'; x.stroke();
+    txt(s,X+w/2,Y+h/2+2,'34px Doran','#fff'); x.restore();});
+}
+function render(t,layer){
+  x.clearRect(0,0,1080,1920);
+  if(layer==='back'){ title(t); return; }
+  kicker(t); dm(t); frontTitleLine(t); brollLabel(t);
+  pill(t,0.10,1.12,[['بیشترین',GOLD],['سوالی که','#fff']],1370);
+  pill(t,1.14,1.80,[['داخلِ','#fff'],['دایرکت',GOLD],['می‌پرسید','#fff']],1370);
+  pill(t,1.80,2.22,[['اینکه','#fff']],1370);
+  pill(t,3.22,3.86,[['چی شد','#fff'],['که','#fff']],1370);
+  pill(t,3.86,4.98,[['تاسیس شد؟',GOLD]],1370,74);
+}
+window.render=render;
+</script></body></html>

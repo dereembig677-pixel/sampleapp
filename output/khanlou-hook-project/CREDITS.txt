@@ -1,0 +1,6 @@
+B-roll (Mixkit free licence, https://mixkit.co): university classroom 48165, teacher at whiteboard 49155
+SFX: ghost-editor library (tech-notification-2, pop-2, whoosh-2, whoosh-cine, cinematic-deep-boom)
+Music: Mixkit 'A New Life' (ghost-editor library), ducked under the voice
+Fonts (licensed, not committed): Morabba Regular / SemiBold, DoranNoEn Regular
+Subtitle timing: faster-whisper large-v3 word timestamps on the Azerbaijani speech, mapped to the Persian text
+Matte: rembg u2net_human_seg
