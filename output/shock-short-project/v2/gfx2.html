@@ -70,10 +70,10 @@ function faceOverlap(t0, t1, y0, y1) {
   return s;
 }
 const PICK = {};
-function pickY(id, t0, t1, cands, h) {   // memoised: the same element keeps one position for its whole life
-  if (PICK[id] !== undefined) return PICK[id];
+function pickY(id, t0, t1, cands, h, ext) {   // memoised: the same element keeps one position for its whole life
+  if (PICK[id] !== undefined) return PICK[id];   // ext = [above, below] exact extents of the element around c
   let best = cands[0], bs = Infinity;
-  for (const c of cands) { const s = faceOverlap(t0, t1, c - h * 0.8, c + h * 0.25); if (s < bs - 1) { bs = s; best = c; } }
+  for (const c of cands) { const s = ext ? faceOverlap(t0, t1, c - ext[0], c + ext[1]) : faceOverlap(t0, t1, c - h * 0.8, c + h * 0.25); if (s < bs - 1) { bs = s; best = c; } }
   return (PICK[id] = best);
 }
 
@@ -321,9 +321,9 @@ function knob(t) {            // tracked ring around the adjuster knob, 8 ticks 
   rtext('حالت', R - w8 - 28, y8 - 40, F(950, 90), WH, env(t, S(36, 1) - 0.05, b, 0.3, 0.25));
 }
 function specs(t) {           // 116.8 – 123.6: spec card while the shock is charged (all facts said in the video)
-  const a = 116.8, b = 123.6; if (t < a || t > b) return;
+  const a = 116.8, b = 122.6; if (t < a || t > b) return;   // ends before he lowers his head onto the card area
   const items = ['مونوتیوب', 'گاز نیتروژن', '۸ حالت تنظیم سفتی', 'ساخت ایران'];
-  const y0 = pickY('spec', a, b, [430, 980], 460), e = env(t, a, b, 0.4, 0.3), k = e.i * (1 - e.o);
+  const y0 = pickY('spec', a, b, [430, 980], 460, [70, 40 + items.length * 88]), e = env(t, a, b, 0.4, 0.3); if (!e) return; const k = e.i * (1 - e.o);
   const w = 560; panel(R - w, y0 - 70, w, 110 + items.length * 88, k, 0.62, 30);
   rtext('مشخصات', R - 36, y0, F(700, 40), Y, e, { dy: 10, shadow: false });
   hair(R - 36, y0 + 22, R - w + 36, y0 + 22, eo(lin(t, a + 0.2, a + 0.8)) * (1 - e.o), 2, 'rgba(255,255,255,0.35)');

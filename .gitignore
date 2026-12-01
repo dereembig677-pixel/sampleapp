@@ -1,3 +1,5 @@
 # licensed fonts: never commit
 output/*/fonts/
 output/*/work/
+# full-quality v2 upload file (276 MB) exceeds GitHub's 100 MB limit; the preview copy is committed instead
+output/shock-short-v2.mp4

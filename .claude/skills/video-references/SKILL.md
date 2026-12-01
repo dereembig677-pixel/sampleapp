@@ -38,6 +38,12 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Hook first: restructure to open on the strongest line, without changing meaning. Leave out unintelligible passages
   rather than guessing them.
 - Persian-native motion is welcome: e.g. kashida (ـ) stretch on a key word.
+- **Don't cut the user's footage into jump cuts** (user feedback on the shock-absorber Short: "پرش تصویری زیاد داره").
+  Keep clips whole/continuous unless asked; no punch-in zoom jumps. If a Short must stay ≤ 3:00, check the uncut length first.
+- **Not too simple:** the user wants rich *graphic* subtitles and text styling — styled bold words with an active-word
+  highlight block, keywords in yellow, plus a designed graphic beat for each story moment (tracked callouts, kinetic
+  numbers, text behind the subject, chapter cards, infographic lines). Keep it clean, but never bare.
+- Workshop audio: separate the voice with demucs (htdemucs two-stem) before transcribing and for the mix — much clearer.
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital
