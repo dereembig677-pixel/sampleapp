@@ -1,0 +1,398 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:YB;src:url(../fonts/YekanBakh-Bold.ttf);font-weight:700}
+@font-face{font-family:YB;src:url(../fonts/YekanBakh-ExtraBlack.ttf);font-weight:950}
+@font-face{font-family:MB;src:url(../fonts/Morabba-Heavy.ttf);font-weight:800}
+html,body{margin:0;background:transparent}canvas{display:block}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="data2.js"></script>
+<script>
+// =============================================================================================
+// v2 — full, uncut timeline (clip 1 → line wipe → clip 2). Two render layers:
+//   'front' : everything (default)
+//   'back'  : only the words that sit BEHIND the subject (composited under a person matte)
+// Fonts: Yekan Bakh (Bold labels, ExtraBlack subtitles/numbers) + Morabba Heavy (emphasis words).
+// Colour: white + #FFD60A. Motif: self-drawing hairline. Motion: blur-to-sharp, expo ease, no bounce.
+// =============================================================================================
+const C = document.getElementById('c'), X = C.getContext('2d');
+const W = 1080, H = 1920, Y = '#FFD60A', WH = '#FFFFFF', INK = '#111317';
+const R = 900, L = 60;                                   // safe zone x
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lin = (t, a, b) => clamp((t - a) / (b - a));
+const eo = p => p >= 1 ? 1 : 1 - Math.pow(2, -10 * p);   // expo out
+const ei = p => p <= 0 ? 0 : Math.pow(2, 10 * p - 10);   // expo in
+const sIO = p => p * p * (3 - 2 * p);
+const F = (w, px, fam = 'YB') => `${w} ${px}px ${fam}`;
+const S = (seg, i) => D.SEG[seg][i][1];                  // output time of the i-th aligned token of a segment
+const T2 = D.T2;
+const FA = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+const fa = n => String(n).replace(/\d/g, d => FA[d]);
+const faThousands = n => fa(String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '٬'));
+let LAYER = 'front';
+
+// ---------- primitives ----------
+function env(t, a, b, ri = 0.3, ro = 0.18) { if (t < a || t > b) return null; return { i: eo(lin(t, a, a + ri)), o: ei(lin(t, b - ro, b)) }; }
+function measure(s, f) { X.save(); X.font = f; X.direction = 'rtl'; const w = X.measureText(s).width; X.restore(); return w; }
+function rtext(s, x, y, f, col, e, o = {}) {
+  if (!e) return 0; const k = e.i * (1 - e.o); if (k <= 0.002) return measure(s, f);
+  X.save(); X.font = f; X.direction = 'rtl'; X.textAlign = o.align || 'right'; X.textBaseline = 'alphabetic';
+  X.globalAlpha = k * (o.alpha ?? 1);
+  const b = (o.blur ?? 14) * (1 - e.i) + 10 * e.o; X.filter = b > 0.3 ? `blur(${b.toFixed(2)}px)` : 'none';
+  const dy = (o.dy ?? 24) * (1 - e.i) - 12 * e.o, sc = o.scale ? 1 + o.scale * (1 - e.i) : 1;
+  X.translate(x, y + dy); X.scale(sc, sc);
+  if (o.shadow !== false) { X.shadowColor = 'rgba(0,0,0,0.45)'; X.shadowBlur = o.sb ?? 24; X.shadowOffsetY = 4; }
+  if (o.stroke) { X.lineJoin = 'round'; X.lineWidth = o.stroke; X.strokeStyle = col; X.strokeText(s, 0, 0); }
+  else { X.fillStyle = col; X.fillText(s, 0, 0); }
+  const w = X.measureText(s).width; X.restore(); return w;
+}
+function hair(x0, y0, x1, y1, p, w = 5, col = Y, a = 1) {
+  if (p <= 0.002 || a <= 0.002) return; X.save(); X.strokeStyle = col; X.lineWidth = w; X.lineCap = 'round'; X.globalAlpha = a;
+  X.beginPath(); X.moveTo(x0, y0); X.lineTo(x0 + (x1 - x0) * p, y0 + (y1 - y0) * p); X.stroke(); X.restore();
+}
+function rrect(x, y, w, h, r) { r = Math.min(r, h / 2, w / 2); X.beginPath(); X.moveTo(x + r, y); X.arcTo(x + w, y, x + w, y + h, r); X.arcTo(x + w, y + h, x, y + h, r); X.arcTo(x, y + h, x, y, r); X.arcTo(x, y, x + w, y, r); X.closePath(); }
+function panel(x, y, w, h, k, a = 0.62, r = 28) { if (k <= 0.002) return; X.save(); X.globalAlpha = k; X.fillStyle = `rgba(12,14,18,${a})`; rrect(x, y, w, h, r); X.fill(); X.lineWidth = 1.5; X.strokeStyle = 'rgba(255,255,255,0.12)'; X.stroke(); X.restore(); }
+function scrim(k, y0, y1, a = 0.5) {   // soft vertical darkening band behind hero type
+  if (k <= 0.002) return; const g = X.createLinearGradient(0, y0, 0, y1), m = a * k;
+  g.addColorStop(0, 'rgba(6,8,12,0)'); g.addColorStop(0.25, `rgba(6,8,12,${m})`); g.addColorStop(0.75, `rgba(6,8,12,${m})`); g.addColorStop(1, 'rgba(6,8,12,0)');
+  X.fillStyle = g; X.fillRect(0, y0, W, y1 - y0);
+}
+function dot(x, y, r, col, a = 1) { if (a <= 0.002) return; X.save(); X.globalAlpha = a; X.fillStyle = col; X.beginPath(); X.arc(x, y, r, 0, 7); X.fill(); X.restore(); }
+
+// ---------- faces: choose the vertical band with the least face overlap over an element's life ----------
+function faceOverlap(t0, t1, y0, y1) {
+  let s = 0; const f0 = Math.max(0, Math.floor(t0 * D.FPS / 4)), f1 = Math.min(D.FACES.length - 1, Math.ceil(t1 * D.FPS / 4));
+  for (let k = f0; k <= f1; k++) for (const [x, y, w, h] of D.FACES[k]) {
+    const ix = Math.max(0, Math.min(R, x + w) - Math.max(L, x)), iy = Math.max(0, Math.min(y1, y + h) - Math.max(y0, y));
+    s += ix * iy;
+  }
+  return s;
+}
+const PICK = {};
+function pickY(id, t0, t1, cands, h) {   // memoised: the same element keeps one position for its whole life
+  if (PICK[id] !== undefined) return PICK[id];
+  let best = cands[0], bs = Infinity;
+  for (const c of cands) { const s = faceOverlap(t0, t1, c - h * 0.8, c + h * 0.25); if (s < bs - 1) { bs = s; best = c; } }
+  return (PICK[id] = best);
+}
+
+// ---------- subtitles: styled words, active word on a yellow block ----------
+const SUB_F = F(950, 66), SUB_GAP = 18;
+const KW = ['کمک‌فنر', 'مونوتیوب', 'ایرانی', 'چینی', 'تایلندی', 'استرالیایی', 'پروفندر', 'بامپ‌استاپ', 'گارانتی', 'ضمانت', 'دلار', 'نیتروژن', 'هشت', 'ولوم', 'نرمی', 'سفتی', 'سفیرو', 'فولاد', 'آهن', 'زر', 'لایک', 'سابسکرایب', 'یک ماه', 'اول سال', 'شبه', 'آفرودی', 'خدا', 'تومن', 'پارسا'];
+const isKW = w => KW.some(k => w.replace(/[،!؟…]/g, '').includes(k));
+// stretches where a hero graphic already says the line → no subtitle
+const HIDE = [[34.55, 35.95], [61.0, 66.95], [74.30, 76.40], [81.0, 82.5], [108.6, 110.8], [112.5, 116.0], [133.4, 136.4], [161.1, 162.3]];
+const hidden = t => HIDE.some(([a, b]) => t >= a && t < b);
+const SUBY = {};
+function drawSubs(t) {
+  for (const p of D.PH) {
+    if (t < p.s || t >= p.e || hidden(p.s + 0.06)) continue;
+    const id = 'sub' + p.s;
+    const y = pickY(id, p.s, p.e, [1330, 1200, 1430], 80);
+    const out = ei(lin(t, p.e - 0.14, p.e)), inn = eo(lin(t, p.s, p.s + 0.25));
+    const ws = p.ws.map(w => ({ ...w, wd: measure(w.w, SUB_F) }));
+    const total = ws.reduce((a, w) => a + w.wd, 0) + SUB_GAP * (ws.length - 1);
+    // soft dark glow behind the whole line (readability on bright walls without a hard box)
+    X.save(); X.globalAlpha = 0.55 * inn * (1 - out); const g = X.createRadialGradient(480, y - 24, 10, 480, y - 24, total * 0.62 + 60);
+    g.addColorStop(0, 'rgba(0,0,0,0.75)'); g.addColorStop(1, 'rgba(0,0,0,0)'); X.fillStyle = g; X.fillRect(480 - total * 0.62 - 70, y - 120, total * 1.24 + 140, 190); X.restore();
+    let x = 480 + total / 2;
+    ws.forEach((w, j) => {
+      const nextS = j + 1 < ws.length ? ws[j + 1].s : p.e;
+      const active = t >= w.s && t < Math.max(nextS, w.e + 0.05) && out < 0.01;
+      const appear = eo(lin(t, w.s - 0.06, w.s + 0.16));
+      const e = { i: Math.min(appear, 1), o: out };
+      if (active) {   // yellow block slides in behind the active word
+        const k = eo(lin(t, w.s - 0.04, w.s + 0.10));
+        X.save(); X.globalAlpha = k * (1 - out); X.fillStyle = Y; rrect(x - w.wd - 14, y - 62 + 6, w.wd + 28, 86, 16); X.fill(); X.restore();
+      }
+      rtext(w.w, x, y, SUB_F, active ? INK : (isKW(w.w) ? Y : WH), e, { dy: 18, blur: 10, shadow: !active, sb: 18 });
+      x -= w.wd + SUB_GAP;
+    });
+    if (p.seg === 47 && p.ws[p.ws.length - 1].w === 'ما') {          // «به ما»: underline
+      const u = eo(lin(t, p.ws[1].s + 0.1, p.ws[1].s + 0.5)) * (1 - out);
+      hair(480 + total / 2, y + 34, 480 - total / 2, y + 34, u, 6, Y, 1);
+    }
+  }
+}
+
+// ---------- chapter cards (top-right, 3 s) ----------
+const CHAP = [[14.45, '۰۱', 'توسعه'], [35.70, '۰۲', 'کمک‌فنرهای خارجی'], [52.80, '۰۳', 'حساب و کتاب'], [71.45, '۰۴', 'کمک‌فنر سفیرو'], [116.2, '۰۵', 'شارژ و تست']];
+function chapters(t) {
+  for (const [a, n, title] of CHAP) {
+    const b = a + 3.0, e = env(t, a, b, 0.35, 0.3); if (!e) continue; const k = e.i * (1 - e.o);
+    const tw = measure(title, F(700, 40)), w = tw + 120, x = R - w, y = 268;
+    panel(x, y + 8 * (1 - e.i), w, 64, k, 0.6, 32);
+    rtext(n, R - 22, y + 46, F(950, 34), Y, e, { dy: 8, shadow: false });
+    hair(R - 72, y + 18, R - 72, y + 46, k, 3, 'rgba(255,255,255,0.5)', 1);
+    rtext(title, R - 88, y + 45, F(700, 40), WH, e, { dy: 8, shadow: false });
+  }
+}
+
+// ================================ hero beats ================================
+function intro(t) {           // 0 – 4.4: title card over the cold open (unintelligible chatter)
+  const a = 0.15, b = 4.4; if (t > b) return;
+  const y = pickY('intro', a, b, [560, 980], 420), out = ei(lin(t, b - 0.3, b));
+  scrim(eo(lin(t, 0, 0.4)) * (1 - out), y - 420, y + 260, 0.55);
+  rtext('تعمیرگاه سفیرو', R, y - 230, F(700, 44), WH, env(t, a, b, 0.4, 0.3));
+  hair(R, y - 205, R - 300, y - 205, eo(lin(t, a + 0.1, a + 0.8)) * (1 - out), 4, Y);
+  rtext('کمک‌فنر', R, y - 40, F(950, 172), WH, env(t, a + 0.25, b, 0.45, 0.3), { dy: 40 });
+  rtext('ساخت ایران', R, y + 150, F(800, 150, 'MB'), Y, env(t, a + 0.65, b, 0.45, 0.3), { dy: 40 });
+}
+function locationTag(t) {     // 4.8 – 10.4: lower-left location tag
+  const a = 4.8, b = 10.4, e = env(t, a, b, 0.4, 0.3); if (!e) return; const k = e.i * (1 - e.o);
+  const s1 = 'کارگاه سفیرو', s2 = 'نیمه‌شب', w = measure(s1, F(700, 42)) + measure(s2, F(700, 42)) + 110, y = pickY('loc', a, b, [1150, 420], 80);
+  panel(R - w, y - 54, w, 76, k, 0.62, 38); dot(R - 32, y - 16, 8, Y, k);
+  const w1 = rtext(s1, R - 54, y, F(700, 42), WH, e, { dy: 8, shadow: false });
+  rtext(s2, R - 54 - w1 - 24, y, F(700, 42), Y, e, { dy: 8, shadow: false });
+}
+function clock(t) {           // 10.75 – 14.2: «ساعت … یکِ شبه»
+  const a = S(0, 0) - 0.05, b = 14.2; if (t < a || t > b) return;
+  const y = pickY('clock', a, b, [600, 980], 300), out = ei(lin(t, b - 0.25, b));
+  scrim(eo(lin(t, a, a + 0.3)) * (1 - out), y - 330, y + 160, 0.5);
+  rtext('ساعت', R, y - 210, F(700, 52), WH, env(t, a, b, 0.3, 0.25));
+  const ty = S(1, 0) - 0.05, k = eo(lin(t, ty, ty + 0.5));
+  // digits roll up into place (time = what the phone shows: 1:05)
+  X.save(); X.beginPath(); X.rect(L, y - 200, R - L, 230); X.clip();
+  rtext('۱:۰۵', R, y + 220 * (1 - k), F(950, 220), WH, env(t, ty, b, 0.4, 0.25), { dy: 0, blur: 8 });
+  X.restore();
+  rtext('بامداد', R - measure('۱:۰۵', F(950, 220)) - 30, y - 20, F(800, 84, 'MB'), Y, env(t, S(1, 1) - 0.05, b, 0.35, 0.25));
+  hair(R, y + 40, L + 80, y + 40, eo(lin(t, ty + 0.1, ty + 0.9)) * (1 - out), 4, Y, 0.9);
+}
+function timeline(t) {        // 16.9 – 23.3: «یک ماه… که چه عرض کنم… از اول سال به این‌ور»
+  const a = S(3, 1) - 0.25, b = 23.3; if (t < a || t > b) return;
+  const y = pickY('tl', a, b, [520, 1000], 200), out = ei(lin(t, b - 0.3, b));
+  scrim(eo(lin(t, a, a + 0.3)) * (1 - out), y - 250, y + 160, 0.45);
+  const x0 = 860, x1 = 160, k0 = eo(lin(t, a, a + 0.6)) * (1 - out);
+  hair(x0, y, x1, y, k0, 4, 'rgba(255,255,255,0.75)', 1);
+  for (let i = 0; i <= 12; i++) { const x = x0 + (x1 - x0) * i / 12, q = eo(lin(t, a + 0.03 * i, a + 0.03 * i + 0.3)) * (1 - out); hair(x, y - 10, x, y + 10, q, 3, 'rgba(255,255,255,0.7)', 1); }
+  rtext('اول سال', x0 + 20, y + 62, F(700, 36), WH, env(t, a + 0.2, b, 0.3, 0.3), { align: 'right', alpha: 0.85 });
+  rtext('امروز', x1 + 70, y + 62, F(700, 36), WH, env(t, a + 0.3, b, 0.3, 0.3), { alpha: 0.85 });
+  // one month
+  const m = eo(lin(t, S(3, 1), S(3, 1) + 0.5)), struck = eo(lin(t, S(4, 5), S(4, 5) + 0.35));
+  hair(x0, y, x0 + (x1 - x0) / 12, y, m * (1 - out), 9, Y, 1 - 0.6 * struck);
+  const lw = rtext('۱ ماه', x0, y - 40, F(950, 58), WH, env(t, S(3, 1), b, 0.3, 0.3), { alpha: 1 - 0.55 * struck });
+  hair(x0 + 8, y - 60, x0 - lw - 8, y - 60, struck * (1 - out), 5, Y, 1);
+  // whole year so far
+  const yr = sIO(lin(t, S(5, 1), S(5, 1) + 1.0));
+  hair(x0, y, x0 + (x1 - x0) * yr, y, (yr > 0 ? 1 : 0) * (1 - out), 9, Y, 1);
+  dot(x0 + (x1 - x0) * yr, y, 12 * (yr > 0 ? 1 : 0), Y, 1 - out);
+  rtext('از اول سال', R, y - 130, F(800, 96, 'MB'), Y, env(t, S(5, 0) - 0.05, b, 0.35, 0.3));
+}
+function track(name, t) {     // tracked point at output time t → [cx,cy,w,h] or null
+  const tr = D.TRACKS[name]; if (!tr) return null; const k = Math.round(t * D.FPS) - tr.f0;
+  if (k < 0 || k >= tr.pts.length) return null; return tr.pts[k];
+}
+function shockCallout(t) {    // 23.5 – 29.4: callout pinned to the tracked shock
+  const p = track('shock_c1', t); if (!p) return; const a = 23.55, b = 29.35, e = env(t, a, b, 0.35, 0.25); if (!e) return; const k = e.i * (1 - e.o);
+  const [cx, cy0] = p, cy = Math.max(cy0 + 40, 300);
+  const labels = [[S(6, 2) - 0.05, 'این کمک‌فنر', WH], [S(7, 0) - 0.05, 'مونوتیوب', WH], [S(7, 1) - 0.05, 'افترمارکت', WH], [S(8, 1) - 0.05, 'ایرانی‌سازی', Y]];
+  let cur = null; for (const l of labels) if (t >= l[0]) cur = l; if (!cur) return;
+  const lx = cx < 540 ? Math.min(cx + 170, 880) : Math.max(cx - 170, 200), side = cx < 540 ? 1 : -1, ly = Math.min(Math.max(cy + 70, 380), 1100);
+  // ring on the part + elbow line to the label
+  X.save(); X.globalAlpha = k; X.strokeStyle = Y; X.lineWidth = 4; X.beginPath(); X.arc(cx, cy, 34 * eo(lin(t, a, a + 0.4)), 0, 7); X.stroke(); X.restore();
+  dot(cx, cy, 7, Y, k);
+  const le = eo(lin(t, a + 0.1, a + 0.6));
+  hair(cx + side * 34, cy, cx + side * 90, ly, le * (1 - e.o), 4, Y); hair(cx + side * 90, ly, lx, ly, eo(lin(t, a + 0.3, a + 0.8)) * (1 - e.o), 4, Y);
+  const f = F(950, 58), lw = measure(cur[1], f), bx = side > 0 ? lx : lx - lw - 48;
+  const ce = { i: eo(lin(t, cur[0], cur[0] + 0.28)), o: e.o };
+  panel(bx, ly - 46, lw + 48, 92, k, 0.66, 22);
+  rtext(cur[1], bx + lw + 24, ly + 22, f, cur[2], ce, { dy: 16, shadow: false });
+}
+function kashida(id, t, a, b, kick, pre, post, n, grow0, grow1, cands) {
+  if (t < a || t > b) return; const y = pickY(id, a, b, cands, 330), out = ei(lin(t, b - 0.18, b));
+  scrim(eo(lin(t, a, a + 0.2)) * (1 - out), y - 330, y + 140, 0.55);
+  rtext(kick, R, y - 230, F(700, 62), WH, env(t, a, b, 0.3, 0.18));
+  const k = Math.round(n * eo(lin(t, grow0, grow1)));
+  const w = rtext(pre + 'ـ'.repeat(k) + post, R, y, F(800, 200, 'MB'), Y, env(t, a + 0.05, b, 0.32, 0.18), { dy: 30 });
+  hair(R, y + 60, R - w, y + 60, eo(lin(t, grow0, grow1)) * (1 - out), 5, WH, 0.9);
+}
+function rivals(t) {          // 37.0 – 52.3: list builds as each foreign part is shown
+  const a = S(13, 4) - 0.1, b = 52.28; if (t < a || t > b) return;
+  const rows = [[S(13, 4), '۰۱', 'چینی', ''], [S(15, 2), '۰۲', 'تایلندی', 'پروفندر'], [S(16, 1), '۰۳', 'استرالیایی', ''], [S(17, 2), '۰۴', 'پروفندر', ''], [S(18, 2), '۰۵', 'بامپ‌استاپ', '']];
+  const y0 = pickY('rv', a, b, [440, 900], 480), out = ei(lin(t, b - 0.25, b));
+  scrim(eo(lin(t, a, a + 0.3)) * (1 - out), y0 - 170, y0 + 5 * 96 + 40, 0.5);
+  rtext('افترمارکت خارجی', R, y0 - 70, F(700, 42), WH, env(t, a, b, 0.3, 0.25), { alpha: 0.85 });
+  hair(R, y0 - 50, R - 340, y0 - 50, eo(lin(t, a, a + 0.6)) * (1 - out), 3, Y);
+  rows.forEach(([s, n, name, sub], i) => {
+    const next = rows[i + 1] ? rows[i + 1][0] : 99, newest = t < next;
+    const yy = y0 + 30 + i * 96, e = env(t, s - 0.05, b, 0.32, 0.25); if (!e) return;
+    rtext(n, R, yy, F(950, 40), Y, e, { dy: 14 });
+    const w = rtext(name, R - 70, yy + 6, F(950, 66), newest ? Y : WH, e, { dy: 14, alpha: newest ? 1 : 0.7 });
+    if (sub) rtext(sub, R - 70 - w - 22, yy, F(700, 38), WH, env(t, S(15, 3) - 0.05, b, 0.3, 0.25), { alpha: 0.8 });
+  });
+}
+function junctionLine(t) {    // the yellow edge of the line wipe from clip 1 to clip 2
+  const a = T2, b = T2 + D.OV / D.FPS; if (t < a - 0.02 || t > b + 0.02) return;
+  const p = sIO(lin(t, a, b)), x = W * (1 - p);
+  X.save(); X.fillStyle = Y; X.shadowColor = 'rgba(255,214,10,0.6)'; X.shadowBlur = 30; X.fillRect(x - 4, 0, 8, H); X.restore();
+}
+function cars(t) {            // c2 0–8.4: «ژاپنی‌تون، آمریکایی‌تون، … آفرودی»
+  const a = S(20, 6) - 0.1, b = S(20, 15) + 0.4; if (t < a || t > b) return;
+  const y = pickY('cars', a, b, [470, 1000], 90), out = ei(lin(t, b - 0.25, b));
+  let x = R; [[S(20, 6), 'ژاپنی'], [S(20, 9), 'آمریکایی'], [S(20, 13), 'آفرودی']].forEach(([s, w], i) => {
+    const e = env(t, s - 0.05, b, 0.3, 0.25); if (!e) { x -= measure(w, F(950, 54)) + 80; return; }
+    const k = e.i * (1 - e.o), tw = measure(w, F(950, 54)), pw = tw + 56;
+    X.save(); X.globalAlpha = k; X.lineWidth = 4; X.strokeStyle = i === 2 ? Y : WH; X.fillStyle = 'rgba(12,14,18,0.55)'; rrect(x - pw, y - 58 + 12 * (1 - e.i), pw, 84, 42); X.fill(); X.stroke(); X.restore();
+    rtext(w, x - 28, y + 2, F(950, 54), i === 2 ? Y : WH, e, { dy: 12, shadow: false });
+    x -= pw + 22;
+  });
+}
+function prices(t) {          // c2 8.7–14.3: counters, strike, «بدون گارانتی»
+  const a = S(21, 1) - 0.1, b = 66.95; if (t < a || t > b) return;
+  const y0 = pickY('pr', a, b, [470, 760], 600), out = ei(lin(t, b - 0.25, b));
+  scrim(eo(lin(t, a, a + 0.3)) * (1 - out), y0 - 160, y0 + 560, 0.6);
+  const rows = [[S(21, 1), 4000], [S(21, 4), 5000], [S(21, 7), 3000]];
+  rows.forEach(([s, v], i) => {
+    const yy = y0 + i * 150, later = rows[i + 1] ? rows[i + 1][0] : 99;
+    const dim = 1 - 0.45 * eo(lin(t, later, later + 0.3)), st = S(21, 12) + i * 0.07;
+    const c = Math.round(v * eo(lin(t, s, s + 0.55)) / 100) * 100;
+    const e = env(t, s - 0.05, b, 0.3, 0.25);
+    const wn = rtext(faThousands(c), R, yy, F(950, 128), WH, e, { alpha: dim * (1 - 0.3 * eo(lin(t, st, st + 0.3))) });
+    const wd = rtext('دلار', R - wn - 22, yy - 6, F(700, 56), WH, e, { alpha: dim * 0.85 });
+    hair(R + 8, yy - 42, R - wn - wd - 30, yy - 42, eo(lin(t, st, st + 0.42)) * (1 - out), 7, Y);
+  });
+  rtext('پول می‌دید', R, y0 + 3 * 150 - 20, F(700, 60), WH, env(t, S(21, 10) - 0.05, b, 0.3, 0.25));
+  const wb = rtext('بدون', R, y0 + 3 * 150 + 140, F(800, 136, 'MB'), Y, env(t, S(21, 12) - 0.05, b, 0.3, 0.25), { dy: 30 });
+  rtext('گارانتی', R - wb - 34, y0 + 3 * 150 + 140, F(800, 136, 'MB'), Y, env(t, S(21, 13) - 0.05, b, 0.3, 0.25), { dy: 30 });
+}
+function getThis(t) {         // «بیاید این رو بگیرید»
+  const a = S(23, 4) - 0.1, b = 76.4; if (t < a || t > b) return;
+  const out = ei(lin(t, b - 0.2, b)); scrim(eo(lin(t, a, a + 0.3)) * (1 - out), 300, 820, 0.4);
+  rtext('بیاید', R, 420, F(700, 56), WH, env(t, a, b, 0.3, 0.2));
+  rtext('این', R, 660, F(950, 240), Y, env(t, S(23, 5) - 0.05, b, 0.35, 0.2), { dy: 40, scale: 0.08 });
+  rtext('رو بگیرید', R, 770, F(700, 64), WH, env(t, S(23, 6) - 0.05, b, 0.3, 0.2));
+}
+function cefiro(t, a, b, behind) {   // brand word; behind=true → drawn on the back layer (under the people matte)
+  if (t < a || t > b) return; const out = ei(lin(t, b - 0.22, b));
+  const y = behind ? 520 : pickY('cef' + a, a, b, [640, 1000], 260);
+  if (!behind) scrim(eo(lin(t, a, a + 0.3)) * (1 - out), y - 270, y + 150, 0.5);
+  const word = 'سفیرو', f = F(800, behind ? 290 : 210, 'MB');
+  const e = env(t, a, b, 0.5, 0.22);
+  rtext(word, behind ? 540 + measure(word, f) / 2 : R, y, f, Y, e, { dy: 40, blur: 20 });
+  if (!behind) {
+    X.save(); X.font = F(700, 44); X.letterSpacing = '22px'; X.textAlign = 'right'; X.direction = 'ltr';
+    const k = eo(lin(t, a + 0.3, a + 0.8)) * (1 - out); X.globalAlpha = k; X.fillStyle = WH; X.fillText('CEFIRO', R, y + 80); X.restore();
+    hair(R, y + 104, R - 380, y + 104, eo(lin(t, a + 0.35, a + 0.9)) * (1 - out), 3, Y);
+  }
+}
+function ironGold(t) {        // «ما آهن رو زر می‌کنیم! نه نه نه، ما فولاد رو زر می‌کنیم!»
+  const a = S(30, 1) - 0.1, b = 100.62; if (t < a || t > b) return;   // ends inside the matte window (c2 44.40–48.40)
+  const out = ei(lin(t, b - 0.25, b)), swap = S(32, 1) - 0.05, M = T2 + 44.40;   // matte window starts at clip-2 44.40 s
+  const behindNow = t >= M + 0.05;
+  const y = 520;
+  if (LAYER === 'front') scrim(eo(lin(t, a, a + 0.3)) * (1 - out) * (behindNow ? 0 : 1), 250, 700, 0.45);
+  // metal word (outline) on the right, gold word (fill) on the left, hairline arrow between
+  const fM = F(950, 170), fG = F(800, 250, 'MB');
+  const iron = env(t, a, Math.min(b, swap), 0.32, 0.25), steel = env(t, swap, b, 0.32, 0.25);
+  const drawSet = () => {
+    const wI = rtext('آهن', R, y, fM, WH, iron, { stroke: 5, shadow: false });
+    rtext('فولاد', R, y, fM, WH, steel, { stroke: 5, shadow: false });
+    const strike = eo(lin(t, S(31, 0), S(31, 2) + 0.2)) * (t < swap ? 1 : 0);
+    hair(R + 10, y - 60, R - wI - 10, y - 60, strike, 8, Y);
+    const wMax = Math.max(measure('آهن', fM), t >= swap ? measure('فولاد', fM) : 0);
+    const ax = R - wMax - 40, ag = eo(lin(t, S(30, 3) - 0.2, S(30, 3) + 0.2));
+    hair(ax, y - 60, ax - 120, y - 60, ag * (1 - out), 6, Y);
+    hair(ax - 120, y - 60, ax - 95, y - 82, ag * (1 - out), 6, Y); hair(ax - 120, y - 60, ax - 95, y - 38, ag * (1 - out), 6, Y);
+    rtext('زر', ax - 150, y + 20, fG, Y, env(t, S(30, 3) - 0.08, b, 0.4, 0.25), { dy: 40, scale: 0.1 });
+  };
+  if ((LAYER === 'back') === behindNow) drawSet();
+}
+function knob(t) {            // tracked ring around the adjuster knob, 8 ticks = 8 settings
+  const p = track('knob_c2', t); const a = T2 + 54.95, b = T2 + 58.85; if (!p || t < a || t > b) return;
+  const e = env(t, a, b, 0.35, 0.25), k = e.i * (1 - e.o), [cx, cy, w, h] = p, r = Math.max(w, h) * 0.62 + 20;
+  X.save(); X.globalAlpha = k; X.strokeStyle = 'rgba(255,255,255,0.9)'; X.lineWidth = 4; X.beginPath(); X.arc(cx, cy, r * (0.8 + 0.2 * e.i), 0, 7); X.stroke(); X.restore();
+  const t8 = S(36, 0), t8b = S(37, 0);
+  for (let i = 0; i < 8; i++) {
+    const ang = -Math.PI / 2 + i * Math.PI * 2 / 8, on = eo(lin(t, t8 + i * 0.05, t8 + i * 0.05 + 0.15));
+    const pulse = 1 + 0.25 * Math.max(0, 1 - Math.abs(t - (t8b + i * 0.04)) / 0.12);
+    const r0 = r + 10, r1 = r + 10 + 26 * on * pulse;
+    hair(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0, cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1, on > 0 ? 1 : 0, 7, Y, k);
+  }
+  // label
+  const lab = 'ولوم تنظیم', f = F(950, 50), lw = measure(lab, f), lx = Math.min(Math.max(cx + r + 40, L), R - lw - 48), ly = Math.max(cy - r - 70, 330);
+  const le = env(t, a + 0.15, b, 0.35, 0.25); if (le) panel(lx, ly - 44, lw + 48, 84, le.i * (1 - le.o), 0.66, 22);
+  rtext(lab, lx + lw + 24, ly + 18, f, WH, le, { dy: 12, shadow: false });
+  // big «۸ حالت»
+  const y8 = pickY('eight', t8, b, [560, 1100], 300);
+  const e8 = env(t, t8 - 0.05, b, 0.32, 0.25);
+  if (t >= t8 - 0.05) scrim(e8.i * (1 - e8.o), y8 - 300, y8 + 120, 0.45);
+  const w8 = rtext('۸', R, y8, F(950, 260), Y, e8, { dy: 40, scale: 0.1 });
+  rtext('حالت', R - w8 - 28, y8 - 40, F(950, 90), WH, env(t, S(36, 1) - 0.05, b, 0.3, 0.25));
+}
+function specs(t) {           // 116.8 – 123.6: spec card while the shock is charged (all facts said in the video)
+  const a = 116.8, b = 123.6; if (t < a || t > b) return;
+  const items = ['مونوتیوب', 'گاز نیتروژن', '۸ حالت تنظیم سفتی', 'ساخت ایران'];
+  const y0 = pickY('spec', a, b, [430, 980], 460), e = env(t, a, b, 0.4, 0.3), k = e.i * (1 - e.o);
+  const w = 560; panel(R - w, y0 - 70, w, 110 + items.length * 88, k, 0.62, 30);
+  rtext('مشخصات', R - 36, y0, F(700, 40), Y, e, { dy: 10, shadow: false });
+  hair(R - 36, y0 + 22, R - w + 36, y0 + 22, eo(lin(t, a + 0.2, a + 0.8)) * (1 - e.o), 2, 'rgba(255,255,255,0.35)');
+  items.forEach((s, i) => {
+    const ti = a + 0.5 + i * 0.55, ie = env(t, ti, b, 0.32, 0.3);
+    if (!ie) return; dot(R - 46, y0 + 86 + i * 88 - 16, 8, Y, ie.i * (1 - ie.o));
+    rtext(s, R - 72, y0 + 86 + i * 88, F(950, 50), i === 3 ? Y : WH, ie, { dy: 12, shadow: false });
+  });
+}
+function setEight(t) {        // «بذارش هشت» → small dial chip
+  const a = S(42, 1) - 0.05, b = a + 3.2, e = env(t, a, b, 0.3, 0.3); if (!e) return; const k = e.i * (1 - e.o);
+  const y = pickY('set8', a, b, [460, 1060], 120), cx = R - 70;
+  panel(R - 330, y - 70, 330, 140, k, 0.62, 70);
+  for (let i = 0; i < 8; i++) { const ang = -Math.PI / 2 + i * Math.PI / 4, on = eo(lin(t, a + i * 0.04, a + i * 0.04 + 0.12)); hair(cx + Math.cos(ang) * 30, y + Math.sin(ang) * 30, cx + Math.cos(ang) * 46, y + Math.sin(ang) * 46, on, 6, Y, k); }
+  dot(cx, y, 12, WH, k);
+  rtext('حالت ۸', R - 140, y + 18, F(950, 52), WH, e, { dy: 10, shadow: false });
+}
+function taps(t) {            // «تق، تق، تق… جان!»
+  const a = S(43, 0) - 0.08, b = 136.4; if (t < a || t > b) return;
+  const y = pickY('taps', a, b, [560, 1060], 360), out = ei(lin(t, b - 0.25, b));
+  scrim(eo(lin(t, a, a + 0.2)) * (1 - out), y - 330, y + 220, 0.4);
+  [[0, R, y - 170], [1, R - 230, y - 90], [2, R - 460, y - 10]].forEach(([i, x, yy]) => rtext('تق', x, yy, F(800, 150, 'MB'), WH, env(t, S(43, i) - 0.04, b, 0.16, 0.25), { dy: 0, scale: 0.35, blur: 6 }));
+  rtext('جان!', R, y + 170, F(800, 190, 'MB'), Y, env(t, S(43, 3) - 0.04, b, 0.25, 0.25), { dy: 30, scale: 0.12 });
+}
+function slider(t) {          // «نرمی و سفتی» — knob slides from soft to stiff
+  const a = S(45, 3) - 0.1, b = S(45, 11) + 0.6; if (t < a || t > b) return;
+  const y = pickY('sl', a, b, [520, 1060], 180), e = env(t, a, b, 0.35, 0.25), k = e.i * (1 - e.o);
+  scrim(k, y - 200, y + 140, 0.45);
+  const x0 = 840, x1 = 180; hair(x0, y, x1, y, eo(lin(t, a, a + 0.6)) * (1 - e.o), 6, 'rgba(255,255,255,0.8)');
+  for (let i = 0; i < 8; i++) { const x = x0 + (x1 - x0) * i / 7; hair(x, y - 14, x, y + 14, eo(lin(t, a + 0.1 + i * 0.03, a + 0.4 + i * 0.03)), 3, 'rgba(255,255,255,0.7)', k); }
+  const soft = S(45, 5), stiff = S(45, 7), pos = sIO(lin(t, stiff - 0.25, stiff + 0.45));
+  const kx = x0 + (x1 - x0) * pos; dot(kx, y, 24 * eo(lin(t, soft - 0.1, soft + 0.2)), Y, k); dot(kx, y, 9 * eo(lin(t, soft - 0.1, soft + 0.2)), INK, k);
+  rtext('نرمی', x0 + 40, y - 50, F(950, 60), pos < 0.5 ? Y : WH, env(t, soft - 0.05, b, 0.3, 0.25), { align: 'right' });
+  rtext('سفتی', x1 + 130, y - 50, F(950, 60), pos >= 0.5 ? Y : WH, env(t, stiff - 0.05, b, 0.3, 0.25));
+}
+function cta(t) {             // «لایک و سابسکرایب کنید»
+  const a = S(50, 6) - 0.1, b = 170.6; if (t < a || t > b) return;
+  const y = pickY('cta', a, b, [1120, 520], 110);
+  [[S(50, 6), 'لایک', R], [S(50, 8), 'سابسکرایب', R - 250]].forEach(([s, w, x]) => {
+    const e = env(t, s - 0.25, b, 0.3, 0.25); if (!e) return; const k = e.i * (1 - e.o), fill = eo(lin(t, s, s + 0.25));
+    const tw = measure(w, F(950, 54)), pw = tw + 70;
+    X.save(); X.globalAlpha = k; X.lineWidth = 4; X.strokeStyle = Y; rrect(x - pw, y - 62, pw, 90, 45); X.stroke();
+    X.beginPath(); X.save(); rrect(x - pw, y - 62, pw, 90, 45); X.clip(); X.fillStyle = Y; X.fillRect(x - pw * fill, y - 62, pw * fill, 90); X.restore(); X.restore();
+    rtext(w, x - 35, y + 4, F(950, 54), fill > 0.5 ? INK : WH, e, { dy: 10, shadow: false });
+  });
+}
+function outro(t) {           // final seconds: brand card
+  const a = 173.6, b = D.TOTAL / D.FPS; if (t < a) return;
+  const k = eo(lin(t, a, a + 0.6));
+  X.save(); X.globalAlpha = 0.5 * k; X.fillStyle = '#05070a'; X.fillRect(0, 0, W, H); X.restore();
+  const y = pickY('outro', a, b, [1180, 860, 560], 300);          // keep the card off the faces
+  rtext('سفیرو', 480 + measure('سفیرو', F(800, 230, 'MB')) / 2, y, F(800, 230, 'MB'), Y, env(t, a + 0.1, b + 1, 0.6, 0.2), { dy: 40, blur: 20 });
+  hair(480, y + 60, 480 - 260 * eo(lin(t, a + 0.4, a + 1.2)), y + 60, 1, 4, WH, 0.8); hair(480, y + 60, 480 + 260 * eo(lin(t, a + 0.4, a + 1.2)), y + 60, 1, 4, WH, 0.8);
+  const s = 'کمک‌فنر مونوتیوب · ساخت ایران';
+  rtext(s, 480 + measure(s, F(700, 46)) / 2, y + 140, F(700, 46), WH, env(t, a + 0.6, b + 1, 0.5, 0.2));
+}
+
+function render(t, layer = 'front') {
+  LAYER = layer; X.clearRect(0, 0, W, H); X.filter = 'none'; X.globalAlpha = 1;
+  if (layer === 'back') {
+    ironGold(t); cefiro(t, S(48, 0) - 0.3, T2 + 110.45, true);
+    return;
+  }
+  intro(t); locationTag(t); clock(t); timeline(t); shockCallout(t);
+  kashida('ir', t, S(11, 2) - 0.08, 35.95, 'کلاً', 'ای', 'رانیه', 6, S(11, 3), S(11, 3) + 0.55, [560, 980]);
+  rivals(t); cars(t); prices(t); getThis(t); cefiro(t, S(25, 0) - 0.1, 82.5, false); ironGold(t); knob(t);
+  kashida('n2', t, S(38, 0) - 0.08, 116.0, 'گاز', 'نیت', 'روژن', 7, S(38, 0) + 0.15, S(38, 0) + 1.2, [560, 1000]);
+  specs(t); setEight(t); taps(t); slider(t); cta(t);
+  drawSubs(t); chapters(t); outro(t); junctionLine(t);
+}
+window.ready = Promise.all([document.fonts.load(F(700, 40)), document.fonts.load(F(950, 40)), document.fonts.load(F(800, 40, 'MB'))]).then(() => { render(0); return true; });
+</script></body></html>
