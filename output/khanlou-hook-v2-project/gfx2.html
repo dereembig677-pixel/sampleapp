@@ -23,9 +23,9 @@ function subs(t){for(const [a,b,s] of SUBS) if(t>=a&&t<b){x.save();x.shadowColor
 
 // ---------- connector label (dot -> line -> typed text) ----------
 function label(t){
-  const t0=0.30,t1=1.06; if(t<t0||t>t1)return;
-  const out=ei(pr(t,t1-0.12,0.12)); x.save(); x.globalAlpha=1-out;
-  const D=[372,1150], J=[292,1030], E=[66,1030];
+  const t0=0.26,t1=1.11; if(t<t0||t>t1)return;
+  const out=ei(pr(t,t1-0.10,0.10)); x.save(); x.globalAlpha=1-out;
+  const D=[372,1150], J=[470,1030], E=[60,1030];
   const pd=eo(pr(t,t0,4*F)); x.beginPath(); x.arc(D[0],D[1],9*pd,0,7); x.fillStyle=GOLD; x.fill();
   x.beginPath(); x.arc(D[0],D[1],18*pd,0,7); x.strokeStyle='rgba(255,207,74,'+(0.5*(1-pr(t,t0,0.4)))+')'; x.lineWidth=2; x.stroke();
   const p1=eo(pr(t,t0+3*F,7*F)), p2=eo(pr(t,t0+8*F,9*F));
@@ -33,16 +33,16 @@ function label(t){
   x.beginPath(); x.moveTo(D[0],D[1]); x.lineTo(D[0]+(J[0]-D[0])*p1, D[1]+(J[1]-D[1])*p1); x.stroke();
   if(p2>0){x.beginPath(); x.moveTo(J[0],J[1]); x.lineTo(J[0]+(E[0]-J[0])*p2,J[1]); x.stroke();}
   // typed text (character count grows)
-  const s1='سؤالِ شماره ۱', s2='از دایرکت‌های شما';
-  const n1=Math.floor([...s1].length*cl((t-(t0+10*F))/(10*F))), n2=Math.floor([...s2].length*cl((t-(t0+14*F))/(10*F)));
+  const s1='پرتکرارترین سؤال', s2='از دایرکت‌های شما';
+  const n1=Math.floor([...s1].length*cl((t-(t0+8*F))/(7*F))), n2=Math.floor([...s2].length*cl((t-(t0+11*F))/(7*F)));
   x.shadowColor='rgba(0,0,0,0.75)';x.shadowBlur=16;x.shadowOffsetY=3;
-  if(n1>0) T([...s1].slice(0,n1).join(''),J[0]-6,J[1]-38,'50px MorS',GOLD,'right');
+  if(n1>0) T([...s1].slice(0,n1).join(''),J[0]-6,J[1]-38,'48px MorS',GOLD,'right');
   if(n2>0) T([...s2].slice(0,n2).join(''),J[0]-6,J[1]+34,'34px Doran','#fff','right');
   x.restore();
 }
 
 // ---------- full-frame dark UI interlude (DM) ----------
-const MSG=['آکادمی خانلو چطور شروع شد؟','چی شد که تأسیسش کردید؟','داستانِ شروعتون رو می‌گید؟'];
+const MSG=['سلام، آکادمی از کجا شروع شد؟','چطور به فکر تاسیسش افتادید؟','میشه داستانشو تعریف کنید؟'];
 function plane(cx,cy,s,col){x.save();x.translate(cx,cy);x.scale(s,s);x.rotate(-0.35);x.beginPath();x.moveTo(-22,-4);x.lineTo(26,-20);x.lineTo(8,24);x.lineTo(2,4);x.closePath();x.fillStyle=col;x.fill();x.restore();}
 function dm(t){
   const t0=1.12,t1=2.36; if(t<t0||t>=t1)return;
