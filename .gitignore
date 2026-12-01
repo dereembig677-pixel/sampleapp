@@ -1,0 +1,3 @@
+# licensed fonts: never commit
+output/*/fonts/
+output/*/work/

@@ -1,0 +1,159 @@
+{
+ "fps": 59.94005994005994,
+ "total": 42.57586666666666,
+ "frames": 2552,
+ "timeline": [
+  {
+   "name": "A",
+   "clip": 2,
+   "src_in": 8.9589,
+   "frames": 332,
+   "out_start": 0,
+   "dur": 5.5389
+  },
+  {
+   "name": "B",
+   "clip": 2,
+   "src_in": 16.5499,
+   "frames": 147,
+   "out_start": 5.5389,
+   "dur": 2.4525
+  },
+  {
+   "name": "C1",
+   "clip": 1,
+   "src_in": 38.0547,
+   "frames": 114,
+   "out_start": 7.9913,
+   "dur": 1.9019
+  },
+  {
+   "name": "C2",
+   "clip": 1,
+   "src_in": 42.9429,
+   "frames": 157,
+   "out_start": 9.8932,
+   "dur": 2.6193
+  },
+  {
+   "name": "C3a",
+   "clip": 1,
+   "src_in": 46.2462,
+   "frames": 21,
+   "out_start": 12.5125,
+   "dur": 0.3503
+  },
+  {
+   "name": "C3b",
+   "clip": 1,
+   "src_in": 47.2972,
+   "frames": 40,
+   "out_start": 12.8628,
+   "dur": 0.6673
+  },
+  {
+   "name": "D1",
+   "clip": 2,
+   "src_in": 19.2859,
+   "frames": 56,
+   "out_start": 13.5302,
+   "dur": 0.9343
+  },
+  {
+   "name": "D2",
+   "clip": 2,
+   "src_in": 22.0053,
+   "frames": 97,
+   "out_start": 14.4644,
+   "dur": 1.6183
+  },
+  {
+   "name": "E1",
+   "clip": 1,
+   "src_in": 20.0033,
+   "frames": 111,
+   "out_start": 16.0827,
+   "dur": 1.8518
+  },
+  {
+   "name": "E2",
+   "clip": 1,
+   "src_in": 23.974,
+   "frames": 100,
+   "out_start": 17.9346,
+   "dur": 1.6683
+  },
+  {
+   "name": "E3a",
+   "clip": 1,
+   "src_in": 25.8758,
+   "frames": 42,
+   "out_start": 19.6029,
+   "dur": 0.7007
+  },
+  {
+   "name": "E3b",
+   "clip": 1,
+   "src_in": 26.9936,
+   "frames": 147,
+   "out_start": 20.3036,
+   "dur": 2.4525
+  },
+  {
+   "name": "E4",
+   "clip": 1,
+   "src_in": 34.5679,
+   "frames": 73,
+   "out_start": 22.7561,
+   "dur": 1.2179
+  },
+  {
+   "name": "I",
+   "clip": 2,
+   "src_in": 97.1471,
+   "frames": 271,
+   "out_start": 23.9739,
+   "dur": 4.5212
+  },
+  {
+   "name": "F",
+   "clip": 2,
+   "src_in": 56.3396,
+   "frames": 47,
+   "out_start": 28.4951,
+   "dur": 0.7841
+  },
+  {
+   "name": "G",
+   "clip": 2,
+   "src_in": 60.2769,
+   "frames": 183,
+   "out_start": 29.2792,
+   "dur": 3.0531
+  },
+  {
+   "name": "J1",
+   "clip": 2,
+   "src_in": 102.1854,
+   "frames": 169,
+   "out_start": 32.3323,
+   "dur": 2.8195
+  },
+  {
+   "name": "J2",
+   "clip": 2,
+   "src_in": 105.7723,
+   "frames": 141,
+   "out_start": 35.1518,
+   "dur": 2.3523
+  },
+  {
+   "name": "K",
+   "clip": 2,
+   "src_in": 113.3132,
+   "frames": 304,
+   "out_start": 37.5041,
+   "dur": 5.0717
+  }
+ ]
+}

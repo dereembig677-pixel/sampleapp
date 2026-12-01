@@ -1,0 +1,230 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:YB;src:url(fonts/YekanBakh-Bold.ttf);font-weight:700}
+@font-face{font-family:YB;src:url(fonts/YekanBakh-ExtraBlack.ttf);font-weight:950}
+@font-face{font-family:MB;src:url(fonts/Morabba-Heavy.ttf);font-weight:800}
+html,body{margin:0;background:transparent}
+canvas{display:block}
+</style></head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="data.js"></script>
+<script>
+// ---------------------------------------------------------------------------------------------
+// Design system
+//   Fonts : Yekan Bakh (primary: subtitles + kickers Bold, hero ExtraBlack)
+//           Morabba Heavy (secondary: the two kashida-stretch emphasis words only)
+//   Colour: white + yellow #FFD60A only. Dark translucent pills. Soft top scrim on bright walls.
+//   Motif : one yellow hairline that draws itself (strike, index rule, brackets, dial ticks, underline).
+//   Motion: blur-to-sharp, expo ease-out, no overshoot. Text leads speech by 2-4 frames.
+//   Safe  : all text inside x 60-900, y 250-1420.
+// ---------------------------------------------------------------------------------------------
+const C = document.getElementById('c'), X = C.getContext('2d');
+const W = 1080, H = 1920, Y = '#FFD60A', WH = '#FFFFFF';
+const SAFE_R = 900, SAFE_L = 60, SUB_CX = 480, SUB_CY = 1290;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lin = (t, a, b) => clamp((t - a) / (b - a));
+const expoOut = p => p >= 1 ? 1 : 1 - Math.pow(2, -10 * p);
+const expoIn = p => p <= 0 ? 0 : Math.pow(2, 10 * p - 10);
+const sIO = p => p * p * (3 - 2 * p);
+const font = (w, px, fam = 'YB') => `${w} ${px}px ${fam}`;
+
+// in/out envelope for an element living from a to b (reveal ri seconds, exit ro seconds)
+function env(t, a, b, ri = 0.28, ro = 0.16) {
+  if (t < a || t > b) return null;
+  return { i: expoOut(lin(t, a, a + ri)), o: expoIn(lin(t, b - ro, b)) };
+}
+// RTL text with blur-to-sharp reveal and a vertical slide. x = right edge.
+function rtext(str, x, y, f, col, e, opt = {}) {
+  if (!e) return 0;
+  const k = e.i * (1 - e.o); if (k <= 0.001) return 0;
+  const dy = (opt.dy ?? 22) * (1 - e.i) - (opt.dyOut ?? 14) * e.o;
+  X.save(); X.font = f; X.direction = 'rtl'; X.textAlign = opt.align || 'right'; X.textBaseline = 'alphabetic';
+  X.globalAlpha = k * (opt.alpha ?? 1);
+  const b = (opt.blur ?? 14) * (1 - e.i) + 10 * e.o; X.filter = b > 0.3 ? `blur(${b.toFixed(2)}px)` : 'none';
+  if (opt.shadow !== false) { X.shadowColor = 'rgba(0,0,0,0.38)'; X.shadowBlur = 22; X.shadowOffsetY = 4; }
+  X.fillStyle = col; X.fillText(str, x, y + dy);
+  const w = X.measureText(str).width; X.restore(); return w;
+}
+function measure(str, f) { X.save(); X.font = f; X.direction = 'rtl'; const w = X.measureText(str).width; X.restore(); return w; }
+// the hairline motif: draws from (x0,y0) toward (x1,y1) by p
+function hair(x0, y0, x1, y1, p, w = 5, col = Y, a = 1) {
+  if (p <= 0.001 || a <= 0.001) return;
+  X.save(); X.strokeStyle = col; X.lineWidth = w; X.lineCap = 'round'; X.globalAlpha = a;
+  X.beginPath(); X.moveTo(x0, y0); X.lineTo(x0 + (x1 - x0) * p, y0 + (y1 - y0) * p); X.stroke(); X.restore();
+}
+function rrect(x, y, w, h, r) { X.beginPath(); X.moveTo(x + r, y); X.arcTo(x + w, y, x + w, y + h, r); X.arcTo(x + w, y + h, x, y + h, r); X.arcTo(x, y + h, x, y, r); X.arcTo(x, y, x + w, y, r); X.closePath(); }
+// soft dark scrim at the top so white type reads on the bright fluorescent walls
+function scrim(k, y1 = 1100, a = 0.55) {
+  if (k <= 0.001) return;
+  const g = X.createLinearGradient(0, 0, 0, y1);
+  g.addColorStop(0, `rgba(6,8,12,${a * k})`); g.addColorStop(0.55, `rgba(6,8,12,${a * 0.6 * k})`); g.addColorStop(1, 'rgba(6,8,12,0)');
+  X.fillStyle = g; X.fillRect(0, 0, W, y1);
+}
+
+// ---------------- hero windows (subtitles are suppressed / clamped inside these) ----------------
+const HERO = [[0, 5.54], [7.99, 13.53], [22.76, 23.97], [28.45, 32.33]];
+function heroAt(t) { return HERO.some(([a, b]) => t >= a && t < b); }
+
+// ---------------- subtitles: dark pill, 2-4 words, keyword in yellow ----------------
+const SUB_F = font(700, 56), SUB_H = 100, SUB_PAD = 38, SPACE = 15;
+function phraseWidth(p) { return p.t.split(' ').reduce((s, w) => s + measure(w, SUB_F), 0) + SPACE * (p.t.split(' ').length - 1); }
+function subEnd(p) { let e = p.e; for (const [a] of HERO) if (a > p.s && a < e) e = a - 0.02; return e; }
+function drawSubs(t) {
+  for (let i = 0; i < SUBS.length; i++) {
+    const p = SUBS[i], e = subEnd(p); if (t < p.s || t >= e) continue;
+    const prev = SUBS[i - 1], chained = prev && prev.chain && Math.abs(subEnd(prev) - p.s) < 0.03;
+    const next = p.chain && SUBS[i + 1];
+    // pill envelope: opens when a chain starts, closes when it ends; width morphs between phrases
+    const pin = chained ? 1 : expoOut(lin(t, p.s, p.s + 0.26));
+    const pout = next ? 0 : expoIn(lin(t, e - 0.16, e));
+    const wNow = phraseWidth(p) + SUB_PAD * 2;
+    const wPrev = chained ? phraseWidth(prev) + SUB_PAD * 2 : wNow;
+    const pw = wPrev + (wNow - wPrev) * expoOut(lin(t, p.s, p.s + 0.22));
+    const k = pin * (1 - pout); if (k <= 0.001) continue;
+    X.save();
+    const dy = 16 * (1 - pin) + 8 * pout;
+    X.globalAlpha = k; X.filter = (1 - pin) * 10 + pout * 8 > 0.3 ? `blur(${((1 - pin) * 10 + pout * 8).toFixed(2)}px)` : 'none';
+    X.fillStyle = 'rgba(12,14,18,0.64)'; rrect(SUB_CX - pw / 2, SUB_CY - SUB_H / 2 + dy, pw, SUB_H, SUB_H / 2); X.fill();
+    X.lineWidth = 1.5; X.strokeStyle = 'rgba(255,255,255,0.10)'; X.stroke();
+    X.restore();
+    // words, right to left; each fades/blurs in on its own aligned time (karaoke-free, just a soft reveal)
+    const words = p.t.split(' '); let x = SUB_CX + phraseWidth(p) / 2;
+    words.forEach((w, j) => {
+      const ws = chained || j > 0 ? p.ws[j] ?? p.s : p.s;
+      const we = { i: expoOut(lin(t, Math.min(ws, e) - 0.02, Math.min(ws, e) + 0.20)), o: pout };
+      const hl = p.hl.some(h => w.replace(/[،…]/g, '') === h);
+      rtext(w, x, SUB_CY + 19 + dy * 0, SUB_F, hl ? Y : WH, we, { dy: 10, blur: 9, shadow: false });
+      if (p.t === 'به ما' && j === words.length - 1) {}
+      x -= measure(w, SUB_F) + SPACE;
+    });
+    // underline under «به ما» (the close: "that part stays with us")
+    if (p.t === 'به ما') {
+      const pw2 = phraseWidth(p), u = expoOut(lin(t, p.ws[1] + 0.05, p.ws[1] + 0.45)) * (1 - pout);
+      hair(SUB_CX + pw2 / 2, SUB_CY + 36, SUB_CX - pw2 / 2, SUB_CY + 36, u, 5, Y, k);
+    }
+  }
+}
+
+// ---------------- 1. HOOK  0 - 5.54 : $4,000 / $5,000 / $3,000 ... no warranty ----------------
+function hook(t) {
+  if (t >= 5.62) return;
+  const out = expoIn(lin(t, 5.40, 5.56));
+  scrim(expoOut(lin(t, 0, 0.3)) * (1 - out), 1300, 0.78);
+  const rows = [['۴٬۰۰۰ دلار', 0.03], ['۵٬۰۰۰ دلار', 1.20], ['۳٬۰۰۰ دلار', 2.22]];
+  const F = font(950, 124), y0 = 470, step = 150;
+  const strikeT = 4.33;
+  rows.forEach(([s, a], i) => {
+    const later = rows[i + 1] ? rows[i + 1][1] : 99;
+    const dim = 1 - 0.42 * expoOut(lin(t, later, later + 0.3));
+    const dim2 = 1 - 0.35 * expoOut(lin(t, strikeT, strikeT + 0.3));
+    const e = env(t, a, 5.56, 0.32, 0.16);
+    const w = rtext(s, SAFE_R, y0 + i * step, F, WH, e, { alpha: dim * dim2 });
+    // strike-through, right to left, staggered
+    const p = expoOut(lin(t, strikeT + i * 0.07, strikeT + i * 0.07 + 0.42));
+    hair(SAFE_R + 10, y0 + i * step - 40, SAFE_R - w - 10, y0 + i * step - 40, p, 6, Y, 1 - out);
+  });
+  rtext('پول می‌دید', SAFE_R, y0 + 3 * step - 20, font(700, 60), WH, env(t, 3.71, 5.56, 0.3, 0.16));
+  rtext('بدون', SAFE_R, y0 + 3 * step + 140, font(800, 132, 'MB'), Y, env(t, 4.33, 5.56, 0.3, 0.16));
+  const wb = measure('بدون ', font(800, 132, 'MB'));
+  rtext('گارانتی', SAFE_R - wb, y0 + 3 * step + 140, font(800, 132, 'MB'), Y, env(t, 4.67, 5.56, 0.3, 0.16));
+}
+
+// ---------------- 2. MONTAGE 7.99 - 13.53 : 01 Chinese / 02 Thai / 03 Australian ----------------
+function montage(t) {
+  if (t < 7.99 || t >= 13.6) return;
+  const out = expoIn(lin(t, 13.38, 13.53));
+  scrim(expoOut(lin(t, 7.99, 8.25)) * (1 - out), 1000, 0.58);
+  const L = [['۰۱', 'چینی', 8.03], ['۰۲', 'تایلندی', 9.93], ['۰۳', 'استرالیایی', 12.55]];
+  // index rule: one continuous hairline that re-draws for each entry
+  L.forEach(([n, word, a], i) => {
+    const b = L[i + 1] ? L[i + 1][2] : 13.53;
+    const e = env(t, a, b, 0.30, 0.14);
+    if (!e) return;
+    rtext(n, SAFE_R, 380, font(700, 46), Y, e, { dy: 10 });
+    const ruleP = expoOut(lin(t, a + 0.04, a + 0.55)) * (1 - e.o);
+    hair(SAFE_R - 80, 366, SAFE_R - 80 - 300, 366, ruleP, 4, Y, 1);
+    rtext('افترمارکت', SAFE_R, 470, font(700, 50), WH, env(t, a + 0.06, b, 0.3, 0.14));
+    rtext(word, SAFE_R, 630, font(950, 150), WH, env(t, a + 0.10, b, 0.34, 0.14), { dy: 30 });
+  });
+}
+
+// ---------------- 3. REVEAL 14.58 - 16.08 : brackets frame the hero shock ----------------
+function brackets(t) {
+  const a = 15.02, b = 16.08; if (t < a || t >= b) return;
+  const out = expoIn(lin(t, b - 0.16, b));
+  const x0 = 275, x1 = 515, y0 = 110, y1 = 1090, L = 76;
+  const p = expoOut(lin(t, a, a + 0.5));
+  const corners = [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]];
+  corners.forEach(([x, y, sx, sy], i) => {
+    const q = expoOut(lin(t, a + i * 0.04, a + i * 0.04 + 0.5));
+    hair(x, y, x + sx * L, y, q, 5, Y, 1 - out); hair(x, y, x, y + sy * L, q, 5, Y, 1 - out);
+  });
+}
+
+// ---------------- 4. IRANIAN 22.76 - 23.97 : kashida stretch on «ایرانیه» ----------------
+function iranian(t) {
+  if (t < 22.76 || t >= 23.97) return;
+  const out = expoIn(lin(t, 23.82, 23.97));
+  scrim(expoOut(lin(t, 22.76, 22.95)) * (1 - out), 1000, 0.62);
+  rtext('کلاً', SAFE_R, 410, font(700, 62), WH, env(t, 22.79, 23.97, 0.3, 0.15));
+  const n = Math.round(6 * expoOut(lin(t, 23.31, 23.85)));
+  const word = 'ای' + 'ـ'.repeat(n) + 'رانیه';
+  const F = font(800, 200, 'MB');
+  const w = rtext(word, SAFE_R, 640, F, Y, env(t, 23.30, 23.97, 0.32, 0.15), { dy: 28 });
+  hair(SAFE_R, 700, SAFE_R - w, 700, expoOut(lin(t, 23.36, 23.9)) * (1 - out), 5, WH, 0.9);
+}
+
+// ---------------- 5. KNOB CARD label 24.74 - 28.45 ----------------
+const CARD = { x: 90, y: 280, w: 900, h: 560 };
+function knobLabel(t) {
+  const a = 25.05, b = 28.06; if (t < a || t >= b) return;
+  const e = env(t, a, b, 0.3, 0.18); const k = e.i * (1 - e.o);
+  const txt = 'ولوم تنظیم', f = font(700, 40), w = measure(txt, f) + 52, h = 70;
+  const x = CARD.x + CARD.w - 28 - w, y = CARD.y + CARD.h - 28 - h;
+  X.save(); X.globalAlpha = k; X.fillStyle = 'rgba(12,14,18,0.70)'; rrect(x, y + 10 * (1 - e.i), w, h, h / 2); X.fill(); X.restore();
+  X.save(); X.globalAlpha = k; X.fillStyle = Y; X.beginPath(); X.arc(x + w - 30, y + h / 2 + 10 * (1 - e.i), 7, 0, 7); X.fill(); X.restore();
+  rtext(txt, x + w - 48, y + h / 2 + 14, f, WH, e, { dy: 10, shadow: false });
+}
+
+// ---------------- 6. EIGHT SETTINGS 28.50 - 29.28 (+ hold) ----------------
+function eight(t) {
+  const a = 28.50, b = 29.28; if (t < a || t >= b) return;
+  const out = expoIn(lin(t, b - 0.12, b));
+  scrim(expoOut(lin(t, a, a + 0.15)) * (1 - out), 950, 0.5);
+  const e = env(t, a + 0.02, b, 0.26, 0.12);
+  const w8 = rtext('۸', SAFE_R, 650, font(950, 280), Y, e, { dy: 30 });
+  rtext('حالت', SAFE_R - w8 - 30, 600, font(700, 84), WH, env(t, a + 0.42, b, 0.26, 0.12), { dy: 16 });
+  // dial ticks: eight segments light one after another (setting selector)
+  for (let i = 0; i < 8; i++) {
+    const on = expoOut(lin(t, a + 0.05 + i * 0.055, a + 0.05 + i * 0.055 + 0.12));
+    const x = SAFE_R - i * 56, y = 720;
+    X.save(); X.globalAlpha = on * (1 - out);
+    X.fillStyle = i === 7 ? Y : 'rgba(255,255,255,0.92)'; rrect(x - 40, y, 40, 12, 6); X.fill(); X.restore();
+  }
+}
+
+// ---------------- 7. NITROGEN 29.28 - 32.33 : kashida stretch = gas filling ----------------
+function nitrogen(t) {
+  const a = 29.28, b = 32.33; if (t < a || t >= b) return;
+  const out = expoIn(lin(t, b - 0.16, b));
+  scrim(expoOut(lin(t, a, a + 0.25)) * (1 - out), 1050, 0.55);
+  rtext('گاز', SAFE_R, 410, font(700, 62), WH, env(t, 29.32, b, 0.3, 0.16));
+  const n = Math.round(7 * sIO(lin(t, 29.55, 30.65)));
+  const word = 'نیت' + 'ـ'.repeat(n) + 'روژن';
+  const w = rtext(word, SAFE_R, 640, font(800, 190, 'MB'), Y, env(t, 29.34, b, 0.32, 0.16), { dy: 28 });
+  hair(SAFE_R, 700, SAFE_R - w, 700, sIO(lin(t, 29.55, 30.65)) * (1 - out), 5, WH, 0.9);
+  rtext('می‌خوره بهش', SAFE_R, 800, font(700, 58), WH, env(t, 31.65, b, 0.3, 0.16));
+}
+
+function render(t) {
+  X.clearRect(0, 0, W, H); X.filter = 'none'; X.globalAlpha = 1;
+  hook(t); montage(t); brackets(t); iranian(t); knobLabel(t); eight(t); nitrogen(t);
+  if (!heroAt(t)) drawSubs(t);
+}
+window.ready = document.fonts.load(font(700, 56)).then(() => Promise.all([
+  document.fonts.load(font(950, 56)), document.fonts.load(font(800, 56, 'MB'))]))
+  .then(() => { render(0); return true; });
+</script>
+</body></html>

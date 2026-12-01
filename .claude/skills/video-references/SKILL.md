@@ -29,6 +29,15 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- **No sound effects, ever** (no whooshes, impacts, clicks, risers, pops). Voice first; one subtle music bed only.
+- **Music must have a verified licence** for YouTube: check the source's licence text, save a copy with the project,
+  note attribution needs. If it can't be verified, don't use it. (Mixkit Stock Music Free License: YouTube OK, no attribution.)
+- **Max two font families** per video (one primary, one for rare emphasis). Use the fonts the user supplies.
+- Before designing, **research real visual references** (Pinterest works via headless Chromium, logged out) and
+  turn specific techniques into decisions; never claim research that wasn't done.
+- Hook first: restructure to open on the strongest line, without changing meaning. Leave out unintelligible passages
+  rather than guessing them.
+- Persian-native motion is welcome: e.g. kashida (ـ) stretch on a key word.
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital

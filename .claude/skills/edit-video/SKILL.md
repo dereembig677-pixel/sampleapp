@@ -37,7 +37,8 @@ faster-whisper, PyTorch). For Persian subtitle alignment also `pip install trans
    Never Gemini / Nano Banana. Credit sources in `CREDITS.txt`.
 5. **Build**: graphics in an HTML canvas page with a deterministic `render(t)`, rendered with Playwright to
    transparent PNGs; composite in Python/OpenCV (zooms, B-roll, VFX, matte); render in parallel workers.
-6. **Sound**: speech dominant and clean (limit clipping), light ducked music, sparse SFX on real moments;
+6. **Sound**: speech dominant and clean (limit clipping), light ducked music with a verified licence, **no SFX**
+   (user rule — see video-references);
    loudness -14 LUFS, true peak ≤ -1 dB.
 7. **QC before delivering**: full contact sheets, black/freeze detection, subtitle sync, Persian RTL/ZWNJ/
    digits, safe zone, audio balance. Fix and re-render.
