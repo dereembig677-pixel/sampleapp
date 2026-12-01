@@ -1,0 +1,179 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:MorS;src:url(2d0ca265-Morabba-SemiBold.ttf)}
+@font-face{font-family:MorR;src:url(e8f23fe7-Morabba-Regular.ttf)}
+@font-face{font-family:Doran;src:url(78bc6812-DoranNoEn-Regular.ttf)}
+body{margin:0;background:transparent}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const C=document.getElementById('c'); let x=C.getContext('2d');
+const off=document.createElement('canvas'); off.width=1080; off.height=1920;
+const GOLD='#FFCF4A', GOLD2='#E9A93A', WHITE='#FFFFFF';
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const eo=p=>p>=1?1:1-Math.pow(2,-10*p);          // ease-out (expo)
+const ei=p=>p<=0?0:Math.pow(2,10*p-10);          // ease-in (expo)
+const eio=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+const pr=(t,a,d)=>cl((t-a)/d); const F=1/30;
+function T(s,X,Y,font,fill,align='center'){x.font=font;x.direction='rtl';x.textAlign=align;x.textBaseline='middle';x.fillStyle=fill;x.fillText(s,X,Y);}
+function rr(X,Y,W,H,r){x.beginPath();x.roundRect(X,Y,W,H,r);}
+
+// ---------- subtitles: heavy white, soft shadow, hard cuts ----------
+const SUBS=[[0.12,1.12,'بیشترین سوالی که'],[1.14,1.80,'داخل دایرکت می‌پرسید'],[1.80,2.18,'اینکه'],[3.22,3.86,'چی شد که'],[3.88,4.95,'تاسیس شد؟']];
+function subs(t){for(const [a,b,s] of SUBS) if(t>=a&&t<b){x.save();x.shadowColor='rgba(0,0,0,0.6)';x.shadowBlur=22;x.shadowOffsetY=4;
+  T(s,540,1392,'66px MorS',WHITE);x.restore();}}
+
+// ---------- connector label (dot -> line -> typed text) ----------
+function label(t){
+  const t0=0.30,t1=1.06; if(t<t0||t>t1)return;
+  const out=ei(pr(t,t1-0.12,0.12)); x.save(); x.globalAlpha=1-out;
+  const D=[372,1150], J=[292,1030], E=[66,1030];
+  const pd=eo(pr(t,t0,4*F)); x.beginPath(); x.arc(D[0],D[1],9*pd,0,7); x.fillStyle=GOLD; x.fill();
+  x.beginPath(); x.arc(D[0],D[1],18*pd,0,7); x.strokeStyle='rgba(255,207,74,'+(0.5*(1-pr(t,t0,0.4)))+')'; x.lineWidth=2; x.stroke();
+  const p1=eo(pr(t,t0+3*F,7*F)), p2=eo(pr(t,t0+8*F,9*F));
+  x.strokeStyle='rgba(255,255,255,0.9)'; x.lineWidth=2.2; x.lineCap='round';
+  x.beginPath(); x.moveTo(D[0],D[1]); x.lineTo(D[0]+(J[0]-D[0])*p1, D[1]+(J[1]-D[1])*p1); x.stroke();
+  if(p2>0){x.beginPath(); x.moveTo(J[0],J[1]); x.lineTo(J[0]+(E[0]-J[0])*p2,J[1]); x.stroke();}
+  // typed text (character count grows)
+  const s1='سؤالِ شماره ۱', s2='از دایرکت‌های شما';
+  const n1=Math.floor([...s1].length*cl((t-(t0+10*F))/(10*F))), n2=Math.floor([...s2].length*cl((t-(t0+14*F))/(10*F)));
+  x.shadowColor='rgba(0,0,0,0.75)';x.shadowBlur=16;x.shadowOffsetY=3;
+  if(n1>0) T([...s1].slice(0,n1).join(''),J[0]-6,J[1]-38,'50px MorS',GOLD,'right');
+  if(n2>0) T([...s2].slice(0,n2).join(''),J[0]-6,J[1]+34,'34px Doran','#fff','right');
+  x.restore();
+}
+
+// ---------- full-frame dark UI interlude (DM) ----------
+const MSG=['آکادمی خانلو چطور شروع شد؟','چی شد که تأسیسش کردید؟','داستانِ شروعتون رو می‌گید؟'];
+function plane(cx,cy,s,col){x.save();x.translate(cx,cy);x.scale(s,s);x.rotate(-0.35);x.beginPath();x.moveTo(-22,-4);x.lineTo(26,-20);x.lineTo(8,24);x.lineTo(2,4);x.closePath();x.fillStyle=col;x.fill();x.restore();}
+function dm(t){
+  const t0=1.12,t1=2.36; if(t<t0||t>=t1)return;
+  const sh=eio(pr(t,2.10,0.24));                    // shrink + slide-down transition
+  x.save();
+  const sc=1-0.18*eo(pr(t,2.10,0.12)), ty=1500*ei(pr(t,2.16,0.20));
+  x.translate(540,960+ty); x.scale(sc,sc); x.translate(-540,-960);
+  rr(0,0,1080,1920,70*cl(sh*3)); x.save(); x.clip();
+  const g=x.createRadialGradient(540,800,50,540,900,1100); g.addColorStop(0,'#2A1F17'); g.addColorStop(1,'#0B0907');
+  x.fillStyle=g; x.fillRect(0,0,1080,1920);
+  // group with slow 3D-ish push/tilt
+  const tilt=eio(pr(t,1.70,0.45));
+  x.save(); x.translate(540,960); x.transform(1,-0.05*tilt,0.0,1,0,0); x.scale(1-0.05*tilt,1-0.05*tilt); x.translate(-540,-960);
+  // icon circle -> pill
+  const pc=eo(pr(t,t0,6*F)), pe=eo(pr(t,1.24,12*F));
+  const pw=120+520*pe, ph=120, px=540-pw/2, py=650;
+  x.globalAlpha=pc; x.shadowColor='rgba(255,207,74,0.25)'; x.shadowBlur=40;
+  rr(px,py,pw,ph,ph/2); const gp=x.createLinearGradient(0,py,0,py+ph); gp.addColorStop(0,'#3A2D22'); gp.addColorStop(1,'#1E1712'); x.fillStyle=gp; x.fill();
+  x.shadowColor='transparent'; x.lineWidth=2; x.strokeStyle='rgba(255,255,255,0.16)'; x.stroke();
+  const icx=px+pw-60; x.beginPath(); x.arc(icx,py+60,40*pc,0,7); x.fillStyle=GOLD; x.fill(); plane(icx,py+60,pc,'#1E1712');
+  if(pe>0.05){ x.save(); x.globalAlpha=pc*pe;
+    T('+۹۹ پیامِ جدید',icx-70,py+62,'40px MorS',WHITE,'right');
+    for(let k=0;k<3;k++){x.beginPath();x.arc(px+56+k*46,py+60,18,0,7);x.strokeStyle='rgba(255,255,255,0.35)';x.lineWidth=2;x.stroke();}
+    x.restore();}
+  // message bubbles
+  MSG.forEach((m,i)=>{const ta=1.42+i*6*F, p=eo(pr(t,ta,10*F)); if(p<=0)return;
+    x.save(); x.globalAlpha=p; x.font='46px Doran'; const tw=x.measureText(m).width, bw=tw+84, bh=104, by=860+i*136+(1-p)*36, bx=540+330-bw;
+    rr(bx,by,bw,bh,34); x.fillStyle=i==1?'rgba(255,207,74,0.12)':'rgba(255,255,255,0.07)'; x.fill();
+    x.lineWidth=i==1?2.5:1.5; x.strokeStyle=i==1?GOLD:'rgba(255,255,255,0.18)'; x.stroke();
+    T(m,bx+bw-42,by+bh/2+3,'46px Doran',i==1?GOLD:WHITE,'right'); x.restore();});
+  x.restore(); x.restore(); x.restore();
+}
+
+// ---------- hero title: micro-label + gold keyword in selection box + ribbon ----------
+const RIB=[[1240,1560],[980,1700],[720,1380],[460,1450],[200,1520],[-40,1360],[-200,1300]];
+function ribbonPath(){x.beginPath();x.moveTo(RIB[0][0],RIB[0][1]);x.bezierCurveTo(RIB[1][0],RIB[1][1],RIB[2][0],RIB[2][1]-260,RIB[3][0],RIB[3][1]-60);
+  x.bezierCurveTo(RIB[4][0],RIB[4][1]+40,RIB[5][0],RIB[5][1]+60,RIB[6][0],RIB[6][1]);}
+const RLEN=2100;
+function ribbonAt(t){ // head/tail along path in px
+  const a=eo(pr(t,2.56,16*F)), r=ei(pr(t,3.00,8*F));
+  return [RLEN*r, RLEN*a];
+}
+function ribbon(t){
+  if(t<2.56||t>3.30)return;
+  const ctx0=x; const o=off.getContext('2d'); o.clearRect(0,0,1080,1920);
+  const N=5; o.globalCompositeOperation='lighter';
+  for(let k=0;k<N;k++){ // sub-frame motion blur
+    const [tl,hd]=ribbonAt(t-k*F*0.6/N);
+    if(hd-tl<2)continue;
+    o.save(); o.globalAlpha=1/N; x=o;
+    x.lineCap='butt'; x.setLineDash([hd-tl,RLEN*3]); x.lineDashOffset=-tl;
+    ribbonPath(); x.lineWidth=96; x.strokeStyle=GOLD2; x.stroke();
+    x.save(); x.translate(0,-10); ribbonPath(); x.lineWidth=70; x.strokeStyle=GOLD; x.stroke(); x.restore();
+    x.save(); x.translate(0,-30); ribbonPath(); x.lineWidth=8; x.strokeStyle='rgba(255,244,200,0.9)'; x.stroke(); x.restore();
+    o.restore();
+  }
+  x=ctx0; x.save(); x.shadowColor='rgba(40,25,10,0.35)'; x.shadowBlur=30; x.shadowOffsetY=16; x.drawImage(off,0,0); x.restore();
+}
+function hero(t){
+  if(t<2.20||t>3.22)return;
+  const out=ei(pr(t,3.08,4*F)); 
+  // micro label
+  const pl=eo(pr(t,2.22,9*F)); x.save(); x.globalAlpha=pl*(1-out); x.filter=`blur(${((1-pl)*8+out*8).toFixed(1)}px)`;
+  x.shadowColor='rgba(0,0,0,0.5)'; x.shadowBlur=18; T('آکادمی',540,1172+(1-pl)*18,'58px MorS',WHITE); x.restore();
+  // hero word
+  const ph=eo(pr(t,2.29,11*F)); if(ph<=0)return;
+  x.save(); x.globalAlpha=ph*(1-out); x.filter=`blur(${((1-ph)*12+out*10).toFixed(1)}px)`;
+  const s=(0.94+0.06*ph)*(1-0.03*out); x.translate(540,1330); x.scale(s,s);
+  x.font='230px MorS'; const w=x.measureText('خانلو').width;
+  { const pb0=eo(pr(t,2.36,10*F)), bw0=w+70; x.fillStyle='rgba(22,15,10,'+(0.36*pb0)+')'; x.fillRect(-bw0/2,-125,bw0,250); }
+  x.shadowColor='rgba(30,18,6,0.45)'; x.shadowBlur=36; x.shadowOffsetY=12;
+  const g=x.createLinearGradient(0,-110,0,110); g.addColorStop(0,'#FFE58A'); g.addColorStop(1,GOLD); 
+  T('خانلو',0,12,'230px MorS',g); x.shadowColor='transparent';
+  // selection box (draws on from corners), with square handles
+  const pb=eo(pr(t,2.36,10*F)); const bw=w+70, bh=250, L=-bw/2, Tp=-bh/2;
+  x.strokeStyle='rgba(255,255,255,0.95)'; x.lineWidth=2.2;
+  const seg=(x1,y1,x2,y2)=>{x.beginPath();x.moveTo(x1,y1);x.lineTo(x1+(x2-x1)*pb,y1+(y2-y1)*pb);x.stroke();};
+  seg(L,Tp,L+bw,Tp); seg(L+bw,Tp,L+bw,Tp+bh); seg(L+bw,Tp+bh,L,Tp+bh); seg(L,Tp+bh,L,Tp);
+  const hp=eo(pr(t,2.46,5*F)); const hs=14*hp;
+  [[L,Tp],[L+bw,Tp],[L,Tp+bh],[L+bw,Tp+bh],[0,Tp],[0,Tp+bh],[L,0],[L+bw,0]].forEach(([a,b])=>{x.fillStyle='#fff';x.fillRect(a-hs/2,b-hs/2,hs,hs);x.strokeStyle='#1E1712';x.lineWidth=1.5;x.strokeRect(a-hs/2,b-hs/2,hs,hs);});
+  x.restore();
+}
+
+// ---------- glass card with glint + B-roll window ----------
+const CX=80,CY=290,CW=920,CH=600, WIN=[CX+30,CY+196,CW-60,CH-226];
+function cardScale(t){ return eo(pr(t,3.30,14*F))*(1-ei(pr(t,4.70,8*F))); }
+function star(cx,cy,r,a){x.save();x.globalAlpha=a;x.translate(cx,cy);
+  const g=x.createRadialGradient(0,0,0,0,0,r*1.6); g.addColorStop(0,'rgba(255,255,255,0.9)'); g.addColorStop(1,'rgba(255,240,200,0)');
+  x.fillStyle=g; x.beginPath(); x.arc(0,0,r*1.6,0,7); x.fill();
+  x.beginPath(); for(let k=0;k<4;k++){const an=k*Math.PI/2; x.lineTo(Math.cos(an)*r,Math.sin(an)*r); x.quadraticCurveTo(0,0,Math.cos(an+Math.PI/4)*r*0.0+Math.cos(an+Math.PI/2)*0,0);} 
+  x.restore();
+  x.save();x.globalAlpha=a;x.translate(cx,cy);x.fillStyle='#fff';x.beginPath();
+  x.moveTo(0,-r);x.quadraticCurveTo(r*0.12,-r*0.12,r,0);x.quadraticCurveTo(r*0.12,r*0.12,0,r);x.quadraticCurveTo(-r*0.12,r*0.12,-r,0);x.quadraticCurveTo(-r*0.12,-r*0.12,0,-r);x.fill();x.restore();
+}
+function cardMaskShape(t){ const s=cardScale(t); if(s<=0.002)return false; x.save(); x.translate(CX,0); x.scale(s,1); x.translate(-CX,0); return true; }
+function glassMask(t){ if(!cardMaskShape(t))return; rr(CX,CY,CW,CH,44); x.fillStyle='#fff'; x.fill(); x.restore(); }
+function winMask(t){ if(!cardMaskShape(t))return; rr(WIN[0],WIN[1],WIN[2],WIN[3],26); x.fillStyle='#fff'; x.fill(); x.restore(); }
+function card(t){
+  if(t<3.20||t>4.95)return;
+  // glint flies in, then rides the unfolding edge
+  const pg=eo(pr(t,3.20,6*F)), s=cardScale(t);
+  if(cardMaskShape(t)){
+    rr(CX,CY,CW,CH,44); rr(WIN[0],WIN[1],WIN[2],WIN[3],26);   // body with window cut (evenodd)
+    x.beginPath(); x.roundRect(CX,CY,CW,CH,44); x.roundRect(WIN[0],WIN[1],WIN[2],WIN[3],26);
+    x.fillStyle='rgba(255,236,210,0.07)'; x.fill('evenodd');
+    x.beginPath(); x.roundRect(CX+1,CY+1,CW-2,CH-2,44); const ge=x.createLinearGradient(CX,CY,CX+CW,CY+CH); ge.addColorStop(0,'rgba(255,255,255,0.55)'); ge.addColorStop(0.4,'rgba(255,255,255,0.12)'); ge.addColorStop(1,'rgba(255,255,255,0.28)');
+    x.strokeStyle=ge; x.lineWidth=2; x.stroke();
+    x.beginPath(); x.roundRect(WIN[0],WIN[1],WIN[2],WIN[3],26); x.strokeStyle='rgba(255,255,255,0.22)'; x.lineWidth=1.5; x.stroke();
+    x.restore();
+    // content fades in after unfold
+    const pc=eo(pr(t,3.48,8*F))*(1-ei(pr(t,4.66,5*F)));
+    if(pc>0){ x.save(); x.globalAlpha=pc;
+      T('آکادمی خانلو',CX+CW-40,CY+72,'52px MorS',WHITE,'right');
+      T(t<3.88?'کلاس‌های آکادمی':'از روزِ اول',CX+CW-40,CY+130,'32px Doran',GOLD,'right');
+      x.fillStyle='rgba(255,255,255,0.14)'; x.fillRect(CX+40,CY+168,CW-80,1.5);
+      // small HUD dots (left)
+      for(let k=0;k<3;k++){x.beginPath();x.arc(CX+56+k*30,CY+76,8,0,7);x.fillStyle=k==0?GOLD:'rgba(255,255,255,0.3)';x.fill();}
+      x.restore();}
+  }
+  // glint
+  const gx=-80+(CX+10+80)*pg + (CW*s)*eo(pr(t,3.30,14*F))*0, gy=140+(CY+10-140)*pg;
+  const ga=pg*(1-pr(t,3.70,0.25)); const ex=CX+CW*s;
+  if(ga>0) star(t<3.30?gx:CX+12,t<3.30?gy:CY+12,46+14*Math.sin(t*20),ga);
+  if(t>3.30&&t<3.80) star(ex,CY+CH*0.5,30,1-pr(t,3.55,0.25));
+  if(t>4.66&&t<4.95) star(CX+CW*s,CY+CH*0.5,34,1-pr(t,4.86,0.09));
+}
+function render(t,layer){
+  x=C.getContext('2d'); x.clearRect(0,0,1080,1920);
+  if(layer==='glass'){glassMask(t);return;}
+  if(layer==='win'){winMask(t);return;}
+  label(t); ribbon(t); hero(t); card(t); dm(t); subs(t);
+}
+window.render=render;
+</script></body></html>
