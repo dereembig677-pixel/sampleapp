@@ -25,6 +25,7 @@ faster-whisper, PyTorch). For Persian subtitle alignment also `pip install trans
    - `ghost-editor` (talking-head reels: best takes, pauses, captions, text-behind-subject matte),
    - `shorts` (long video → shorts), `sound-effects`, `soundtrack`, `video-delivery-specs`,
    - `threejs-*` / `3dviz-pro-max` only when 3D is really needed.
+   - `voicestudio` for voice-over / narration / dubbing (local TTS; check the model licence first — OmniVoice is non-commercial).
 6. If the user gives a reference video: follow CLAUDE.md — save it into `video-references` first.
 
 ## 2. Workflow (do the edit, don't just plan it)
