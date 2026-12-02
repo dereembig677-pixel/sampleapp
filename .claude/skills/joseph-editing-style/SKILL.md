@@ -1,9 +1,9 @@
 ---
-name: premium-reel-style
-description: Rulebook for the "clean, premium, simple" blue short-form reel style (five keys - captions, rhombus chapter listicles, script-triggered UI pop-ups and counters, speaker+text+visual hooks, full-screen animations) and its human-plans / AI-executes production workflow. Use when the user asks for this style, "premium reel", "the blue style", "the five keys", "like reference 03", or wants a planning document / sound cue sheet for a talking-head reel.
+name: joseph-editing-style
+description: Rulebook for the Joseph editing style (سبک ادیت جوزپ) - the "clean, premium, simple" blue short-form reel style (five keys - captions, rhombus chapter listicles, script-triggered UI pop-ups and counters, speaker+text+visual hooks, full-screen animations) and its human-plans / AI-executes production workflow. Use when the user chooses the Joseph style / سبک جوزپ, asks for "premium reel", "the blue style", "the five keys", "like reference 03", or wants a planning document / sound cue sheet for a talking-head reel.
 ---
 
-# Premium reel style - rulebook
+# Joseph editing style (سبک ادیت جوزپ) - rulebook
 
 Source: reference `03` in the `video-references` skill (the finished reel
 `references/03-blue-premium-reel-five-keys.mp4`, the full tutorial

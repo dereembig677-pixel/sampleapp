@@ -5,6 +5,10 @@ description: Full professional short-form video editing workflow for this user (
 
 # /edit-video — orchestrates every video skill
 
+**First, before anything else, ask the user (in their language):** «می‌خوای با سبک ادیت جوزپ ادیت بزنم یا نه؟»
+("Do you want this edit in the Joseph editing style?"). Ask every time, even if they chose it before.
+Yes → load `joseph-editing-style` and follow it. No → use their standing style from `video-references`.
+
 Arguments (optional): the user's brief, timeline notes, fonts, references.
 
 ## 0. Make sure the tools exist
@@ -25,8 +29,8 @@ faster-whisper, PyTorch). For Persian subtitle alignment also `pip install trans
    - `ghost-editor` (talking-head reels: best takes, pauses, captions, text-behind-subject matte),
    - `shorts` (long video → shorts), `sound-effects`, `soundtrack`, `video-delivery-specs`,
    - `threejs-*` / `3dviz-pro-max` only when 3D is really needed.
-   - `premium-reel-style` when the user asks for the blue "premium reel" / five-keys style, a planning
-     document per script line, or a sound cue sheet.
+   - `joseph-editing-style` when the user said yes to the Joseph style (or asks for a planning
+     document per script line, or a sound cue sheet).
 6. If the user gives a reference video: follow CLAUDE.md — save it into `video-references` first.
 
 ## 2. Workflow (do the edit, don't just plan it)

@@ -51,11 +51,11 @@ Persian talking head on a dark red-curtain set — **the user's preferred motion
   collages; collage photos fly in with blur/glow and settle with a slow float.
 - Overall: clean, restrained, every effect serves the story.
 
-## 03-blue-premium-reel-five-keys.mp4 (53 s, 1080×1920 upscaled crop, English)
+## 03-blue-premium-reel-five-keys.mp4 - Joseph editing style (53 s, 1080×1920 upscaled crop, English)
 The finished "Getting Hired" reel from Joseph's tutorial "How to Edit Premium Instagram Reels Using
 ONLY Claude" (cropped out of the 16:9 video, 15:49–16:42). Also saved: the whole tutorial
 `03-…tutorial-720p.mp4` (18:22) + its English `.srt`. Full rulebook distilled into the
-**`premium-reel-style`** skill (with the source PDF breakdown) - read that for exact values.
+**`joseph-editing-style`** skill ("سبک ادیت جوزپ") (with the source PDF breakdown) - read that for exact values.
 - Format: dark moody A-roll (slatted wall, plant, blue/purple practicals) alternating ~50/50 with
   full-screen blue scenes (`#609FE3` top → `#2976C7` bottom, diagonal light streaks, faint grid).
 - Captions: centred at y ≈ 1180, two fonts (geometric sans + Garamond italic for one special word),
