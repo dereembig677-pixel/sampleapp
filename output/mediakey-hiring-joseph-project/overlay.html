@@ -1,0 +1,167 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'IS';src:url('../fonts/IS.ttf');}
+html,body{margin:0;background:transparent}
+canvas{display:block}
+</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Joseph editing style overlay for the MediaKey hiring clip. render(t) is deterministic.
+const W=1080,H=1920,FPS=30,F=1/FPS;
+const c=document.getElementById('c'),x=c.getContext('2d');
+const BLUE='#3D8BFF',BLUE2='#2F7CF0',GREEN='#2DD36F';
+const SANS='"Inter Display","Inter",sans-serif';
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const easeOut=p=>1-Math.pow(1-clamp(p),3);
+const ease=p=>{p=clamp(p);return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2};
+// token styles
+const ST={
+ conn:{f:`500 46px ${SANS}`,col:'rgba(255,255,255,.92)',h:46},
+ bold:{f:`700 104px ${SANS}`,col:'#fff',h:104},
+ boldm:{f:`700 88px ${SANS}`,col:'#fff',h:88},
+ script:{f:`italic 400 132px IS`,col:BLUE,h:132},
+ plain:{f:`600 72px ${SANS}`,col:'#fff',h:72},
+};
+// caption blocks: designed (word reveal, ghost) or plain (hard cut + 3f blur settle)
+const BLOCKS=[
+ {a:0.00,b:1.16,lines:[[['conn','We',0.0,0.28],['conn','are',0.28,0.44]],[['bold','MediaKey',0.44,1.12]]]},
+ {a:1.16,b:2.72,lines:[[['conn','the',1.18,1.56],['script','best',1.56,1.92]],[['boldm','content',1.92,2.22],['boldm','agency',2.22,2.72]]]},
+ {a:2.74,b:3.72,lines:[[['plain','that',2.74,3.15],['plain','helps',3.47,3.72]]]},
+ {a:3.72,b:4.36,lines:[[['plain','business',3.72,4.02],['plain','owners',4.02,4.36]]]},
+ {a:4.36,b:4.72,lines:[[['script','scale',4.36,4.72]]]},
+ {a:4.72,b:6.10,lines:[[['conn','with',4.72,5.12],['script','premium',5.12,5.46]],[['boldm','content',5.46,6.04]]]},
+ {a:6.32,b:7.38,lines:[[['plain','We',6.32,6.92],['plain','are',6.92,7.08],['plain','currently',7.08,7.38]]]},
+ {a:7.38,b:8.12,lines:[[['plain','looking',7.38,7.8],['plain','for',7.8,8.12]]]},
+ {a:8.12,b:9.42,lines:[[['boldm','full-time',8.12,8.92]],[['script','editors',8.92,9.42]]]},
+ {a:9.42,b:10.58,lines:[[['plain','and',9.42,10.06],['plain','we',10.06,10.22],['plain','are',10.22,10.32],['plain','looking',10.32,10.6]]]},
+ {a:12.44,b:13.14,lines:[[['plain','Now',12.44,12.74],['plain','I',12.74,12.96],['plain','know',12.96,13.14]]]},
+ {a:13.14,b:13.88,lines:[[['plain','you',13.14,13.24],['plain','might',13.24,13.38],['plain','be',13.38,13.54],['plain','wondering',13.54,13.88]]]},
+ {a:13.88,b:15.60,lines:[[['conn','well',13.88,14.34],['conn','how',14.34,14.7],['conn','much',14.7,14.98]],[['boldm','do',14.98,15.1],['boldm','we',15.1,15.26],['script','pay?',15.26,15.46]]]},
+];
+const CARDS=[[3.72,5.30,0],[7.38,10.20,0],[14.34,99,0]];
+function capY(t){let k=0;CARDS.forEach(([a,b,d])=>{k=Math.max(k,d*Math.min(easeOut((t-a)/(8*F)),1-easeOut((t-(b-8*F))/(8*F))));});return 1075-k;}
+function reveal(t,s,e){const al=easeOut((t-s+F)/(3*F));const d=clamp(e-s,6*F,10*F);return [al,16*(1-easeOut((t-s)/d))];}
+function drawTok(st,txt,px,py,al,blur){
+ if(al<=0)return; x.save();x.globalAlpha=al;x.filter=blur>0.3?`blur(${blur}px)`:'none';
+ x.font=ST[st].f;x.fillStyle=ST[st].col;x.textBaseline='alphabetic';
+ x.shadowColor=`rgba(0,0,0,${.35*Math.max(0,(al-.3)/.7)})`;x.shadowBlur=18;x.fillText(txt,px,py);x.restore();}
+function layout(lines){ // returns per-line widths and token widths
+ return lines.map(L=>{let ws=L.map(([st,txt])=>{x.font=ST[st].f;return x.measureText(txt).width;});
+  const gap=22;return {ws,w:ws.reduce((a,b)=>a+b,0)+gap*(L.length-1),gap,h:Math.max(...L.map(([st])=>ST[st].h))};});}
+function drawBlock(B,t){
+ const exitP=clamp((t-(B.b-4*F))/(4*F)); const ex=1-exitP;
+ if(false){
+  const p=easeOut((t-B.a)/(3*F));
+  x.font=ST.plain.f;const w=x.measureText(B.text).width;
+  drawTok('plain',B.text,(W-w)/2,capY(t)+26,ex*(.4+.6*p),(1-p)*6+exitP*8);return;}
+ const L=layout(B.lines); // tight leading: second row tucks under the first
+ let total=0;L.forEach((l,i)=>total+=l.h*(i?0.86:1));
+ let y=capY(t)-total/2;
+ B.lines.forEach((line,i)=>{const l=L[i];y+=l.h*(i?0.86:1);let px=(W-l.w)/2;
+  line.forEach(([st,txt,s,e],j)=>{const [a,bl]=reveal(t,s,e);
+   drawTok(st,txt,px,y-exitP*14,ex*a,bl+exitP*10);px+=l.ws[j]+l.gap;});});
+}
+// soft legibility band behind captions on A-roll
+function band(al){const g=x.createLinearGradient(0,880,0,1320);g.addColorStop(0,'rgba(0,0,0,0)');
+ g.addColorStop(.5,`rgba(0,0,0,${.32*al})`);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,880,W,440);}
+function rr(px,py,w,h,r){x.beginPath();x.roundRect(px,py,w,h,r);}
+function glassCard(cx,cy,w,h,glow){
+ x.save();x.shadowColor=`rgba(61,139,255,${.45*glow})`;x.shadowBlur=60;rr(cx-w/2,cy-h/2,w,h,36);
+ x.fillStyle='rgba(12,16,26,.78)';x.fill();x.restore();
+ rr(cx-w/2,cy-h/2,w,h,36);x.lineWidth=2;x.strokeStyle='rgba(255,255,255,.16)';x.stroke();}
+// card that grows out of the hands (origin ~ hands in framing A/B), 14f ease-out from 8%, no overshoot
+function grow(t,t0,t1,ox,oy,draw){
+ if(t<t0||t>t1)return; const p=easeOut((t-t0)/(14*F)); const q=clamp((t-(t1-8*F))/(8*F));
+ const s=0.08+0.92*p; x.save();x.globalAlpha=p*(1-q);x.filter=(1-p)*14+q*10>0.3?`blur(${(1-p)*14+q*10}px)`:'none';
+ x.translate(ox,oy+q*80);x.scale(s,s);x.translate(-ox,-oy);draw((t-t0));x.restore();}
+function textL(f,col,txt,px,py,al=1){x.save();x.globalAlpha*=al;x.font=f;x.fillStyle=col;x.fillText(txt,px,py);x.restore();}
+// --- cards
+function growthCard(dt){const cx=490,cy=1295,w=640,h=250;glassCard(cx,cy,w,h,1);
+ textL(`500 32px ${SANS}`,'rgba(255,255,255,.6)','Client growth',cx-w/2+44,cy-h/2+66);
+ const k=easeOut((dt-8*F)/(30*F));x.font=`700 64px ${SANS}`;const tw=x.measureText('+212%').width;
+ textL(`700 64px ${SANS}`,BLUE,`+${Math.round(212*k)}%`,cx+w/2-44-tw,cy-h/2+80);
+ const vals=[.28,.42,.55,.74,1];vals.forEach((v,i)=>{const p=easeOut((dt-(6+i*3)*F)/(14*F));
+  const bw=78,gap=34,bx=cx-w/2+48+i*(bw+gap),base=cy+h/2-44,bh=120*v*p;
+  const g=x.createLinearGradient(0,base-bh,0,base);g.addColorStop(0,i==4?'#7DB4FF':BLUE);g.addColorStop(1,'rgba(47,124,240,.25)');
+  rr(bx,base-bh,bw,Math.max(bh,1),14);x.fillStyle=g;x.fill();});}
+function hiringCard(dt){const cx=480,cy=1300,w=800,h=230;glassCard(cx,cy,w,h,1);
+ const l=cx-w/2+40,tp=cy-h/2; // icon
+ rr(l,tp+46,120,120,30);const g=x.createLinearGradient(l,tp+46,l,tp+166);g.addColorStop(0,'#5A9CFF');g.addColorStop(1,'#1F63D8');x.fillStyle=g;x.fill();
+ x.save();x.translate(l+60,tp+106);x.rotate(Math.PI/4);rr(-26,-26,52,52,8);x.fillStyle='#fff';x.fill();x.restore();
+ const a1=easeOut((dt-6*F)/(6*F)),a2=easeOut((dt-12*F)/(6*F)),a3=easeOut((dt-18*F)/(8*F));
+ textL(`500 30px ${SANS}`,'rgba(255,255,255,.55)','MediaKey · now',l+150,tp+82,a1);
+ textL(`700 40px ${SANS}`,'#fff',"We're hiring: Full-time Editor",l+150,tp+134,a2);
+ textL(`500 30px ${SANS}`,'rgba(255,255,255,.7)','Remote · Premium content',l+150,tp+180,a2);
+ x.save();x.globalAlpha*=a3;rr(cx+w/2-40-150,tp+h-66-20,150,56,28);x.fillStyle=BLUE;x.fill();
+ x.font=`700 28px ${SANS}`;x.fillStyle='#fff';x.fillText('Apply',cx+w/2-40-150+36,tp+h-66+17);x.restore();}
+function salaryCard(dt,t){const cx=480,cy=1300,w=740,h=230;glassCard(cx,cy,w,h,1);
+ const l=cx-w/2+44,tp=cy-h/2;
+ textL(`500 32px ${SANS}`,'rgba(255,255,255,.6)','Full-time editor · monthly pay',l,tp+70);
+ const digits=Math.floor(t*10); const n=(1000+((digits*7919)%9000)).toLocaleString('en-US');
+ x.save();x.filter='blur(16px)';textL(`700 96px ${SANS}`,GREEN,`$${n}`,l,tp+168);x.restore();
+ // lock chip
+ rr(cx+w/2-44-170,tp+110,170,70,35);x.fillStyle='rgba(255,255,255,.1)';x.fill();
+ x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();x.arc(cx+w/2-44-120,tp+137,13,Math.PI,0);x.stroke();
+ rr(cx+w/2-44-140,tp+137,40,32,6);x.fillStyle='#fff';x.fill();
+ textL(`600 28px ${SANS}`,'#fff','Soon',cx+w/2-44-90,tp+157);}
+// --- full-screen blue text scene 10.55-12.36
+const FS_A=10.55,FS_B=12.36;
+function fullscreen(t){
+ const pin=clamp((t-FS_A)/(5*F)),pout=clamp((t-(FS_B-5*F))/(5*F)),al=pin*(1-pout);if(al<=0)return;
+ x.save();x.globalAlpha=al;
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#609FE3');g.addColorStop(1,'#2976C7');x.fillStyle=g;x.fillRect(0,0,W,H);
+ // diagonal light streaks, slow drift
+ x.save();x.globalCompositeOperation='lighter';const d=(t-FS_A)*40;
+ [[-200,90,.10],[150,60,.07],[420,140,.06],[760,80,.08]].forEach(([o,w2,a])=>{x.save();x.translate(o+d,-200);x.rotate(-0.35);
+  const gg=x.createLinearGradient(0,0,w2,0);gg.addColorStop(0,'rgba(255,255,255,0)');gg.addColorStop(.5,`rgba(255,255,255,${a})`);gg.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=gg;x.fillRect(0,0,w2,2600);x.restore();});x.restore();
+ // faint grid
+ x.strokeStyle='rgba(255,255,255,.05)';x.lineWidth=1;for(let i=0;i<=W;i+=100){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke();}
+ for(let j=0;j<=H;j+=100){x.beginPath();x.moveTo(0,j);x.lineTo(W,j);x.stroke();}
+ const toks=[['the',10.86,`500 64px ${SANS}`],['best',11.02,'italic 400 230px IS'],['of the',11.44,`500 64px ${SANS}`],['best.',11.92,`800 190px ${SANS}`]];
+ const meas=toks.map(([s,,f])=>{x.font=f;return x.measureText(s).width;});
+ const l1=meas[0]+24+meas[1],l2=meas[2]+24+meas[3];
+ const rows=[[0,1,(W-l1)/2,940],[2,3,(W-l2)/2,1130]];
+ rows.forEach(([i,j,px,py])=>{[i,j].forEach((k,n)=>{const a=wordAlpha(t,toks[k][1]);
+  x.save();x.globalAlpha=al*a;x.filter=a<1?`blur(${(1-a)*12}px)`:'none';x.font=toks[k][2];x.fillStyle='#fff';
+  x.fillText(toks[k][0],px,py);x.restore();px+=meas[k]+24;});});
+ x.restore();}
+function render(t){
+ x.clearRect(0,0,W,H);
+ const any=BLOCKS.some(B=>t>=B.a&&t<B.b); if(!(t>10.4&&t<12.5)) band(any?1:0.6);
+ grow(t,3.72,5.30,490,1360,(dt)=>growthCard(dt));
+ grow(t,7.38,10.20,480,1360,(dt)=>hiringCard(dt));
+ grow(t,14.34,15.70,480,1360,(dt)=>salaryCard(dt,t));
+ BLOCKS.forEach(B=>{if(t>=B.a&&t<B.b)drawBlock(B,t);});
+ topPill(t);
+}
+// blue background revealed behind the speaker when the wall splits (10.40-12.56); text sits behind him
+function renderBG(t){
+ x.clearRect(0,0,W,H);
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#609FE3');g.addColorStop(1,'#2976C7');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.save();x.globalCompositeOperation='lighter';const d=(t-10.4)*40;
+ [[-200,90,.10],[150,60,.07],[420,140,.06],[760,80,.08]].forEach(([o,w2,a])=>{x.save();x.translate(o+d,-200);x.rotate(-0.35);
+  const gg=x.createLinearGradient(0,0,w2,0);gg.addColorStop(0,'rgba(255,255,255,0)');gg.addColorStop(.5,`rgba(255,255,255,${a})`);gg.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=gg;x.fillRect(0,0,w2,2600);x.restore();});x.restore();
+ x.strokeStyle='rgba(255,255,255,.05)';x.lineWidth=1;for(let i=0;i<=W;i+=100){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke();}
+ for(let j=0;j<=H;j+=100){x.beginPath();x.moveTo(0,j);x.lineTo(W,j);x.stroke();}
+ const toks=[['the',10.86,11.02,`500 60px ${SANS}`],['best',11.02,11.44,'italic 400 150px IS'],['of the',11.44,11.92,`500 60px ${SANS}`],['best.',11.92,12.22,`800 110px ${SANS}`]];
+ const meas=toks.map(([s,,,f])=>{x.font=f;return x.measureText(s).width;});
+ const exA=1-easeOut((t-12.24)/(5*F)), exB=(1-exA)*10;
+ [[0,1,365],[2,3,462]].forEach(([i,j,py])=>{let px=480-(meas[i]+24+meas[j])/2;
+  [i,j].forEach(k=>{const [a,bl]=reveal(t,toks[k][1],toks[k][2]);if(a<=0){px+=meas[k]+24;return;}
+   x.save();x.globalAlpha=a*exA;x.filter=bl+exB>0.3?`blur(${bl+exB}px)`:'none';x.font=toks[k][3];x.fillStyle='#fff';
+   x.shadowColor='rgba(10,40,110,.35)';x.shadowBlur=30;x.fillText(toks[k][0],px,py);x.restore();px+=meas[k]+24;});});
+}
+window.renderBG=renderBG;
+function topPill(t){const a=easeOut((t-0.2)/(10*F))*(1-easeOut((t-7.2)/(8*F)));if(a<=0)return;
+ const txt='NOW HIRING · Full-time editors';x.save();x.globalAlpha=a;x.filter=a<1?`blur(${(1-a)*8}px)`:'none';
+ x.font=`600 34px ${SANS}`;const w=x.measureText(txt).width+96,px=480-w/2,py=300;
+ x.shadowColor='rgba(61,139,255,.5)';x.shadowBlur=30;rr(px,py,w,64,32);x.fillStyle='rgba(12,16,26,.72)';x.fill();x.shadowBlur=0;
+ rr(px,py,w,64,32);x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=2;x.stroke();
+ const pulse=.6+.4*Math.sin(t*6);x.beginPath();x.arc(px+38,py+32,9,0,7);x.fillStyle=`rgba(61,139,255,${pulse})`;x.fill();
+ x.fillStyle='#fff';x.fillText(txt,px+60,py+44);x.restore();}
+window.render=render;
+window.ready=document.fonts.load('italic 400 100px IS').then(()=>document.fonts.load(`700 100px ${SANS}`)).then(()=>true);
+</script></body></html>

@@ -1,0 +1,11 @@
+[  0.00-  6.52] See these edits over here? Yeah? Well, over the last week, editors have been confused on whether these edits were created by an editor or by AI.
+[  6.68- 11.40] So, here's the truth. If you take 10 videos on a specific editing style, then you break it down frame by frame,
+[ 11.52- 18.90] then you create a PDF where you explain how the captions are made, and you explain how the scenes are built, and you even explain the full animation rules, then watch this.
+[ 19.06- 24.88] You drop this PDF onto Claude, you ask it to analyze this editing style and learn it, then you give it all 10 of the videos,
+[ 24.88- 30.26] and you ask Claude to break them down frame by frame and learn how to edit these videos, then you end up with this.
+[ 30.52- 34.58] A short-form editing skill that knows how the editing style is made. And here's the best part.
+[ 34.64- 39.00] If you drop a raw video into Claude and ask it to transcribe it word by word and remove the silences,
+[ 39.18- 44.18] then you ask Claude to create the animations for the video, and finally you ask it to sound design it and add music,
+[ 44.28- 48.36] you will end up with a viral short-form edit just like this one in less than 40 minutes.
+[ 48.62- 53.80] If you want to learn how, I just filmed a full YouTube tutorial on how I create viral short-form videos using only AI.
+[ 53.80- 55.58] Comment down the word viral and I'm going to send it over.

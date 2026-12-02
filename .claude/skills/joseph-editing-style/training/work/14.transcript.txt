@@ -1,0 +1,23 @@
+[  0.00-  3.30] My last five YouTube videos have been completely edited by Claude.
+[  3.54-  7.52] They all cost less, they took less time to edit, and even got better viewer engagement.
+[  7.82- 10.18] So does this mean that video editing is officially dead?
+[ 10.28- 10.80] Here's the truth.
+[ 10.90- 12.86] Editing a video is a lot like building a software.
+[ 13.08- 14.58] It's a process made up of two phases.
+[ 14.80- 18.06] The first phase, let's call it video engineering, is the ability to look at a raw
+[ 18.06- 21.88] video and come up with the branding, the full plan on how to edit it, and know how
+[ 21.88- 24.68] the visuals need to behave in order for the video to perform well.
+[ 24.78- 28.84] This is a skill that video editors build by watching and learning thousands of pieces of content
+[ 28.84- 31.50] and a deep understanding of how good edits are put together.
+[ 31.60- 35.82] The second phase, let's call it video development, is the ability to take that full video plan
+[ 35.82- 38.92] and turn it into a polished edit using your software and your skills.
+[ 39.12- 42.56] Now when I trained Claude to edit those YouTube videos, I still had to use my eight
+[ 42.56- 44.86] years of editing experience to get it to look this good.
+[ 44.96- 47.50] If I didn't, I would've gotten something more like this.
+[ 47.70- 51.80] Video editing is changing, and in 2027, you're no longer gonna get paid to turn raw boring
+[ 51.80- 53.06] videos into pretty ones.
+[ 53.16- 57.80] You're gonna get paid to train and guide AI on how it can edit content that can actually
+[ 57.80- 58.34] perform well.
+[ 58.34- 61.88] So if you're a video editor that's never even touched AI, here's a full tutorial on how
+[ 61.88- 64.16] you can master AI video editing in just 30 days.
+[ 64.32- 65.82] Comment down the word guide, and I'll send it over.
