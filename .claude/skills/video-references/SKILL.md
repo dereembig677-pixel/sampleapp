@@ -50,3 +50,26 @@ Persian talking head on a dark red-curtain set — **the user's preferred motion
 - Title moments: heavy Persian bold text revealed word by word with blur, layered over photo-cutout
   collages; collage photos fly in with blur/glow and settle with a slow float.
 - Overall: clean, restrained, every effect serves the story.
+
+## 03-blue-premium-reel-five-keys.mp4 (53 s, 1080×1920 upscaled crop, English)
+The finished "Getting Hired" reel from Joseph's tutorial "How to Edit Premium Instagram Reels Using
+ONLY Claude" (cropped out of the 16:9 video, 15:49–16:42). Also saved: the whole tutorial
+`03-…tutorial-720p.mp4` (18:22) + its English `.srt`. Full rulebook distilled into the
+**`premium-reel-style`** skill (with the source PDF breakdown) - read that for exact values.
+- Format: dark moody A-roll (slatted wall, plant, blue/purple practicals) alternating ~50/50 with
+  full-screen blue scenes (`#609FE3` top → `#2976C7` bottom, diagonal light streaks, faint grid).
+- Captions: centred at y ≈ 1180, two fonts (geometric sans + Garamond italic for one special word),
+  small regular + bold key phrase, tight leading; word-by-word pop+fade+blur (~6 frames per word);
+  the lower 40 % of the A-roll is progressively blurred/darkened behind them.
+- Chapters: cyan-blue rhombus (`#1B8EC4`→`#23A1D2`, thin light stroke, white number), 1-2-3 pop in a
+  row at y ≈ 1425 with a 5-frame stagger, re-used with the chapter title.
+- UI pop-ups triggered by the script: Stripe "+$1,500.00" frosted notification, Instagram profile,
+  blueprint-grid bar chart, quote card with cut-out portrait, orbiting user icons, recap chips +
+  stacked message notifications.
+- Transitions: out-of-screen zoom into a rounded card on blue and pans between cards with arrows;
+  white flash → B&W tight close-up for the "problem" line; showcase cards above the speaker's head.
+- Sound: an SFX on nearly every visual event (164 cues in 51 s), music drop on chapter 1, music
+  17–22 dB under the voice. Measured loudness of this copy: -16.5 LUFS.
+- Weak points: springy overshoot and green/blue text clash with this user's white+yellow / no-bounce
+  preferences; text sometimes small for phone viewing; very dense SFX can feel busy; ends abruptly
+  with no CTA.
