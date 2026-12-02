@@ -18,10 +18,10 @@ the narration.
 sections 1–8 wherever they differ** (1–8 came from one reel; 9 from all 18).
 
 **Before every edit the user is asked whether to use this style** (see CLAUDE.md). If yes, apply it.
-Open question for the user (still unanswered): when this style is chosen, should their standing
-preferences (white + yellow text only) still apply? Until they answer: graphics may use the style's
-accent colour; text stays white with yellow `#FFD60A` for highlights. Joseph mostly uses plain ease-out
-with no overshoot, which already matches the user's no-bounce preference.
+**User decision (text colour):** in this style, text is **white, with blue for highlighted / script
+words** (blue `#317CFD`-ish, matched to the graphics). Not yellow. Graphics use the same blue accent by
+default so text and graphics match; only follow the set's light colour if the user asks. Money may still
+turn green. Joseph mostly uses plain ease-out with no overshoot, which matches the user's no-bounce rule.
 
 ## 0. Core idea
 **The human plans the edit, the AI executes it.** The plan says *what* to show on each line; this skill

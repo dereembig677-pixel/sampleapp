@@ -15,6 +15,7 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 
 ## The user's standing preferences (learned from feedback)
 - **Text colours: white and yellow only** (yellow `#FFD60A`). No neon, no red/green/cyan text.
+  **Exception - Joseph editing style:** text is **white + blue** (blue highlights), not yellow.
 - **Respect the YouTube Shorts safe zone** (1080×1920): keep all text inside x 60–900, y 250–1420
   (clear of the header, right-hand action buttons, and the title/description area at the bottom).
 - **Motion must look professional, not template-like**: blur-to-sharp reveals, expo ease-out,
