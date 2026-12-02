@@ -1,5 +1,0 @@
-- Format: 2 min plan explainer, purple LED set with RGB mic; graphics ~30 %.
-- Captions: plain 1-2 word hard-cut lines at y~1000-1150, interlock + script on key lines, "UE" CTA.
-- Signature: chrome metallic 3D titles with flare, 3D tilted black wall of offers, white long-shadow $ counter, numbered 4-tile stage tracker + chrome stage title, style-name cards (Devin Jatho, Ali Abdaal...), green 30-day masterclass title, laptop mockup.
-- Transitions: hard cuts to black/white full-screens, flash, 3D zoom through text.
-- Weak: long face-only stretches, many tiny captions, low contrast cards.

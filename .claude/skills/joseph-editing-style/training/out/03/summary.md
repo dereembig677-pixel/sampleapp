@@ -1,8 +1,0 @@
-- **Format**: 42.9 s vertical testimonial/CTA, 100 % A-roll (dark studio, blue-lit wall, plants), cut between 3 framings every 5–10 s; 0 % full-screen.
-- **Look**: purple/violet accent (#914CD1 text, #D498FB rings, violet glows) on near-black cards; one gold card (#D7BF84) for the paid blueprint.
-- **Captions**: two modes — one-word hard-replace captions (≈90 px bold, centred y≈1120, 2–3 f blur settle) for filler, and left-weighted interlocking blocks (86/60/32 px + swash-italic script word) with ghost-to-solid word reveals for key lines. Captions vanish whenever a big graphic is on.
-- **Signature graphics**: progress timeline with a travelling avatar (9-5 → Beginner → 2k/mo) that lifts off into a profile with sparkle-bullet write-ons; glowing course cards that grow out of the microphone; real X-post screenshot as proof.
-- **Transitions**: grows 15–20 f ease-out, fades 7–11 f, cards slide out right; an avatar carried across a camera cut.
-- **Pattern break**: 8 f desaturation to B&W (no flash, no zoom) with the caption in purple for the quoted self-doubt line.
-- **Unusual**: the accent colour is purple, not blue; captions are bigger and higher than the rulebook says.
-- **Weak points**: unreadable X-post text, a 6 s low-energy stretch on the post, generic single-word CTA, faint ghost words on the dark hoodie.

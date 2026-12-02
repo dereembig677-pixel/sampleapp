@@ -1,5 +1,0 @@
-- 69 s educator reel, navy-tee A-roll, blue ray-gradient full-screens (about 60 %).
-- A persistent 60-second countdown ring runs through the video.
-- Chapters via rhombus 1/2/3 on A-roll, then blue graphics.
-- Signature: wall of edits, profile card cheap-vs-premium, avatar with sparkle bullets, branch diagram, per-line bio write-on, orbit of 12 cards, poster checklist.
-- Weak: dense blurred walls, tiny ring.

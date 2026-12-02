@@ -1,6 +1,0 @@
-- 66 s design tutorial talking head; blue rim set; ~55 % cream mock-UI full-screens.
-- Accent royal blue #1F6FE0 with navy and light-blue swatches; script blue words.
-- Captions: two tiers; script key word in the opening block, plain captions elsewhere, lists over A-roll for fonts.
-- Signature graphics: stopwatch badge, colour-square cursor demo, 60-30-10 bar filling on each number, thirds grid with Claude star, phone card with callouts, typography specimen painted blue, comment box.
-- Transitions: hard cuts into cream, A-roll blur/zoom bridge, rhombus chapters 1-2-3.
-- Weak points: small UI text, 11 s static type specimen, few A-roll moments.

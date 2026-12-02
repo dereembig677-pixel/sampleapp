@@ -12,11 +12,16 @@ breakdown `source-breakdown.pdf` in this folder. Values marked **[rule]** were s
 creator's own rulebook; **[measured]** were measured from the frames in this session; the rest are from
 the narration.
 
-**Before using this style, check it against the user's standing preferences in `video-references`.**
-This style uses a blue accent, green money text and springy pops; the user's standing preferences are
-white + yellow text only and no bouncy overshoot. Unless the user says to use the style exactly as
-it is, keep their preferences: white text, yellow `#FFD60A` instead of the blue for highlights in text,
-pops that ease out without overshoot. Graphics (rhombus, cards, backgrounds) may stay blue.
+**Sources now:** reference 03 (the tutorial + its finished reel) **and Joseph's 18 reference reels**
+(references 04–21): per-video breakdowns in `breakdowns/`, every animation in `lookbook/` (index:
+`lookbook/INDEX.md`, 446 files), transcripts and study sheets in `training/`. **Section 9 overrides
+sections 1–8 wherever they differ** (1–8 came from one reel; 9 from all 18).
+
+**Before every edit the user is asked whether to use this style** (see CLAUDE.md). If yes, apply it.
+Open question for the user (still unanswered): when this style is chosen, should their standing
+preferences (white + yellow text only) still apply? Until they answer: graphics may use the style's
+accent colour; text stays white with yellow `#FFD60A` for highlights. Joseph mostly uses plain ease-out
+with no overshoot, which already matches the user's no-bounce preference.
 
 ## 0. Core idea
 **The human plans the edit, the AI executes it.** The plan says *what* to show on each line; this skill
@@ -113,3 +118,69 @@ Rounded corners everywhere, frosted glass, thin light strokes, soft accent glow,
 Two fonts only · one accent colour · one easing curve · every visual triggered by a script line ·
 no two things popping at once · captions never over the face · rounded corners on every card ·
 full-screen ≈ 50 % of runtime · B&W pattern break only on a problem line · SFX on every pop/land/snap.
+
+## 9. Findings from the 18 reference reels (override 1–8 where they differ)
+Values marked ~ were read from 1 fps sheets (videos 04, 06, 10–18) and are approximate.
+
+**Colour**
+- **The accent colour follows the set lighting.** Red set → red rhombi, borders and glows (01); neon green
+  `#2CF40C` (02); purple `#914CD1` / `#D498FB` (03, 18); blue `#2898C8`–`#317CFD` (most). Money and prices
+  turn green `#2DD36F` with a glow. The overlay colour spills onto the A-roll (e.g. purple on the hoodie).
+- Full-screen backgrounds: cream `#FEFEFA` with a faint 100 px grid (most common), blue ray-gradient
+  ~`#2E6FD8`→`#3C86F0`, white card walls, and cream with an orange asterisk for Claude-UI scenes.
+
+**Captions (two tiers)**
+- **Designed interlock blocks only on hook and key lines:** bold ≈95–110 px, small connectors 40–48 px,
+  and a big script word ≈110–140 px that may overlap the bold. Script fonts vary: formal copperplate,
+  swash italic, bold-italic serif.
+- **Everywhere else: plain 1–3-word captions**, semibold ≈60–90 px, centred, hard-cut, almost no animation.
+- Caption centre **y ≈ 1000–1120** (not 1180). The hook block is sometimes at the top of the frame (07).
+- Word reveal: **fade + blur in 3–4 f, no scale.** Key words wait as a ~50 % ghost, then light up.
+  Script words may reveal with a left-to-right per-letter blur wipe paced to the speech.
+- When a card takes the caption zone, the caption moves above it (small, ~44 px) or is hidden.
+- The lower-40 % blur band is **not** universal (absent in 01): use it only over busy A-roll.
+- Giant rotoscoped word behind the speaker's head ("Free", "Don't post it"), 5 f blur-in (06, 07).
+
+**Motion**
+- Grows are a plain ease-out of 10–20 f from 5–10 % scale, **no overshoot**. Fades 6–11 f.
+  Graphics land on their word (−3…+1 f). Pops in the 03 reel are the exception.
+- **Cards grow out of the mic or the hand** (12–15 f), not in place.
+- Counters ease out over 30–38 f ($1,200→$299; $174,525→$282,000), then go green with a glow.
+  An in-place number swap of ~6 f also appears.
+- Opening: a 1.15→1.0 zoom-out settle in 6 f on frame 0. Jump cuts between 2–3 framings every 5–10 s.
+
+**Graphic catalogue (pick by script trigger)**
+- Chapters: rhombus row 1-2-3, a chapter rhombus + per-character title (left of centre), a circle tracker
+  pill (outlined circles fill white), STEP 1/2/3 rhombi on the A-roll, a 4-tile numbered stage tracker
+  (15 f wipe), or script "First / Second / Third" in place of rhombi.
+- Proof: Stripe/payment cards, X/community posts with a glow border, a profile card, a DM chat with a
+  typed bubble, an avatar chip to introduce a person, a Reels phone mockup with notification toasts.
+- Money and time: price card with the old price struck through → new price in green + confetti; income
+  counter with proof cards sliding under it; a 60 s countdown ring running through the video (red then
+  white); a calendar pop; a blurred locked card that unblurs.
+- Explaining: an icon chip per spoken word; an icon-rhombus trio; a 3-segment bar filling 60/30/10 on each
+  number; colour swatches with a cursor; a slider with cursor drag; a % shrink with dashed outline +
+  confetti; bar rows; a branch diagram that draws its lines; a rebuilt Claude UI (prompt typed with a
+  cursor, file chips, PDF drop, tilted card stack with a counter); a product carousel with arrows and a
+  clicking cursor; an app-icon dock that collapses and swaps.
+- Emphasis: a hand-drawn red ellipse or scribble around "never" / "forever" / dates (~8 f draw-on);
+  single-word full-screen flashes; chrome 3D title text with a flare; a white long-shadow counter.
+- CTA: a dark comment box with the keyword typed in and a send button.
+
+**Transitions**
+- White circle iris (3 f), then a 10 f de-blur in; whip-pan card swap with motion blur (10 f); rack-focus
+  cut-ins; a split screen where the A-roll slides down and a white card grows from the seam; rhombus
+  roll-wipe exit; cards slide out right; two-card groups split left/right; B&W desaturation (8 f) for
+  the self-doubt / problem line (no flash needed).
+
+**Mix of scenes**
+- Full-screen share varies by topic: **0 % (01, 03) to ~30 % (05)**, not a fixed 50 %. Talking-head
+  promos stay mostly A-roll with cards; listicles and explainers use more full-screens.
+
+**Recurring weak points to avoid**
+- Static plain captions on most of the runtime next to designed blocks (reads as unfinished).
+- Proof cards or screen recordings held too long or unreadable (6–8 s).
+- Graphics firing 1 s+ before their word.
+- Three different card languages in one video.
+- No caption on the final CTA.
+- Ghost words on dark clothing turning muddy.

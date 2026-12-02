@@ -1,5 +1,0 @@
-- 56 s AI-editing explainer, about 75 % full-screens (blue ray and cream).
-- Hook inside a Reels phone mockup with "edited by AI?" notification toasts.
-- Signature: frame grid, PDF pager, hand-built Claude UI with typed prompt and file chips, skill brain badge, 60-30-10 phone card.
-- Transitions: hard cuts at graphics, blur swaps.
-- Weak: tiny prompt text, long UI stretch without A-roll.

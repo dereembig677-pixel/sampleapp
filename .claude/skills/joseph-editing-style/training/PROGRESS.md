@@ -12,7 +12,7 @@ The user asked: save everything, and if a limit is hit, **continue from here, ne
 Per video: word-by-word transcript + frame-by-frame breakdown of design, animation logic, and placement /
 timing vs the script; every animation saved as its own lookbook entry. Full brief: `BRIEF.md`.
 
-## State (sync.sh copies the scratch work here and commits; the commit message shows the counts)
+## State: DONE (all 18 analysed, merged into SKILL.md section 9, lookbook/ and breakdowns/).
 - `work/XX.words.json`, `work/XX.transcript.txt` - Whisper medium.en word timings (`tools/transcribe.py`).
 - `work/XX.events.txt` - per-frame change peaks. `sheets/XX.study.jpg` - 1 fps timestamped sheets.
 - `out/XX/` - per-video results: `breakdown.md`, `lookbook.md`, `lookbook/*.jpg`, `summary.md`, `slug.txt`.
