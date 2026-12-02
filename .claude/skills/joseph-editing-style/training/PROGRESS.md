@@ -25,6 +25,6 @@ timing vs the script; every animation saved as its own lookbook entry. Full brie
    `sheets/*` → `$D/sheets/`, `out/*` → `$D/out/`, `tools`, `BRIEF.md` → `$D/`; fix the `$D` path in
    `BRIEF.md`, `sync.sh` if the scratchpad path changed.
 2. Missing transcripts: `python3 -I $D/tools/transcribe.py $D/src $D/work` (skips finished ones).
-3. Missing breakdowns: run the brief only for videos without `out/XX/summary.md`.
+3. Missing breakdowns: run LEAN.md + BRIEF.md (cheap model, e.g. Sonnet) only for videos without `out/XX/summary.md`.
 4. When all 18 are done: merge findings into `../SKILL.md` (rulebook), build `../lookbook/` + index,
    add short sections to `video-references/SKILL.md`, rename the reference files, commit, push.
