@@ -29,6 +29,8 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- For English creator story reels (the Darius brief): hook line in the first 3 s, cut on the word, subtle
+  push-ins, one red accent; follow the `story-reel-style` skill.
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital
@@ -50,3 +52,26 @@ Persian talking head on a dark red-curtain set — **the user's preferred motion
 - Title moments: heavy Persian bold text revealed word by word with blur, layered over photo-cutout
   collages; collage photos fly in with blur/glow and settle with a slow float.
 - Overall: clean, restrained, every effect serves the story.
+
+## 03–06: "Darius editor brief" inspo set (English creator story reels)
+Full reverse-engineered spec, with measured numbers: **`story-reel-style` skill**. These four share one formula:
+a first-person shocking hook line → twist → voiceover story over a B-roll montage → open ending. Red #E0151B
+is this client's accent (an exception to the white+yellow preference, which applies to the user's own Persian edits).
+
+### 03-portrait-high-edit-selfie-jumpcut-serif.mp4 (15 s, 9:16)
+Selfie/wide-lens montage, a new location every ~0.9 s while the VO runs on. Hook "how the f*ck" in a tall condensed
+off-white serif with glow, placed behind the head; small serif captions on the chest; "34" number punch on the face.
+Subtle push-ins (+2…5 %). Weak point: captions too small.
+
+### 04-landscape-story-dubai-mixed-type-hook.mp4 (66 s, 16:9)
+Hook 0–3.4 s with mixed type (serif "10" + heavy sans "days" + small "ago"; red "dubai" / "changed" + white
+"everything."), then a 0.3–0.5 s hype montage (cars, desert, city at night, a motion-blur whip at 4.6 s, "10K"/"PIF"
+condensed numbers), then calm 1.5–2.5 s story shots with one-word white bold-sans captions. Weak point: slow middle.
+
+### 05-portrait-story-film-frame-red-marker.mp4 (15 s, 9:16)
+Film-projector frame (rounded vignette on black), sepia/B&W story inserts vs teal/orange talking head, red handwritten
+marker captions, a phone UI mockup with stacked Stripe payments and a big red "$20,000".
+
+### 06-landscape-4x3-cinematic-doc-bangkok.mp4 (15 s, 4:3)
+Slow documentary pace (2 s shots), filmic teal-green grade, hook "I hate" in red set right above a real red "Bangkok"
+sign (type colour-matched to the location), small italic white subtitles at the bottom, one +18 % slow push.
