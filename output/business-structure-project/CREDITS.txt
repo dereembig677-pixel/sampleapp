@@ -1,0 +1,7 @@
+B-roll (Mixkit free licence, https://mixkit.co) — download: https://assets.mixkit.co/videos/<id>/<id>-1080.mp4 (or -720)
+14669 hands texting at night · 31413 man in bed with phone · 35576 red sports car spotlight · 44049 condenser mic close-up
+2948 podcast recording studio · 4414 sparkler sparks · 3463 sparks on black · 18305 banknotes falling on dark
+5903 grocery store · 4385 restaurant · 13192 conference audience hands up · 8843 man in dark room at laptop
+47012 stock chart · 23524 separating money into budgets · 41183 typing on MacBook (vertical)
+SFX/music: ghost-editor library (~/.claude/skills/ghost-editor/library)
+Fonts: Morabba (user-supplied, licensed, not committed) -> place .ttf files in fonts/
