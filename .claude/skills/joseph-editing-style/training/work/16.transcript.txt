@@ -1,0 +1,14 @@
+[  0.00-  4.24] This editing style took me two years to build and I'm about to see if Claude can replicate it.
+[  4.30-  8.36] First, I start by downloading 10 of my best YouTube videos and then drop them over on Claude.
+[  8.50- 12.06] And then I prompt it to break down every video frame by frame, study my design rules,
+[ 12.14- 16.76] and learn how to edit lightly. It pulls out a total of 458 animations that it analyzed
+[ 16.76- 21.26] and studied, creates a full in-depth lookbook to use, and builds the complete long-form editing
+[ 21.26- 25.66] skill. Then to test it, I drop in a raw video that I recorded and I ask it to edit it in my
+[ 25.66- 29.38] style. It then hands me this document where I go through the video and plan out every scene telling
+[ 29.38- 33.60] it what I want it to create. Then it sends me this, a detailed planning guide that allows me to choose
+[ 33.60- 37.94] which references I want to use for each animation. And after planning the full edit, I ask it to
+[ 37.94- 42.78] create it using Remotion. And over six hours, it creates all the animations of the full video.
+[ 42.86- 46.90] It even places them and sends me the full version. So can Claude replicate my style? Yeah,
+[ 47.04- 51.02] the edit looked absolutely stunning as well. And I'm getting genuinely impressed with how good
+[ 51.02- 54.36] this turned out. So I dropped the full tutorial showing you how I created this full edit
+[ 54.36- 57.26] using Claude. If you comment down the word premium, I'm going to send it over.
