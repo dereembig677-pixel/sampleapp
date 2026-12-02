@@ -1,0 +1,6 @@
+- 62 s case-study talking head (Wade, $3,000/month), blue rim set, ~45 % cream full-screens.
+- Accent blue, green highlight on money; script copperplate key words.
+- Captions: two tiers; hook block placed at the top of frame; plain captions otherwise.
+- Signature graphics: avatar $ badge, community post card, white card wall, X profile card, Stripe payment cards, tilted post zoom, "Service your clients" title, course card, AXIS comment box; rhombi 1-2-3 for steps.
+- Transitions: hard cuts into cream scenes, A-roll blur/vignette around graphics.
+- Weak points: closing offer has no graphic, Stripe cards cover body, small text on cream.

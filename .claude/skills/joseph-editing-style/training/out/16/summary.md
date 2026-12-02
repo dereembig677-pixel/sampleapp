@@ -1,0 +1,6 @@
+- Format: 57 s process story "Can Claude replicate my editing style?", dark A-roll + blue-stripe and cream Claude-UI full-screens (~60 % graphics).
+- Captions: plain 1-2 line with script words; hidden over screen recordings.
+- Signature graphics: Claude app-store card, YouTube channel mock, typing prompt box with chips, "458 animations studied" counter on tilted card stack, brain skill tile, doc/plan screen recordings, "over 6 hours" animation wall, thumbnail card, comment CTA.
+- Transitions: blue->cream wipe, hard cuts to screen recordings, split screen with A-roll below.
+- Unusual: real product UI rebuilt as B-roll that narrates each step.
+- Weak: unreadable screen recordings, long face-less stretch.

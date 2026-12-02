@@ -1,0 +1,6 @@
+- 61 s talking head, blue polo and deep-blue set, all A-roll, ~12 punch-in jump cuts.
+- Accent blue; glass dark cards, blue rhombus chapters 1 and 2 with outline keyword.
+- Captions: designed script+bold blocks with a huge "AI" word on key lines, single-word hard swaps for the rest (~half of runtime).
+- Signature graphics: AI-logo carousel, app dock pop-in that collapses/replaces, glass skill cards, video card, App Store (Claude) card.
+- Transitions: jump cuts and 1.0->1.15 punch-ins; graphics blur-fade.
+- Weak points: long stretches with no graphics, no CTA graphic, blocks overlap mic.

@@ -1,0 +1,4 @@
+- 66 s opinion/thesis reel, black-tee A-roll (about 62 %) with blue ray full-screens.
+- Signature: icon-chip row adding a chip per word, single-word kinetic flashes, split screen with blue title, Engineering vs Development cards, doc-hairline-rows flow diagram, thumbnail strip on top of A-roll, raw-to-pretty arrow, asterisk AI badge.
+- Closing: YouTube card and comment box.
+- Weak: unreadable doc text, abstract diagrams over 15 s.

@@ -1,0 +1,6 @@
+- 61 s talking head, grey tee, dark slat wall with blue rim light; ~40 % cream full-screens.
+- Accent blue #2898C8 rhombi/rings, navy #123465 heavy type on cream #F3F1EC, green for money.
+- Captions: serif-italic key word + bold sans, y 1160-1280; single words on filler; ghost to 30 % under giant words.
+- Signature graphics: balance-card counter, ring 95 %, giant GOOD, roto word behind head, split-screen list, photo-card scenes with $ counters, whip pan, annotated reel card, bubble market graph, 1-2-3 rhombus pill, masterclass + comment card CTA.
+- Transitions: blur-to-sharp rack cuts, circle iris, whip pan, hard cuts on jump-cut framings.
+- Weak points: graphics fire before words in chapters, long cream stretches, small callout labels.

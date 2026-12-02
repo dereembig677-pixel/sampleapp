@@ -1,0 +1,6 @@
+- 57 s three-reasons reel, hoodie A-roll on blue set, about 52 % cream full-screens.
+- Hook: glowing green $214,292 -> $282,000 count-up.
+- Reasons introduced by STEP 1/2/3 rhombi on A-roll, each followed by a cream graphic.
+- Signature: tilted phone-card carousel, sparkle-bullet lesson card, community post stack, income counter with proof cards, red ellipse on "20 days left", $299 price pill.
+- Transitions: hard cuts, 6 f blur-outs.
+- Weak: tiny carousel thumbnails, busy stacks.

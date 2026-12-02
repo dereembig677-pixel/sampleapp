@@ -1,0 +1,6 @@
+- Vertical talking-head, 46 s, 100 % A-roll, 11 jump cuts alternating 1.0x / 1.15x framing; every chapter starts on a cut.
+- Green-lit set, accent neon green #2CF40C (follows set lighting); purple and cyan for secondary graphics.
+- Captions two tiers: designed interlock blocks (bold + small connectors + copperplate script, hook and key lines) and plain 1-2 word hard-swap captions elsewhere; ~28 % of runtime has no caption while a graphic carries the line.
+- Signature graphics: level-up XP counter card, big (~213 px) green rhombus chapters 1-2-3 with L->R wipe title, strike-through list with red/green sparkle bullets, thumbnail wall behind masked speaker, purple-glow card stack, cyan neon-traced clip card.
+- Transitions: jump cuts, 4-10 f fades for graphics, no slides, no overshoot.
+- Weak points: long plain-caption stretches with no visuals, blocks overlap mic, small strike-list text, CTA has no graphic.

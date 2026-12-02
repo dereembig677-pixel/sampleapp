@@ -1,0 +1,6 @@
+- Format: 48 s offer ad; dark A-roll with blue-stripe graphics (~50 %); blue accent + green money accent.
+- Hook: $174,525 -> $282,000 roll-up counter on A-roll, goes green with glow.
+- Captions: plain 1-2 lines, interlock on key lines, script words.
+- Graphics: locked-card blur reveal, card wall, tile carousel with arrow clicks, gold blueprint chip, profile cards + form window, price card counting $1,200 -> $299 in green, red ellipse on "forever", comment box.
+- Transitions: hard cuts, split screens (A-roll slides down), blur swaps.
+- Weak: unreadable post walls, slack plain stretch 19-25 s.

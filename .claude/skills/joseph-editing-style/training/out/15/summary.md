@@ -1,0 +1,7 @@
+- Format: 56 s course-sales ad, dark studio A-roll alternating with royal-blue striped-curtain graphics; ~55 % graphics.
+- Accent: blue; extra red hand-drawn ellipse on "never" / "forever".
+- Captions: interlock blocks with script words (Forever, Scared) on key lines, plain small captions elsewhere.
+- Signature graphics: price card $1,200->$515 blur-out, card wall of edits that zooms out, X-post walls, product chips, carousel with arrows + cursor, calendar "14", comment-box CTA.
+- Transitions: hard cuts on the word, white-circle iris into carousel, split screen (graphic top / A-roll bottom).
+- Unusual: calendar pop, price countdown, shrink+blur chip.
+- Weak: unreadable edit wall, repeated post walls, long graphic stretches.

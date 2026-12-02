@@ -1,0 +1,6 @@
+- 64 s closing-offer talking head, blue rim set, ~45 % cream full-screens with script ordinals.
+- Accent green for the $299 price, blue script words, red hand-drawn circles/strikes; purple course cards.
+- Captions: script+bold two-line blocks, one-liners elsewhere; chapter numbering by script "First/Second/Third" instead of rhombi.
+- Signature graphics: price swap with strike and confetti, red ellipse on date and "20 days", $282,000 post-wall counter, carousel swipe, before/after cards, bonus card, thumbnail row, lifetime-access button bar, comment box.
+- Transitions: hard cuts into cream, cards rise from bottom.
+- Weak points: no rhombus numbering, small text on cream, dense card swaps 44-54 s.

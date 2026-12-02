@@ -1,0 +1,6 @@
+- 60 s blue-lit set story reel (Zahir success), about 68 % A-roll, rest cream full-screens.
+- Two-tier captions, script words ("Style", "Zabir"); avatar chip introduces the person.
+- Signature: numbered Step 1-2-3 vertical timeline with rhombus markers, icon tiles, date pill, course cards, card wall of edits.
+- Number swap $1,771 -> $3,000; feed screenshot dim + zoom + green highlight; red scribble circle on "forever"; comment-box CTA.
+- Transitions: hard cuts, 6 f fades; closing typographic cream card.
+- Weak: tiny thumbnail walls, blurry background strip, some caption lag.
