@@ -1,0 +1,1 @@
+Fonts not included (licensed): put Doran.ttf (Doran NoEn Regular), MorabbaR.ttf (Morabba Regular) and MorabbaSB.ttf (Morabba SemiBold) next to gfx.html.

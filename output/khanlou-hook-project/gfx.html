@@ -1,0 +1,85 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:DO;src:url(Doran.ttf)}
+@font-face{font-family:MR;src:url(MorabbaR.ttf)}
+@font-face{font-family:MS;src:url(MorabbaSB.ttf)}
+html,body{margin:0;background:transparent}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Palette taken from the footage (60-30-10): neutrals + walnut + cyan accent.
+const W=1080,H=1920,cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const CREAM='#F6F1E8',SAND='#DDD0A9',WALNUT='#5A4636',DEEP='#3B2F27',CHAR='#2E2A27',CYAN='#5ACBE8',MUTED='#8B7E6D';
+const PILL='rgba(46,40,35,0.74)';
+window.ready=Promise.all(['DO','MR','MS'].map(f=>document.fonts.load(`60px ${f}`,'سلام')));
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lin=(t,a,b)=>clamp((t-a)/(b-a));
+const expoOut=p=>p>=1?1:1-Math.pow(2,-10*p),expoIn=p=>p<=0?0:Math.pow(2,10*p-10);
+const eIO=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+function rr(x,y,w,h,r){r=Math.min(r,h/2,w/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function reveal(t,a,b,din=0.38,dout=0.24,rise=24){if(t<a||t>b)return null;const pi=expoOut(lin(t,a,a+din)),po=expoIn(lin(t,b-dout,b));
+  return{k:pi*(1-po),blur:(1-pi)*14+po*12,dy:(1-pi)*rise-po*rise*0.7,s:0.96+0.04*pi}}
+function withR(r,cx,cy,fn){ctx.save();ctx.globalAlpha*=r.k;if(r.blur>0.3)ctx.filter=`blur(${r.blur.toFixed(1)}px)`;ctx.translate(cx,cy+r.dy);ctx.scale(r.s,r.s);ctx.translate(-cx,-cy);fn();ctx.restore()}
+
+// ---------------- subtitles (Persian, synced to the Azerbaijani speech) ----------------
+const SUBS=[
+ {a:0.06,b:1.12,w:[['بیشترین',0.10,0],['سوالی',0.68,0]]},
+ {a:1.12,b:1.94,w:[['که',1.14,0],['داخل',1.26,0],['دایرکت',1.40,1],['می‌پرسید',1.78,0]]},
+ {a:1.94,b:3.20,w:[['اینکه',1.96,0],['آکادمی',2.20,1],['خانلو',2.84,1]]},
+ {a:3.20,b:4.62,w:[['چی',3.22,0],['شد',3.54,0],['که',3.68,0],['تاسیس',3.88,1],['شد؟',4.20,1]]},
+];
+const SUBY=1360,FS=60;
+function subtitles(t){for(const p of SUBS){const r=reveal(t,p.a,p.b,0.2,0.1,14);if(!r)continue;
+  ctx.save();ctx.direction='rtl';ctx.font=`${FS}px MS`;const sp=FS*0.26,ws=p.w.map(w=>ctx.measureText(w[0]).width),tw=ws.reduce((a,b)=>a+b,0)+sp*(ws.length-1);
+  const ph=FS*1.7,bw=tw+76,cx=W/2;
+  withR(r,cx,SUBY,()=>{rr(cx-bw/2,SUBY-ph/2,bw,ph,ph/2);ctx.fillStyle=PILL;ctx.shadowColor='rgba(30,20,10,0.35)';ctx.shadowBlur=26;ctx.shadowOffsetY=8;ctx.fill();ctx.shadowColor='transparent';
+    let xr=cx+tw/2;ctx.textAlign='right';ctx.textBaseline='middle';
+    p.w.forEach(([txt,s,em],i)=>{const nx=p.w[i+1]?p.w[i+1][1]:p.b;const on=lin(t,s-0.02,s+0.07);const act=t>=s-0.02&&t<nx;
+      const k=em?on:(act?on*(1-lin(t,nx-0.02,nx+0.07)):0);ctx.globalAlpha=0.55+0.45*on;ctx.fillStyle=CREAM;ctx.fillText(txt,xr,SUBY+4);
+      if(k>0){ctx.globalAlpha=k;ctx.fillStyle=CYAN;ctx.fillText(txt,xr,SUBY+4)}ctx.globalAlpha=1;xr-=ws[i]+sp})});ctx.restore()}}
+
+// ---------------- beat 1: DM notifications stacking (inspired by Pinterest "message effect") ----------------
+const DMS=[[0.14,'سلام، آکادمی خانلو چطوری شروع شد؟'],[0.62,'داستان تاسیس آکادمی چیه؟'],[1.12,'چی شد که آکادمی رو زدید؟']];
+function chatGlyph(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle=CREAM;ctx.beginPath();ctx.ellipse(0,-2,17,14,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(-9,8);ctx.lineTo(-14,18);ctx.lineTo(0,10);ctx.fill();ctx.restore()}
+function dmCard(y,sc,alpha,blur,msg){const w=780,h=164,x=W/2-w/2-40;ctx.save();ctx.globalAlpha=alpha;if(blur>0.3)ctx.filter=`blur(${blur.toFixed(1)}px)`;
+  ctx.translate(x+w/2,y);ctx.scale(sc,sc);ctx.translate(-(x+w/2),-y);
+  rr(x,y-h/2,w,h,38);ctx.fillStyle='rgba(248,244,237,0.95)';ctx.shadowColor='rgba(60,40,20,0.22)';ctx.shadowBlur=34;ctx.shadowOffsetY=12;ctx.fill();ctx.shadowColor='transparent';
+  ctx.lineWidth=1.5;ctx.strokeStyle='rgba(90,70,54,0.10)';ctx.stroke();
+  // app glyph (generic, not a brand logo)
+  const ix=x+w-66,iy=y-30;rr(ix-34,iy-34,68,68,20);const g=ctx.createLinearGradient(ix-34,iy-34,ix+34,iy+34);g.addColorStop(0,CYAN);g.addColorStop(1,'#3C9FBD');ctx.fillStyle=g;ctx.fill();chatGlyph(ix,iy,1);
+  ctx.direction='rtl';ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillStyle=WALNUT;ctx.font='36px MS';ctx.fillText('دایرکت',ix-56,iy-6);
+  ctx.textAlign='left';ctx.fillStyle=MUTED;ctx.font='28px MR';ctx.fillText('اکنون',x+34,iy-6);
+  ctx.textAlign='right';ctx.fillStyle=CHAR;ctx.font='38px MR';ctx.fillText(msg,x+w-34,y+40);ctx.restore()}
+function dms(t){if(t>2.25)return;const exitP=expoIn(lin(t,1.92,2.22));
+  // iOS-style stack: older cards slide behind the newest one (small offset, smaller, dimmer) so the stack
+  // stays above the speaker's head; drawn oldest first.
+  DMS.forEach(([t0,msg],i)=>{if(t<t0)return;const ip=expoOut(lin(t,t0,t0+0.42));
+    let depth=0;for(let j=i+1;j<DMS.length;j++)depth+=expoOut(lin(t,DMS[j][0],DMS[j][0]+0.42));
+    const y=400+depth*30-(1-ip)*70-exitP*(760+i*40);const sc=(1-0.07*depth)*(0.94+0.06*ip);
+    dmCard(y,sc,ip*(1-0.32*depth)*(1-exitP),(1-ip)*16+exitP*22+depth*1.5,msg)})}
+
+// ---------------- beat 2: "آکادمی / خانلو" title, behind the subject ----------------
+function titleBack(t){const a=1.98,b=3.22;if(t<a||t>b)return;const out=expoIn(lin(t,3.04,3.22));
+  ctx.save();ctx.globalAlpha=1-out;if(out>0.02)ctx.filter=`blur(${(out*14).toFixed(1)}px)`;ctx.direction='rtl';
+  // kicker
+  const kr=reveal(t,2.10,b,0.4,0.01,20);if(kr){withR(kr,W/2,430,()=>{ctx.font='72px MR';ctx.textAlign='center';ctx.fillStyle=WALNUT;ctx.fillText('آکادمی',W/2,430)})}
+  // big word: right-to-left mask wipe + rise
+  ctx.font='300px DO';ctx.textAlign='center';const tw=ctx.measureText('خانلو').width;const p=expoOut(lin(t,2.78,3.12));
+  if(p>0){ctx.save();const x1=W/2+tw/2+20,x0=x1-(tw+60)*p;ctx.beginPath();ctx.rect(x0,330,x1-x0,520);ctx.clip();
+    ctx.translate(0,(1-p)*30);ctx.shadowColor='rgba(60,40,20,0.18)';ctx.shadowBlur=30;ctx.shadowOffsetY=10;ctx.fillStyle=DEEP;ctx.fillText('خانلو',W/2,760);ctx.restore()}
+  // cyan accent bar under kicker
+  const bp=expoOut(lin(t,2.30,2.70));if(bp>0){ctx.fillStyle=CYAN;rr(W/2-70*bp,462,140*bp,8,4);ctx.fill()}
+  ctx.restore()}
+
+// ---------------- beat 4: end hook title ----------------
+function endTitle(t){const a=4.46,b=5.62;const r1=reveal(t,a,b,0.42,0.01,22),r2=reveal(t,a+0.14,b,0.46,0.01,26);ctx.save();ctx.direction='rtl';ctx.textAlign='center';
+  if(r1)withR(r1,W/2,330,()=>{ctx.font='64px MR';ctx.fillStyle=WALNUT;ctx.fillText('چی شد که',W/2,330)});
+  if(r2)withR(r2,W/2,470,()=>{ctx.font='140px DO';const w=ctx.measureText('تاسیس شد').width;ctx.fillStyle=DEEP;ctx.shadowColor='rgba(60,40,20,0.18)';ctx.shadowBlur=24;ctx.shadowOffsetY=8;
+    ctx.fillText('تاسیس شد',W/2+40,470);ctx.shadowColor='transparent';ctx.fillStyle='#2E8FB0';ctx.fillText('؟',W/2+40-w/2-42,470)});
+  const bp=expoOut(lin(t,a+0.4,a+0.8));if(bp>0){ctx.fillStyle=CYAN;rr(W/2-60*bp,505,120*bp,8,4);ctx.fill()}ctx.restore()}
+
+function render(t,layer){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);ctx.globalAlpha=1;ctx.filter='none';
+  if(layer==='back'){titleBack(t);return}
+  dms(t);endTitle(t);subtitles(t)}
+window.render=render;
+</script></body></html>
