@@ -1,0 +1,4 @@
+Narration: VoiceStudio (OmniVoice, voice 'nova') - model weights licensed CC-BY-NC + Higgs Audio 2 + Llama 3: non-commercial use only.
+Script rewritten from the 'Beyond Salary' podcast clip (same content, single narrator).
+Music: Mixkit 'Digital Clouds' (ghost-editor library). SFX: ghost-editor library (Mixkit / CC0).
+Fonts (not included): Inter Display (Regular/Medium/SemiBold/Bold), EB Garamond Italic (OFL) - put next to gfx.html.
