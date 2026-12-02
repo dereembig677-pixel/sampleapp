@@ -74,6 +74,17 @@ Accent colour: **red #E0151B** (one accent only) + white/off-white. Never more t
 - Whoosh only on whip transitions; subtle riser into the payoff. Ambient sound of the B-roll (car, crowd)
   mixed low under VO.
 
+### Sound design rules (user feedback: synthesized whooshes/sub hits were annoying)
+- Never synthesize SFX. Use real library sounds: Mixkit SFX works from this container
+  (`assets.mixkit.co/active_storage/sfx/<id>/<id>.wav`); Pixabay/Zapsplat block bots, Freesound needs a login.
+- Sound only where it means something: a hit on the hook keyword, a woosh on 1-2 real transitions, a camera shutter on
+  "camera", a click on "dropped out", airport/cabin/wind ambience under travel shots, applause on "a million views".
+  No woosh on every cut, no sound on montage cuts.
+- Align each one-shot by its measured peak (impacts/whooshes) or onset (clicks, shutters) to the word or cut.
+- Levels: VO -16 LUFS (denoise, de-ess, ratio 2.5); music -20 LUFS normalised, EQ dip -5 dB at 2.5 kHz, ducked
+  -9 dB under speech with a 250 ms smooth envelope; ambiences -32...-35 dBFS RMS; one-shots peak -10...-17 dBFS;
+  final limiter + loudnorm -14 LUFS / TP -1.5.
+
 ## 8. Build recipe (this container)
 1. Transcribe raw (faster-whisper, word timestamps). Pick the hook sentence first — it must stand alone.
 2. Paper edit: hook (≤3 s) → twist → 3–6 story beats → payoff. Target 15 s or 30 s (±0.5 s).

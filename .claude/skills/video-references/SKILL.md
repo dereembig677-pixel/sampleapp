@@ -29,6 +29,8 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- Sound design must be purposeful and pleasant: real library SFX (Mixkit), only on meaningful moments, music well
+  under the voice. Synthesized noise whooshes / sub sweeps were rejected as annoying.
 - **Text must never cover a face.** Detect faces every frame (MediaPipe face detector + face/hair segmentation,
   also for small faces in wide shots) and place each text block per shot in a face-free spot (it may move at a cut).
 - Big display words may sit **behind the subject's head** (head/hair matte) when it makes the shot look better,

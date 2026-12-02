@@ -1,4 +1,7 @@
 Footage + voiceover: Darius Cheong raw files (frame.io share). VO: Miami Circle Park 2/4/9.m4a.
 Music (Mixkit Free License, mixkit.co): v1 "Lord Knows", v2 "Torey", v3 "Need for speed", v4 "Never Going Broke".
 Fonts (Google Fonts, SIL OFL, not committed): Playfair Display, Instrument Serif, Inter, Anton, Permanent Marker.
-Face detection / head matte: MediaPipe BlazeFace + selfie multiclass segmenter (Apache 2.0). SFX synthesized.
+Face detection / head matte: MediaPipe BlazeFace + selfie multiclass segmenter (Apache 2.0). SFX: Mixkit Free License (mixkit.co): Air woosh 1489, Cinematic whoosh deep impact 1143, Deep heartbeat impact 498,
+  Cinematic synth riser 645, Vintage camera shutter 1438, Mouse click close 1113, Landing jet flying whoosh 1576,
+  Digital glitch break 2951, People in airport ambience 1567, Jet plane hum flying 1574, Breeze through the trees 2427,
+  Big crowd talking loop 364, Medium size crowd applause 485, Auditorium moderate applause and cheering 502.
