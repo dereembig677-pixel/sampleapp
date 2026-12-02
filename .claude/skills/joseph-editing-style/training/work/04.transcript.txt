@@ -1,0 +1,13 @@
+[  0.00-  6.50] AI is going to completely replace video editors, or is it? This has to be the most common question
+[  6.50- 11.34] I've heard from editors in 2026. The truth is, if you think AI is going to replace editors,
+[ 11.56- 15.18] you're completely wrong. And if you think AI is not going to replace editors, you're also
+[ 15.18- 19.58] completely wrong. There's two arguments to this. The first argument is that video editing is a
+[ 19.58- 24.84] combination of skills like design and knowledge of editing programs. And AI is developing really
+[ 24.84- 29.68] fast. It's now able to create 3D trailers and even motion graphics. And it's probably going to
+[ 29.68- 34.58] be as good as you, if not better. So yes, it might replace you. But the second argument is that
+[ 34.58- 40.06] content is a market driven by uniqueness. People really only want to watch what is special. And
+[ 40.06- 44.50] if everyone just starts doing AI-edited videos, then that's obviously not going to be special,
+[ 44.94- 48.62] and people are just going to be bored of it. In both cases, the safest thing you can do is
+[ 48.62- 53.18] stay up to date. I myself am going to be taking some time this month to actually learn how to
+[ 53.18- 57.62] edit videos using Claude. And I think you should too. Hey, I might even put together a course on
+[ 57.62- 61.26] how to edit with AI. Comment down below if that's something you'd actually be interested in.
