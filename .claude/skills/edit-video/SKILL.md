@@ -15,15 +15,17 @@ faster-whisper, PyTorch). For Persian subtitle alignment also `pip install trans
 ## 1. Load the skills, in this order
 1. **video-references** — ALWAYS first: the user's saved references and standing style preferences
    (white + yellow text only, YouTube safe zone, professional motion, exact subtitle sync).
-2. **whisper-transcribe** — speech to text with word timings.
-3. **ffmpeg-skill** — probe, cut, loudness, export, checks.
-4. Pick the motion / graphics skills that fit the brief:
+2. **graphic-design-principles** — the user's design guide: hierarchy, one focal point, 60-30-10 colour,
+   type scale, 8-pt spacing, safe zone, and its pre-delivery checklist (run it in QC).
+3. **whisper-transcribe** — speech to text with word timings.
+4. **ffmpeg-skill** — probe, cut, loudness, export, checks.
+5. Pick the motion / graphics skills that fit the brief:
    - `hyperframes`, `hyperframes-registry` (HTML → video, ready-made blocks),
    - `kinetic-typography`, `caption-animation`, `short-form-video`, `motion-broll`, `explainer-video`,
    - `ghost-editor` (talking-head reels: best takes, pauses, captions, text-behind-subject matte),
    - `shorts` (long video → shorts), `sound-effects`, `soundtrack`, `video-delivery-specs`,
    - `threejs-*` / `3dviz-pro-max` only when 3D is really needed.
-5. If the user gives a reference video: follow CLAUDE.md — save it into `video-references` first.
+6. If the user gives a reference video: follow CLAUDE.md — save it into `video-references` first.
 
 ## 2. Workflow (do the edit, don't just plan it)
 1. **Watch first**: probe, contact sheets with timestamps, cut/scene detection, audio loudness and pauses.
@@ -39,7 +41,7 @@ faster-whisper, PyTorch). For Persian subtitle alignment also `pip install trans
    transparent PNGs; composite in Python/OpenCV (zooms, B-roll, VFX, matte); render in parallel workers.
 6. **Sound**: speech dominant and clean (limit clipping), light ducked music, sparse SFX on real moments;
    loudness -14 LUFS, true peak ≤ -1 dB.
-7. **QC before delivering**: full contact sheets, black/freeze detection, subtitle sync, Persian RTL/ZWNJ/
+7. **QC before delivering**: the graphic-design-principles checklist, full contact sheets, black/freeze detection, subtitle sync, Persian RTL/ZWNJ/
    digits, safe zone, audio balance. Fix and re-render.
 8. **Deliver**: 1080×1920 H.264 + AAC, < 100 MB if it goes into git; save the render project in
    `output/<name>-project/` (never commit licensed fonts); commit, push, send the file.

@@ -18,3 +18,7 @@ If it is unclear whether an uploaded video is a reference or raw footage, ask.
 ## Video editing work
 The user starts edits with `/edit-video <brief>`. For any video edit, run the `edit-video` skill
 (it loads `video-references` first, then the other video skills) even if the user doesn't type the command.
+
+## Design work
+For anything visual (video graphics, subtitles, thumbnails, posters, slides, layouts), use the
+`graphic-design-principles` skill (the user's design guide) and run its pre-delivery checklist.
