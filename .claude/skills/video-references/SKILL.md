@@ -29,6 +29,12 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- **Text must never cover a face.** Detect faces every frame (MediaPipe face detector + face/hair segmentation,
+  also for small faces in wide shots) and place each text block per shot in a face-free spot (it may move at a cut).
+- Big display words may sit **behind the subject's head** (head/hair matte) when it makes the shot look better,
+  ref-03 style, as long as most of the word stays readable. Small captions always stay in front, face-free.
+- When asked for options, deliver 3-4 versions with different story angles/hooks, each borrowing a different
+  reference's text animation.
 - For English creator story reels (the Darius brief): hook line in the first 3 s, cut on the word, subtle
   push-ins, one red accent; follow the `story-reel-style` skill.
 

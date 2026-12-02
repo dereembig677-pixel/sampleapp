@@ -84,6 +84,25 @@ Accent colour: **red #E0151B** (one accent only) + white/off-white. Never more t
 6. QC: first frame strong, every caption in sync (±1 frame), no text in the platform UI zones
    (top 250 px, bottom 480 px, right 160 px), no black/frozen frames.
 
+## 9. Text placement rules (user feedback)
+- **Never put text on a face.** Pipeline: pass 1 renders the cut at half size, detects faces every 2nd frame
+  (MediaPipe BlazeFace + selfie-multiclass face-skin/hair components, boxes padded 3.5 % of width); then every
+  text block is laid out **per shot segment**: try y (10 px steps) x five x positions near the designed spot,
+  inside the safe zone, not colliding with other visible text, with zero face overlap.
+- **Text behind the subject** (ref 03): big display words may overlap a head by up to ~12 % of their box; the head
+  (face + hair mask, dilated + feathered) is composited over the text. Matte the head only, never the whole body,
+  or the words disappear.
+- Long lines auto-shrink to fit 930 px; captions get a soft dark halo so thin serif/italic stays readable on white.
+- Close-ups where the face fills the frame leave no room for captions: swap the shot rather than hide the text.
+
+## 10. Version recipes (one per reference)
+| version | reference | text animation | grade / frame |
+|---|---|---|---|
+| mixed type hook | 04 | serif + condensed red keyword + small sans sub-word, blur-in 5 f | warm natural, whip blur |
+| personal story | 03 | tall serif (Instrument Serif) hard-cut word by word, serif captions, big number/phrase behind head | warm natural, fast 0.8-1.5 s cuts |
+| marker story | 05 | red Permanent Marker, two stacked sizes, list builds line by line | sepia film, rounded projector frame, grain |
+| cinematic | 06 | small italic serif subtitles at the bottom (fade), one red sans word per beat placed in the scene | teal-green filmic, letterbox, slow 2 s shots |
+
 ## Weak points seen in the references (avoid)
 - Captions in 03/04 are so small they are hard to read on a phone — go ~20 % bigger.
 - 04 runs 66 s with a slow middle; for clipping keep the 0–15 s energy level.

@@ -1,0 +1,4 @@
+Footage + voiceover: Darius Cheong raw files (frame.io share). VO: Miami Circle Park 2/4/9.m4a.
+Music (Mixkit Free License, mixkit.co): v1 "Lord Knows", v2 "Torey", v3 "Need for speed", v4 "Never Going Broke".
+Fonts (Google Fonts, SIL OFL, not committed): Playfair Display, Instrument Serif, Inter, Anton, Permanent Marker.
+Face detection / head matte: MediaPipe BlazeFace + selfie multiclass segmenter (Apache 2.0). SFX synthesized.
