@@ -1,0 +1,5 @@
+Footage + voiceover: Darius Cheong raw files (frame.io share "Nov 30, 2026"):
+  VO: "Miami Circle Park 4.m4a"; B-roll: 2nd Dragon's Den, Armando 1 vs 10, Rayston round table, portrait b-roll UK Trip.
+Music: "Lord Knows" - Mixkit (mixkit.co, Mixkit Free License). Darius's YouTube music library could not be downloaded from the edit machine.
+Fonts: Playfair Display, Instrument Serif, Inter, Anton (Google Fonts, SIL OFL) - not committed.
+SFX: synthesized (whoosh, sub hit).
