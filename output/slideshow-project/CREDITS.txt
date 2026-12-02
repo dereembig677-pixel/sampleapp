@@ -1,0 +1,4 @@
+Music (v2): "Infinity" by Arulo — Mixkit (https://mixkit.co/free-stock-music/), Mixkit Stock Music Free License
+https://assets.mixkit.co/music/440/440.mp3
+Music (v1): synthesized in code (music.py), no license needed.
+Images: supplied by the client.
