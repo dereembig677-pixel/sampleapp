@@ -17,7 +17,7 @@ Joseph editing style on a fixed `#6C151E` brand background, Persian, 1920×1080,
 Stock clips go in `engine/clips/<id>/NNNN.jpg` (`build/extract.sh`, sources in `build/mk.py`). They are not
 committed because of their size. Fonts (Vazirmatn, Lalezar, both OFL) go in `engine/fonts/`.
 
-## Palette
+## Palette (v1, burgundy; v2 uses navy `#0F1E33` + gold `#F5B942` + cream `#F4F1EA`)
 - burgundy `#6C151E` (gradient `#7A1824` → `#4C0E16`), 60 %
 - cream text `#F7EEE4` and dark glass cards, 30 %
 - gold `#F2B544` accent, 10 %

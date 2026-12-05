@@ -39,6 +39,18 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
   **Pixabay**. Pixabay blocks automated downloads, so use free-licensed Mixkit SFX unless the user uploads Pixabay
   files. Footage: licensed sources only (not Pinterest/Google images, which carry copyright-strike risk on YouTube).
   First project: `output/faceless-business-structure-project/` (engine + timeline builder, reusable).
+- **Feedback on v1 of that video (applies to all long-form YouTube work):**
+  - **No full reel-style subtitles on YouTube videos.** Convey each idea *conceptually*: motion graphic,
+    B-roll, a diagram, or one key word/phrase on screen. Use text only where it adds meaning.
+  - **Every text enters with a Gaussian blur that clears as it arrives** (blur ~18 px → 0 with fade, ~0.5 s).
+    No blurred "ghost" words waiting on screen.
+  - **Background music much quieter (~25 dB under the voice) and only where it helps** (hook, chapter
+    transitions, ending), not under the whole video.
+  - **Smooth, not fast:** fewer and softer SFX (low-passed, faded in, ≥0.45 s apart, about -20 dB), longer
+    entrances (~0.7 s ease-out), soft flashes, no two centre-stage elements on screen at once.
+  - The user let Claude choose the palette for business / personal development: **deep navy `#0F1E33`
+    (gradient `#16294A` → `#070F1B`) + warm gold `#F5B942` accent + cream text `#F4F1EA`** (trust + success,
+    high contrast). Use this unless the user picks a different brand colour.
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital

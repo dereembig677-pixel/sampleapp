@@ -148,6 +148,7 @@ add(type='flash', s=W(p1, 33, 'همین') - 0.05, e=W(p1, 33, 'همین') + 0.3)
 add(type='chapter', s=S(p2, 0) - 0.6, e=W(p2, 0, 'ولی') - 0.05, num='۲', y=400, kicker='بخش دوم', tokens=T('کسب‌وکار از چی ساخته می‌شه؟', S(p2, 0) - 0.3, 'b', 0.12), tsize=70, hideCap=True, sfx='impact')
 add(type='kinetic', s=W(p2, 0, 'ولی'), e=W(p2, 0, 'پس') - 0.05, y=490, size=92, tokens=toks(p2, 0, key_words=['ارزش'])[ [w['w'] for w in toks(p2, 0)].index('ولی') : [w['w'] for w in toks(p2, 0)].index('پس')], hideCap=True)
 add(type='kinetic', s=W(p2, 0, 'پس'), e=E(p2, 0) + 0.2, y=490, size=92, tokens=toks(p2, 0, gold=['خوب'], key_words=['ساخته'])[[w['w'] for w in toks(p2, 0)].index('پس'):], hideCap=True)
+add(type='kinetic', s=S(p2, 1), e=W(p2, 1, 'تولید') - 0.2, y=490, size=100, kicker='به زبون ساده', tokens=T('کسب‌وکار یعنی…', W(p2, 1, 'کسب'), 'k', 0.4), hideCap=True)
 add(type='flow', s=S(p2, 1), e=E(p2, 2) + 0.3, y=440, gap=400, items=[
     {'t': 'تو', 'icon': '🧑‍💻', 'sub': 'تولید / ارائه', 'at': W(p2, 1, 'تولید')}, {'t': 'نیاز مردم', 'icon': '👥', 'sub': 'می‌خوان یا لازم دارن', 'at': W(p2, 1, 'مردم')},
     {'t': 'قیمت', 'icon': '🏷', 'sub': 'حاضرن بپردازن', 'at': W(p2, 2, 'قیمتی')}, {'t': 'سود و رشد', 'icon': '📈', 'at': W(p2, 2, 'رشد'), 'on': True}], sfx='pop')
@@ -203,17 +204,32 @@ add(type='kinetic', s=S(p2, 36), e=E(p2, 36) + 1.0, y=490, size=92, maxW=1400, t
 ec = E(p2, 36) + 1.1
 add(type='kinetic', s=ec, e=ec + 4.2, y=330, size=70, kicker='ادامه دارد…', tokens=T('قسمت بعد: کدوم حرفه مناسب توئه؟', ec + 0.2, 'b', 0.12), hideCap=True)
 sc[-1]['tokens'][-2]['style'] = 'k'
-add(type='subscribe', s=ec + 0.6, e=ec + 4.2, y=620, click=ec + 2.0, sfx='click')
+add(type='subscribe', s=ec + 0.6, e=ec + 4.2, y=620, click=ec + 2.0, sfx='click', aux=True)
 DUR = round(ec + 4.6, 2)
 # grow-in sound defaults for cards w/o explicit
+for x in sc:  # a list scene starts when its first item appears, so nothing waits on an empty screen
+    if x['type'] in ('chips', 'flow', 'agenda', 'bars') and x.get('items'):
+        x['s'] = round(min(it.get('at', x['s']) for it in x['items']) - 0.15, 3)
 PRIM = {'card','kinetic','compare','flow','chips','agenda','bars','grid','quote','counter','phone','subscribe','chapter','notif','spark','line'}
 prim = sorted([x for x in sc if x['type'] in PRIM], key=lambda x: x['s'])
 for x in prim:
     nxt = [y['s'] for y in prim if y['s'] > x['e'] - 0.01]
     if not nxt: continue
     n = min(nxt)
-    if 0 < n - x['e'] <= 3.5 and not any(y is not x and y['s'] <= x['e'] and y['e'] >= n for y in prim):
-        x['e'] = round(n + 0.15, 3)
+    if 0 < n - x['e'] <= 4.5 and not any(y is not x and y['s'] <= x['e'] and y['e'] >= n for y in prim):
+        x['e'] = round(n, 3)
+# no two centre-stage elements on screen at once: the earlier one finishes leaving before the next arrives
+def centre(x):
+    if x.get('aux'): return False
+    if x['type'] in ('kinetic', 'chapter', 'quote', 'agenda', 'counter', 'flow', 'grid', 'bars', 'compare', 'subscribe'):
+        return abs(x.get('x', 960) - 960) < 300 and 300 <= x.get('y', 490) <= 700
+    if x['type'] in ('card', 'chips'): return abs(x.get('x', 960) - 960) < 300 and 380 <= x.get('y', 470) <= 600
+    return False
+cs = sorted([x for x in sc if centre(x)], key=lambda x: x['s'])
+for i, a in enumerate(cs):
+    for b in cs[i + 1:]:
+        if b['s'] > a['s'] + 0.05 and a['e'] > b['s']:
+            a['e'] = round(b['s'] + 0.02, 3); break
 def fixf(o):
     if isinstance(o, dict):
         if 'clip' in o: o['frames'] = len(os.listdir(f"{PJ}/clips/{o['clip']}"))
@@ -221,7 +237,7 @@ def fixf(o):
     elif isinstance(o, list):
         for v in o: fixf(v)
 fixf(sc)
-TL = {'duration': DUR, 'scenes': sc, 'captions': caps}
+TL = {'duration': DUR, 'scenes': sc, 'captions': caps, 'showCaptions': False, 'music': [[0, round(S(p1, 6) + 1.0, 2), 'night_sky', 0], [round(S(p1, 29) - 1.5, 2), round(S(p2, 1) + 1.5, 2), 'skyline', 0], [round(S(p2, 29) - 1.5, 2), DUR, 'skyline', 40]]}
 open(f'{PJ}/timeline.js', 'w').write('window.TL=' + json.dumps(TL, ensure_ascii=False) + ';\n')
 json.dump({'offs': offs, 'dur': DUR, 'gap12': GAP12}, open(f'{WK}/edit_meta.json', 'w'))
 print('duration', DUR, 'scenes', len(sc), 'captions', len(caps))
