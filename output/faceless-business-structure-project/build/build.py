@@ -1,0 +1,242 @@
+import json, re, subprocess, os
+WK = os.path.dirname(os.path.abspath(__file__)); PJ = os.path.join(WK, '..', 'project')
+cm = json.load(open(f'{WK}/cutmap.json')); al = json.load(open(f'{WK}/aligned.json'))
+GAP12 = 0.9  # breath between part 1 and part 2
+# ---------- time mapping ----------
+offs = {}; o = 0.35  # small lead-in
+for key, P in zip(['p1', 'p2'], cm['parts']):
+    offs[key] = o; o += sum(b - a for a, b in P['keep']) + GAP12
+TOTAL_SPEECH = o - GAP12
+def M(key, t):
+    P = cm['parts'][0 if key == 'p1' else 1]; acc = 0
+    for a, b in P['keep']:
+        if t < a: return offs[key] + acc
+        if t <= b: return offs[key] + acc + (t - a)
+        acc += b - a
+    return offs[key] + acc
+for key in al:
+    for seg in al[key]:
+        seg['S'] = M(key, seg['words'][0]['s']); seg['E'] = M(key, seg['words'][-1]['e'])
+        for w in seg['words']: w['S'] = M(key, w['s']); w['E'] = M(key, w['e'])
+def seg(key, i): return al[key][i]
+def W(key, i, sub, occ=0):
+    n = 0
+    for w in al[key][i]['words']:
+        if sub in w['w']:
+            if n == occ: return round(w['S'], 3)
+            n += 1
+    raise KeyError((key, i, sub))
+def S(key, i): return round(al[key][i]['S'], 3)
+def E(key, i): return round(al[key][i]['E'], 3)
+def toks(key, i, gold=(), key_words=(), bold=(), sub=None):
+    out = []
+    for w in al[key][i]['words']:
+        txt = w['w'].strip('،.؟?!:«»')
+        if not txt: continue
+        st = 'n'
+        if any(k in txt for k in key_words): st = 'k'
+        elif any(g in txt for g in gold): st = 'g'
+        elif any(b in txt for b in bold): st = 'b'
+        out.append({'w': txt + ('؟' if '؟' in w['w'] else ''), 's': round(w['S'], 3), 'style': st})
+    return out
+def T(text, t0, style='n', step=0.18):  # manual tokens
+    return [{'w': w, 's': round(t0 + k * step, 3), 'style': style} for k, w in enumerate(text.split())]
+# ---------- captions: 2–5 word lines by meaning ----------
+HL = ['بوگاتی', 'هیچی', 'پادکست', 'جرقه', 'خاموش', 'اینفلوئنسر', 'پول', 'وایرال', 'سطحی', 'میلیارد', 'چرخه', 'ساده', 'شعار', 'متخصص', 'عمیق', 'دیجیتال', 'سنتی',
+      'ارزش', 'کسب‌وکار', 'بیزینس', 'پنج', 'بازاریابی', 'فروش', 'تامنیل', 'تایتل', 'کیفیت', 'مالی', 'سود', 'سؤال', 'حرفه', 'انگیزه', 'سه‌ساعته', 'هوبرمن', 'کامنت',
+      'سابسکرایب', 'وجود', 'انتخاب', 'تحویل', 'هیجان‌زده', 'روراست', 'نیاز', 'رشد', 'یوتیوب', 'اسپانسر', 'تیم', 'خالی', 'کجای']
+caps = []
+for key in ['p1', 'p2']:
+    for seg_ in al[key]:
+        ws = [w for w in seg_['words'] if w['w'].strip('،.؟?!:')]
+        line = []
+        for k, w in enumerate(ws):
+            line.append(w)
+            brk = any(p in w['w'] for p in '،.؟?!:') or len(line) >= 4
+            nxt_gap = (ws[k + 1]['S'] - w['E']) if k + 1 < len(ws) else 9
+            if brk or nxt_gap > 0.35 or k == len(ws) - 1:
+                if len(line) == 1 and caps and k == len(ws) - 1 and line[0]['S'] - caps[-1]['e'] < 0.2 and len(caps[-1]['tokens']) < 5 and caps[-1].get('seg') == id(seg_):
+                    caps[-1]['tokens'].append({'w': line[0]['w'].strip('،.:'), 's': round(line[0]['S'], 3), 'style': 'g' if any(h in line[0]['w'] for h in HL) else 'n'})
+                    caps[-1]['e'] = round(line[0]['E'], 3)
+                else:
+                    tk = [{'w': x['w'].strip('،.:'), 's': round(x['S'], 3), 'style': 'g' if any(h in x['w'] for h in HL) else 'n'} for x in line]
+                    # only one gold per line
+                    seen = False
+                    for x in tk:
+                        if x['style'] == 'g':
+                            if seen: x['style'] = 'n'
+                            seen = True
+                    caps.append({'s': round(line[0]['S'], 3), 'e': round(line[-1]['E'], 3), 'tokens': tk, 'seg': id(seg_)})
+                line = []
+for i in range(len(caps) - 1):  # hold until next line if the gap is short, hide in pauses
+    if caps[i + 1]['s'] - caps[i]['e'] < 0.45: caps[i]['e'] = caps[i + 1]['s'] - 0.04
+    else: caps[i]['e'] += 0.2
+for c in caps: c.pop('seg', None)
+
+# ---------- scenes ----------
+sc = []
+def add(**k): sc.append(k); return k
+p1, p2 = 'p1', 'p2'
+END = TOTAL_SPEECH
+# ===== HOOK: midnight scrolling =====
+add(type='clock', s=S(p1, 0) - 0.2, e=S(p1, 1) - 0.1, frm=0, to=12, x=560, y=250, sfx='ui')
+sc[-1]['from'] = 4
+add(type='kinetic', s=S(p1, 0), e=S(p1, 1) - 0.05, x=600, y=520, size=78, maxW=880, tokens=toks(p1, 0, gold=['دوازده'], key_words=['اینستا']), hideCap=True)
+phone_items = [{'clip': '2948', 'frames': 240}, {'clip': '63', 'frames': 240, 'caption': 'پارسال هیچی نداشتم…'}, {'clip': '35540', 'frames': 240, 'caption': 'امسال بوگاتی خریدم!'}]
+add(type='phone', s=S(p1, 0) + 0.3, e=S(p1, 3) + 1.2, x=1380, y=540, tilt=-4, items=phone_items, swipes=[W(p1, 0, 'بالا'), W(p1, 1, 'امسال') - 0.2], sfx='whoosh')
+add(type='kinetic', s=S(p1, 1), e=E(p1, 1) + 0.25, x=600, y=500, size=82, maxW=900, kicker='یه ویدیو جلوت سبز می‌شه', tokens=toks(p1, 1, gold=['هیچی'], key_words=['بوگاتی']), hideCap=True)
+add(type='chips', s=S(p1, 2), e=E(p1, 2) + 0.4, x=600, y=540, gap=26, items=[
+    {'t': 'هیجان‌زده', 'icon': '🤩', 'at': W(p1, 2, 'هیجان')}, {'t': 'برای دوستت', 'icon': '📤', 'at': W(p1, 2, 'دوستت')}, {'t': 'استوری', 'icon': '⭕', 'at': W(p1, 2, 'استوری'), 'on': True}], sfx='pop')
+sc[-1]['items'] = sc[-1]['items']  # vertical would be nicer; row is fine
+for it in sc[-1]['items']: pass
+# honest moment: B&W pattern break
+add(type='flash', s=W(p1, 3, 'روراست') - 0.05, e=W(p1, 3, 'روراست') + 0.3, sfx='shutter')
+add(type='card', s=W(p1, 3, 'روراست') - 0.05, e=E(p1, 3) + 0.3, clip='9188', frames=240, bw=True, w=1100, h=620, y=480, label='یه سؤال ساده', sfx='whoosh')
+add(type='kinetic', s=S(p1, 4), e=E(p1, 4) + 0.15, y=500, size=120, tokens=toks(p1, 4, key_words=['چی؟'], bold=['دقیقاً', 'یاد', 'گرفتم']), hideCap=True, sfx='hit')
+add(type='ghostword', s=S(p1, 5), e=E(p1, 5) + 0.3, text='هیچ', size=520, y=520)
+add(type='kinetic', s=S(p1, 5), e=E(p1, 5) + 0.3, y=520, size=110, tokens=toks(p1, 5, key_words=['هیچه', 'هیچی']), hideCap=True)
+# 15-second podcast clip
+add(type='card', s=S(p1, 6) - 0.1, e=E(p1, 6) + 0.2, clip='2955', frames=240, w=1080, h=608, y=470, label='⏱ ۱۵ ثانیه', sfx='whoosh')
+add(type='line', s=W(p1, 6, 'پونزده'), e=E(p1, 6) + 0.2, pts=[[1500, 800], [420, 800]], at=W(p1, 6, 'پونزده'), dur=E(p1, 6) - W(p1, 6, 'پونزده'), lw=6)
+add(type='chips', s=S(p1, 7), e=E(p1, 7) + 0.3, y=470, gap=40, items=[
+    {'t': 'بعدش چی؟', 'at': W(p1, 7, 'بعدش')}, {'t': 'از کجا؟', 'at': W(p1, 7, 'کجا')}, {'t': 'چطوری؟', 'at': W(p1, 7, 'چطوری'), 'on': True}], sfx='pop')
+add(type='spark', s=W(p1, 8, 'جرقه'), e=E(p1, 8) + 0.6, y=430, dieAt=W(p1, 8, 'خاموش'), sfx='sparkle')
+add(type='kinetic', s=W(p1, 8, 'جرقه'), e=E(p1, 8) + 0.6, y=760, size=64, tokens=T('جرقه‌ی انگیزه', W(p1, 8, 'جرقه'), 'b', 0.5), hideCap=False)
+sc[-1]['y'] = 700
+add(type='card', s=S(p1, 9) - 0.05, e=E(p1, 9) + 0.25, clip='18296', frames=240, bw=True, w=980, h=552, y=460, cross=W(p1, 9, 'نیست'), sfx='whoosh')
+add(type='kinetic', s=S(p1, 10), e=W(p1, 10, 'پادکستم') - 0.2, y=490, size=104, tokens=toks(p1, 10, key_words=['اشتباه'])[:5], hideCap=True)
+# podcast 15s vs 3h
+add(type='compare', s=W(p1, 10, 'پادکستم') - 0.2, e=E(p1, 11) + 0.3, y=470,
+    right={'t': '۱۵ ثانیه', 'clip': '2948', 'frames': 240, 'w': 560, 'h': 430}, rightColor='#B9A9AB',
+    left={'t': '۳ ساعت گفتگوی عمیق', 'clip': '2955', 'frames': 240, 'w': 560, 'h': 430, 'offset': 90}, leftAt=W(p1, 10, 'سه‌ساعته'), arrowAt=W(p1, 10, 'منظورم'), sfx='whoosh')
+add(type='chips', s=W(p1, 11, 'اندرو') - 0.1, e=E(p1, 11) + 0.3, y=860, items=[{'t': 'مثل اندرو هوبرمن', 'icon': '🎙', 'at': W(p1, 11, 'اندرو'), 'on': True}])
+# influencers
+add(type='card', s=S(p1, 12), e=E(p1, 12) + 0.15, clip='34477', frames=240, w=1000, h=563, y=430, label='اینفلوئنسرها', sfx='whoosh')
+add(type='chips', s=W(p1, 12, 'تکرار'), e=E(p1, 12) + 0.15, y=830, gap=24, items=[
+    {'t': 'برو پول دربیار', 'at': W(p1, 12, 'تکرار')}, {'t': 'برو پول دربیار', 'at': W(p1, 12, 'برو')}, {'t': 'برو پول دربیار', 'at': W(p1, 12, 'دربیار'), 'on': True}], hideCap=True, sfx='pop')
+sc[-1]['hideCap'] = True
+add(type='counter', s=S(p1, 13), e=W(p1, 13, 'کامنت') - 0.05, at=S(p1, 13), dur=W(p1, 13, 'کامنت') - S(p1, 13), y=450, size=220, label='ثانیه‌ی آخر ویدیو', endColor='#F2B544', sfx='tick', to=0)
+sc[-1]['from'] = 5
+for k, (sub, txt) in enumerate([('کامنت', 'پول'), ('کامنت', 'پول 💸'), ('کن', 'پول!!')]):
+    t0 = W(p1, 13, sub) + k * 0.3
+    add(type='notif', s=t0, e=E(p1, 13) + 0.35, x=W / 2 if False else 960, y=300 + k * 150, w=680, title='کامنت جدید', sub=txt, icon='💬', value=f'+{(k + 1) * 312}', sfx='notif')
+add(type='counter', s=W(p1, 15, 'جمع'), e=E(p1, 15) + 0.2, frm=0, to=12480, at=W(p1, 15, 'جمع'), dur=1.6, y=430, size=180, label='کامنت ← الگوریتم ← وایرال', endColor='#F2B544', sfx='tick')
+sc[-1]['from'] = 0
+add(type='card', s=S(p1, 14), e=W(p1, 15, 'جمع') - 0.05, clip='41278', frames=222, w=1000, h=563, y=450, label='پشت پرده', sfx='whoosh')
+add(type='quote', s=S(p1, 17) - 0.1, e=E(p1, 17) + 0.25, y=460, size=66, tokens=toks(p1, 17, gold=['میلیارد']), by='نصیحت سطحی', hideCap=True, sfx='pop')
+add(type='kinetic', s=S(p1, 16), e=E(p1, 16) + 0.1, y=480, size=84, tokens=toks(p1, 16, key_words=['سطحی']), hideCap=True)
+add(type='kinetic', s=S(p1, 18), e=E(p1, 18) + 0.25, y=480, size=100, tokens=toks(p1, 18, key_words=['هیچ']), hideCap=True, strike=W(p1, 18, 'نمی'), strikeW=1050, sfx='hit')
+add(type='kinetic', s=S(p1, 19), e=E(p1, 19) + 0.2, y=480, size=100, tokens=toks(p1, 19, key_words=['چرخه']), hideCap=True)
+add(type='circle', s=W(p1, 19, 'چرخه') + 0.15, e=E(p1, 19) + 0.2, x=820, y=490, rx=190, ry=95)
+add(type='chips', s=S(p1, 20), e=E(p1, 21) + 0.3, y=470, gap=36, items=[
+    {'t': 'به زبون ساده', 'icon': '✓', 'at': W(p1, 20, 'ساده'), 'on': True}, {'t': 'بدون شعار', 'icon': '✓', 'at': W(p1, 20, 'شعار'), 'on': True}, {'t': 'از پایه', 'icon': '✓', 'at': W(p1, 21, 'پایه'), 'on': True}], sfx='pop')
+add(type='kinetic', s=S(p1, 20), e=E(p1, 21) + 0.3, y=300, size=60, tokens=T('ساختار یه کسب‌وکار', W(p1, 20, 'ساختار'), 'b', 0.25), hideCap=False)
+add(type='kinetic', s=S(p1, 22), e=E(p1, 22) + 0.15, y=490, size=84, tokens=toks(p1, 22, gold=['روشن']), hideCap=True)
+add(type='chips', s=S(p1, 23), e=E(p1, 24) + 0.25, y=470, items=[{'t': 'متخصص همه‌چیز', 'icon': '🎓', 'at': W(p1, 23, 'متخصصم') - 0.2, 'strike': W(p1, 24, 'نیست')}], sfx='pop')
+add(type='card', s=S(p1, 25), e=E(p1, 25) + 0.25, clip='1724', frames=240, w=1000, h=563, y=450, label='دانش عمیق در چند بخش', sfx='whoosh')
+add(type='kinetic', s=S(p1, 26), e=E(p1, 27) + 0.1, y=490, size=90, tokens=toks(p1, 26) + toks(p1, 27, key_words=['خودت']), hideCap=True)
+add(type='compare', s=W(p1, 28, 'دیجیتال') - 0.15, e=E(p1, 28) + 0.35, y=470,
+    right={'t': 'کسب‌وکار دیجیتال', 'clip': '41273', 'frames': 240, 'w': 560, 'h': 430}, rightColor='#F2B544',
+    left={'t': 'بیزینس سنتی', 'clip': '15914', 'frames': 240, 'w': 560, 'h': 430, 'bw': True}, leftColor='#B9A9AB', leftAt=W(p1, 28, 'سنتی') - 0.1, arrowAt=W(p1, 28, 'نه'), sfx='whoosh')
+# agenda
+ag = add(type='agenda', s=S(p1, 29), e=E(p1, 33) + 0.5, y=500, gap=170, items=[
+    {'num': '۱', 't': 'پایه‌ی اصلی هر کسب‌وکار', 'at': W(p1, 30, 'اول')}, {'num': '۲', 't': 'یه کسب‌وکار از چه بخش‌هایی ساخته می‌شه؟', 'at': W(p1, 31, 'دوم')},
+    {'num': '۳', 't': 'چه حرفه‌ای به درد تو می‌خوره؟', 'at': W(p1, 32, 'سوم')}], active=[[W(p1, 30, 'اول'), 0], [W(p1, 31, 'دوم'), 1], [W(p1, 32, 'سوم'), 2], [S(p1, 33), 0]], sfx='pop')
+add(type='kinetic', s=S(p1, 29), e=W(p1, 30, 'اول') - 0.05, y=500, size=96, tokens=toks(p1, 29, key_words=['سه']), hideCap=True)
+add(type='flash', s=W(p1, 33, 'همین') - 0.05, e=W(p1, 33, 'همین') + 0.3)
+# ===== PART 2 =====
+add(type='chapter', s=S(p2, 0) - 0.6, e=W(p2, 0, 'ولی') - 0.05, num='۲', y=400, kicker='بخش دوم', tokens=T('کسب‌وکار از چی ساخته می‌شه؟', S(p2, 0) - 0.3, 'b', 0.12), tsize=70, hideCap=True, sfx='impact')
+add(type='kinetic', s=W(p2, 0, 'ولی'), e=W(p2, 0, 'پس') - 0.05, y=490, size=92, tokens=toks(p2, 0, key_words=['ارزش'])[ [w['w'] for w in toks(p2, 0)].index('ولی') : [w['w'] for w in toks(p2, 0)].index('پس')], hideCap=True)
+add(type='kinetic', s=W(p2, 0, 'پس'), e=E(p2, 0) + 0.2, y=490, size=92, tokens=toks(p2, 0, gold=['خوب'], key_words=['ساخته'])[[w['w'] for w in toks(p2, 0)].index('پس'):], hideCap=True)
+add(type='flow', s=S(p2, 1), e=E(p2, 2) + 0.3, y=440, gap=400, items=[
+    {'t': 'تو', 'icon': '🧑‍💻', 'sub': 'تولید / ارائه', 'at': W(p2, 1, 'تولید')}, {'t': 'نیاز مردم', 'icon': '👥', 'sub': 'می‌خوان یا لازم دارن', 'at': W(p2, 1, 'مردم')},
+    {'t': 'قیمت', 'icon': '🏷', 'sub': 'حاضرن بپردازن', 'at': W(p2, 2, 'قیمتی')}, {'t': 'سود و رشد', 'icon': '📈', 'at': W(p2, 2, 'رشد'), 'on': True}], sfx='pop')
+add(type='notif', s=W(p2, 2, 'پولی'), e=W(p2, 2, 'رشد') + 0.6, y=860, w=720, title='واریز به حساب', sub='بابت محصول / خدمت تو', icon='💳', iconA='#2DD36F', iconB='#138a49', value='+۲۵,۰۰۰,۰۰۰', valueColor='#3DDC84', sfx='cash')
+add(type='counter', s=W(p2, 3, 'پنج') - 0.15, e=W(p2, 3, 'مغازه') - 0.1, frm=1, to=5, at=W(p2, 3, 'پنج') - 0.1, dur=0.6, y=440, size=260, label='بخش', endColor='#F2B544', sfx='hit')
+sc[-1]['from'] = 1
+for k, (sub, clip, lab) in enumerate([('مغازه', '15914', 'مغازه'), ('رستوران', '15875', 'رستوران'), ('یوتیوب', '41271', 'کانال یوتیوب')]):
+    add(type='card', s=W(p2, 3, sub) - 0.1, e=E(p2, 3) + 0.4, clip=clip, frames=240, w=540, h=380, x=1440 - k * 600, y=470, label=lab, sfx='pop')
+parts5 = [{'num': '۱', 't': 'ساختن ارزش'}, {'num': '۲', 't': 'بازاریابی'}, {'num': '۳', 't': 'فروش'}, {'num': '۴', 't': 'ارائه‌ی ارزش'}, {'num': '۵', 't': 'مدیریت مالی'}]
+add(type='agenda', s=S(p2, 4), e=S(p2, 5) - 0.05, y=500, gap=0.01, items=[], active=[])  # placeholder (removed below)
+sc.pop()
+ch5 = [S(p2, 5), S(p2, 7), S(p2, 15), S(p2, 19), S(p2, 23)]
+add(type='tracker', s=S(p2, 4), e=E(p2, 29) + 0.4, y=96, items=parts5, active=[[S(p2, 4), -1]] + [[ch5[i], i] for i in range(5)])
+add(type='kinetic', s=S(p2, 4), e=S(p2, 5) - 0.05, y=520, size=86, tokens=toks(p2, 4, gold=['همه‌جا'], key_words=['ویدیویی']), hideCap=True)
+def chapter(i, key, seg_i, title, end):
+    add(type='chapter', s=S(key, seg_i) - 0.15, e=end, num=parts5[i]['num'], y=430, kicker=f'بخش {["اول","دوم","سوم","چهارم","پنجم"][i]}', tokens=T(title, W(key, seg_i, title.split()[0]) if title.split()[0] in al[key][seg_i]['text'] else S(key, seg_i) + 0.4, 'b', 0.2), tsize=80, hideCap=True, sfx='impact')
+chapter(0, p2, 5, 'ساختن ارزش', W(p2, 5, 'یعنی') - 0.05)
+add(type='card', s=W(p2, 5, 'یعنی'), e=E(p2, 5) + 0.1, clip='41271', frames=240, offset=60, w=1040, h=585, y=490, label='محتوای واقعاً مفید', sfx='whoosh')
+add(type='line', s=S(p2, 6), e=E(p2, 6) + 0.3, pts=[[1500, 760], [1320, 760], [1320, 640], [1110, 640], [1110, 520], [900, 520], [900, 400], [690, 400], [690, 280], [480, 280]], at=S(p2, 6) + 0.2, dur=E(p2, 6) - S(p2, 6) - 0.4, lw=7)
+add(type='kinetic', s=W(p2, 6, 'بهترین') - 0.1, e=E(p2, 6) + 0.3, x=520, y=190, size=54, tokens=T('بهترین نسخه‌ی خودت', W(p2, 6, 'بهترین'), 'g', 0.2), hideCap=False)
+chapter(1, p2, 7, 'بازاریابی', E(p2, 7) + 0.2)
+add(type='card', s=S(p2, 8), e=E(p2, 9) + 0.3, clip='42137', frames=240, w=1000, h=563, y=460, label='بهترین محصول دنیا', fadeAt=W(p2, 9, 'وجود') - 0.3, sfx='whoosh')
+add(type='flow', s=S(p2, 10), e=E(p2, 11) + 0.2, y=440, gap=460, items=[
+    {'t': 'آدم‌هایی که دنبالشن', 'icon': '👥', 'at': W(p2, 10, 'آدم')}, {'t': 'بازاریابی', 'icon': '📣', 'at': W(p2, 10, 'دنبال')}, {'t': 'تو', 'icon': '⭐', 'sub': 'وجود داری!', 'at': W(p2, 11, 'وجود'), 'on': True}], sfx='pop')
+add(type='card', s=S(p2, 12), e=S(p2, 14) - 0.05, clip='36425', frames=240, w=1000, h=563, y=460, label='هنوز این کانال رو نمی‌شناسه', sfx='whoosh')
+add(type='subscribe', s=S(p2, 14) - 0.1, e=E(p2, 14) + 0.5, y=470, click=W(p2, 14, 'سابسکرایب') + 0.35, sfx='click')
+chapter(2, p2, 15, 'فروش', E(p2, 15) + 0.4)
+grid_clips = ['63', '2948', '41278', '15875', '52427', '34477']
+gitems = [{'clip': c, 'frames': 200} for c in grid_clips]; gitems[4] = {'clip': '41271', 'frames': 240, 'title': 'ویدیوی تو'}
+add(type='grid', s=S(p2, 16), e=E(p2, 18) + 0.3, y=500, items=gitems, hl=4, hlAt=W(p2, 16, 'انتخاب') - 0.2, labels=['تامنیل + تایتل'], click=W(p2, 18, 'دست') + 0.5, sfx='whoosh')
+chapter(3, p2, 19, 'ارائه‌ی ارزش', E(p2, 19) + 0.3)
+add(type='card', s=S(p2, 20), e=E(p2, 20) + 0.2, clip='42130', frames=240, w=1040, h=585, y=470, label='همون چیزی که قولشو دادی', sfx='whoosh')
+add(type='compare', s=S(p2, 21), e=E(p2, 21) + 0.3, y=470,
+    right={'t': 'قول بزرگ', 'clip': '35540', 'frames': 240, 'w': 560, 'h': 430}, rightColor='#F2B544',
+    left={'t': 'ویدیوی خالی', 'sub': 'یه بار کلیک… دیگه برنمی‌گرده', 'w': 560, 'h': 430}, leftColor='#B9A9AB', leftAt=W(p2, 21, 'خالی') - 0.1, arrowAt=W(p2, 21, 'خود') - 0.2, sfx='whoosh')
+add(type='kinetic', s=S(p2, 22), e=E(p2, 22) + 0.3, y=490, size=100, tokens=toks(p2, 22, key_words=['کیفیت'], gold=['آخر']), hideCap=True, sfx='hit')
+chapter(4, p2, 23, 'مدیریت مالی', E(p2, 23) + 0.3)
+add(type='chips', s=S(p2, 24), e=E(p2, 24) + 0.3, y=470, gap=34, items=[
+    {'t': 'یوتیوب', 'icon': '▶', 'at': W(p2, 24, 'یوتیوب')}, {'t': 'اسپانسر', 'icon': '🤝', 'at': W(p2, 24, 'اسپانسر')}, {'t': 'محصول دیجیتال', 'icon': '💻', 'at': W(p2, 24, 'محصول'), 'on': True}], sfx='pop')
+add(type='bars', s=S(p2, 25), e=E(p2, 27) + 0.3, y=520, title='پولی که درمیاد باید…', items=[
+    {'t': 'هزینه‌های تیم', 'icon': '👥', 'v': .45, 'at': W(p2, 25, 'هزینه')}, {'t': 'خرج رشد', 'icon': '🚀', 'v': .3, 'at': W(p2, 26, 'رشد')}, {'t': 'سود', 'icon': '💰', 'v': .25, 'at': W(p2, 27, 'سودی'), 'on': True}], sfx='pop')
+add(type='flash', s=W(p2, 28, 'لنگ') - 0.05, e=W(p2, 28, 'لنگ') + 0.3, sfx='shutter')
+add(type='card', s=W(p2, 28, 'لنگ') - 0.05, e=E(p2, 28) + 0.3, clip='47416', frames=240, bw=True, w=1040, h=585, y=490, label='بدون مدیریت مالی، دووم نمیاری', labelColor='#E7A3A8')
+# ===== final question =====
+add(type='kinetic', s=S(p2, 29), e=E(p2, 29) + 0.15, y=490, size=100, tokens=toks(p2, 29, key_words=['سؤال'], gold=['مهم']), hideCap=True, sfx='impact')
+add(type='kinetic', s=S(p2, 30), e=E(p2, 30) + 0.35, y=490, size=120, tokens=toks(p2, 30, key_words=['کجای']), hideCap=True)
+for k, (seg_i, sub, clip, lab) in enumerate([(31, 'اینفلوئنسر', '34486', 'اینفلوئنسر'), (32, 'استارتاپ', '41183', 'کارمند استارتاپ'), (33, 'صاحب', '33031', 'صاحب بیزینس')]):
+    add(type='card', s=W(p2, seg_i, sub) - 0.15, e=E(p2, 33) + 0.4, clip=clip, frames=240, w=520, h=600, x=1440 - k * 600, y=480, label=lab, sfx='pop')
+add(type='kinetic', s=S(p2, 34), e=E(p2, 34) + 0.1, y=490, size=96, tokens=toks(p2, 34, key_words=['یکیه']), hideCap=True)
+add(type='kinetic', s=S(p2, 35), e=E(p2, 35) + 0.3, y=490, size=120, tokens=toks(p2, 35, key_words=['حرفه']), hideCap=True, sfx='hit')
+add(type='kinetic', s=S(p2, 36), e=E(p2, 36) + 1.0, y=490, size=92, maxW=1400, tokens=toks(p2, 36, key_words=['ارزش'], gold=['بیشترین']), hideCap=True)
+# ===== end card =====
+ec = E(p2, 36) + 1.1
+add(type='kinetic', s=ec, e=ec + 4.2, y=330, size=70, kicker='ادامه دارد…', tokens=T('قسمت بعد: کدوم حرفه مناسب توئه؟', ec + 0.2, 'b', 0.12), hideCap=True)
+sc[-1]['tokens'][-2]['style'] = 'k'
+add(type='subscribe', s=ec + 0.6, e=ec + 4.2, y=620, click=ec + 2.0, sfx='click')
+DUR = round(ec + 4.6, 2)
+# grow-in sound defaults for cards w/o explicit
+PRIM = {'card','kinetic','compare','flow','chips','agenda','bars','grid','quote','counter','phone','subscribe','chapter','notif','spark','line'}
+prim = sorted([x for x in sc if x['type'] in PRIM], key=lambda x: x['s'])
+for x in prim:
+    nxt = [y['s'] for y in prim if y['s'] > x['e'] - 0.01]
+    if not nxt: continue
+    n = min(nxt)
+    if 0 < n - x['e'] <= 3.5 and not any(y is not x and y['s'] <= x['e'] and y['e'] >= n for y in prim):
+        x['e'] = round(n + 0.15, 3)
+def fixf(o):
+    if isinstance(o, dict):
+        if 'clip' in o: o['frames'] = len(os.listdir(f"{PJ}/clips/{o['clip']}"))
+        for v in o.values(): fixf(v)
+    elif isinstance(o, list):
+        for v in o: fixf(v)
+fixf(sc)
+TL = {'duration': DUR, 'scenes': sc, 'captions': caps}
+open(f'{PJ}/timeline.js', 'w').write('window.TL=' + json.dumps(TL, ensure_ascii=False) + ';\n')
+json.dump({'offs': offs, 'dur': DUR, 'gap12': GAP12}, open(f'{WK}/edit_meta.json', 'w'))
+print('duration', DUR, 'scenes', len(sc), 'captions', len(caps))
+# ---- gap report ----
+vis = [s for s in sc if s['type'] not in ('flash', 'tracker', 'ghostword', 'circle')]
+t = 0.3; gs = None
+def segat(t):
+    for key in ['p1', 'p2']:
+        for i, sg in enumerate(al[key]):
+            if sg['S'] - 0.3 <= t <= sg['E'] + 0.3: return f"{key}#{i} {sg['text'][:50]}"
+    return '-'
+while t < DUR:
+    on = any(s['s'] <= t < s['e'] for s in vis)
+    if not on and gs is None: gs = t
+    if on and gs is not None:
+        if t - gs > 0.6: print(f"GAP {gs:.1f}-{t:.1f} ({t-gs:.1f}s) {segat(gs)}")
+        gs = None
+    t += 0.05

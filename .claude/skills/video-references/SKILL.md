@@ -30,6 +30,15 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- **Faceless business / personal-development videos (Persian, 16:9 YouTube):** Joseph style, but on a
+  **fixed brand background `#6C151E`** (burgundy) for the whole video. Everything lives *inside* that background:
+  B-roll in rounded cards, motion graphics, kinetic text, lines, geometric shapes, colour gradient, a consistent
+  personal-brand palette (burgundy 60 % · cream text + dark glass cards 30 % · gold `#F2B544` accent 10 %).
+  Explain the story clearly (one visual per idea, chapters + a progress tracker), cut at the audio pauses.
+  The user is not a pro editor: add or remove whatever serves the story. Sound effects: the user prefers
+  **Pixabay**. Pixabay blocks automated downloads, so use free-licensed Mixkit SFX unless the user uploads Pixabay
+  files. Footage: licensed sources only (not Pinterest/Google images, which carry copyright-strike risk on YouTube).
+  First project: `output/faceless-business-structure-project/` (engine + timeline builder, reusable).
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital

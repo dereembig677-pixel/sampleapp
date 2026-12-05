@@ -1,0 +1,18 @@
+Credits / licences
+==================
+Narration: provided by the channel owner.
+
+Stock footage — Mixkit (mixkit.co), Mixkit Free License (free for commercial use, no attribution required):
+clip IDs used: 1724, 2948, 2955, 9188, 15875, 15914, 18296, 33031, 34477, 34486, 35540, 36425, 41183, 41271, 41273, 41278, 42130, 42137, 47416, 52427, 63
+(URL pattern: https://assets.mixkit.co/videos/<id>/<id>-1080.mp4)
+
+Music — Mixkit Stock Music Free License:
+- "Deep Urban" (mixkit #623) — part 1
+- "Skyline" (mixkit #601) — part 2 (drop on the chapter change)
+
+Sound effects — Mixkit Sound Effects Free License:
+whoosh 1489, cinematic whoosh 1492, light pop 3005, message pop 2354, select click 1109, interface select 2573,
+camera shutter 1133, confirmation 2867, clock tick 1061, sparkle whoosh 2350, trailer impact 2903
+
+Fonts — SIL Open Font License: Vazirmatn (Saber Rastikerdar), Lalezar (Borna Izadpanah)
+Everything else (backgrounds, motion graphics, UI cards, diagrams) was built in code for this video.
