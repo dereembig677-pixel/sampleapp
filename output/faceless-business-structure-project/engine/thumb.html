@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:V;src:url(fonts/Vazirmatn-UI-FD-Black.ttf);font-weight:900}
+@font-face{font-family:V;src:url(fonts/Vazirmatn-UI-FD-ExtraBold.ttf);font-weight:800}
+@font-face{font-family:L;src:url(fonts/Lalezar.woff2)}
+html,body{margin:0;background:#000}
+canvas{display:block}
+</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script>
+const W=1920,H=1080,c=document.getElementById('c'),ctx=c.getContext('2d');
+const GOLD='#F5B942',GOLD2='#F9D58E',GOLDD='#C98A1E',CREAM='#F4F1EA',RED='#FF5A5F',DARK='#070F1B';
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);}
+window.draw=async(variant)=>{
+  await document.fonts.load('900 100px V'); await document.fonts.load('100px L'); await document.fonts.ready;
+  // ---- background ----
+  let g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#1A3058'); g.addColorStop(.5,'#0F1E33'); g.addColorStop(1,'#060D18'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  // warm glow behind the building
+  let rg=ctx.createRadialGradient(545,560,40,545,560,600); rg.addColorStop(0,'rgba(245,185,66,.30)'); rg.addColorStop(.45,'rgba(245,185,66,.08)'); rg.addColorStop(1,'rgba(245,185,66,0)'); ctx.fillStyle=rg; ctx.fillRect(0,0,W,H);
+  // cool light top-right behind the text
+  rg=ctx.createRadialGradient(1450,300,20,1450,300,700); rg.addColorStop(0,'rgba(120,160,230,.16)'); rg.addColorStop(1,'rgba(120,160,230,0)'); ctx.fillStyle=rg; ctx.fillRect(0,0,W,H);
+  // faint perspective floor lines
+  ctx.strokeStyle='rgba(190,215,255,.05)'; ctx.lineWidth=2; for(let i=-12;i<=12;i++){ctx.beginPath();ctx.moveTo(600+i*60,905);ctx.lineTo(600+i*220,H);ctx.stroke();}
+  // ---- building ----
+  const cx=545, baseY=840, pw=106, ph=372, gap=160;
+  // floor reflection glow
+  rg=ctx.createRadialGradient(cx,912,10,cx,912,520); rg.addColorStop(0,'rgba(245,185,66,.22)'); rg.addColorStop(1,'rgba(245,185,66,0)'); ctx.save(); ctx.scale(1,.25); ctx.fillStyle=rg; ctx.fillRect(0,912*4-600,W,1200); ctx.restore();
+  // foundation (two steps)
+  const fg=ctx.createLinearGradient(0,baseY,0,baseY+96); fg.addColorStop(0,GOLD2); fg.addColorStop(.5,GOLD); fg.addColorStop(1,GOLDD);
+  ctx.save(); ctx.shadowColor='rgba(245,185,66,.65)'; ctx.shadowBlur=50; ctx.fillStyle=fg; rr(cx-425,baseY+44,850,52,10); ctx.fill(); rr(cx-388,baseY,776,54,10); ctx.fill(); ctx.restore();
+  ctx.fillStyle='rgba(255,255,255,.35)'; ctx.fillRect(cx-378,baseY+4,756,4);
+  // pillars: 4 solid, the right-most (closest to the text) missing
+  for(let i=0;i<5;i++){ const x=cx+(i-2)*gap, top=baseY-ph;
+    if(i===4){ // missing pillar: dashed red outline + question mark
+      ctx.save(); ctx.shadowColor='rgba(255,90,95,.8)'; ctx.shadowBlur=30; ctx.strokeStyle=RED; ctx.lineWidth=7; ctx.setLineDash([22,16]); ctx.lineCap='round'; rr(x-pw/2,top,pw,ph,14); ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.fillStyle='rgba(255,90,95,.10)'; rr(x-pw/2,top,pw,ph,14); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.font='900 190px V'; ctx.direction='rtl'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle=RED; ctx.shadowColor='rgba(255,90,95,.9)'; ctx.shadowBlur=40; ctx.fillText('؟',x,top+ph/2+10); ctx.restore();
+      continue; }
+    const pg=ctx.createLinearGradient(x-pw/2,0,x+pw/2,0); pg.addColorStop(0,'#0B1A2E'); pg.addColorStop(.35,'#1D3354'); pg.addColorStop(1,'#0A1628');
+    ctx.save(); ctx.shadowColor='rgba(0,0,0,.5)'; ctx.shadowBlur=30; ctx.fillStyle=pg; rr(x-pw/2,top,pw,ph,14); ctx.fill(); ctx.restore();
+    ctx.strokeStyle=GOLD; ctx.lineWidth=4; rr(x-pw/2,top,pw,ph,14); ctx.stroke();
+    // flutes
+    ctx.strokeStyle='rgba(249,213,142,.28)'; ctx.lineWidth=3; for(const dx of [-26,0,26]){ctx.beginPath();ctx.moveTo(x+dx,top+28);ctx.lineTo(x+dx,top+ph-28);ctx.stroke();}
+    // capital
+    ctx.fillStyle=GOLD; rr(x-pw/2-12,top-22,pw+24,24,6); ctx.fill();
+  }
+  // architrave + roof
+  const roofY=baseY-ph-22;
+  ctx.save(); ctx.shadowColor='rgba(245,185,66,.55)'; ctx.shadowBlur=40; ctx.fillStyle=fg; rr(cx-415,roofY-46,830,46,8); ctx.fill(); ctx.restore();
+  ctx.beginPath(); ctx.moveTo(cx-445,roofY-56); ctx.lineTo(cx,roofY-240); ctx.lineTo(cx+445,roofY-56); ctx.closePath();
+  const tg=ctx.createLinearGradient(0,roofY-250,0,roofY-56); tg.addColorStop(0,'rgba(245,185,66,.30)'); tg.addColorStop(1,'rgba(245,185,66,.08)'); ctx.fillStyle=tg; ctx.fill();
+  ctx.save(); ctx.shadowColor='rgba(245,185,66,.7)'; ctx.shadowBlur=30; ctx.strokeStyle=GOLD; ctx.lineWidth=9; ctx.lineJoin='round'; ctx.stroke(); ctx.restore();
+  // small sparkles
+  for(let i=0;i<26;i++){ const x=120+rnd(i)*1000, y=120+rnd(i+40)*820, r=1+rnd(i+9)*2.5; ctx.fillStyle=`rgba(249,213,142,${.15+rnd(i+3)*.4})`; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill(); }
+  // ---- text (right, RTL) ----
+  const xr=1830;
+  function txt(s,font,y,fill,stroke){ ctx.save(); ctx.font=font; ctx.direction='rtl'; ctx.textAlign='right'; ctx.textBaseline='alphabetic';
+    ctx.lineJoin='round'; ctx.shadowColor='rgba(0,0,0,.65)'; ctx.shadowBlur=30; ctx.shadowOffsetY=10; ctx.strokeStyle=DARK; ctx.lineWidth=stroke; ctx.strokeText(s,xr,y);
+    ctx.shadowColor='transparent'; ctx.fillStyle=fill; ctx.fillText(s,xr,y); ctx.restore(); }
+  // line 1: "۵ ستون" in gold (gradient), big
+  ctx.save(); ctx.font='310px L'; const w1=ctx.measureText('۵ ستون').width; ctx.restore();
+  const s1=Math.min(310, 310*720/w1);
+  const goldText=ctx.createLinearGradient(0,170,0,520); goldText.addColorStop(0,'#FFE3A3'); goldText.addColorStop(.55,GOLD); goldText.addColorStop(1,'#E09A26');
+  txt('۵ ستون',`${s1}px L`,505,goldText,22);
+  // line 2: "کدومو نداری؟" in cream
+  ctx.save(); ctx.font='900 150px V'; const w2=ctx.measureText('کدومو نداری؟').width; ctx.restore();
+  const s2=Math.min(150,150*720/w2);
+  txt('کدومو نداری؟',`900 ${s2}px V`,735,CREAM,18);
+  // thin gold underline accent under line 2, ending toward the building
+  ctx.save(); const ug=ctx.createLinearGradient(xr-560,0,xr,0); ug.addColorStop(0,'rgba(245,185,66,0)'); ug.addColorStop(1,'rgba(245,185,66,.9)'); ctx.fillStyle=ug; rr(xr-560,790,560,8,4); ctx.fill(); ctx.restore();
+  // vignette
+  const v=ctx.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,H*1.05); v.addColorStop(0,'rgba(0,0,0,0)'); v.addColorStop(1,'rgba(0,0,0,.55)'); ctx.fillStyle=v; ctx.fillRect(0,0,W,H);
+  return {w1,s1,w2,s2};
+};
+</script></body></html>
