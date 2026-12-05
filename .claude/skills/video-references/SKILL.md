@@ -69,6 +69,10 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
     - **SFX only where they mean something** (~30 in a 5-6 min video), and **one soft music bed under the whole
       video at a very low level** (about 30 dB under the voice, gentle ducking).
 
+  - **Retention (agreed with the user for v4):** open with the promise (cold open) before the story; get to the main
+    content early (under ~35 % of the runtime); cut asides; narration ~1.05x; a full-screen footage shot every
+    30-40 s as a pattern break; a soft riser into each chapter and a music change for the main section.
+
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital
 zooms and motion graphics, a new graphic beat roughly every 1.5 s.

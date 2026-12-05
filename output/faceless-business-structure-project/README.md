@@ -36,3 +36,14 @@ committed because of their size. Fonts (Vazirmatn, Lalezar, both OFL) go in `eng
 - Pause between part 1 and part 2 removed (`cutmap_v3.json` is written by `build.py`).
 - Slow push-in on text, chips, quotes and the player so no shot sits still.
 - New engine components: iconpop, hearts, plane, story, rain, cutbar, blocks, network, ytplayer, branch, ythome.
+
+## v4 changes (retention pass)
+- Cold open: the promise line ("in this video, 3 things...") plays first over fast flashes of the structure,
+  the 5-part branch and money footage, then a title sting, then the story.
+- Intro shortened by about 30 s (removed: the "comment money" influencer beat, "these talks are useless",
+  and the "I'm not an expert in everything" aside). The main part now starts at 1:55 instead of 2:28.
+- Narration 1.06x faster (pitch kept). Total 4:56.
+- Full-screen footage roughly every 30-40 s (`full: true` cards) as pattern breaks.
+- Reversed-whoosh riser into each chapter; music bed changes for part 2.
+- Narration pieces are placed sample-exactly with numpy (`audio.py`); `build.py` writes the pieces into
+  `edit_meta.json`. Fixed an invalid interval that shifted part 2 visuals ~0.3 s early in v3.

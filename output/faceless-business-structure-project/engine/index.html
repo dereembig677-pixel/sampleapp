@@ -133,7 +133,15 @@ function drawMedia(t,s,x,y,w,h,r){ // s.clip: folder of frames / s.img
     ctx.globalCompositeOperation='soft-light'; ctx.fillStyle=s.bw?'rgba(0,0,0,0)':'rgba(25,55,110,0.28)'; ctx.fillRect(x,y,w,h); ctx.globalCompositeOperation='source-over';
     const ig=ctx.createLinearGradient(0,y+h*.55,0,y+h); ig.addColorStop(0,'rgba(2,6,14,0)'); ig.addColorStop(1,'rgba(2,6,14,0.45)'); ctx.fillStyle=ig; ctx.fillRect(x,y,w,h); }
   ctx.restore(); }
-COMP.card=(t,s)=>{ const e=env(t,s.s,s.e,0.5,0.3); if(s.fadeAt){e.a*=lerp(1,0.12,easeIO(prog(t,s.fadeAt,1.0)));} if(e.a<=0) return; const w=s.w||1040, h=s.h||585; let cx=s.x??W/2, cy=s.y??470;
+COMP.card=(t,s)=>{ const e=env(t,s.s,s.e,0.5,0.3); if(s.fadeAt){e.a*=lerp(1,0.12,easeIO(prog(t,s.fadeAt,1.0)));} if(e.a<=0) return;
+  if(s.full){ // v4: full-bleed footage with a slow push, soft blur-in, readable top/bottom gradients
+    const sc=lerp(1.08,1,e.k), blur=(1-e.k)*14+e.x*10; ctx.save(); ctx.globalAlpha=e.a; ctx.translate(W/2,H/2); ctx.scale(sc,sc); ctx.translate(-W/2,-H/2); if(blur>0.5) ctx.filter=`blur(${blur.toFixed(1)}px)`;
+    drawMedia(t,s,0,0,W,H,0); ctx.filter='none';
+    let g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'rgba(7,15,27,.72)'); g.addColorStop(.32,'rgba(7,15,27,.12)'); g.addColorStop(.7,'rgba(7,15,27,.10)'); g.addColorStop(1,'rgba(7,15,27,.7)'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    const v=ctx.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,H*1.05); v.addColorStop(0,'rgba(0,0,0,0)'); v.addColorStop(1,'rgba(0,0,0,.5)'); ctx.fillStyle=v; ctx.fillRect(0,0,W,H);
+    if(s.label){ ctx.font='700 34px V'; const lw=ctx.measureText(s.label).width+56; const lx=W-lw-110, ly=H-150; ctx.fillStyle='rgba(6,14,26,0.78)'; rr(lx,ly,lw,58,29); ctx.fill(); ctx.strokeStyle=C.stroke; ctx.lineWidth=2; ctx.stroke();
+      ctx.fillStyle=s.labelColor||C.gold; ctx.direction='rtl'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(s.label,lx+lw/2,ly+31); }
+    ctx.restore(); return; } const w=s.w||1040, h=s.h||585; let cx=s.x??W/2, cy=s.y??470;
   let sc=lerp(0.86,1,e.k)*lerp(1,0.96,e.x); const blur=(1-e.k)*18+e.x*12; const dx=(s.from==='right'?1:s.from==='left'?-1:0)*(1-e.k)*160;
   if(s.origin){ cx=lerp(s.origin[0],cx,e.k); cy=lerp(s.origin[1],cy,e.k); sc=lerp(0.2,1,e.k)*lerp(1,0.96,e.x); }
   ctx.save(); ctx.globalAlpha=e.a; ctx.translate(cx+dx,cy); ctx.scale(sc,sc); if(blur>0.5) ctx.filter=`blur(${blur.toFixed(1)}px)`;
@@ -497,7 +505,7 @@ async function render(t){
   // global camera drift per scene group
   const z=TL.scenes.filter(s=>s.type==='zoom'&&t>=s.s&&t<s.e)[0];
   ctx.save(); if(z){ const p=easeIO(prog(t,z.s,z.e-z.s)); const k=lerp(z.from||1,z.to||1.06,p); ctx.translate(W/2,H/2); ctx.scale(k,k); ctx.translate(-W/2,-H/2); }
-  const order=['ghostword','rain','spark','line','blocks','network','branch','cutbar','ytplayer','card','iconpop','hearts','plane','story','grid','compare','phone','flow','bars','agenda','quote','chips','counter','subscribe','notif','clock','chapter','kinetic','circle','tracker','ythome'];
+  const order=['ghostword','spark','line','blocks','network','branch','cutbar','ytplayer','card','rain','iconpop','hearts','plane','story','grid','compare','phone','flow','bars','agenda','quote','chips','counter','subscribe','notif','clock','chapter','kinetic','circle','tracker','ythome'];
   const vis=TL.scenes.filter(s=>t>=s.s-0.05&&t<s.e+0.05&&COMP[s.type]).sort((a,b)=>(order.indexOf(a.type)-order.indexOf(b.type))||((a.z||0)-(b.z||0)));
   for(const s of vis){ ctx.save(); try{ COMP[s.type](t,s);}catch(err){console.error(err)} ctx.restore(); }
   ctx.restore();

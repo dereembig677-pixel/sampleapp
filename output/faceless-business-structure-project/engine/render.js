@@ -21,6 +21,7 @@ const FPS = 30;
     await page.evaluate(() => window.ready);
     const seg = path.join(out, `seg_${String(w).padStart(2, '0')}.mp4`);
     const ff = step === 1 ? spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', seg], { stdio: ['pipe', 'inherit', 'inherit'] }) : null;
+    await page.evaluate(t => window.render(t), a / FPS); await page.screenshot({ type: 'jpeg', quality: 50 });  // warm-up: first paint is blank
     for (let f = a; f < b; f += step) {
       await page.evaluate(t => window.render(t), f / FPS);
       const buf = await page.screenshot({ type: 'jpeg', quality: 93 });
