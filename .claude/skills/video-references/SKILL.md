@@ -44,13 +44,30 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
     B-roll, a diagram, or one key word/phrase on screen. Use text only where it adds meaning.
   - **Every text enters with a Gaussian blur that clears as it arrives** (blur ~18 px → 0 with fade, ~0.5 s).
     No blurred "ghost" words waiting on screen.
-  - **Background music much quieter (~25 dB under the voice) and only where it helps** (hook, chapter
-    transitions, ending), not under the whole video.
+  - **Background music much quieter (~25 dB under the voice).** (Updated after v2: a single very soft bed under the
+    whole video is preferred, see below.)
   - **Smooth, not fast:** fewer and softer SFX (low-passed, faded in, ≥0.45 s apart, about -20 dB), longer
     entrances (~0.7 s ease-out), soft flashes, no two centre-stage elements on screen at once.
   - The user let Claude choose the palette for business / personal development: **deep navy `#0F1E33`
     (gradient `#16294A` → `#070F1B`) + warm gold `#F5B942` accent + cream text `#F4F1EA`** (trust + success,
     high contrast). Use this unless the user picks a different brand colour.
+
+  - **Feedback on v2 (long-form YouTube, applies generally):**
+    - **The hook must be told with motion, not text:** a phone feed, objects flying out of it, icons, hearts, a
+      share plane, a story ring. Almost no words on screen in the first 20 s.
+    - When the voice asks a question over footage, put **one big simple question above the footage**.
+    - Show money with money motion (banknote rain, cash footage); show a "spark" as a pure motion spark, no label;
+      put a **red X over footage** that is being rejected; show "a cut-off piece" as a timeline being snipped.
+    - Abstract ideas (business structure, digital business, "5 parts") get **conceptual diagrams**: building with
+      foundation/pillars/roof, a network, a root that branches into parts one by one.
+    - "In this video..." agenda = **this same video inside a YouTube player** with chapter markers. YouTube-UI
+      talk = a rebuilt YouTube homepage with cursor, highlight, call-outs and a click.
+    - **A camera shot first, then the text** arrives over it.
+    - **Keep footage fully inside the frame** (side-by-side cards at x 360/960/1560, ≥90 px margin).
+    - **When the topic changes (a chapter), everything from the previous topic fades out.**
+    - No dead pauses between narration parts. No long static moments: keep something moving.
+    - **SFX only where they mean something** (~30 in a 5-6 min video), and **one soft music bed under the whole
+      video at a very low level** (about 30 dB under the voice, gentle ducking).
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital
