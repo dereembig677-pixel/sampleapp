@@ -47,3 +47,14 @@ committed because of their size. Fonts (Vazirmatn, Lalezar, both OFL) go in `eng
 - Reversed-whoosh riser into each chapter; music bed changes for part 2.
 - Narration pieces are placed sample-exactly with numpy (`audio.py`); `build.py` writes the pieces into
   `edit_meta.json`. Fixed an invalid interval that shifted part 2 visuals ~0.3 s early in v3.
+
+## v5 changes
+- No "part two" chapter card at the start of part 2 (the speaker never says it): the building assembles and the
+  foundation lights up as "پایه = ارزش" on «پایه‌ی کار ارزشه».
+- Removed a stumble (part 2 raw 170.9–172.2 s) and a stray word (raw 176.4–177.85 s) that are not in the script
+  (`REMOVE_RAW` in `build.py`).
+- SFX trimmed to 26 meaningful cues; chapters use a soft riser + soft whoosh; the heavy impact is kept only for
+  the opening title and the final question.
+- Music by mood, all Mixkit free licence, each section loudness-matched and ~30 dB under the voice:
+  Night Sky (hook) → Silent Descent (reality check) → Deep Urban (promise, agenda) → Skyline (5 parts)
+  → Possible Dreams (final question, ending).

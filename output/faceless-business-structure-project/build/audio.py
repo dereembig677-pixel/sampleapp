@@ -22,20 +22,20 @@ with wave.open(f'{WK}/voice.wav', 'wb') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(48000); w.writeframes((np.clip(vbuf, -1, 1) * 32767).astype('<i2').tobytes())
 # 2) SFX cue list from scenes
 SFX = {'whoosh': ('whoosh_air', -21), 'pop': ('pop_light', -23), 'ui': ('ui_select', -23), 'shutter': ('whoosh_air', -21), 'hit': ('whoosh_cine', -21),
-       'impact': ('impact_trailer', -20), 'sparkle': ('sparkle', -21), 'notif': ('msg_pop', -23), 'tick': ('whoosh_air', -22), 'cash': ('confirm', -22), 'click': ('select', -19), 'riser': ('whoosh_air', -24)}
+       'impact': ('impact_trailer', -20), 'sparkle': ('sparkle', -21), 'notif': ('msg_pop', -23), 'tick': ('whoosh_air', -22), 'cash': ('confirm', -22), 'click': ('select', -19), 'riser': ('whoosh_air', -25), 'soft': ('whoosh_cine', -25)}
 cues = []
 for s in TL['scenes']:
     kind = s.get('sfx')
     if not kind: continue
-    if s.get('riser'): cues.append((s['s'] + 0.25, 'riser'))
+    if s.get('riser'): cues.append((s['s'] + 0.05, 'riser'))
     if s.get('sfxAt') is not None:
         cues.append((s['sfxAt'], kind)); continue
     if s['type'] == 'ythome':
-        cues.append((s['s'], 'whoosh')); cues.append((s['click'], 'click')); continue
+        cues.append((s['click'], 'click')); continue
     if s['type'] == 'phone':
-        cues.append((s['s'], 'whoosh')); cues += [(x, 'whoosh') for x in s['swipes']]
+        cues.append((s['s'], 'whoosh'))
     elif s['type'] == 'subscribe':
-        cues.append((s['s'], 'pop')); cues.append((s['click'], 'click')); cues.append((s['click'] + 0.25, 'notif'))
+        cues.append((s['click'], 'click'))
     elif s['type'] == 'grid':
         cues.append((s['s'], 'whoosh')); cues.append((s['hlAt'], 'pop')); cues.append((s['click'], 'click'))
     elif s['type'] == 'compare':
@@ -74,7 +74,7 @@ with wave.open(f'{WK}/sfx.wav', 'wb') as w:
 wins = TL['music']; ins = []; fl = []
 for j, (t0, t1, name, off) in enumerate(wins):
     ins += ['-stream_loop', '-1', '-i', f'{A}/music/{name}.mp3']; d = t1 - t0
-    fl.append(f"[{j}:a]aformat=sample_rates=48000:channel_layouts=stereo,atrim={off}:{off+d},asetpts=PTS-STARTPTS,afade=t=in:d=3.0,afade=t=out:st={max(0,d-4.0)}:d=4.0,adelay={int(t0*1000)}:all=1[m{j}]")
+    fl.append(f"[{j}:a]aformat=sample_rates=48000:channel_layouts=stereo,atrim={off}:{off+d},asetpts=PTS-STARTPTS,loudnorm=I=-18:TP=-3:LRA=7,aresample=48000,afade=t=in:d=3.0,afade=t=out:st={max(0,d-4.0)}:d=4.0,adelay={int(t0*1000)}:all=1[m{j}]")
 fg = ';'.join(fl) + ';' + ''.join(f'[m{j}]' for j in range(len(wins))) + f"amix=inputs={len(wins)}:normalize=0,apad,atrim=0:{DUR}[m]"
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error'] + ins + ['-filter_complex', fg, '-map', '[m]', '-t', str(DUR), '-c:a', 'pcm_s16le', f'{WK}/music.wav'], check=True)
 # 4) final mix: voice dominant, music ~25 dB under the voice, soft sfx; linear gain to -14 LUFS, limiter

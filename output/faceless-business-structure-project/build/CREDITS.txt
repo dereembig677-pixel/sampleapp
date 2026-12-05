@@ -3,12 +3,15 @@ Credits / licences
 Narration: provided by the channel owner.
 
 Stock footage — Mixkit (mixkit.co), Mixkit Free License (free for commercial use, no attribution required):
-clip IDs used: 1724, 2948, 2955, 9188, 15875, 15914, 18296, 33031, 34477, 34486, 35540, 36425, 41183, 41271, 41273, 41278, 42130, 42137, 47416, 52427, 63
+clip IDs used: 63, 2948, 2955, 9188, 15875, 15914, 18296, 33031, 34477, 34486, 35540, 36425, 41183, 41271, 41278, 42130, 42137, 47005, 47416
 (URL pattern: https://assets.mixkit.co/videos/<id>/<id>-1080.mp4)
 
-Music — Mixkit Stock Music Free License:
-- "Deep Urban" (mixkit #623) — part 1
-- "Skyline" (mixkit #601) — part 2 (drop on the chapter change)
+Music — Mixkit Stock Music Free License (copyright-free, no attribution required), one bed per mood, very low:
+- "Night Sky" (mixkit #168): cold open and the late-night scrolling hook
+- "Silent Descent" (mixkit #614): the reality check (podcast clips, influencers)
+- "Deep Urban" (mixkit #623): the promise and the agenda
+- "Skyline" (mixkit #601): part 2, the 5 parts of a business
+- "Possible Dreams" (mixkit #599): the final question and the ending
 
 Sound effects — Mixkit Sound Effects Free License:
 whoosh 1489, cinematic whoosh 1492, light pop 3005, message pop 2354, select click 1109, interface select 2573,

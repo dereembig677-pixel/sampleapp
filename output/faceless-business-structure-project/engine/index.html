@@ -408,7 +408,7 @@ COMP.blocks=(t,s)=>{ const e=env(t,s.s,s.e); if(e.a<=0) return; const cx=W/2, ba
   const part=(i,dl)=>easeOut(prog(t,s.s+dl,.6));
   // foundation
   let p=part(0,.1); ctx.save(); ctx.globalAlpha=e.a*p; ctx.translate(0,(1-p)*60); rr(cx-430,base,860,64,14); ctx.fillStyle=(s.foundAt&&t>=s.foundAt)?C.gold:'rgba(244,241,234,.85)'; if(s.foundAt&&t>=s.foundAt){ctx.shadowColor='rgba(245,185,66,.7)';ctx.shadowBlur=40;} ctx.fill(); ctx.shadowBlur=0; ctx.restore();
-  if(s.foundAt&&t>=s.foundAt){ ctx.globalAlpha=e.a*easeOut(prog(t,s.foundAt,.5)); label('پایه',cx,base+110,40,C.gold,800); ctx.globalAlpha=e.a; }
+  if(s.foundAt&&t>=s.foundAt){ ctx.globalAlpha=e.a*easeOut(prog(t,s.foundAt,.5)); label(s.foundLabel||'پایه',cx,base+110,40,C.gold,800); ctx.globalAlpha=e.a; }
   for(let i=0;i<5;i++){ p=part(i+1,.35+i*.18); if(p<=0) continue; const x=cx+340-i*170; ctx.save(); ctx.globalAlpha=e.a*p; ctx.translate(0,-(1-p)*260); rr(x-55,base-300,110,286,12); ctx.fillStyle=C.glass; ctx.fill(); ctx.strokeStyle=C.goldSoft; ctx.lineWidth=2.5; ctx.stroke(); ctx.restore(); }
   p=part(6,1.4); if(p>0){ ctx.save(); ctx.globalAlpha=e.a*p; ctx.translate(0,-(1-p)*200); ctx.beginPath(); ctx.moveTo(cx-470,base-320); ctx.lineTo(cx,base-520); ctx.lineTo(cx+470,base-320); ctx.closePath(); ctx.fillStyle='rgba(245,185,66,.14)'; ctx.fill(); ctx.strokeStyle=C.gold; ctx.lineWidth=4; ctx.stroke(); ctx.restore();
     ctx.globalAlpha=e.a*p; label('ساختار کسب‌وکار',cx,base-400,46,C.cream,800); ctx.globalAlpha=e.a; }

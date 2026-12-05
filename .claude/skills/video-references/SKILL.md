@@ -73,6 +73,10 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
     content early (under ~35 % of the runtime); cut asides; narration ~1.05x; a full-screen footage shot every
     30-40 s as a pattern break; a soft riser into each chapter and a music change for the main section.
 
+  - **Feedback on v4:** on-screen labels must match what the narrator actually says (no invented "part two" card);
+    listen for stumbles and stray words the script doesn't have and cut them; music may change with the mood of
+    each section (copyright-free, very low, loudness-matched); SFX only where they mean something.
+
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital
 zooms and motion graphics, a new graphic beat roughly every 1.5 s.

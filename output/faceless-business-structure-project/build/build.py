@@ -5,6 +5,7 @@ GAP12 = 0.2  # breath between part 1 and part 2
 SPEED = 1.06  # v4: slightly faster narration (pitch kept)
 COLD_SEG = 29  # v4: "in this video, 3 things..." opens the video as a cold open
 REMOVE = {'p1': [13, 14, 15, 18, 22, 23, 24, 25], 'p2': []}  # v4: shorter intro
+REMOVE_RAW = {'p2': [[170.9, 172.2], [176.4, 177.85]]}  # v5: a stumble and a stray word that are not in the script
 TITLE_HOLD = 1.5  # title sting after the cold open
 # trim trailing silence of part 1 and leading silence of part 2
 _e1 = al['p1'][-1]['words'][-1]['e'] + 0.18; _s2 = al['p2'][0]['words'][0]['s'] - 0.12
@@ -26,6 +27,7 @@ main1 = subtract(k1, fs('p1', COLD_SEG) - 0.05, fs('p1', COLD_SEG + 1) - 0.05)
 for i in REMOVE['p1']: main1 = subtract(main1, fs('p1', i) - 0.05, fs('p1', i + 1) - 0.05)
 main2 = k2
 for i in REMOVE['p2']: main2 = subtract(main2, fs('p2', i) - 0.05, fs('p2', i + 1) - 0.05)
+for a_, b_ in REMOVE_RAW['p2']: main2 = subtract(main2, a_, b_)
 pieces = [{'key': 'p1', 'file': cm['parts'][0]['file'], 'keep': cold}, {'key': 'p1', 'file': cm['parts'][0]['file'], 'keep': main1},
           {'key': 'p2', 'file': cm['parts'][1]['file'], 'keep': main2}]
 o = 0.35
@@ -112,18 +114,18 @@ c0 = S(p1, 29); c1 = E(p1, 29)
 add(type='blocks', s=c0 - 0.3, e=c0 + 1.25, y=700, foundAt=c0 + 0.6)
 add(type='branch', s=c0 + 1.05, e=c0 + 2.45, y=230, root='کسب‌وکار', items=[dict(p, at=round(c0 + 1.15 + k * 0.12, 3)) for k, p in enumerate([{'num': '۱', 't': 'ساختن ارزش'}, {'num': '۲', 't': 'بازاریابی'}, {'num': '۳', 't': 'فروش'}, {'num': '۴', 't': 'ارائه‌ی ارزش'}, {'num': '۵', 't': 'مدیریت مالی'}])])
 add(type='rain', s=c0 + 2.3, e=c1 + 0.35)
-add(type='card', s=c0 + 2.25, e=c1 + 0.3, clip='47005', frames=240, full=True, sfx='whoosh')
+add(type='card', s=c0 + 2.25, e=c1 + 0.3, clip='47005', frames=240, full=True)
 add(type='kinetic', s=c1 - 0.2, e=S(p1, 0) - 0.1, y=500, size=130, kicker='به زبون ساده، بدون شعار', tokens=T('ساختار یه کسب‌وکار', c1 - 0.05, 'k', 0.14), hideCap=True, sfx='impact', riser=True)
 # ===== HOOK: midnight scrolling, told with motion (no text walls) =====
 add(type='clock', s=S(p1, 0) - 0.2, e=S(p1, 1) - 0.1, frm=0, to=12, x=1480, y=330)
 sc[-1]['from'] = 4
 phone_items = [{'clip': '2948', 'frames': 240}, {'clip': '41278', 'frames': 240}, {'clip': '63', 'frames': 240, 'caption': 'پارسال هیچی نداشتم…'}, {'clip': '35540', 'frames': 240, 'caption': 'امسال بوگاتی خریدم!'}]
 add(type='phone', s=S(p1, 0) - 0.1, e=W(p1, 3, 'کنار') + 1.0, x=960, y=560, push=1.25, items=phone_items,
-    swipes=[W(p1, 0, 'بالا'), W(p1, 0, 'پایین'), W(p1, 1, 'امسال') - 0.2], downAt=W(p1, 3, 'گوشی'), offAt=W(p1, 3, 'گوشی') - 0.1, sfx='whoosh')
+    swipes=[W(p1, 0, 'بالا'), W(p1, 0, 'پایین'), W(p1, 1, 'امسال') - 0.2], downAt=W(p1, 3, 'گوشی'), offAt=W(p1, 3, 'گوشی') - 0.1)
 add(type='iconpop', s=W(p1, 1, 'پارسال') - 0.1, e=E(p1, 1) + 0.4, x=1480, y=440, icon='👛', text='پارسال: هیچی', strike=W(p1, 1, 'هیچی') + 0.2)
 add(type='card', s=W(p1, 1, 'بوگاتی') - 0.25, e=E(p1, 1) + 0.6, clip='35540', frames=240, w=620, h=400, x=440, y=470, origin=[960, 560], label='امسال 🚗', sfx='whoosh')
 add(type='hearts', s=W(p1, 2, 'هیجان') - 0.1, e=W(p1, 2, 'دوستت') + 0.6, x=960, y=640)
-add(type='plane', s=W(p1, 2, 'دوستت') - 0.15, e=E(p1, 2) + 0.4, **{'from': [1120, 420]}, to=[1500, 360], text='برای دوستت', sfx='whoosh')
+add(type='plane', s=W(p1, 2, 'دوستت') - 0.15, e=E(p1, 2) + 0.4, **{'from': [1120, 420]}, to=[1500, 360], text='برای دوستت')
 add(type='story', s=W(p1, 2, 'استوری') - 0.15, e=E(p1, 2) + 0.4, x=430, y=400, text='استوری')
 # honest moment: B&W footage + a big simple question above it
 add(type='flash', s=W(p1, 3, 'روراست') - 0.05, e=W(p1, 3, 'روراست') + 0.3)
@@ -133,7 +135,7 @@ add(type='kinetic', s=S(p1, 4), e=E(p1, 4) + 0.3, y=200, size=92, maxW=1500, tok
 add(type='ghostword', s=S(p1, 5), e=E(p1, 5) + 0.3, text='هیچ', size=520, y=520)
 add(type='kinetic', s=S(p1, 5), e=E(p1, 5) + 0.3, y=520, size=110, tokens=toks(p1, 5, key_words=['هیچه', 'هیچی']), hideCap=True)
 # 15-second podcast clip, then "make money" with money motion
-add(type='card', s=S(p1, 6) - 0.1, e=W(p1, 6, 'پول'), clip='2955', frames=240, w=1080, h=608, y=470, label='⏱ ۱۵ ثانیه', sfx='whoosh')
+add(type='card', s=S(p1, 6) - 0.1, e=W(p1, 6, 'پول'), clip='2955', frames=240, w=1080, h=608, y=470, label='⏱ ۱۵ ثانیه')
 add(type='line', s=W(p1, 6, 'پونزده'), e=W(p1, 6, 'پول'), pts=[[1500, 820], [420, 820]], at=W(p1, 6, 'پونزده'), dur=W(p1, 6, 'پول') - W(p1, 6, 'پونزده') - 0.3, lw=6)
 add(type='rain', s=W(p1, 6, 'پول') - 0.2, e=E(p1, 6) + 0.7)
 add(type='card', s=W(p1, 6, 'پول') - 0.1, e=E(p1, 6) + 0.3, clip='47005', frames=240, full=True, label='💸 پول دربیار', glow='rgba(61,220,132,0.35)', sfx='cash')
@@ -162,18 +164,18 @@ add(type='kinetic', s=S(p1, 16), e=E(p1, 16) + 0.1, y=480, size=84, tokens=toks(
 add(type='kinetic', s=S(p1, 19), e=E(p1, 19) + 0.2, y=480, size=100, tokens=toks(p1, 19, key_words=['چرخه']), hideCap=True)
 add(type='circle', s=W(p1, 19, 'چرخه') + 0.15, e=E(p1, 19) + 0.2, x=820, y=490, rx=190, ry=95)
 # structure of a business: foundation, pillars, roof
-add(type='blocks', s=S(p1, 20) - 0.1, e=E(p1, 21) + 0.3, y=690, foundAt=W(p1, 21, 'پایه'), sfx='whoosh')
+add(type='blocks', s=S(p1, 20) - 0.1, e=E(p1, 21) + 0.3, y=690, foundAt=W(p1, 21, 'پایه'))
 add(type='chips', s=W(p1, 20, 'ساده'), e=E(p1, 21) + 0.3, y=950, gap=36, items=[
     {'t': 'به زبون ساده', 'icon': '✓', 'at': W(p1, 20, 'ساده'), 'on': True}, {'t': 'بدون شعار', 'icon': '✓', 'at': W(p1, 20, 'شعار'), 'on': True}], aux=True)
 add(type='kinetic', s=S(p1, 26), e=E(p1, 27) + 0.1, y=490, size=90, tokens=toks(p1, 26) + toks(p1, 27, key_words=['خودت']), hideCap=True)
 # digital business: a living network vs a traditional shop
-add(type='network', s=W(p1, 28, 'دیجیتال') - 0.3, e=E(p1, 28) + 0.4, x=1200, y=480, oldAt=W(p1, 28, 'سنتی'), sfx='whoosh')
+add(type='network', s=W(p1, 28, 'دیجیتال') - 0.3, e=E(p1, 28) + 0.4, x=1200, y=480, oldAt=W(p1, 28, 'سنتی'))
 # this very video inside a YouTube player, chapters 1-2-3
 add(type='ytplayer', s=W(p1, 30, 'اول') - 0.8, e=E(p1, 33) + 0.3, y=430, items=[
     {'num': '۱', 't': 'پایه‌ی اصلی هر کسب‌وکار', 'at': W(p1, 30, 'اول')}, {'num': '۲', 't': 'کسب‌وکار از چه بخش‌هایی ساخته می‌شه؟', 'at': W(p1, 31, 'دوم')},
-    {'num': '۳', 't': 'چه حرفه‌ای به درد تو می‌خوره؟', 'at': W(p1, 32, 'سوم')}], sfx='whoosh')
+    {'num': '۳', 't': 'چه حرفه‌ای به درد تو می‌خوره؟', 'at': W(p1, 32, 'سوم')}], sfx='soft')
 # ===== PART 2 =====
-add(type='chapter', s=S(p2, 0) - 0.6, e=W(p2, 0, 'ولی') - 0.05, num='۲', y=400, kicker='بخش دوم', tokens=T('کسب‌وکار از چی ساخته می‌شه؟', S(p2, 0) - 0.3, 'b', 0.12), tsize=70, hideCap=True, sfx='impact', riser=True)
+add(type='blocks', s=S(p2, 0) - 0.35, e=W(p2, 0, 'ولی') - 0.05, y=690, foundAt=W(p2, 0, 'ارزشه') - 0.1, foundLabel='پایه = ارزش', sfx='soft')
 _w0 = [w['w'] for w in toks(p2, 0)]
 add(type='kinetic', s=W(p2, 0, 'ولی'), e=W(p2, 0, 'پس') - 0.05, y=490, size=92, tokens=toks(p2, 0, key_words=['ارزش'])[_w0.index('ولی'):_w0.index('پس')], hideCap=True)
 add(type='kinetic', s=W(p2, 0, 'پس'), e=E(p2, 0) + 0.2, y=490, size=92, tokens=toks(p2, 0, gold=['خوب'], key_words=['ساخته'])[_w0.index('پس'):], hideCap=True)
@@ -185,14 +187,14 @@ add(type='notif', s=W(p2, 2, 'پولی'), e=W(p2, 2, 'رشد') + 0.6, y=860, w=7
 parts5 = [{'num': '۱', 't': 'ساختن ارزش'}, {'num': '۲', 't': 'بازاریابی'}, {'num': '۳', 't': 'فروش'}, {'num': '۴', 't': 'ارائه‌ی ارزش'}, {'num': '۵', 't': 'مدیریت مالی'}]
 # "5 parts": a business root that branches into the 5 parts one by one
 b0 = W(p2, 3, 'پنج') - 0.2
-add(type='branch', s=S(p2, 3) - 0.2, e=W(p2, 3, 'مغازه') - 0.1, y=230, root='کسب‌وکار', items=[dict(p, at=round(b0 + 0.25 + k * 0.32, 3)) for k, p in enumerate(parts5)], sfx='whoosh')
+add(type='branch', s=S(p2, 3) - 0.2, e=W(p2, 3, 'مغازه') - 0.1, y=230, root='کسب‌وکار', items=[dict(p, at=round(b0 + 0.25 + k * 0.32, 3)) for k, p in enumerate(parts5)])
 for k, (sub, clip, lab) in enumerate([('مغازه', '15914', 'مغازه'), ('رستوران', '15875', 'رستوران'), ('یوتیوب', '41271', 'کانال یوتیوب')]):
     add(type='card', s=W(p2, 3, sub) - 0.1, e=E(p2, 3) + 0.4, clip=clip, frames=240, w=540, h=380, x=1560 - k * 600, y=480, label=lab)
 ch5 = [S(p2, 5), S(p2, 7), S(p2, 15), S(p2, 19), S(p2, 23)]
 add(type='tracker', s=S(p2, 4), e=E(p2, 29) + 0.4, y=96, items=parts5, active=[[S(p2, 4), -1]] + [[ch5[i] - 0.15, i] for i in range(5)])
 add(type='kinetic', s=S(p2, 4), e=S(p2, 5) - 0.05, y=520, size=86, tokens=toks(p2, 4, gold=['همه‌جا'], key_words=['ویدیویی']), hideCap=True)
 def chapter(i, key, seg_i, title, end):
-    add(type='chapter', s=S(key, seg_i) - 0.15, e=end, num=parts5[i]['num'], y=430, kicker=f'بخش {["اول","دوم","سوم","چهارم","پنجم"][i]}', tokens=T(title, W(key, seg_i, title.split()[0]) if title.split()[0] in al[key][seg_i]['text'] else S(key, seg_i) + 0.4, 'b', 0.2), tsize=80, hideCap=True, sfx='impact', riser=True)
+    add(type='chapter', s=S(key, seg_i) - 0.15, e=end, num=parts5[i]['num'], y=430, kicker=f'بخش {["اول","دوم","سوم","چهارم","پنجم"][i]}', tokens=T(title, W(key, seg_i, title.split()[0]) if title.split()[0] in al[key][seg_i]['text'] else S(key, seg_i) + 0.4, 'b', 0.2), tsize=80, hideCap=True, sfx='soft', riser=True)
 chapter(0, p2, 5, 'ساختن ارزش', W(p2, 5, 'یعنی') - 0.05)
 add(type='card', s=W(p2, 5, 'یعنی'), e=E(p2, 5) + 0.1, clip='41271', frames=240, offset=60, w=1040, h=585, y=490, label='محتوای واقعاً مفید')
 add(type='line', s=S(p2, 6), e=E(p2, 6) + 0.3, pts=[[1500, 760], [1320, 760], [1320, 640], [1110, 640], [1110, 520], [900, 520], [900, 400], [690, 400], [690, 280], [480, 280]], at=S(p2, 6) + 0.2, dur=E(p2, 6) - S(p2, 6) - 0.4, lw=7)
@@ -280,7 +282,7 @@ def fixf(o):
     elif isinstance(o, list):
         for v in o: fixf(v)
 fixf(sc)
-TL = {'duration': DUR, 'scenes': sc, 'captions': caps, 'showCaptions': False, 'music': [[0, round(S(p2, 0) + 1.5, 2), 'deep_urban', 0], [round(S(p2, 0) - 1.5, 2), DUR, 'skyline', 0]]}
+TL = {'duration': DUR, 'scenes': sc, 'captions': caps, 'showCaptions': False, 'music': [[0, round(S(p1, 3) + 1.5, 2), 'night_sky', 0], [round(S(p1, 3) - 1.0, 2), round(S(p1, 19) + 1.5, 2), 'silent_descent', 0], [round(S(p1, 19) - 1.0, 2), round(S(p2, 0) + 1.5, 2), 'deep_urban', 0], [round(S(p2, 0) - 1.0, 2), round(S(p2, 29) + 1.5, 2), 'skyline', 0], [round(S(p2, 29) - 1.0, 2), DUR, 'possible_dreams', 0]]}
 open(f'{PJ}/timeline.js', 'w').write('window.TL=' + json.dumps(TL, ensure_ascii=False) + ';\n')
 json.dump({'offs': offs, 'dur': DUR, 'gap12': GAP12, 'speed': SPEED, 'pieces': pieces}, open(f'{WK}/edit_meta.json', 'w'))
 print('duration', DUR, 'scenes', len(sc), 'captions', len(caps))
