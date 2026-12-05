@@ -22,6 +22,12 @@ The user starts edits with `/edit-video <brief>`. For any video edit, run the `e
 **Before every video edit, ask the user:** «می‌خوای با سبک ادیت جوزپ ادیت بزنم یا نه؟» (Joseph editing style or not).
 If yes, use the `joseph-editing-style` skill (rulebook + Joseph's reference videos).
 
+## Faceless YouTube videos
+For any faceless long-form YouTube video (a narration / voice-over with no footage of the speaker), use the
+`faceless-youtube-style` skill: rules, retention structure, sound, the reusable pipeline in its `template/`.
+After each such edit, add the user's feedback to that skill's *Feedback log* (and promote general rules), then
+copy the skill to `~/.claude/skills/` and commit + push.
+
 ## Design work
 For anything visual (video graphics, subtitles, thumbnails, posters, slides, layouts), use the
 `graphic-design-principles` skill (the user's design guide) and run its pre-delivery checklist.
