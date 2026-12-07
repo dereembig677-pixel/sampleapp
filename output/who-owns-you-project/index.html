@@ -11,7 +11,7 @@ html,body{margin:0;background:#000}canvas{display:block}
 // Fonts: Special Elite (typewriter) + Merriweather (bold old-style serif). Colours: ink, cream, one muted red.
 const W=1080,H=1920,X0=96,XR=900;
 const INK='#1E1610',CREAM='#F2E7CF',RED='#B3362C',REDL='#D2513F';
-const c=document.getElementById('c'),ctx=c.getContext('2d');
+const c=document.getElementById('c');let ctx=c.getContext('2d');
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lerp=(a,b,p)=>a+(b-a)*p;
 const ease=x=>{x=clamp(x);return x>=1?1:1-Math.pow(2,-10*x)};
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
@@ -21,15 +21,33 @@ function load(n,src){return new Promise(r=>{const i=new Image();i.onload=()=>{IM
 
 // ---------- primitives ----------
 function withBlur(p,fn,max=14){ctx.save();const b=(1-p)*max;if(b>0.3)ctx.filter=`blur(${b.toFixed(1)}px)`;fn();ctx.restore()}
-// background image, cover-fit, slow push-in toward (fx,fy) (0..1 of the image)
-function bg(t,name,a,b,o={}){const im=IMG[name];const p=clamp((t-a)/(b-a+0.6));
-  const z=lerp(o.z0||1.0,o.z1||1.08,smooth(p));const s=Math.max(W/im.width,H/im.height)*z;
-  const fx=o.fx??0.5,fy=o.fy??0.5,dx=(o.dx||0)*p,dy=(o.dy||0)*p;
-  const x=W/2-(fx*im.width*s)+(fx-0.5)*W*0.0+dx, y=H/2-(fy*im.height*s)+dy;
-  // keep the frame covered
-  const X=clamp(x,W-im.width*s,0),Y=clamp(y,H-im.height*s,0);
-  ctx.drawImage(im,X,Y,im.width*s,im.height*s);
-  if(o.dark)ctx.fillStyle=`rgba(10,7,4,${o.dark})`,ctx.fillRect(0,0,W,H);
+// ---------- 2.5D camera + null objects (After-Effects style) ----------
+// Layers sit at depth z (px, + = further away). The camera dollies (cam.z), pans (cam.x/y) and rolls.
+// rel  = (F+z)/(F+z-cam.z)  -> 1 at rest, near layers grow faster on a dolly-in (parallax)
+// par  = F/(F+z)            -> far layers move less on a pan
+const F=1500;let CAM={x:0,y:0,z:0,roll:0};
+const io=x=>{x=clamp(x);return x<0.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};   // ease-in-out (camera keyframes)
+function camAt(t,a,b,o){const p=io((t-a)/(b-a+0.45));
+  const dz=((o.z1||1.08)/(o.z0||1.0)-1)*F*1.1;
+  return {x:lerp(0,(o.px??((o.fx??0.5)-0.5)*90),p),y:lerp(0,(o.py??((o.fy??0.5)-0.5)*90),p),
+          z:lerp(((o.z0||1)-1)*F,((o.z0||1)-1)*F+dz,p),roll:lerp(-(o.roll||0.6),(o.roll||0.6),p)*Math.PI/180}}
+function layerTransform(z){const rel=(F+z)/(F+z-CAM.z),par=F/(F+z);
+  ctx.translate(W/2,H/2);ctx.rotate(CAM.roll);ctx.scale(rel,rel);ctx.translate(-W/2-CAM.x*par,-H/2-CAM.y*par)}
+function drawCover(im,margin=1.06){const s=Math.max(W/im.width,H/im.height)*margin;const w=im.width*s,h=im.height*s;ctx.drawImage(im,(W-w)/2,(H-h)/2,w,h)}
+// a null object: parent transform for a group of layers (here: the scene's whole text group)
+function nullObject(t,a,b,o){const p=clamp((t-a)/(b-a));const dy=lerp(10,-14,p),rot=lerp(-0.35,0.35,p)*Math.PI/180;
+  ctx.translate(X0,500);ctx.rotate(rot);ctx.translate(-X0,-500+dy)}
+// background: clean plate (far) + rotoscoped subject (mid) + optional layer behind the subject
+function bg(t,name,a,b,o={}){CAM=camAt(t,a,b,o);const roto=IMG[name+'_fg'];
+  ctx.save();layerTransform(roto?260:120);if(roto)ctx.filter='blur(1.2px)';drawCover(roto?IMG[name+'_bg']:IMG[name]);ctx.restore();
+  if(o.behind){ctx.save();layerTransform(130);o.behind(t);ctx.restore()}
+  if(roto){ctx.save();layerTransform(0);drawCover(roto);ctx.restore();
+    if(QC){const oc=document.createElement('canvas');oc.width=W;oc.height=H;const o2=oc.getContext('2d');const keep=ctx;
+      ctx=o2;layerTransform(0);drawCover(roto);ctx=keep;QC.subject=o2.getImageData(0,0,W,H).data}}
+  if(o.dark){ctx.fillStyle=`rgba(10,7,4,${o.dark})`;ctx.fillRect(0,0,W,H)}
+  // everything drawn after this (the scene's text) lives on the near text layer, parented to a null
+  const pp=io((t-a)/(b-a+0.45));ctx.translate(W/2,H/2);ctx.rotate(CAM.roll*0.5);ctx.scale(1+0.025*pp,1+0.025*pp);
+  ctx.translate(-W/2-CAM.x*0.4,-H/2-CAM.y*0.4);nullObject(t,a,b,o);
 }
 // typewriter text: letters type on from each word's spoken time
 function typed(t,x,y,size,words,o={}){ // words=[[text,time,color?]]
@@ -39,7 +57,7 @@ function typed(t,x,y,size,words,o={}){ // words=[[text,time,color?]]
   for(const [w,t0,col] of words){const ww=ctx.measureText(w).width;if(cx>x&&cx+ww>x+maxW){cx=x;cy+=lh}
     const n=Math.floor(clamp((t-t0)/rate,0,w.length));if(n>0){const s=w.slice(0,n);
       ctx.save();if(o.shadow!==false&&!o.ink){ctx.shadowColor='rgba(0,0,0,0.85)';ctx.shadowBlur=14;ctx.shadowOffsetY=2}
-      ctx.fillStyle=col||(o.ink?INK:CREAM);ctx.globalAlpha*=o.alpha??1;ctx.fillText(s,cx,cy);ctx.restore()}
+      ctx.fillStyle=col||(o.ink?INK:CREAM);ctx.globalAlpha*=o.alpha??1;ctx.fillText(s,cx,cy);qbox(cx,cy-size*0.8,ctx.measureText(s).width,size,s);ctx.restore()}
     cx+=ww+sp}
   return cy;
 }
@@ -54,7 +72,7 @@ function strip(t,t0,x,y,size,words,o={}){
   ctx.shadowColor='rgba(0,0,0,0.55)';ctx.shadowBlur=24;ctx.shadowOffsetY=8;
   ctx.save();ctx.beginPath();ctx.rect(-20,-h,lerp(0,w+40,p),h*2.2);ctx.clip();
   if(p<1)ctx.filter=`blur(${((1-p)*6).toFixed(1)}px)`;
-  ctx.drawImage(IMG.strip,0,-h/2,w,h);ctx.restore();ctx.shadowColor='transparent';
+  ctx.drawImage(IMG.strip,0,-h/2,w,h);ctx.restore();if(p>0.9)qbox(0,-h/2,w,h,'strip:'+words.map(x=>x[0]).join(' '));ctx.shadowColor='transparent';
   ctx.font=fam;ctx.textBaseline='middle';let cx=padX;const sp=ctx.measureText(' ').width;
   for(const [wd,wt,col] of words){const q=ease((t-wt+0.04)/0.35);const ww=ctx.measureText(wd).width;
     if(q>0){ctx.save();ctx.globalAlpha*=q;if(q<1)ctx.filter=`blur(${((1-q)*8).toFixed(1)}px)`;ctx.fillStyle=col||INK;ctx.fillText(wd,cx,size*0.06+(1-q)*10);ctx.restore()}
@@ -67,7 +85,7 @@ function title(t,x,y,size,words,o={}){ctx.font=`${o.weight||800} ${size}px Serif
   for(const [w,t0,col] of words){ctx.font=`${o.weight||800} ${size}px Serif`;const ww=ctx.measureText(w).width;if(cx>x&&cx+ww>x+maxW){cx=x;cy+=lh}
     const q=ease((t-t0+0.04)/0.45);if(q>0){ctx.save();ctx.globalAlpha*=q*(o.alpha??1);if(q<1)ctx.filter=`blur(${((1-q)*12).toFixed(1)}px)`;
       if(!o.ink){ctx.shadowColor='rgba(0,0,0,0.85)';ctx.shadowBlur=18;ctx.shadowOffsetY=3}
-      ctx.fillStyle=col||(o.ink?INK:CREAM);ctx.fillText(w,cx,cy+(1-q)*20);ctx.restore()}
+      ctx.fillStyle=col||(o.ink?INK:CREAM);ctx.fillText(w,cx,cy+(1-q)*20);if(q>0.9)qbox(cx,cy-size*0.8,ww,size,w);ctx.restore()}
     cx+=ww+sp}return cy}
 // sprite (tag / card) that slides in with blur
 function sprite(t,t0,name,x,y,w,o={}){const im=IMG[name];const h=w*im.height/im.width;const p=ease((t-t0)/0.6);if(p<=0)return null;
@@ -84,7 +102,11 @@ function loop(cx,cy,rx,ry,seed=1){const R=rng(seed),p=[];for(let i=0;i<=64;i++){
 function underline(x1,x2,y,seed=3){const R=rng(seed),p=[];for(let i=0;i<=20;i++)p.push([lerp(x1,x2,i/20),y+(R()-0.5)*5+Math.sin(i/3)*2]);return p}
 function tick(x,y,s=40){return [[x,y-s*0.4],[x+s*0.35,y],[x+s*1.05,y-s*1.05]]}
 // a soft dark band behind text at the top of busy images
-function topShade(a=0.55,h=760){const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,`rgba(8,5,3,${a})`);g.addColorStop(1,'rgba(8,5,3,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,h)}
+function topShade(a=0.55,h=760){ctx.save();ctx.setTransform(1,0,0,1,0,0);const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,`rgba(8,5,3,${a})`);g.addColorStop(1,'rgba(8,5,3,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,h);ctx.restore()}
+// ---------- QC: screen-space boxes of every visible text item ----------
+let QC=null,CUR=0;function qbox(x,y,w,h,label){if(!QC)return;const m=ctx.getTransform();
+  const P=[[x,y],[x+w,y],[x,y+h],[x+w,y+h]].map(([a,b])=>[m.a*a+m.c*b+m.e,m.b*a+m.d*b+m.f]);
+  QC.push({scene:CUR,label,x0:Math.min(...P.map(p=>p[0])),x1:Math.max(...P.map(p=>p[0])),y0:Math.min(...P.map(p=>p[1])),y1:Math.max(...P.map(p=>p[1]))})}
 const ws=(s,ts,cols={})=>s.split(' ').map((w,i)=>[w,ts[i],cols[i]]);
 
 // ---------- scenes: [start, end, draw] ----------
@@ -106,7 +128,7 @@ S.push([5.45,9.38,t=>{ bg(t,'03',5.45,9.38,{z0:1.0,z1:1.1,fx:0.5,fy:0.72});topSh
   strip(t,8.15,X0,740,58,ws('the audience of one.',[8.22,8.34,8.72,9.04],{3:RED}),{rot:-1});
 }]);
 S.push([9.38,13.7,t=>{ bg(t,'04',9.38,13.7,{z0:1.0,z1:1.08,fx:0.62,fy:0.42});topShade(0.35,560);
-  typed(t,X0+10,320,44,ws('The real',[9.44,9.56]));
+  typed(t,X0+10,330,44,ws('The real',[9.44,9.56]));
   strip(t,9.70,X0,430,62,ws('Baldwin',[9.76]),{rot:-3,weight:900});
   strip(t,10.10,X0+330,450,62,ws('IV',[10.16]),{rot:2,weight:900});
   typed(t,X0+10,600,46,ws('a leper',[11.20,11.20]),{});
@@ -116,16 +138,16 @@ S.push([9.38,13.7,t=>{ bg(t,'04',9.38,13.7,{z0:1.0,z1:1.08,fx:0.62,fy:0.42});top
   ink(t,11.25,loop(X0+100,585,120,42,9),0.5,5,REDL);
 }]);
 S.push([13.7,16.7,t=>{ bg(t,'05',13.7,16.7,{z0:1.0,z1:1.08,fx:0.5,fy:0.62});topShade(0.55,700);
-  typed(t,X0+10,320,46,ws('and then, at',[13.76,13.84,13.94]));
-  title(t,X0+380,350,140,[['16',14.08,REDL]]);
+  typed(t,X0+10,330,46,ws('and then, at',[13.76,13.84,13.94]));
+  title(t,X0+380,375,140,[['16',14.08,REDL]]);
   title(t,X0,500,84,ws('he beat Saladin',[14.68,14.76,14.98]));
   typed(t,X0+10,600,44,ws('at the Battle of',[15.34,15.50,15.66,15.88]));
   strip(t,16.15,X0,700,58,ws('Montgisard',[16.20]),{rot:-1.5});
   typed(t,X0+430,712,40,[['1177',16.4]]);
-  ink(t,14.2,loop(X0+460,300,95,82,4),0.5,6,REDL);
+  ink(t,14.2,loop(X0+460,325,95,82,4),0.5,6,REDL);
 }]);
 S.push([16.7,23.2,t=>{ bg(t,'06',16.7,23.2,{z0:1.0,z1:1.1,fx:0.45,fy:0.62});topShade(0.6,980);
-  typed(t,X0+10,300,40,ws('In the film, while dying, he tells Balian:',[16.74,16.82,16.94,17.30,17.52,18.02,18.10,18.40]),{lh:52});
+  typed(t,X0+10,330,40,ws('In the film, while dying, he tells Balian:',[16.74,16.82,16.94,17.30,17.52,18.02,18.10,18.40]),{lh:52,maxW:720});
   const dimA=1-0.45*ease((t-21.6)/0.5);
   ctx.save();ctx.globalAlpha*=dimA;
   strip(t,19.0,X0,450,50,ws('“Whoever tries to play you,',[19.02,19.34,19.68,19.88,20.10]),{rot:-1});
@@ -139,36 +161,38 @@ S.push([23.2,28.8,t=>{ bg(t,'07',23.2,28.8,{z0:1.0,z1:1.06,fx:0.5,fy:0.45});topS
   // on the journal pages
   typed(t,190,1000,44,ws('you cannot say',[24.54,24.66,24.88]),{ink:true,maxW:300,lh:52});
   typed(t,190,1115,44,ws('you were told by others to do it,',[25.18,25.32,25.46,25.68,25.90,26.14,26.40,26.54],{2:RED,3:RED,4:RED}),{ink:true,maxW:300,lh:52});
-  typed(t,600,1000,42,ws('or that virtue wasn’t convenient at the time.',[26.68,26.80,27.00,27.28,27.84,28.20,28.44,28.56]),{ink:true,maxW:300,lh:52});
+  typed(t,600,1000,40,ws('or that virtue wasn’t convenient at the time.',[26.68,26.80,27.00,27.28,27.84,28.20,28.44,28.56]),{ink:true,maxW:270,lh:52});
   ink(t,27.05,underline(600,770,1068,8),0.35,4,RED);
 }]);
-S.push([28.8,30.5,t=>{ bg(t,'08',28.8,30.5,{z0:1.02,z1:1.1,fx:0.5,fy:0.4});
+S.push([28.8,30.5,t=>{ bg(t,'08',28.8,30.5,{z0:1.0,z1:1.1,fx:0.6,fy:0.45,behind:t=>{
+    const q=ease((t-28.95)/0.6);if(q<=0)return;const n=Math.round(lerp(1800,1886,ease((t-28.95)/0.8)));
+    ctx.save();ctx.globalAlpha*=q;if(q<1)ctx.filter=`blur(${((1-q)*12).toFixed(1)}px)`;ctx.font='330px Type';ctx.fillStyle=RED;
+    ctx.shadowColor='rgba(0,0,0,0.5)';ctx.shadowBlur=30;ctx.fillText(String(n),60,960);ctx.restore()}});
   typed(t,X0+10,330,52,ws('In',[28.82]),{ink:true});
-  const n=Math.round(lerp(1800,1886,ease((t-28.95)/0.8)));if(t>28.95)typed(t,X0+90,330,52,[[String(n),28.95,RED]],{ink:true,rate:0.001});
   title(t,X0,450,76,ws('Tolstoy published',[29.94,30.16]),{ink:true});
 }]);
 S.push([30.5,32.1,t=>{ bg(t,'09',30.5,32.1,{z0:1.0,z1:1.07,fx:0.4,fy:0.65});
-  typed(t,X0+10,320,46,ws('The Death of',[30.58,30.78,31.06]),{ink:true});
+  typed(t,X0+10,330,46,ws('The Death of',[30.58,30.78,31.06]),{ink:true});
   // title printed on the book cover
   ctx.save();ctx.translate(430,1260);ctx.rotate(-7*Math.PI/180);ctx.globalAlpha*=0.88;
   ctx.font='900 70px Serif';const bw=ctx.measureText('Ivan Ilyich').width;
   title(t,-bw/2,-40,70,ws('Ivan Ilyich',[31.36,31.56]),{ink:true,maxW:2000,weight:900});ctx.restore();
 }]);
 S.push([32.1,36.25,t=>{ bg(t,'10',32.1,36.25,{z0:1.0,z1:1.08,fx:0.55,fy:0.5});topShade(0.55,860);
-  typed(t,X0+10,320,46,ws('Ivan is a judge.',[32.16,32.38,32.74,32.90]));
+  typed(t,X0+10,330,46,ws('Ivan is a judge.',[32.16,32.38,32.74,32.90]));
   const L=[['Good career',33.20],['Good house',33.88],['The right friends',34.54],['The right opinions',35.48]];
   L.forEach(([s,t0],i)=>{const y=440+i*104;strip(t,t0-0.06,X0+70,y,46,ws(s,s.split(' ').map(()=>t0)),{rot:(i%2?0.8:-0.8)});ink(t,t0+0.15,tick(X0,y+10,42),0.35,7,REDL)});
 }]);
 S.push([36.25,40.45,t=>{ const dark=0.55*ease((t-39.3)/1.1);bg(t,'11',36.25,40.45,{z0:1.0,z1:1.1,fx:0.45,fy:0.6,dark});topShade(0.5,700);
   title(t,X0,360,84,ws('He hurts his side',[36.28,36.36,36.62,36.82]));
-  typed(t,X0+10,470,46,ws('hanging curtains in his new apartment,',[37.30,37.48,37.78,37.96,38.08,38.24]),{lh:60});
+  typed(t,X0+10,470,46,ws('hanging curtains in his new apartment,',[37.30,37.48,37.78,37.96,38.08,38.24]),{lh:60,maxW:720});
   strip(t,38.9,X0,690,62,ws('and slowly starts dying.',[38.96,39.26,39.60,39.94],{3:RED}),{rot:-1});
 }]);
 S.push([40.45,45.7,t=>{ bg(t,'12',40.45,45.7,{z0:1.0,z1:1.09,fx:0.5,fy:0.6});topShade(0.6,900);
-  typed(t,X0+10,320,42,ws('What scares him more than death',[40.58,40.72,41.00,41.78,41.94,42.08]),{lh:56});
-  typed(t,X0+10,380,42,ws('is the suspicion',[42.36,42.46,42.64]));
-  strip(t,43.1,X0,510,58,ws('he lived his whole life',[43.18,43.30,43.50,43.64,43.88]),{rot:-1});
-  strip(t,44.05,X0+20,620,58,ws('for other people’s approval.',[44.12,44.40,44.74,45.18],{3:RED}),{rot:1});
+  typed(t,X0+10,330,42,ws('What scares him more than death',[40.58,40.72,41.00,41.78,41.94,42.08]),{lh:56,maxW:720});
+  typed(t,X0+10,445,42,ws('is the suspicion',[42.36,42.46,42.64]));
+  strip(t,43.1,X0,570,58,ws('he lived his whole life',[43.18,43.30,43.50,43.64,43.88]),{rot:-1});
+  strip(t,44.05,X0+10,680,50,ws('for other people’s approval.',[44.12,44.40,44.74,45.18],{3:RED}),{rot:1});
 }]);
 S.push([45.7,53.45,t=>{ bg(t,'13',45.7,53.45,{z0:1.0,z1:1.1,fx:0.5,fy:0.7});topShade(0.35,600);
   const out=1-ease((t-49.0)/0.4);
@@ -176,22 +200,22 @@ S.push([45.7,53.45,t=>{ bg(t,'13',45.7,53.45,{z0:1.0,z1:1.1,fx:0.5,fy:0.7});topS
   typed(t,X0+10,330,44,ws('Tolstoy’s verdict on life:',[45.76,46.20,46.42,46.68]));
   title(t,X0,470,70,ws('one of the coldest sentences in literature.',[46.92,47.08,47.16,47.26,47.36,47.80,48.18,48.68]),{lh:86});
   ctx.restore();
-  typed(t,X0+10,320,44,ws('“It had been',[49.28,49.36,49.48]));
+  typed(t,X0+10,330,44,ws('“It had been',[49.28,49.36,49.48]));
   strip(t,49.55,X0,440,64,ws('most simple',[49.62,49.90]),{rot:-1});
   strip(t,50.35,X0+30,560,64,ws('and most ordinary,',[50.40,50.78,51.04]),{rot:1});
   typed(t,X0+10,700,44,ws('and therefore',[51.72,51.84]));
   strip(t,52.1,X0,810,80,ws('most terrible.”',[52.20,52.84],{1:RED}),{rot:-1.5,weight:900});
 }]);
 S.push([53.45,60.15,t=>{ bg(t,'03',53.45,60.15,{z0:1.08,z1:1.3,fx:0.5,fy:0.76});topShade(0.5,900);
-  typed(t,X0+10,320,46,ws('The Greats lived for',[53.52,53.64,54.02,54.16]));
+  typed(t,X0+10,330,46,ws('The Greats lived for',[53.52,53.64,54.02,54.16]));
   strip(t,54.38,X0,440,66,ws('an audience of one.',[54.42,54.58,54.86,55.12],{3:RED}),{rot:-1,weight:900});
   typed(t,X0+10,590,44,ws('maybe God,',[55.54,55.78]));
-  typed(t,X0+10,650,44,ws('maybe their own judgment,',[56.32,56.54,56.76,56.96]));
+  typed(t,X0+10,650,42,ws('maybe their own judgment,',[56.32,56.54,56.76,56.96]));
   title(t,X0,790,70,ws('but never the room.',[57.30,57.64,57.90,58.20]),{lh:84});
 }]);
 S.push([60.15,66.9,t=>{ bg(t,'14',60.15,66.9,{z0:1.0,z1:1.06,fx:0.5,fy:0.55});
-  typed(t,X0+10,230,40,ws('So ask yourself the question Ivan asked too late:',[60.24,60.28,60.50,60.76,60.92,61.24,61.52,61.80,62.04]),{ink:true,lh:52});
-  title(t,X0,378,62,ws('If this were the end,',[62.62,62.64,62.72,62.84,63.08]),{ink:true});
+  typed(t,X0+10,305,40,ws('So ask yourself the question Ivan asked too late:',[60.24,60.28,60.50,60.76,60.92,61.24,61.52,61.80,62.04]),{ink:true,lh:52});
+  title(t,X0,445,62,ws('If this were the end,',[62.62,62.64,62.72,62.84,63.08]),{ink:true});
   const a=sprite(t,63.3,'card',X0,610,370,{rot:-3});
   const b=sprite(t,64.7,'card',X0+420,640,370,{rot:3});
   const cardText=(x,y,rot,ws1,ws2,mute)=>{ctx.save();ctx.translate(x,y);ctx.rotate(rot*Math.PI/180);ctx.globalAlpha*=mute;
@@ -199,13 +223,13 @@ S.push([60.15,66.9,t=>{ bg(t,'14',60.15,66.9,{z0:1.0,z1:1.06,fx:0.5,fy:0.55});
   if(a)cardText(X0+62,760,-3,ws('What have I done',[63.42,63.44,63.52,63.64]),ws('because I believed in it?',[63.80,64.04,64.22,64.48,64.62],{2:RED}),1);
   if(b)cardText(X0+482,790,3,ws('What have I done',[64.82,64.88,64.98,65.10]),ws('because I was just told to?',[65.30,65.64,65.76,65.88,66.14,66.58]),0.85);
 }]);
-S.push([66.9,69.3,t=>{ bg(t,'09',66.9,69.3,{z0:1.06,z1:1.12,fx:0.4,fy:0.65});
-  typed(t,X0+10,300,48,ws('Comment',[67.0]),{ink:true});
+S.push([66.9,70.4,t=>{ bg(t,'09',66.9,70.4,{z0:1.06,z1:1.12,fx:0.4,fy:0.65});
+  typed(t,X0+10,330,48,ws('Comment',[67.0]),{ink:true});
   sprite(t,67.2,'tag',X0+20,360,300,{rot:-6,dy:-80});
   ctx.save();ctx.translate(X0+170,690);ctx.rotate(-6*Math.PI/180);ctx.font='900 84px Serif';const rw=ctx.measureText('READ').width;
   title(t,-rw/2,0,84,[['READ',67.35,RED]],{ink:true,weight:900,maxW:2000});ctx.restore();
   ink(t,67.7,underline(X0+60,X0+290,740,11),0.4,6,RED);
-  typed(t,X0+380,500,40,ws('and I’ll send you where to find this book.',[67.56,67.64,67.76,67.88,67.98,68.08,68.22,68.38,68.58]),{ink:true,maxW:420,lh:52});
+  typed(t,X0+380,520,38,ws('and I’ll send you where to find this book.',[67.56,67.64,67.76,67.88,67.98,68.08,68.22,68.38,68.58]),{ink:true,maxW:420,lh:52});
 }]);
 
 // ---------- frame ----------
@@ -214,8 +238,9 @@ function vignette(){const g=ctx.createRadialGradient(W/2,H*0.45,H*0.22,W/2,H*0.5
 function render(t){
   ctx.setTransform(1,0,0,1,0,0);ctx.filter='none';ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
   const X=0.45; // dissolve length
-  for(const [a,b,draw] of S){
-    if(t<a-0.001||t>b+X)continue;
+  let active=0;S.forEach(([a],i)=>{if(t>=a)active=i});
+  for(const [i,[a,b,draw]] of S.entries()){
+    if(t<a-0.001||t>b+X)continue;CUR=i;
     const pin=a===0?1:ease((t-a)/X);                 // incoming scene dissolves in over the outgoing one
     ctx.save();ctx.globalAlpha=pin;
     if(pin<0.99)ctx.filter=`blur(${((1-pin)*14).toFixed(1)}px)`;
@@ -226,6 +251,9 @@ function render(t){
   vignette();
 }
 window.render=render;
-window.ready=Promise.all([...Array(14).keys()].map(i=>load(String(i+1).padStart(2,'0'),`img/${String(i+1).padStart(2,'0')}.jpg`)).concat([load('strip','img/strip.png'),load('tag','img/tag.png'),load('card','img/card.png')]))
+window.qc=function(t){QC=[];render(t);const act=S.reduce((k,[a],i)=>t>=a+0.5?i:k,0);const boxes=QC.filter(b=>b.scene===act),sub=QC.subject;QC=null;
+  return boxes.map(b=>{let hit=0,n=0;if(sub){for(let y=Math.max(0,b.y0|0);y<Math.min(H,b.y1);y+=4)for(let x=Math.max(0,b.x0|0);x<Math.min(W,b.x1);x+=4){n++;if(sub[(y*W+x)*4+3]>128)hit++}}
+    return {label:b.label,x0:Math.round(b.x0),x1:Math.round(b.x1),y0:Math.round(b.y0),y1:Math.round(b.y1),onSubject:n?+(hit/n).toFixed(2):0}})};
+window.ready=Promise.all([...Array(14).keys()].map(i=>load(String(i+1).padStart(2,'0'),`img/${String(i+1).padStart(2,'0')}.jpg`)).concat(['01','04','06','08','10'].flatMap(n=>[load(n+'_fg',`roto/${n}_fg.png`),load(n+'_bg',`roto/${n}_bg.jpg`)])).concat([load('strip','img/strip.png'),load('tag','img/tag.png'),load('card','img/card.png')]))
   .then(()=>Promise.all([document.fonts.load('40px Type'),document.fonts.load('800 40px Serif'),document.fonts.load('900 40px Serif')]));
 </script></body></html>

@@ -1,6 +1,6 @@
 # Sound design + mix for "Who Owns You?" v2. Usage: python3 mix.py <voice.wav> <sfx_dir> <out.wav>
 import subprocess,sys,numpy as np
-SR=48000;DUR=69.1
+SR=48000;DUR=70.4
 def load(p):
     b=subprocess.run(['ffmpeg','-v','error','-i',p,'-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout
     return np.frombuffer(b,np.float32).reshape(-1,2).copy()

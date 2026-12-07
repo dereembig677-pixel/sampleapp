@@ -35,6 +35,12 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
   text is ink-black / cream + one muted red accent (the reference's own palette) instead of white+yellow.
   Use at most 1-2 fonts. The user generates the photo-real images themselves: give them prompts in one
   fixed style instead of inventing assets.
+- **Image-based motion graphics: use a 2.5D camera + null objects + rotoscoping, and verify text
+  placement** (user request). Per scene: eased camera move (dolly/pan/slight roll) with the background
+  plate far, the rotoscoped subject (rembg `isnet-general-use`, `birefnet-portrait` for people; clean
+  plate by inpainting) in the middle and the text group (parented to a null that drifts) in front; text can
+  sit *behind* a subject (e.g. a big year behind a person). Run an automated text QC: every text box
+  inside the safe zone and not covering the subject matte (see `output/who-owns-you-project/qc.js`).
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital
