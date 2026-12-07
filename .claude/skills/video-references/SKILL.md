@@ -49,6 +49,10 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
   counters, giant words behind the subject. Add rotoscoped real objects that enter with motion blur and
   sway (Pinterest can't be fetched; use the Met Museum Open Access API — CC0 — then rembg). An ink line-art
   (XDoG) version of a subject can draw on before the photo fills in. Engine: `output/who-owns-you-project/index.html` (v4).
+- **"$10 edit vs $225 edit" comparison template (ref 23)** — when the user asks to put a finished edit "in this
+  template": light-grey studio backdrop, the raw/original video in a small card (front, lower-left, label "$10 edit"),
+  the finished edit in a big card (right, label "$225 edit"), both in sync on the edit's audio; bold sans labels
+  (Inter Display Bold, tight tracking). Builder: `output/who-owns-you-compare/build.py <raw> <edit> <out>`.
 - **Polish checklist for collage reels** (from user feedback on v4→v6): one shared paper texture + grade on
   every image; write text *on* objects in the photo (paper, book page) instead of floating boxes; make people
   alive (head/body split, slow head turn, breathing); no backgrounds behind quote lines; transitions = smooth
@@ -133,6 +137,20 @@ The combined rules are in `joseph-editing-style/SKILL.md` section 9. Headline fi
 | 19 | `19-joseph-claude-replicates-my-style.mp4` | [breakdown](../joseph-editing-style/breakdowns/16-claude-replicates-my-style.md) |
 | 20 | `20-joseph-282k-secret-program-offer.mp4` | [breakdown](../joseph-editing-style/breakdowns/17-282k-secret-program-offer.md) |
 | 21 | `21-joseph-purple-set-guarantee-plan.mp4` | [breakdown](../joseph-editing-style/breakdowns/18-purple-set-guarantee-plan.md) |
+
+## 23-cheap-vs-pro-edit-comparison-two-cards.mp4 (26 s, 720×1280, English) - "$10 edit vs $225 edit" side-by-side
+**Format:** one static layout for the whole video, built to show editing value. Seamless light-grey backdrop
+(≈238 grey centre falling to ≈204 at the corners, like a studio sweep). No camera moves, no transitions between layouts.
+**Layout (at 720×1280):** big card x 271–658, y 267–956 (9:16, ~8 px corner radius) with "$225 edit" centred above it
+(baseline y≈250, ~52 px); small card x 61–312, y 576–1023 (9:16) in front, overlapping the big card's lower-left edge,
+"$10 edit" above it (baseline y≈563, ~38 px). Soft drop shadows. Labels: black bold grotesque sans (SF/Inter Display
+Bold), tight tracking, lowercase "edit".
+**Content:** small card = the raw talking-head take (no captions, no b-roll); big card = the same moment fully edited
+(yellow-highlight captions, UI mockups like LinkedIn/iMessage, dark bubbles, b-roll, kinetic words). Both play in sync on
+one audio track, so the eye compares them second by second.
+**Sound:** the edited version's mix.
+**Weak points:** labels never change; the small card can show black when the raw take is cut; tiny text in the big
+card is hard to read on a phone.
 
 ## 22-vintage-archival-collage-history-story.mp4 (40 s, 720×1280, English) - vintage archival collage
 "The zipper was invented in 1851…" - a voice-over history story (no presenter on screen) told as a
