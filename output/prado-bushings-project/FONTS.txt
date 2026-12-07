@@ -1,0 +1,3 @@
+Place PE.ttf (Vazirmatn-ExtraBold), MO.ttf (Vazirmatn-Light) and BK.ttf (Vazirmatn-Black) next to gfx.html.
+To use the user's own fonts instead, copy Peyda ExtraBold as PE.ttf / BK.ttf and Morabba as MO.ttf and re-render.
+Pipeline: proxies (../px, rotated 1080x1920) -> align.py -> edl.py -> phrases.py -> mix.py -> run.sh

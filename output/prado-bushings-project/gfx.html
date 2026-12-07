@@ -1,0 +1,203 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:PE;src:url(PE.ttf)}
+@font-face{font-family:MO;src:url(MO.ttf)}
+@font-face{font-family:BK;src:url(BK.ttf)}
+html,body{margin:0;background:transparent}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// White + yellow only. Safe zone x 60..900, y 250..1420. Blur-to-sharp reveals, expo easing, no bounce.
+const W=1080,H=1920,cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const WHITE='#FFFFFF',YEL='#FFD60A',PILL='rgba(12,12,14,0.70)',PANEL='rgba(14,14,16,0.78)';
+const AX=480; // shared centre axis of the safe zone (60..900)
+let PH=[],EDL=[];
+window.ready=Promise.all([document.fonts.load('80px PE','سلام'),document.fonts.load('80px MO','سلام'),document.fonts.load('80px BK','سلام'),
+  fetch('phrases.json').then(r=>r.json()).then(j=>PH=j),fetch('edl.json').then(r=>r.json()).then(j=>EDL=j.edl)]);
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lin=(t,a,b)=>clamp((t-a)/(b-a));
+const expoOut=p=>p>=1?1:1-Math.pow(2,-10*p), expoIn=p=>p<=0?0:Math.pow(2,10*p-10);
+const eIO=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+const FA=s=>String(s).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]).replace('.','٫');
+function rr(x,y,w,h,r){r=Math.min(r,h/2,w/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function reveal(t,a,b,din=0.32,dout=0.22,rise=22){
+  if(t<a||t>b)return null;const pi=expoOut(lin(t,a,a+din)),po=expoIn(lin(t,b-dout,b));
+  return {k:pi*(1-po),blur:(1-pi)*14+po*10,dy:(1-pi)*rise-po*rise*0.6,s:0.95+0.05*pi}}
+function withReveal(r,cx,cy,fn){ctx.save();ctx.globalAlpha*=r.k;if(r.blur>0.3)ctx.filter=`blur(${r.blur.toFixed(1)}px)`;ctx.translate(cx,cy+r.dy);ctx.scale(r.s,r.s);ctx.translate(-cx,-cy);fn();ctx.restore()}
+function txt(s,x,y,size,font,fill,align='center',shadow=true){ctx.save();ctx.direction='rtl';ctx.font=`${size}px ${font}`;ctx.textAlign=align;ctx.textBaseline='middle';
+  if(shadow){ctx.shadowColor='rgba(0,0,0,0.55)';ctx.shadowBlur=size*0.28;ctx.shadowOffsetY=size*0.07}ctx.fillStyle=fill;ctx.fillText(s,x,y);ctx.restore()}
+function panel(x,y,w,h,r=36){ctx.save();rr(x,y,w,h,r);ctx.fillStyle=PANEL;ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=36;ctx.shadowOffsetY=10;ctx.fill();
+  ctx.shadowColor='transparent';ctx.lineWidth=1.5;ctx.strokeStyle='rgba(255,255,255,0.12)';ctx.stroke();ctx.restore()}
+function measure(s,size,font){ctx.save();ctx.direction='rtl';ctx.font=`${size}px ${font}`;const w=ctx.measureText(s).width;ctx.restore();return w}
+
+// ---------------- subtitles: dark pill, white text, key/active word yellow ----------------
+const SUBY=1250, FS=58;
+function subtitles(t){
+  for(const p of PH){if(t<p.a||t>p.b)continue; if(p.a<2.4)continue; // hook line is the title
+    if(t>=31.1&&t<33.75&&p.a>31.0&&p.a<33.7)continue; // counting shown as big numbers
+    const r=reveal(t,p.a,p.b,0.18,0.10,14);if(!r)continue;
+    ctx.save();ctx.direction='rtl';const lat=/[A-Za-z]/.test(p.w[0][0]);ctx.font=`${FS}px PE`;
+    const sp=FS*0.26, ws=p.w.map(w=>ctx.measureText(w[0]).width), tw=ws.reduce((a,b)=>a+b,0)+sp*(ws.length-1);
+    const padX=36,ph=FS*1.66, bw=tw+padX*2, x0=AX-bw/2, y0=SUBY-ph/2;
+    withReveal(r,AX,SUBY,()=>{
+      rr(x0,y0,bw,ph,ph/2);ctx.fillStyle=PILL;ctx.shadowColor='rgba(0,0,0,0.35)';ctx.shadowBlur=24;ctx.shadowOffsetY=6;ctx.fill();
+      ctx.shadowColor='transparent';ctx.lineWidth=1.5;ctx.strokeStyle='rgba(255,255,255,0.10)';ctx.stroke();
+      ctx.textBaseline='middle';
+      if(lat){ctx.direction='ltr';ctx.textAlign='center';ctx.fillStyle=YEL;ctx.fillText(p.w.map(w=>w[0]).join(' '),AX,SUBY+2);return}
+      let xr=AX+tw/2;ctx.textAlign='right';
+      p.w.forEach(([s,ts,em],i)=>{
+        const next=p.w[i+1]?p.w[i+1][1]:p.b;const on=lin(t,ts-0.03,ts+0.07);const active=t>=ts-0.03&&t<next;
+        const yk=em?on:0; const ak=active?on:0;
+        ctx.globalAlpha=0.55+0.45*Math.max(on, t>ts?1:0)*(0.82+0.18*Math.max(ak,yk));
+        ctx.fillStyle=WHITE;ctx.fillText(s,xr,SUBY+2);
+        if(yk>0){ctx.globalAlpha=yk;ctx.fillStyle=YEL;ctx.fillText(s,xr,SUBY+2)}
+        ctx.globalAlpha=1;xr-=ws[i]+sp});
+    });ctx.restore()}
+}
+// ---------------- RTL word-by-word title line ----------------
+function wordsReveal(t,words,x,y,size,font,t0,step,b,colors){
+  ctx.save();ctx.direction='rtl';ctx.font=`${size}px ${font}`;const sp=size*0.24;const ws=words.map(w=>ctx.measureText(w).width);const tw=ws.reduce((a,c)=>a+c,0)+sp*(ws.length-1);
+  let xr=x+tw/2;words.forEach((w,i)=>{const r=reveal(t,t0[i]!==undefined?t0[i]:t0[0]+i*step,b,0.34,0.24,26);if(r){const cx=xr-ws[i]/2;withReveal(r,cx,y,()=>txt(w,xr,y,size,font,colors[i]||WHITE,'right'))}xr-=ws[i]+sp});ctx.restore()}
+function scrim(k,cy=570,rx=520,ry=330){if(k<=0)return;ctx.save();ctx.globalAlpha=k;ctx.translate(AX,cy);ctx.scale(1,ry/rx);
+  const g=ctx.createRadialGradient(0,0,0,0,0,rx);g.addColorStop(0,'rgba(0,0,0,0.55)');g.addColorStop(0.6,'rgba(0,0,0,0.30)');g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=g;ctx.fillRect(-rx,-rx,rx*2,rx*2);ctx.restore()}
+const vis=(t,a,b,i=0.35,o=0.3)=>t<a||t>b?0:expoOut(lin(t,a,a+i))*(1-expoIn(lin(t,b-o,b)));
+// HOOK
+function hook(t){if(t>3.2)return;scrim(vis(t,0.3,2.95),560);
+  wordsReveal(t,['آقا','کی','می‌گه'],AX,430,64,'MO',[0.40,0.73,0.95],0,2.95,[WHITE,WHITE,WHITE]);
+  wordsReveal(t,['پرادو'],AX,560,150,'BK',[1.19],0,2.95,[YEL]);
+  wordsReveal(t,['خراب','نمی‌شه؟'],AX,700,96,'PE',[1.57,1.94],0,2.95,[WHITE,WHITE]);
+  // underline sweep under the brand word
+  const p=expoOut(lin(t,1.45,1.95))*(1-expoIn(lin(t,2.7,2.95)));if(p>0){ctx.save();ctx.globalAlpha=p;ctx.fillStyle=YEL;const w=300*p;rr(AX-w/2,640,w,8,4);ctx.fill();ctx.restore()}}
+
+// ---------------- control-arm diagram card (suspension / bushing) ----------------
+function armCard(t){const a=11.55,b=17.05;const r=reveal(t,a,b,0.45,0.3,-30);if(!r)return;
+  const X=120,Y=290,Wd=720,Hd=470;
+  withReveal(r,AX,Y+Hd/2,()=>{panel(X,Y,Wd,Hd,40);
+    // A-arm drawn with a stroke reveal
+    const draw=expoOut(lin(t,a+0.1,a+1.1));
+    ctx.save();ctx.translate(X+Wd/2,Y+250);
+    const P=[[-250,-60],[0,90],[250,-60]];
+    ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.strokeStyle='rgba(255,255,255,0.92)';ctx.lineWidth=26;
+    ctx.beginPath();ctx.moveTo(...P[0]);ctx.quadraticCurveTo(-110,40,P[1][0],P[1][1]);ctx.quadraticCurveTo(110,40,...P[2]);
+    ctx.setLineDash([1400]);ctx.lineDashOffset=1400*(1-draw);ctx.stroke();ctx.setLineDash([]);
+    // ball joint
+    const bj=expoOut(lin(t,a+0.8,a+1.2));if(bj>0){ctx.globalAlpha=bj;ctx.fillStyle=WHITE;ctx.beginPath();ctx.arc(0,118,26*bj,0,7);ctx.fill();ctx.globalAlpha=1}
+    // bushings (highlight on "بوش")
+    const hb=expoOut(lin(t,11.62,11.95));
+    [P[0],P[2]].forEach(([x,y],i)=>{const s=0.6+0.4*expoOut(lin(t,a+0.5+i*0.08,a+0.95+i*0.08));
+      ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+      ctx.fillStyle=hb>0.5?YEL:WHITE;ctx.strokeStyle='rgba(0,0,0,0.6)';ctx.lineWidth=4;
+      rr(-52,-40,104,80,22);ctx.fill();ctx.stroke();ctx.fillStyle='rgba(14,14,16,0.95)';ctx.beginPath();ctx.arc(0,0,20,0,7);ctx.fill();
+      // pulse ring
+      const pr=lin(t,11.7+i*0.1,12.6+i*0.1);if(pr>0&&pr<1){ctx.globalAlpha=(1-pr)*0.8;ctx.strokeStyle=YEL;ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,60+70*expoOut(pr),0,7);ctx.stroke()}
+      ctx.restore()});
+    ctx.restore();
+    // labels
+    const l1=reveal(t,11.70,b,0.3,0.2,14);if(l1)withReveal(l1,AX,Y+78,()=>txt('بوش طبق',AX,Y+78,62,'PE',YEL,'center',false));
+    const l2=reveal(t,14.25,b,0.3,0.2,14);if(l2)withReveal(l2,AX,Y+Hd-52,()=>txt('قطعه‌ای از سیستم تعلیق',AX,Y+Hd-52,40,'MO',WHITE,'center',false));
+  })}
+
+// ---------------- steps: chapter card + persistent progress ----------------
+const STEPS=[[17.15,'بریدن واشرها و جوش‌ها'],[33.70,'ساب‌زدن دور بوش‌ها'],[47.83,'پرس و درآوردن بوش‌های قدیمی'],[97.78,'نصب بوش‌های نو']];
+const PEND=116.10;
+function steps(t){
+  if(t<STEPS[0][0]||t>PEND+0.6)return;
+  let cur=-1;STEPS.forEach((s,i)=>{if(t>=s[0])cur=i});
+  // big chapter card for 2.3 s after each step starts
+  STEPS.forEach(([t0,label],i)=>{const r=reveal(t,t0,t0+2.4,0.42,0.3,30);if(!r)return;scrim(vis(t,t0,t0+2.4),570);
+    withReveal(r,AX,560,()=>{
+      const num=FA(i+1);
+      ctx.save();ctx.fillStyle=YEL;ctx.beginPath();ctx.arc(AX,470,58,0,7);ctx.fill();ctx.restore();
+      txt(num,AX,474,72,'BK','#111','center',false);
+      txt('مرحله '+FA(i+1),AX,575,46,'MO',WHITE);
+      const fs=label.length>22?64:74; txt(label,AX,665,fs,'PE',WHITE);
+    })});
+  // persistent progress bar (top of safe zone)
+  const k=expoOut(lin(t,STEPS[0][0]+2.0,STEPS[0][0]+2.5))*(1-expoIn(lin(t,PEND,PEND+0.5)));if(k<=0)return;
+  const Y=272, X0=150, X1=810, gap=14, segW=(X1-X0-gap*3)/4;
+  ctx.save();ctx.globalAlpha=k;
+  for(let i=0;i<4;i++){const xr=X1-i*(segW+gap); // RTL: step 1 at right
+    rr(xr-segW,Y-5,segW,10,5);ctx.fillStyle='rgba(255,255,255,0.30)';ctx.fill();
+    let f=0; if(i<cur)f=1; else if(i===cur){const tEnd=i<3?STEPS[i+1][0]:PEND;f=lin(t,STEPS[i][0],tEnd)}
+    if(t>PEND-0.05)f=1;
+    if(f>0){rr(xr-segW*f,Y-5,segW*f,10,5);ctx.fillStyle=i===cur&&t<PEND?YEL:WHITE;ctx.fill()}}
+  ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=10;
+  if(cur>=0&&t<PEND){const lab='مرحله '+FA(cur+1)+' از ۴';txt(lab,X1,Y+40,32,'PE',WHITE,'right',true)}
+  ctx.restore()}
+
+// ---------------- counting 1..4 ----------------
+function counting(t){if(t<31.1||t>34.0)return;scrim(vis(t,31.1,33.75),650,480,260);const T=[31.215,31.997,32.619,33.04];const end=33.75;
+  const size=150,gap=150; T.forEach((t0,i)=>{const r=reveal(t,t0-0.05,end,0.28,0.22,30);if(!r)return;
+    const x=AX+gap*1.5-i*gap;withReveal(r,x,600,()=>txt(FA(i+1),x,600,size,'BK',i===3?YEL:WHITE))});
+  const r=reveal(t,33.04,end,0.3,0.22,14);if(r)withReveal(r,AX,740,()=>txt('واشر بریده شد',AX,740,50,'MO',WHITE))}
+
+// ---------------- speed badge on sped-up shots ----------------
+function speedBadge(t){for(const s of EDL){if(s.spd<=1)continue;const a=s.t,b=s.t+s.d;const r=reveal(t,a+0.05,b,0.25,0.15,10);if(!r)continue;
+  const label='سرعت ×'+FA(s.spd);const w=measure(label,36,'PE')+56;const x=860-w,y=1120;
+  withReveal(r,x+w/2,y,()=>{rr(x,y-30,w,60,30);ctx.fillStyle=PILL;ctx.fill();txt(label,x+w/2,y+1,36,'PE',WHITE,'center',false);
+    // tiny fast-forward chevrons
+    ctx.save();ctx.fillStyle=YEL;const cx=x+22;for(let j=0;j<2;j++){ctx.beginPath();ctx.moveTo(cx-6+j*0,y-9);ctx.lineTo(cx+3,y);ctx.lineTo(cx-6,y+9);ctx.closePath();ctx.translate(-10,0);ctx.fill()}ctx.restore()})}}
+
+// ---------------- label pill (top) ----------------
+function labelPill(t,a,b,parts,y=330,size=48){const r=reveal(t,a,b,0.35,0.22,14);if(!r)return;ctx.save();ctx.direction='rtl';ctx.font=`${size}px PE`;
+  const sp=size*0.32;const ws=parts.map(p=>ctx.measureText(p[0]).width);const tw=ws.reduce((a,c)=>a+c,0)+sp*(ws.length-1);const ph=size*1.7,bw=tw+size*1.3;const x=AX-bw/2;
+  withReveal(r,AX,y,()=>{rr(x,y-ph/2,bw,ph,ph/2);ctx.fillStyle=PILL;ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=24;ctx.fill();ctx.shadowColor='transparent';ctx.lineWidth=1.5;ctx.strokeStyle='rgba(255,255,255,0.14)';ctx.stroke();
+    let xr=AX+tw/2;ctx.textAlign='right';ctx.textBaseline='middle';parts.forEach((p,i)=>{ctx.fillStyle=p[1];ctx.fillText(p[0],xr,y+2);xr-=ws[i]+sp})});ctx.restore()}
+function oldNew(t){labelPill(t,68.65,77.70,[['بوش‌های',WHITE],['قدیمی',YEL]],400);
+  labelPill(t,71.95,77.70,[['بدون گریس · فرسوده',WHITE]],500,36);
+  labelPill(t,77.86,83.30,[['بوش',WHITE],['نو',YEL],['·',WHITE],['تایلندی درجه ۱',WHITE]],400)}
+
+// ---------------- brands card ----------------
+function brands(t){const a=83.40,b=96.35;const r=reveal(t,a,b,0.45,0.3,-30);if(!r)return;
+  const X=120,Y=350,Wd=720,rowH=100,Hd=118+rowH*5+28;
+  const ROWS=[['تایلندی درجه ۱',a],['چینی',83.45],['ایرانی',84.07],['ژاپنی',85.0],['تویوتایی (اصلی)',85.74]];
+  withReveal(r,AX,Y+Hd/2,()=>{panel(X,Y,Wd,Hd,40);
+    txt('کدوم بوش؟',X+Wd-48,Y+64,52,'PE',WHITE,'right',false);
+    ctx.save();ctx.fillStyle='rgba(255,255,255,0.14)';ctx.fillRect(X+48,Y+108,Wd-96,2);ctx.restore();
+    ROWS.forEach(([name,t0],i)=>{const rr2=reveal(t,t0+0.02,b,0.32,0.2,16);if(!rr2)return;const y=Y+118+rowH*i+rowH/2;
+      const best=i===4?expoOut(lin(t,88.50,88.85)):0, fair=i===0?expoOut(lin(t,91.00,91.35)):0, hl=Math.max(best,fair);
+      withReveal(rr2,AX,y,()=>{
+        if(hl>0){ctx.save();ctx.globalAlpha=hl;rr(X+28,y-rowH/2+8,Wd-56,rowH-16,22);ctx.fillStyle='rgba(255,214,10,0.14)';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=YEL;ctx.stroke();ctx.restore()}
+        // dot
+        ctx.save();ctx.fillStyle=hl>0.5?YEL:'rgba(255,255,255,0.7)';ctx.beginPath();ctx.arc(X+Wd-66,y,9,0,7);ctx.fill();ctx.restore();
+        txt(name,X+Wd-96,y+2,46,'PE',hl>0.5?YEL:WHITE,'right',false);
+        const tag=i===4?'بهترین':(i===0?'منصفانه‌ترین قیمت':'');const tk=i===4?best:fair;
+        if(tag&&tk>0){ctx.save();ctx.globalAlpha=tk;ctx.filter=`blur(${((1-tk)*8).toFixed(1)}px)`;const tw=measure(tag,32,'PE')+40;const tx=X+56;
+          rr(tx,y-26,tw,52,26);ctx.fillStyle=YEL;ctx.fill();txt(tag,tx+tw/2,y+1,32,'PE','#111','center',false);ctx.restore()}
+      })});
+  })}
+// "the one we install": short emphasis after the card
+function weInstall(t){labelPill(t,96.47,97.75,[['بریم برای',WHITE],['نصب',YEL]],420,56)}
+
+// ---------------- final: done + CTA ----------------
+function done(t){const r=reveal(t,116.25,119.4,0.4,0.3,24);if(!r)return;scrim(vis(t,116.25,119.4),500);
+  withReveal(r,AX,470,()=>{ctx.save();ctx.fillStyle=YEL;ctx.beginPath();ctx.arc(AX,440,54,0,7);ctx.fill();
+    ctx.strokeStyle='#111';ctx.lineWidth=11;ctx.lineCap='round';ctx.lineJoin='round';const p=expoOut(lin(t,116.45,116.85));
+    ctx.beginPath();ctx.moveTo(AX-24,442);ctx.lineTo(AX-6,460);ctx.lineTo(AX+26,424);ctx.setLineDash([90]);ctx.lineDashOffset=90*(1-p);ctx.stroke();ctx.restore();
+    txt('بوش‌های نو جا خوردن',AX,560,70,'PE',WHITE)})}
+function playIcon(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);rr(-34,-24,68,48,14);ctx.fillStyle=WHITE;ctx.fill();ctx.fillStyle='#111';ctx.beginPath();ctx.moveTo(-9,-13);ctx.lineTo(15,0);ctx.lineTo(-9,13);ctx.closePath();ctx.fill();ctx.restore()}
+function cursor(x,y,press){ctx.save();ctx.translate(x,y);ctx.scale(press?0.86:1,press?0.86:1);ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=14;ctx.shadowOffsetY=4;
+  ctx.fillStyle=WHITE;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,52);ctx.lineTo(13,40);ctx.lineTo(24,63);ctx.lineTo(33,59);ctx.lineTo(22,37);ctx.lineTo(39,37);ctx.closePath();ctx.fill();
+  ctx.shadowColor='transparent';ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.stroke();ctx.restore()}
+function ripple(t,t0,x,y){const p=lin(t,t0,t0+0.45);if(p<=0||p>=1)return;ctx.save();ctx.globalAlpha=(1-p)*0.7;ctx.strokeStyle=WHITE;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,14+expoOut(p)*46,0,7);ctx.stroke();ctx.restore()}
+function overhaul(t){labelPill(t,119.55,123.6,[['تعمیر و',WHITE],['اورهال کامل',YEL],['پرادو',WHITE]],400,50)}
+function cta(t){const a=124.80,b=128.6;const r=reveal(t,a,b,0.45,0.3,-30);if(!r)return;
+  const CY=400,X0=120,X1=840;
+  withReveal(r,AX,CY,()=>{panel(X0,CY-96,X1-X0,192,96);
+    playIcon(X1-100,CY-18,1.25);txt('یوتیوب',X1-100,CY+40,30,'PE',WHITE,'center',false);
+    txt('ویدیوی کامل',X1-190,CY-30,44,'PE',WHITE,'right',false);txt('داخل چنل',X1-190,CY+30,38,'MO',WHITE,'right',false);
+    const k=expoOut(lin(t,126.62,126.9));const bw=250,bx=X0+40;
+    rr(bx,CY-44,bw,88,44);ctx.fillStyle=WHITE;ctx.fill();if(k>0){ctx.save();ctx.globalAlpha=k;rr(bx,CY-44,bw,88,44);ctx.fillStyle=YEL;ctx.fill();ctx.restore()}
+    ctx.save();ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='38px PE';ctx.fillStyle='#111';
+    ctx.globalAlpha=1-k;ctx.fillText('سابسکرایب',bx+bw/2,CY+2);ctx.globalAlpha=k;ctx.fillText('سابسکرایب شد',bx+bw/2,CY+2);ctx.restore()});
+  const P0=[700,900],P1=[X0+40+125+10,CY+12],P2=[1000,900];
+  const seg=(A,B,p)=>{const e=eIO(p);return[A[0]+(B[0]-A[0])*e,A[1]+(B[1]-A[1])*e-Math.sin(Math.PI*e)*50]};
+  let c=t<126.62?seg(P0,P1,lin(t,125.9,126.55)):seg(P1,P2,lin(t,127.2,127.8));const press=t>=126.55&&t<126.72;
+  if(t>125.85&&t<127.8){ctx.save();ctx.globalAlpha=r.k*lin(t,125.85,126.05);cursor(c[0],c[1],press);ctx.restore()}
+  ripple(t,126.6,P1[0],P1[1])}
+function render(t){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);ctx.globalAlpha=1;ctx.filter='none';
+  hook(t);armCard(t);steps(t);counting(t);speedBadge(t);oldNew(t);brands(t);weInstall(t);done(t);overhaul(t);cta(t);subtitles(t)}
+window.render=render;
+</script></body></html>

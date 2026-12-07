@@ -1,0 +1,7 @@
+Raw footage: user's GoPro clips GH017287-GH017303 (Google Drive).
+SFX (Mixkit free licence, https://mixkit.co/free-sound-effects/): 823 Machine grinder loud, 824 Welding and sparks,
+  833 Metal hammer hit, 849 Mechanical gas release alert, 803 Construction place machinery ambience.
+SFX UI/whooshes: ghost-editor library (whoosh-1/2/3, whoosh-cine, cinematic-cine-hit, impact-2, pop, click, tick, ding, tech-ui-confirm, tech-digital-whoosh).
+Music: Mixkit "Cyberpunk City" by Alejandro Magaña (Mixkit Free Music licence, via ghost-editor library).
+Font: Vazirmatn (SIL Open Font License) by Saber Rastikerdar - used because Peyda/Morabba were not available in this session.
+Transcript: faster-whisper large-v3 + manual correction; word timing: CTC forced alignment with jonatasgrosman/wav2vec2-large-xlsr-53-persian.
