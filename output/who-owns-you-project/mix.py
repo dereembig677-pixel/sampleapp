@@ -1,4 +1,4 @@
-# Sound design + mix for "Who Owns You?" v2. Usage: python3 mix.py <voice.wav> <sfx_dir> <out.wav>
+# Sound design + mix for "Who Owns You?" v4. Usage: python3 mix.py <voice.wav> <sfx_dir> <out.wav>
 import subprocess,sys,numpy as np
 SR=48000;DUR=70.4
 def load(p):
@@ -12,23 +12,32 @@ def put(name,start,vol,fade_out=None,maxlen=None):
     if maxlen:a=a[:int(maxlen*SR)]
     if fade_out:n=int(fade_out*SR);a[-n:]*=np.linspace(1,0,n)[:,None]
     i=int(start*SR);a=a[:max(0,N-i)];fx[i:i+len(a)]+=a
-cuts=[1.75,5.45,9.38,13.7,16.7,23.2,28.8,30.5,32.1,36.25,40.45,45.7,53.45,60.15,66.9]
-for c in cuts:put('whoosh.mp3',c-0.35,0.28)
-for c in [0.0,1.62,8.15,9.70,10.10,11.90,16.15,19.0,20.45,21.62,22.25,33.14,33.82,34.48,35.42,38.9,43.1,44.05,49.55,50.35,52.1,54.38]:
-    put('paper_flip.mp3',c-0.05,0.55)
-for c in [63.3,64.7,67.2]:put('shutter.mp3',c,0.35)
+# v4 sound design follows the camera rig in index.html
+whips=[1.75,13.7,16.7,30.5,36.25,40.45,53.45,66.9]          # whip pans (peak mid-move)
+for c in whips:put('whoosh.mp3',c-0.45,0.34)
+for c in [5.45,23.2,32.1,60.15]:                             # paper tears
+    put('paper_flip.mp3',c-0.15,0.75);put('whoosh.mp3',c-0.5,0.12)
+for c in [28.8,45.7]:put('whoosh.mp3',c-0.5,0.30)            # push-throughs
+put('shutter.mp3',8.10,0.30);put('whoosh.mp3',8.75,0.26)    # polaroid flies in, camera pushes into it
+for c in [0.0,1.62,2.42,5.46,8.15,12.8,14.68,15.28,16.15,16.74,18.92,20.38,21.70,22.30,
+          38.96,43.18,44.0,49.62,50.40,57.2]:                 # paper scraps / slips / ribbons
+    put('paper_flip.mp3',c-0.05,0.5)
+for c in [15.95,16.15,16.35,28.95,29.15,29.35]:put('paper_flip.mp3',c,0.30,maxlen=0.25)   # flip-book
+for c in [33.18,33.86,34.52,35.46]:put('shutter.mp3',c,0.22,maxlen=0.3)                 # pushpins
+for c in [24.2,38.6,55.3,56.1,62.7,39.7,48.95]:put('whoosh.mp3',c-0.25,0.16)            # objects enter / hourglass turns
+for c in [11.34,45.32,67.49]:put('boom_cinematic.mp3',c-0.05,0.30,fade_out=1.0,maxlen=1.6)  # stamps
+for c in [63.3,64.7]:put('shutter.mp3',c,0.30)
 put('boom_spooky.mp3',-0.2,0.38,fade_out=3,maxlen=5)
 put('boom_cinematic.mp3',6.74,0.32,fade_out=2,maxlen=4)
-put('hit1.mp3',14.08-2.45,0.42)
+put('hit1.mp3',14.14-2.45,0.42)
 put('riser_hit.mp3',21.70-1.70,0.32)
 put('boom_spooky.mp3',23.56-0.2,0.26,fade_out=2,maxlen=4)
 put('downer.wav',38.6,0.30,fade_out=2.5,maxlen=7)
-put('sd_elements.mp3',45.18-4.0,0.20,fade_out=1.5,maxlen=5.5)
+put('sd_elements.mp3',45.18-4.0,0.18,fade_out=1.5,maxlen=5.5)
 put('riser_masterclass.mp3',52.2-8.05,0.18,fade_out=1.0,maxlen=8.3)
 put('boom_cinematic.mp3',52.2,0.45,fade_out=2.5,maxlen=4.5)
 put('boom_bright.mp3',54.58,0.22,fade_out=1.5,maxlen=3)
 put('riser_hit.mp3',64.22-1.70,0.26)
-put('boom_cinematic.mp3',67.35,0.35,fade_out=1.5,maxlen=1.75)
 # music bed, ducked under the voice
 bed=load(f'{D}/bed_lurking.mp3')[:N]*0.40
 fi=int(1.0*SR);bed[:fi]*=np.linspace(0,1,fi)[:,None];fo=int(1.5*SR);bed[-fo:]*=np.linspace(1,0,fo)[:,None]

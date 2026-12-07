@@ -41,6 +41,14 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
   plate by inpainting) in the middle and the text group (parented to a null that drifts) in front; text can
   sit *behind* a subject (e.g. a big year behind a person). Run an automated text QC: every text box
   inside the safe zone and not covering the subject matte (see `output/who-owns-you-project/qc.js`).
+- **Collage pieces must not feel like a slideshow ("images one after another + zoom + text")** (user
+  feedback). Treat scenes as one continuous canvas moved by a camera rig: whip pans with real motion
+  blur (and camera roll), paper-tear reveals, polaroid match-cuts that the camera pushes into, push-throughs;
+  stamps that slam with camera shake. Put text ON backgrounds: per-word paper scraps, curved 3D paper
+  ribbons, dark brush-stroke chevron badges, torn/burnt strips, typed paper slips, red ink stamps, flip-book
+  counters, giant words behind the subject. Add rotoscoped real objects that enter with motion blur and
+  sway (Pinterest can't be fetched; use the Met Museum Open Access API — CC0 — then rembg). An ink line-art
+  (XDoG) version of a subject can draw on before the photo fills in. Engine: `output/who-owns-you-project/index.html` (v4).
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital
