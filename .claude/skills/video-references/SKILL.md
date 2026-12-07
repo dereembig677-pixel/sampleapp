@@ -49,6 +49,15 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
   counters, giant words behind the subject. Add rotoscoped real objects that enter with motion blur and
   sway (Pinterest can't be fetched; use the Met Museum Open Access API — CC0 — then rembg). An ink line-art
   (XDoG) version of a subject can draw on before the photo fills in. Engine: `output/who-owns-you-project/index.html` (v4).
+- **Polish checklist for collage reels** (from user feedback on v4→v6): one shared paper texture + grade on
+  every image; write text *on* objects in the photo (paper, book page) instead of floating boxes; make people
+  alive (head/body split, slow head turn, breathing); no backgrounds behind quote lines; transitions = smooth
+  directional blur / zoom blur / real paper tear (never ghost copies); every photo gets depth parallax
+  (Depth Anything V2 depth map → WebGL displacement); small life in each image (candle flicker, light beam
+  + dust motes, curtain sway, haze, ticking hands, running sand); only ~3 text roles (typewriter narration,
+  paper scraps for key phrases, red stamps for numbers/verdicts; plain serif for quotes); hook card on frame 0
+  and a seamless loop back to it; real historical prints (public domain) to explain the story; foley for every
+  action (tear, pen, stamp, pin, tick).
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital

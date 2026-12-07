@@ -7,7 +7,7 @@ def load(p):
 voice=load(sys.argv[1]);D=sys.argv[2]
 N=int(DUR*SR);fx=np.zeros((N,2),np.float32)
 def put(name,start,vol,fade_out=None,maxlen=None):
-    a=load(f'{D}/{name}')*vol
+    a=load(name if name.startswith('foley/') else f'{D}/{name}')*vol
     if start<0:a=a[int(-start*SR):];start=0
     if maxlen:a=a[:int(maxlen*SR)]
     if fade_out:n=int(fade_out*SR);a[-n:]*=np.linspace(1,0,n)[:,None]
@@ -24,7 +24,7 @@ for c in [0.0,1.62,2.42,5.46,8.15,12.8,14.68,15.28,16.15,16.74,21.70,22.30,
     put('paper_flip.mp3',c-0.05,0.5)
 for c in [15.95,16.15,16.35,28.95,29.15,29.35]:put('paper_flip.mp3',c,0.30,maxlen=0.25)   # flip-book
 for c in [4.26,52.16,52.80]:put('paper_flip.mp3',c,0.18,maxlen=0.4)   # pen writing on paper / book
-for c in [33.18,33.86,34.52,35.46]:put('shutter.mp3',c,0.22,maxlen=0.3)                 # pushpins
+for c in [33.18,33.86,34.52,35.46]:put('foley/pin.wav',c-0.02,0.45)                      # pushpins
 for c in [24.2,38.6,55.3,56.1,62.7,39.7,48.95]:put('whoosh.mp3',c-0.25,0.16)            # objects enter / hourglass turns
 for c in [11.34,45.32,67.49]:put('boom_cinematic.mp3',c-0.05,0.30,fade_out=1.0,maxlen=1.6)  # stamps
 for c in [63.3,64.7]:put('shutter.mp3',c,0.30)
@@ -39,6 +39,13 @@ put('riser_masterclass.mp3',52.2-8.05,0.18,fade_out=1.0,maxlen=8.3)
 put('boom_cinematic.mp3',52.2,0.45,fade_out=2.5,maxlen=4.5)
 put('boom_bright.mp3',54.58,0.22,fade_out=1.5,maxlen=3)
 put('riser_hit.mp3',64.22-1.70,0.26)
+# v6 synthesised foley (foley.py)
+for c in [5.45,23.2,32.1,60.15]:put('foley/tear.wav',c-0.14,0.55)
+for c in [4.26,4.62,12.9,27.05,52.16,52.80,53.2,58.5]:put('foley/pen.wav',c,0.22,maxlen=0.45)
+for c in [0.0,11.34,14.14,45.32,67.49]:put('foley/stamp.wav',max(0,c-0.02),0.65)
+for c in [63,64,65,66]:put('foley/tick.wav',c,0.35)
+put('foley/projector.wav',16.75,0.16)
+for c in [9.62,15.25,37.25]:put('paper_flip.mp3',c,0.4)
 # music bed, ducked under the voice
 bed=load(f'{D}/bed_lurking.mp3')[:N]*0.40
 fi=int(1.0*SR);bed[:fi]*=np.linspace(0,1,fi)[:,None];fo=int(1.5*SR);bed[-fo:]*=np.linspace(1,0,fo)[:,None]

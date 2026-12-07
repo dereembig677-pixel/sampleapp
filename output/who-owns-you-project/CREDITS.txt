@@ -12,3 +12,9 @@ Source: The Metropolitan Museum of Art, Open Access, CC0 / public domain:
   mirror2.png    - "Hand mirror", object 210682
 roto/08_line.png, roto/04_line.png: XDoG ink line art generated from the rotoscoped user images.
 Paper texture, stamp grunge, pushpins, red string, ribbons and brush strokes are procedural (drawn in code).
+
+v6 historical prints (elements/print_*.jpg), public domain:
+  print_baldwin_ms.jpg   - William of Tyre manuscript: death of Amalric / Baldwin IV crowned (Wikimedia Commons, "Amaurydeath-BaldwinIVcrowned-full.jpg")
+  print_montgisard.jpg   - Charles-Philippe Larivière, detail of "Battle of Ascalon (Montgisard), November 18, 1177" (Wikimedia Commons)
+  print_ladder.jpg       - "[Man on a Ladder]", tintype, The Met object 291851 (CC0)
+depth/*.png: Depth Anything V2 (Base) depth maps of the user's images.
