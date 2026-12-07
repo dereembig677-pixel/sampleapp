@@ -30,6 +30,11 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- **Narrated story / history motion graphics** (voice-over driven, no talking head on screen): the user
+  wants the **vintage archival collage style of reference 22**, not the Joseph style. In that style the
+  text is ink-black / cream + one muted red accent (the reference's own palette) instead of white+yellow.
+  Use at most 1-2 fonts. The user generates the photo-real images themselves: give them prompts in one
+  fixed style instead of inventing assets.
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital
@@ -105,3 +110,27 @@ The combined rules are in `joseph-editing-style/SKILL.md` section 9. Headline fi
 | 19 | `19-joseph-claude-replicates-my-style.mp4` | [breakdown](../joseph-editing-style/breakdowns/16-claude-replicates-my-style.md) |
 | 20 | `20-joseph-282k-secret-program-offer.mp4` | [breakdown](../joseph-editing-style/breakdowns/17-282k-secret-program-offer.md) |
 | 21 | `21-joseph-purple-set-guarantee-plan.mp4` | [breakdown](../joseph-editing-style/breakdowns/18-purple-set-guarantee-plan.md) |
+
+## 22-vintage-archival-collage-history-story.mp4 (40 s, 720×1280, English) - vintage archival collage
+"The zipper was invented in 1851…" - a voice-over history story (no presenter on screen) told as a
+**photo-real sepia collage**: every sentence (~2.5 s) is a new tableau. Given by the user as the style for
+the "Who Owns You?" (Baldwin IV / Ivan Ilyich) motion graphic. Contact sheet `22-….sheet.jpg`.
+- **Look:** AI-generated photo-real scenes and objects in a 19th/early-20th-century archive mood: weathered
+  wood desks, green felt, aged cream paper, old books, polaroid/cabinet-card portraits with handwritten
+  captions, patent drawings, newspaper clippings pinned with red pushpins and red string, oil lanterns,
+  period portraits of people standing at a desk. Warm sepia grade, heavy dark vignette / spotlight pool
+  on the subject, light film grain, dust.
+- **Typography (2 fonts):** a **typewriter** face (Courier/Special-Elite-like, years and plain lines,
+  e.g. "1861", "sound it made.") + a **bold old-style serif** (Bookman/Merriweather-Black-like,
+  e.g. "a rubber boot company called", "Still nobody cared."). Colours: ink black, cream, and **one muted
+  red** (#A8322D-ish) for the key word/year ("1893", "cared.", "project"). Text sits **on torn paper strips,
+  luggage tags, tickets, book pages and badges**, or is printed straight onto the paper/wood.
+- **Layout:** one hero object/person per beat, centred; text above it in the top third; frequent overhead
+  (top-down desk) shots vs. straight-on portraits.
+- **Motion:** slow push-ins; elements slide/drop in with soft blur; words type on letter by letter or pop
+  word by word; a hand writes the year on a ticket; book pages flip through years (1861 → 1886 → 1911 → "70"
+  on the cover); ink line-drawing (hand holding a bulb) draws itself on; paper strips unroll; a label turns
+  into a stamped badge; torn-paper / blur dissolves between tableaux; a ZIP sign swings in. No hard flashes.
+- **Sound:** VO dominant (-14 LUFS), soft period music bed, paper/typewriter/whoosh Foley on reveals.
+- **Weak points:** some text is small and low-contrast on busy paper; the "World War I" card is washed out;
+  a hard sales CTA at the end.
