@@ -166,8 +166,8 @@ S.push([23.2,28.8,t=>{ bg(t,'07',23.2,28.8,{z0:1.0,z1:1.06,fx:0.5,fy:0.45});topS
 }]);
 S.push([28.8,30.5,t=>{ bg(t,'08',28.8,30.5,{z0:1.0,z1:1.1,fx:0.6,fy:0.45,behind:t=>{
     const q=ease((t-28.95)/0.6);if(q<=0)return;const n=Math.round(lerp(1800,1886,ease((t-28.95)/0.8)));
-    ctx.save();ctx.globalAlpha*=q;if(q<1)ctx.filter=`blur(${((1-q)*12).toFixed(1)}px)`;ctx.font='330px Type';ctx.fillStyle=RED;
-    ctx.shadowColor='rgba(0,0,0,0.5)';ctx.shadowBlur=30;ctx.fillText(String(n),60,960);ctx.restore()}});
+    ctx.save();ctx.globalAlpha*=q;if(q<1)ctx.filter=`blur(${((1-q)*12).toFixed(1)}px)`;ctx.font='290px Type';ctx.fillStyle=RED;
+    ctx.shadowColor='rgba(0,0,0,0.5)';ctx.shadowBlur=30;ctx.fillText(String(n),150,930);ctx.restore()}});
   typed(t,X0+10,330,52,ws('In',[28.82]),{ink:true});
   title(t,X0,450,76,ws('Tolstoy published',[29.94,30.16]),{ink:true});
 }]);
