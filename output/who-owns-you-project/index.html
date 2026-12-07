@@ -1,274 +1,231 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8">
 <style>
-@font-face{font-family:Corm;src:url(Cormorant.ttf);font-weight:300 700;font-style:normal}
-@font-face{font-family:Corm;src:url(CormorantItalic.ttf);font-weight:300 700;font-style:italic}
-html,body{margin:0;background:#000}
-canvas{display:block}
+@font-face{font-family:Type;src:url(SpecialElite.ttf)}
+@font-face{font-family:Serif;src:url(Merriweather.ttf);font-weight:300 900}
+html,body{margin:0;background:#000}canvas{display:block}
 </style></head>
 <body><canvas id="c" width="1080" height="1920"></canvas>
 <script>
-// "Who Owns You?" — motion graphic for Instagram Reels, 1080x1920, 30 fps.
-// Deterministic: render(t) draws the frame at time t (seconds).
-const W=1080,H=1920,X0=96,XR=900;            // text column: x 96..900 (safe zone)
-const WHITE='#F7F3EC',YEL='#FFD60A';
-const SERIF='Corm',SANS='Inter';
+// "Who Owns You?" v2 — vintage archival collage (reference 22). 1080x1920, deterministic render(t).
+// Fonts: Special Elite (typewriter) + Merriweather (bold old-style serif). Colours: ink, cream, one muted red.
+const W=1080,H=1920,X0=96,XR=900;
+const INK='#1E1610',CREAM='#F2E7CF',RED='#B3362C',REDL='#D2513F';
 const c=document.getElementById('c'),ctx=c.getContext('2d');
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lerp=(a,b,p)=>a+(b-a)*p;
+const ease=x=>{x=clamp(x);return x>=1?1:1-Math.pow(2,-10*x)};
+const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+function rng(s){s>>>=0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+const IMG={};
+function load(n,src){return new Promise(r=>{const i=new Image();i.onload=()=>{IMG[n]=i;r()};i.src=src})}
 
-// ---------- helpers ----------
-const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
-const expo=x=>x>=1?1:1-Math.pow(2,-10*x);
-const ease=x=>expo(clamp(x));
-const lerp=(a,b,p)=>a+(b-a)*p;
-function rgba(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`}
-function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
-function font(size,fam=SERIF,weight=500,italic=false){return `${italic?'italic ':''}${weight} ${size}px ${fam}`}
+// ---------- primitives ----------
+function withBlur(p,fn,max=14){ctx.save();const b=(1-p)*max;if(b>0.3)ctx.filter=`blur(${b.toFixed(1)}px)`;fn();ctx.restore()}
+// background image, cover-fit, slow push-in toward (fx,fy) (0..1 of the image)
+function bg(t,name,a,b,o={}){const im=IMG[name];const p=clamp((t-a)/(b-a+0.6));
+  const z=lerp(o.z0||1.0,o.z1||1.08,smooth(p));const s=Math.max(W/im.width,H/im.height)*z;
+  const fx=o.fx??0.5,fy=o.fy??0.5,dx=(o.dx||0)*p,dy=(o.dy||0)*p;
+  const x=W/2-(fx*im.width*s)+(fx-0.5)*W*0.0+dx, y=H/2-(fy*im.height*s)+dy;
+  // keep the frame covered
+  const X=clamp(x,W-im.width*s,0),Y=clamp(y,H-im.height*s,0);
+  ctx.drawImage(im,X,Y,im.width*s,im.height*s);
+  if(o.dark)ctx.fillStyle=`rgba(10,7,4,${o.dark})`,ctx.fillRect(0,0,W,H);
+}
+// typewriter text: letters type on from each word's spoken time
+function typed(t,x,y,size,words,o={}){ // words=[[text,time,color?]]
+  if(!o.ink)size=Math.round(size*1.15);
+  ctx.font=`${size}px Type`;ctx.textBaseline='alphabetic';const sp=ctx.measureText(' ').width;
+  let cx=x,cy=y;const maxW=o.maxW||(XR-x),lh=o.lh||size*1.3;const rate=o.rate||0.045;
+  for(const [w,t0,col] of words){const ww=ctx.measureText(w).width;if(cx>x&&cx+ww>x+maxW){cx=x;cy+=lh}
+    const n=Math.floor(clamp((t-t0)/rate,0,w.length));if(n>0){const s=w.slice(0,n);
+      ctx.save();if(o.shadow!==false&&!o.ink){ctx.shadowColor='rgba(0,0,0,0.85)';ctx.shadowBlur=14;ctx.shadowOffsetY=2}
+      ctx.fillStyle=col||(o.ink?INK:CREAM);ctx.globalAlpha*=o.alpha??1;ctx.fillText(s,cx,cy);ctx.restore()}
+    cx+=ww+sp}
+  return cy;
+}
+function measure(words,size,fam){ctx.font=fam;return ctx.measureText(words.map(w=>w[0]).join(' ')).width}
+// torn paper strip that unrolls left→right, then words pop on it (bold serif)
+function strip(t,t0,x,y,size,words,o={}){
+  size=Math.round(size*1.08);
+  const fam=`${o.weight||800} ${size}px Serif`;const tw=measure(words,size,fam);
+  const padX=size*0.55,w=tw+padX*2,h=size*1.75,rot=(o.rot??0)*Math.PI/180;
+  const p=ease((t-t0)/0.5);if(p<=0)return;
+  ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.globalAlpha*=clamp(p*1.6)*(o.alpha??1);
+  ctx.shadowColor='rgba(0,0,0,0.55)';ctx.shadowBlur=24;ctx.shadowOffsetY=8;
+  ctx.save();ctx.beginPath();ctx.rect(-20,-h,lerp(0,w+40,p),h*2.2);ctx.clip();
+  if(p<1)ctx.filter=`blur(${((1-p)*6).toFixed(1)}px)`;
+  ctx.drawImage(IMG.strip,0,-h/2,w,h);ctx.restore();ctx.shadowColor='transparent';
+  ctx.font=fam;ctx.textBaseline='middle';let cx=padX;const sp=ctx.measureText(' ').width;
+  for(const [wd,wt,col] of words){const q=ease((t-wt+0.04)/0.35);const ww=ctx.measureText(wd).width;
+    if(q>0){ctx.save();ctx.globalAlpha*=q;if(q<1)ctx.filter=`blur(${((1-q)*8).toFixed(1)}px)`;ctx.fillStyle=col||INK;ctx.fillText(wd,cx,size*0.06+(1-q)*10);ctx.restore()}
+    cx+=ww+sp}
+  ctx.restore();
+}
+// big bold serif words (no paper), cream with shadow
+function title(t,x,y,size,words,o={}){ctx.font=`${o.weight||800} ${size}px Serif`;ctx.textBaseline='alphabetic';
+  const sp=ctx.measureText(' ').width;let cx=x,cy=y;const maxW=o.maxW||(XR-x),lh=o.lh||size*1.15;
+  for(const [w,t0,col] of words){ctx.font=`${o.weight||800} ${size}px Serif`;const ww=ctx.measureText(w).width;if(cx>x&&cx+ww>x+maxW){cx=x;cy+=lh}
+    const q=ease((t-t0+0.04)/0.45);if(q>0){ctx.save();ctx.globalAlpha*=q*(o.alpha??1);if(q<1)ctx.filter=`blur(${((1-q)*12).toFixed(1)}px)`;
+      if(!o.ink){ctx.shadowColor='rgba(0,0,0,0.85)';ctx.shadowBlur=18;ctx.shadowOffsetY=3}
+      ctx.fillStyle=col||(o.ink?INK:CREAM);ctx.fillText(w,cx,cy+(1-q)*20);ctx.restore()}
+    cx+=ww+sp}return cy}
+// sprite (tag / card) that slides in with blur
+function sprite(t,t0,name,x,y,w,o={}){const im=IMG[name];const h=w*im.height/im.width;const p=ease((t-t0)/0.6);if(p<=0)return null;
+  ctx.save();ctx.translate(x+w/2,y+h/2+(1-p)*(o.dy??60));ctx.rotate((o.rot||0)*Math.PI/180);ctx.globalAlpha*=clamp(p*1.5);
+  if(p<1)ctx.filter=`blur(${((1-p)*10).toFixed(1)}px)`;ctx.shadowColor='rgba(0,0,0,0.6)';ctx.shadowBlur=30;ctx.shadowOffsetY=12;
+  ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();return {x,y,w,h}}
+// hand-drawn red ink stroke (draw-on)
+function ink(t,t0,pts,dur=0.5,lw=6,col=RED){const p=ease((t-t0)/dur);if(p<=0)return;let L=0;const seg=[];
+  for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);L+=d}
+  let rem=L*p;ctx.save();ctx.beginPath();ctx.moveTo(...pts[0]);
+  for(let i=1;i<pts.length&&rem>0;i++){const d=seg[i-1],f=Math.min(1,rem/d);ctx.lineTo(lerp(pts[i-1][0],pts[i][0],f),lerp(pts[i-1][1],pts[i][1],f));rem-=d}
+  ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.lineCap='round';ctx.lineJoin='round';ctx.globalAlpha*=0.92;ctx.stroke();ctx.restore()}
+function loop(cx,cy,rx,ry,seed=1){const R=rng(seed),p=[];for(let i=0;i<=64;i++){const a=-2.2+i/64*Math.PI*2.15;const j=1+(R()-0.5)*0.05;p.push([cx+rx*j*Math.cos(a),cy+ry*j*Math.sin(a)])}return p}
+function underline(x1,x2,y,seed=3){const R=rng(seed),p=[];for(let i=0;i<=20;i++)p.push([lerp(x1,x2,i/20),y+(R()-0.5)*5+Math.sin(i/3)*2]);return p}
+function tick(x,y,s=40){return [[x,y-s*0.4],[x+s*0.35,y],[x+s*1.05,y-s*1.05]]}
+// a soft dark band behind text at the top of busy images
+function topShade(a=0.55,h=760){const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,`rgba(8,5,3,${a})`);g.addColorStop(1,'rgba(8,5,3,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,h)}
+const ws=(s,ts,cols={})=>s.split(' ').map((w,i)=>[w,ts[i],cols[i]]);
 
-// A word/phrase that fades + de-blurs + rises in at time t0 (expo ease-out, no overshoot)
-function reveal(t,t0,dur=0.5){return ease((t-t0+0.04)/dur)}
-// Kinetic text block: items = [[word,time,color?],...]; returns final y
-function block(t,x,y,maxW,size,items,o={}){
-  const fam=o.fam||SERIF,wt=o.weight||500,it=!!o.italic,lh=o.lh||size*1.12,ls=o.ls||0;
-  ctx.font=font(size,fam,wt,it);ctx.textBaseline='alphabetic';
-  if(ls)ctx.letterSpacing=ls+'px';
-  const sp=ctx.measureText(' ').width+ls;let cx=x,cy=y;const pos=[];
-  for(const [w] of items){const ww=ctx.measureText(w).width;if(cx>x&&cx+ww>x+maxW){cx=x;cy+=lh}pos.push([cx,cy,ww]);cx+=ww+sp}
-  items.forEach(([w,t0,col],i)=>{
-    const p=reveal(t,t0,o.dur||0.5);if(p<=0.001)return;
-    ctx.save();ctx.globalAlpha*=p*(o.alpha??1);
-    const b=(1-p)*14;if(b>0.3)ctx.filter=`blur(${b.toFixed(1)}px)`;
-    ctx.fillStyle=col||o.color||WHITE;ctx.font=font(size,fam,wt,it);if(ls)ctx.letterSpacing=ls+'px';
-    ctx.fillText(w,pos[i][0],pos[i][1]+(1-p)*26);ctx.restore();
-  });
-  ctx.letterSpacing='0px';return cy;
-}
-// split "a b c" with a start time per word
-function ws(str,times,colors={}){return str.split(' ').map((w,i)=>[w,times[i],colors[i]])}
-// small uppercase kicker with yellow tick
-function kicker(t,t0,text,y=300){
-  const p=reveal(t,t0,0.6);if(p<=0)return;
-  ctx.save();ctx.globalAlpha*=p;
-  ctx.fillStyle=YEL;ctx.fillRect(X0,y-11,lerp(0,40,p),3);
-  ctx.font=font(28,SANS,600);ctx.letterSpacing='6px';ctx.fillStyle=rgba(WHITE,0.72);
-  if(p<1)ctx.filter=`blur(${((1-p)*8).toFixed(1)}px)`;
-  ctx.fillText(text,X0+60,y);ctx.restore();ctx.letterSpacing='0px';
-}
-// polyline draw-on (progress p 0..1)
-function poly(pts,p,col=rgba(WHITE,0.8),lw=3,close=false){
-  if(p<=0)return;const P=close?pts.concat([pts[0]]):pts;let L=0;const seg=[];
-  for(let i=1;i<P.length;i++){const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);seg.push(d);L+=d}
-  let rem=L*clamp(p);ctx.beginPath();ctx.moveTo(P[0][0],P[0][1]);
-  for(let i=1;i<P.length&&rem>0;i++){const d=seg[i-1];const f=Math.min(1,rem/d);
-    ctx.lineTo(lerp(P[i-1][0],P[i][0],f),lerp(P[i-1][1],P[i][1],f));rem-=d}
-  ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();
-}
-function ellipsePts(cx,cy,rx,ry,a0=-Math.PI/2,a1=Math.PI*1.5,n=90){const r=[];for(let i=0;i<=n;i++){const a=lerp(a0,a1,i/n);r.push([cx+rx*Math.cos(a),cy+ry*Math.sin(a)])}return r}
-function hair(t,t0,y,x1=X0,x2=XR,col=rgba(WHITE,0.35),dur=0.7,lw=2){const p=ease((t-t0)/dur);if(p<=0)return;ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(lerp(x1,x2,p),y);ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.stroke()}
-
-// ---------- recurring motif: the amphitheatre (the "audience") ----------
-const SEATS=(()=>{const r=[];const cx=480,cy=900;for(let row=0;row<7;row++){const R=170+row*52;const n=9+row*3;
-  for(let k=0;k<n;k++){const a=Math.PI*(1.08+0.84*(k+0.5)/n);r.push({x:cx+R*Math.cos(a),y:cy+R*Math.sin(a)*0.92,row,k,n})}}return r})();
-const ONE=SEATS.reduce((b,s)=>(s.row===6&&Math.abs(s.k-(s.n-1)/2)<0.6)?s:b,SEATS[0]); // the single seat (top centre)
-function theatre(t,o){ // o: appear t0, level(t)->seat white alpha, oneOn time, stage on, flash
-  SEATS.forEach((s,i)=>{
-    const ap=reveal(t,o.t0+(s.row*0.07)+(s.k/s.n)*0.25,0.5);if(ap<=0)return;
-    let a=o.level(t,s);let col=WHITE,r=6.5;
-    if(o.one!=null&&s===ONE){const q=reveal(t,o.one,0.7);a=lerp(a,1,q);col=q>0.02?YEL:WHITE;r=lerp(6.5,11,q);
-      if(q>0){ctx.save();const g=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,90);g.addColorStop(0,rgba(YEL,0.35*q));g.addColorStop(1,rgba(YEL,0));ctx.fillStyle=g;ctx.fillRect(s.x-90,s.y-90,180,180);ctx.restore()}}
-    ctx.beginPath();ctx.arc(s.x,s.y,r,0,7);ctx.fillStyle=rgba(col==YEL?YEL:WHITE,a*ap);ctx.fill();
-  });
-  if(o.stage!=null){const q=reveal(t,o.stage,0.6);if(q>0){ctx.save();
-    const g=ctx.createRadialGradient(480,900,0,480,900,70);g.addColorStop(0,rgba(YEL,0.4*q));g.addColorStop(1,rgba(YEL,0));ctx.fillStyle=g;ctx.fillRect(400,820,160,160);
-    ctx.beginPath();ctx.arc(480,900,10*q,0,7);ctx.fillStyle=YEL;ctx.fill();ctx.restore()}}
-}
-
-// ---------- line art ----------
-function crown(t,t0,cx,cy,s){const p=ease((t-t0)/1.3);const w=s,h=s*0.62;
-  const pts=[[cx-w/2,cy+h/2],[cx-w/2,cy-h*0.1],[cx-w*0.3,cy+h*0.12],[cx-w*0.17,cy-h/2],[cx,cy+h*0.05],[cx+w*0.17,cy-h/2],[cx+w*0.3,cy+h*0.12],[cx+w/2,cy-h*0.1],[cx+w/2,cy+h/2]];
-  poly(pts,p,rgba(WHITE,0.85),3,true);poly([[cx-w/2,cy+h*0.3],[cx+w/2,cy+h*0.3]],ease((t-t0-0.5)/0.8),rgba(WHITE,0.5),2);
-  [[cx-w*0.17,cy-h/2],[cx+w*0.17,cy-h/2],[cx-w/2,cy-h*0.1],[cx+w/2,cy-h*0.1]].forEach((q,i)=>{const a=reveal(t,t0+0.9+i*0.08,0.4);if(a>0){ctx.beginPath();ctx.arc(q[0],q[1]-10,7*a,0,7);ctx.strokeStyle=rgba(WHITE,0.85*a);ctx.lineWidth=3;ctx.stroke()}});
-}
-function mask(t,t0,cx,cy,h){const p=ease((t-t0)/1.6);const w=h*0.68;
-  poly(ellipsePts(cx,cy,w/2,h/2),p,rgba(WHITE,0.85),3);
-  poly([[cx,cy-h/2+12],[cx,cy-h*0.05]],ease((t-t0-0.5)/0.8),rgba(WHITE,0.45),2);           // brow ridge
-  const ey=cy-h*0.08;[[-1],[1]].forEach(([d],i)=>{const q=ease((t-t0-0.7-i*0.1)/0.6);
-    poly([[cx+d*w*0.08,ey],[cx+d*w*0.3,ey-6]],q,rgba(WHITE,0.95),4)});                     // eye slits
-  poly([[cx,cy-h*0.03],[cx-w*0.06,cy+h*0.16],[cx,cy+h*0.18]],ease((t-t0-1)/0.6),rgba(WHITE,0.6),2.5); // nose
-  poly([[cx-w*0.12,cy+h*0.3],[cx+w*0.12,cy+h*0.3]],ease((t-t0-1.2)/0.5),rgba(WHITE,0.7),3); // mouth slit
-  // veil folds behind
-  for(let i=0;i<3;i++){const q=ease((t-t0-0.3-i*0.15)/1.2);const r=w/2+30+i*26;
-    poly(ellipsePts(cx,cy+h*0.08,r,h/2+30+i*24,Math.PI*1.15,Math.PI*1.85,60),q,rgba(WHITE,0.22-i*0.05),2);
-    poly(ellipsePts(cx,cy+h*0.08,r,h/2+30+i*24,Math.PI*1.15,Math.PI*0.15,60).reverse(),q,rgba(WHITE,0.0),2);
-    poly(ellipsePts(cx,cy+h*0.08,r,h/2+30+i*24,-Math.PI*0.15,Math.PI*0.25,40),q,rgba(WHITE,0.22-i*0.05),2);
-    poly(ellipsePts(cx,cy+h*0.08,r,h/2+30+i*24,Math.PI*1.15,Math.PI*0.75,40),q,rgba(WHITE,0.22-i*0.05),2)}
-}
-function book(t,t0,x,y,w,h){const p=ease((t-t0)/1.1);
-  poly([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],p,rgba(WHITE,0.85),3,true);
-  poly([[x+18,y],[x+18,y+h]],ease((t-t0-0.3)/0.6),rgba(WHITE,0.5),2);
-  for(let i=0;i<3;i++)poly([[x+w,y+6+i*6],[x+w+10,y+12+i*6],[x+w+10,y+h+6+i*0]].slice(0,2),ease((t-t0-0.5)/0.5),rgba(WHITE,0.3),1.5);
-  poly([[x+w*0.25,y+h*0.32],[x+w*0.85,y+h*0.32]],ease((t-t0-0.7)/0.5),rgba(YEL,0.9),2.5);
-  poly([[x+w*0.25,y+h*0.40],[x+w*0.7,y+h*0.40]],ease((t-t0-0.8)/0.5),rgba(WHITE,0.4),2);
-}
-function check(t,t0,x,y,s=34){const p=ease((t-t0)/0.45);poly([[x,y-s*0.45],[x+s*0.38,y],[x+s,y-s]],p,YEL,4)}
-
-// ---------- scenes ----------
-// each: [start,end,draw(t)]
+// ---------- scenes: [start, end, draw] ----------
 const S=[];
-// 1 — HOOK: a dying king / one line / an entire novel
-S.push([0,5.45,t=>{
-  kicker(t,0.05,'KINGDOM OF HEAVEN  ×  TOLSTOY');
-  crown(t,0.0,480,520,250);
-  block(t,X0,760,804,92,ws('A dying king',[0.0,0.24,0.50]));
-  block(t,X0,935,804,128,ws('One line.',[1.86,2.2]),{italic:true,color:YEL,weight:500});
-  hair(t,1.95,975,X0,XR,rgba(YEL,0.9),0.6,3);
-  const R=rng(7);for(let i=0;i<10;i++){const w=560+R()*244;hair(t,3.3+i*0.13,1030+i*22,X0,X0+w,rgba(WHITE,0.28),0.45,2)}
-  block(t,X0,1330,804,66,ws('Tolstoy needed an entire novel.',[2.74,3.30,3.66,3.90,4.30]),{italic:true});
+S.push([0,1.75,t=>{ bg(t,'01',0,1.75,{z0:1.04,z1:1.14,fx:0.5,fy:0.55});topShade(0.5);
+  strip(t,0.0,X0,360,66,ws('A dying king',[0.0,0.24,0.50]),{rot:-1.5});
+  typed(t,X0+10,500,46,ws('in Kingdom of Heaven',[0.78,1.0,1.22,1.44]));
 }]);
-// 2 — SERIES TITLE
-S.push([5.45,9.38,t=>{
-  kicker(t,5.5,'JACK GORDON');
-  theatre(t,{t0:5.5,level:(t)=>lerp(0.32,0.12,ease((t-8.3)/0.6)),one:8.34});
-  block(t,X0,1090,804,104,ws('Traits of the Greats',[6.74,7.16,7.46,7.70]),{weight:500});
-  block(t,X0,1210,804,82,ws('the audience of one.',[8.22,8.34,8.72,9.04]),{italic:true,color:YEL});
+S.push([1.75,5.45,t=>{ bg(t,'02',1.75,5.45,{z0:1.0,z1:1.07,fx:0.55,fy:0.6});topShade(0.45);
+  strip(t,1.62,X0,360,66,ws('says one line',[1.62,1.86,2.20],{1:RED,2:RED}),{rot:1});
+  typed(t,X0+10,500,46,ws('that Tolstoy needed',[2.48,2.74,3.30]));
+  title(t,X0,640,92,ws('an entire novel',[3.66,3.90,4.30]));
+  typed(t,X0+10,730,46,ws('to explain.',[4.62,4.86]));
+  ink(t,4.35,underline(X0+300,X0+640,664,5),0.45,6,REDL);
 }]);
-// 3 — BALDWIN IV
-S.push([9.38,16.68,t=>{
-  kicker(t,9.44,'I  —  THE LEPER KING');
-  mask(t,9.44,480,580,340);
-  block(t,X0,880,804,104,ws('Baldwin IV',[9.76,10.16]));
-  block(t,X0,960,804,30,[['LEPER',11.2],['·',11.94,YEL],['KING OF JERUSALEM',12.0],['·',13.2,YEL],['A TEENAGER',13.3]],{fam:SANS,weight:600,ls:5,alpha:0.75});
-  hair(t,13.9,1010,X0,XR,rgba(WHITE,0.25));
-  // count up to 16
-  const p=reveal(t,14.08,0.5);if(p>0){const n=Math.round(lerp(0,16,ease((t-13.95)/0.55)));
-    ctx.save();ctx.globalAlpha*=p;if(p<1)ctx.filter=`blur(${((1-p)*14).toFixed(1)}px)`;ctx.font=font(300,SERIF,600);ctx.fillStyle=YEL;ctx.fillText(String(n),X0-12,1290+(1-p)*26);ctx.restore()}
-  block(t,410,1140,490,66,ws('beat Saladin.',[14.76,14.98]),{italic:true});
-  block(t,410,1205,490,28,[['BATTLE OF MONTGISARD',15.66],['·',16.0,YEL],['1177',16.2]],{fam:SANS,weight:600,ls:4,alpha:0.7});
+S.push([5.45,9.38,t=>{ bg(t,'03',5.45,9.38,{z0:1.0,z1:1.1,fx:0.5,fy:0.72});topShade(0.45);
+  typed(t,X0+10,330,44,ws('I’m Jack Gordon, and this is',[5.50,5.70,5.84,6.20,6.26,6.42]));
+  title(t,X0,500,100,ws('Traits of the Greats',[6.74,7.16,7.46,7.70]),{lh:112});
+  strip(t,8.15,X0,740,58,ws('the audience of one.',[8.22,8.34,8.72,9.04],{3:RED}),{rot:-1});
 }]);
-// 4a — THE QUOTE
-S.push([16.68,23.2,t=>{
-  kicker(t,16.74,'THE FILM  —  AS HE DIES, TO BALIAN');
-  const q=reveal(t,17.0,0.7);if(q>0){ctx.save();ctx.globalAlpha*=q;ctx.font=font(320,SERIF,600);ctx.fillStyle=YEL;if(q<1)ctx.filter=`blur(${((1-q)*16).toFixed(1)}px)`;ctx.fillText('“',X0-14,640);ctx.restore()}
-  block(t,X0,690,804,62,ws('Whoever tries to play you, kings or men of power,',[19.02,19.34,19.68,19.88,20.10,20.48,20.68,20.92,21.08,21.32]),{italic:true,alpha:0.8});
-  hair(t,21.4,860,X0,X0+120,rgba(YEL,0.9),0.5,3);
-  block(t,X0,990,804,112,ws('Your soul is in your keeping alone.',[21.70,21.82,22.08,22.22,22.30,22.46,22.76],{6:YEL}),{lh:122});
+S.push([9.38,13.7,t=>{ bg(t,'04',9.38,13.7,{z0:1.0,z1:1.08,fx:0.62,fy:0.42});topShade(0.35,560);
+  typed(t,X0+10,320,44,ws('The real',[9.44,9.56]));
+  strip(t,9.70,X0,430,62,ws('Baldwin',[9.76]),{rot:-3,weight:900});
+  strip(t,10.10,X0+330,450,62,ws('IV',[10.16]),{rot:2,weight:900});
+  typed(t,X0+10,600,46,ws('a leper',[11.20,11.20]),{});
+  typed(t,X0+10,670,46,ws('who became',[11.46,11.68]));
+  strip(t,11.90,X0,770,52,ws('king of Jerusalem',[11.94,12.28,12.46]),{rot:-1});
+  typed(t,X0+10,900,46,ws('as a teenager.',[12.86,13.12,13.30]),{});
+  ink(t,11.25,loop(X0+100,585,120,42,9),0.5,5,REDL);
 }]);
-// 4b — before God
-S.push([23.2,28.78,t=>{
-  kicker(t,23.26,'THE FILM  —  KINGDOM OF HEAVEN');
-  block(t,X0,560,804,66,ws('When you stand before God,',[23.26,23.34,23.42,23.56,23.80,24.08]),{italic:true,alpha:0.8});
-  block(t,X0,720,804,112,ws('you cannot say',[24.54,24.66,24.88]));
-  block(t,X0,850,804,82,ws('you were told by others to do it,',[25.18,25.32,25.46,25.68,25.90,26.14,26.40,26.54],{2:YEL,3:YEL,4:YEL}),{lh:96});
-  hair(t,26.6,1010,X0,XR,rgba(WHITE,0.25));
-  block(t,X0,1110,804,66,ws('or that virtue wasn’t convenient at the time.',[26.68,26.80,27.00,27.28,27.84,28.20,28.44,28.56]),{italic:true,alpha:0.85,lh:78});
+S.push([13.7,16.7,t=>{ bg(t,'05',13.7,16.7,{z0:1.0,z1:1.08,fx:0.5,fy:0.62});topShade(0.55,700);
+  typed(t,X0+10,320,46,ws('and then, at',[13.76,13.84,13.94]));
+  title(t,X0+380,350,140,[['16',14.08,REDL]]);
+  title(t,X0,500,84,ws('he beat Saladin',[14.68,14.76,14.98]));
+  typed(t,X0+10,600,44,ws('at the Battle of',[15.34,15.50,15.66,15.88]));
+  strip(t,16.15,X0,700,58,ws('Montgisard',[16.20]),{rot:-1.5});
+  typed(t,X0+430,712,40,[['1177',16.4]]);
+  ink(t,14.2,loop(X0+460,300,95,82,4),0.5,6,REDL);
 }]);
-// 5 — TOLSTOY / IVAN
-S.push([28.78,36.2,t=>{
-  kicker(t,28.82,'II  —  TOLSTOY');
-  const p=reveal(t,28.98,0.5);if(p>0){const n=Math.round(lerp(1800,1886,ease((t-28.9)/0.9)));
-    ctx.save();ctx.globalAlpha*=p;if(p<1)ctx.filter=`blur(${((1-p)*14).toFixed(1)}px)`;ctx.font=font(200,SERIF,600);ctx.fillStyle=YEL;ctx.fillText(String(n),X0-6,590+(1-p)*26);ctx.restore()}
-  book(t,29.94,660,400,200,250);
-  block(t,X0,730,804,70,ws('The Death of Ivan Ilyich',[30.58,30.78,31.06,31.36,31.56]),{italic:true});
-  hair(t,31.8,790,X0,XR,rgba(WHITE,0.25));
-  block(t,X0,860,804,28,[['IVAN',32.16],['·',32.5,YEL],['A JUDGE',32.9]],{fam:SANS,weight:600,ls:5,alpha:0.72});
-  const L=[['Good career',33.2],['Good house',33.88],['The right friends',34.54],['The right opinions',35.48]];
-  L.forEach(([s,t0],i)=>{const y=980+i*84;check(t,t0+0.1,X0,y-8);block(t,X0+70,y,740,64,[[s,t0]])});
-}]);
-// 6 — the fall
-S.push([36.2,40.45,t=>{
-  kicker(t,36.28,'IVAN ILYICH');
-  const fall=ease((t-36.4)/1.6)*(t>36.36?1:0), dim=1-0.55*ease((t-39.3)/1.2);
-  ctx.save();ctx.globalAlpha*=dim;
-  // curtain rod + folds; rod tips down on "hurts"
-  const x1=170,x2=790,y1=430,drop=lerp(0,70,ease((t-37.9)/0.8));
-  poly([[x1,y1],[x2,y1+drop]],ease((t-36.3)/0.7),rgba(WHITE,0.85),4);
-  for(let i=0;i<9;i++){const x=x1+30+i*68,yt=y1+drop*((x-x1)/(x2-x1));const q=ease((t-36.6-i*0.06)/1.1);
-    const pts=[];for(let k=0;k<=30;k++){const yy=yt+k*15;pts.push([x+Math.sin(k*0.55+i)*10*(1+ease((t-37.9)/1)*0.8),yy+ease((t-38.2)/1.2)*k*1.2])}
-    poly(pts,q,rgba(WHITE,0.35),2)}
+S.push([16.7,23.2,t=>{ bg(t,'06',16.7,23.2,{z0:1.0,z1:1.1,fx:0.45,fy:0.62});topShade(0.6,980);
+  typed(t,X0+10,300,40,ws('In the film, while dying, he tells Balian:',[16.74,16.82,16.94,17.30,17.52,18.02,18.10,18.40]),{lh:52});
+  const dimA=1-0.45*ease((t-21.6)/0.5);
+  ctx.save();ctx.globalAlpha*=dimA;
+  strip(t,19.0,X0,450,50,ws('“Whoever tries to play you,',[19.02,19.34,19.68,19.88,20.10]),{rot:-1});
+  strip(t,20.45,X0+40,550,50,ws('kings or men of power,',[20.48,20.68,20.92,21.08,21.32]),{rot:1});
   ctx.restore();
-  block(t,X0,1030,804,92,ws('He hurts his side',[36.28,36.36,36.62,36.82]));
-  block(t,X0,1120,804,66,ws('hanging curtains.',[37.30,37.48]),{italic:true,alpha:0.8});
-  block(t,X0,1260,804,92,ws('he slowly starts dying.',[38.96,39.26,39.60,39.94],{3:YEL}),{italic:true});
+  strip(t,21.62,X0,700,66,ws('your soul is in',[21.70,21.82,22.08,22.22]),{rot:-1.5,weight:900});
+  strip(t,22.25,X0+20,820,66,ws('your keeping alone.”',[22.30,22.46,22.76],{2:RED}),{rot:1,weight:900});
 }]);
-// 7 — the suspicion
-S.push([40.45,45.7,t=>{
-  kicker(t,40.52,'WORSE THAN DEATH');
-  theatre(t,{t0:40.55,level:(t,s)=>lerp(0.25,0.85,ease((t-42.6)/1.2)),stage:41.0});
-  block(t,X0,1060,804,66,ws('The suspicion',[42.46,42.64]),{italic:true,alpha:0.8});
-  block(t,X0,1160,804,82,ws('he lived his whole life',[43.18,43.30,43.50,43.64,43.88]));
-  block(t,X0,1260,804,82,ws('for other people’s approval.',[44.12,44.40,44.74,45.18],{3:YEL}));
+S.push([23.2,28.8,t=>{ bg(t,'07',23.2,28.8,{z0:1.0,z1:1.06,fx:0.5,fy:0.45});topShade(0.55,700);
+  title(t,X0,330,70,ws('When you stand before God,',[23.26,23.34,23.42,23.56,23.80,24.08]),{lh:84});
+  // on the journal pages
+  typed(t,190,1000,44,ws('you cannot say',[24.54,24.66,24.88]),{ink:true,maxW:300,lh:52});
+  typed(t,190,1115,44,ws('you were told by others to do it,',[25.18,25.32,25.46,25.68,25.90,26.14,26.40,26.54],{2:RED,3:RED,4:RED}),{ink:true,maxW:300,lh:52});
+  typed(t,600,1000,42,ws('or that virtue wasn’t convenient at the time.',[26.68,26.80,27.00,27.28,27.84,28.20,28.44,28.56]),{ink:true,maxW:300,lh:52});
+  ink(t,27.05,underline(600,770,1068,8),0.35,4,RED);
 }]);
-// 8 — the verdict (colder)
-S.push([45.7,53.45,t=>{
-  kicker(t,45.76,'TOLSTOY’S VERDICT');
-  block(t,X0,420,804,30,ws('ONE OF THE COLDEST SENTENCES IN LITERATURE',[46.2,46.2,46.68,46.92,47.36,47.80,48.18,48.68]),{fam:SANS,weight:600,ls:4,alpha:0.55,lh:44});
-  const q=reveal(t,49.1,0.6);if(q>0){ctx.save();ctx.globalAlpha*=q*0.9;ctx.font=font(260,SERIF,600);ctx.fillStyle=rgba(WHITE,0.25);ctx.fillText('“',X0-14,680);ctx.restore()}
-  block(t,X0,690,804,58,ws('It had been',[49.28,49.36,49.48]),{italic:true,alpha:0.7});
-  block(t,X0,830,804,128,ws('most simple',[49.62,49.90]));
-  block(t,X0,970,804,128,ws('and most ordinary,',[50.40,50.78,51.04]),{});
-  block(t,X0,1080,804,64,ws('and therefore',[51.72,51.84]),{italic:true,alpha:0.7});
-  block(t,X0,1225,804,128,ws('most terrible.',[52.20,52.84],{1:YEL}));
+S.push([28.8,30.5,t=>{ bg(t,'08',28.8,30.5,{z0:1.02,z1:1.1,fx:0.5,fy:0.4});
+  typed(t,X0+10,330,52,ws('In',[28.82]),{ink:true});
+  const n=Math.round(lerp(1800,1886,ease((t-28.95)/0.8)));if(t>28.95)typed(t,X0+90,330,52,[[String(n),28.95,RED]],{ink:true,rate:0.001});
+  title(t,X0,450,76,ws('Tolstoy published',[29.94,30.16]),{ink:true});
 }]);
-// 9 — audience of one
-S.push([53.45,60.15,t=>{
-  kicker(t,53.52,'THE GREATS');
-  const roomFlash=Math.max(0,1-Math.abs(t-58.45)/0.6);
-  theatre(t,{t0:53.4,level:(t)=>Math.max(lerp(0.55,0.1,ease((t-54.5)/0.8)),0.45*roomFlash*(t>57.6?1:0)),one:54.58});
-  const lab=(txt,t0,y)=>block(t,ONE.x+40,y,420,26,[[txt,t0]],{fam:SANS,weight:600,ls:4,alpha:0.7});
-  lab('MAYBE GOD',55.54,ONE.y-40);lab('MAYBE THEIR OWN JUDGMENT',56.32,ONE.y-4);
-  block(t,X0,1060,804,66,ws('They lived for',[53.64,54.02,54.16]),{italic:true,alpha:0.8});
-  block(t,X0,1170,804,104,ws('an audience of one.',[54.42,54.58,54.86,55.12],{2:YEL,3:YEL}),{italic:true});
-  block(t,X0,1275,804,58,ws('Never the room.',[57.64,57.64,58.20]),{alpha:0.85});
+S.push([30.5,32.1,t=>{ bg(t,'09',30.5,32.1,{z0:1.0,z1:1.07,fx:0.4,fy:0.65});
+  typed(t,X0+10,320,46,ws('The Death of',[30.58,30.78,31.06]),{ink:true});
+  // title printed on the book cover
+  ctx.save();ctx.translate(430,1260);ctx.rotate(-7*Math.PI/180);ctx.globalAlpha*=0.88;
+  ctx.font='900 70px Serif';const bw=ctx.measureText('Ivan Ilyich').width;
+  title(t,-bw/2,-40,70,ws('Ivan Ilyich',[31.36,31.56]),{ink:true,maxW:2000,weight:900});ctx.restore();
 }]);
-// 10 — the question
-S.push([60.15,66.9,t=>{
-  kicker(t,60.24,'THE QUESTION IVAN ASKED TOO LATE');
-  block(t,X0,520,804,82,ws('If this were the end,',[62.62,62.64,62.72,62.84,63.08]),{italic:true});
-  hair(t,63.2,590,X0,X0+120,rgba(YEL,0.9),0.5,3);
-  block(t,X0,720,804,66,ws('What have I done',[63.42,63.44,63.52,63.64]),{alpha:0.8});
-  block(t,X0,830,804,92,ws('because I believed in it?',[63.80,64.04,64.22,64.48,64.62],{2:YEL}),{italic:true,lh:104});
-  hair(t,64.75,980,X0,XR,rgba(WHITE,0.22));
-  ctx.save();ctx.globalAlpha*=0.62;
-  block(t,X0,1100,804,66,ws('What have I done',[64.82,64.88,64.98,65.10]),{alpha:0.8});
-  block(t,X0,1210,804,92,ws('because I was just told to?',[65.30,65.64,65.76,65.88,66.14,66.58]),{italic:true,lh:104});
+S.push([32.1,36.25,t=>{ bg(t,'10',32.1,36.25,{z0:1.0,z1:1.08,fx:0.55,fy:0.5});topShade(0.55,860);
+  typed(t,X0+10,320,46,ws('Ivan is a judge.',[32.16,32.38,32.74,32.90]));
+  const L=[['Good career',33.20],['Good house',33.88],['The right friends',34.54],['The right opinions',35.48]];
+  L.forEach(([s,t0],i)=>{const y=440+i*104;strip(t,t0-0.06,X0+70,y,46,ws(s,s.split(' ').map(()=>t0)),{rot:(i%2?0.8:-0.8)});ink(t,t0+0.15,tick(X0,y+10,42),0.35,7,REDL)});
+}]);
+S.push([36.25,40.45,t=>{ const dark=0.55*ease((t-39.3)/1.1);bg(t,'11',36.25,40.45,{z0:1.0,z1:1.1,fx:0.45,fy:0.6,dark});topShade(0.5,700);
+  title(t,X0,360,84,ws('He hurts his side',[36.28,36.36,36.62,36.82]));
+  typed(t,X0+10,470,46,ws('hanging curtains in his new apartment,',[37.30,37.48,37.78,37.96,38.08,38.24]),{lh:60});
+  strip(t,38.9,X0,690,62,ws('and slowly starts dying.',[38.96,39.26,39.60,39.94],{3:RED}),{rot:-1});
+}]);
+S.push([40.45,45.7,t=>{ bg(t,'12',40.45,45.7,{z0:1.0,z1:1.09,fx:0.5,fy:0.6});topShade(0.6,900);
+  typed(t,X0+10,320,42,ws('What scares him more than death',[40.58,40.72,41.00,41.78,41.94,42.08]),{lh:56});
+  typed(t,X0+10,380,42,ws('is the suspicion',[42.36,42.46,42.64]));
+  strip(t,43.1,X0,510,58,ws('he lived his whole life',[43.18,43.30,43.50,43.64,43.88]),{rot:-1});
+  strip(t,44.05,X0+20,620,58,ws('for other people’s approval.',[44.12,44.40,44.74,45.18],{3:RED}),{rot:1});
+}]);
+S.push([45.7,53.45,t=>{ bg(t,'13',45.7,53.45,{z0:1.0,z1:1.1,fx:0.5,fy:0.7});topShade(0.35,600);
+  const out=1-ease((t-49.0)/0.4);
+  ctx.save();ctx.globalAlpha*=out;
+  typed(t,X0+10,330,44,ws('Tolstoy’s verdict on life:',[45.76,46.20,46.42,46.68]));
+  title(t,X0,470,70,ws('one of the coldest sentences in literature.',[46.92,47.08,47.16,47.26,47.36,47.80,48.18,48.68]),{lh:86});
   ctx.restore();
+  typed(t,X0+10,320,44,ws('“It had been',[49.28,49.36,49.48]));
+  strip(t,49.55,X0,440,64,ws('most simple',[49.62,49.90]),{rot:-1});
+  strip(t,50.35,X0+30,560,64,ws('and most ordinary,',[50.40,50.78,51.04]),{rot:1});
+  typed(t,X0+10,700,44,ws('and therefore',[51.72,51.84]));
+  strip(t,52.1,X0,810,80,ws('most terrible.”',[52.20,52.84],{1:RED}),{rot:-1.5,weight:900});
 }]);
-// 11 — CTA
-S.push([66.9,69.2,t=>{
-  block(t,X0,720,804,34,[['COMMENT',67.0]],{fam:SANS,weight:600,ls:8,alpha:0.75});
-  const p=reveal(t,67.3,0.55);
-  if(p>0){ctx.save();ctx.globalAlpha*=p;if(p<1)ctx.filter=`blur(${((1-p)*14).toFixed(1)}px)`;ctx.font=font(250,SERIF,600);ctx.fillStyle=YEL;ctx.fillText('READ',X0-8,960+(1-p)*26);ctx.restore()}
-  const fw=ease((t-67.4)/0.8);poly([[X0-8,1010],[lerp(X0-8,XR,fw),1010]],1,rgba(YEL,0.9),3);
-  block(t,X0,1110,804,58,ws('and I’ll send you where to find this book.',[67.56,67.64,67.76,67.88,67.98,68.08,68.22,68.38,68.58]),{italic:true,alpha:0.85,lh:70});
+S.push([53.45,60.15,t=>{ bg(t,'03',53.45,60.15,{z0:1.08,z1:1.3,fx:0.5,fy:0.76});topShade(0.5,900);
+  typed(t,X0+10,320,46,ws('The Greats lived for',[53.52,53.64,54.02,54.16]));
+  strip(t,54.38,X0,440,66,ws('an audience of one.',[54.42,54.58,54.86,55.12],{3:RED}),{rot:-1,weight:900});
+  typed(t,X0+10,590,44,ws('maybe God,',[55.54,55.78]));
+  typed(t,X0+10,650,44,ws('maybe their own judgment,',[56.32,56.54,56.76,56.96]));
+  title(t,X0,790,70,ws('but never the room.',[57.30,57.64,57.90,58.20]),{lh:84});
+}]);
+S.push([60.15,66.9,t=>{ bg(t,'14',60.15,66.9,{z0:1.0,z1:1.06,fx:0.5,fy:0.55});
+  typed(t,X0+10,230,40,ws('So ask yourself the question Ivan asked too late:',[60.24,60.28,60.50,60.76,60.92,61.24,61.52,61.80,62.04]),{ink:true,lh:52});
+  title(t,X0,378,62,ws('If this were the end,',[62.62,62.64,62.72,62.84,63.08]),{ink:true});
+  const a=sprite(t,63.3,'card',X0,610,370,{rot:-3});
+  const b=sprite(t,64.7,'card',X0+420,640,370,{rot:3});
+  const cardText=(x,y,rot,ws1,ws2,mute)=>{ctx.save();ctx.translate(x,y);ctx.rotate(rot*Math.PI/180);ctx.globalAlpha*=mute;
+    typed(t,0,0,38,ws1,{ink:true,maxW:250,lh:50});typed(t,0,120,40,ws2,{ink:true,maxW:250,lh:54});ctx.restore()};
+  if(a)cardText(X0+62,760,-3,ws('What have I done',[63.42,63.44,63.52,63.64]),ws('because I believed in it?',[63.80,64.04,64.22,64.48,64.62],{2:RED}),1);
+  if(b)cardText(X0+482,790,3,ws('What have I done',[64.82,64.88,64.98,65.10]),ws('because I was just told to?',[65.30,65.64,65.76,65.88,66.14,66.58]),0.85);
+}]);
+S.push([66.9,69.3,t=>{ bg(t,'09',66.9,69.3,{z0:1.06,z1:1.12,fx:0.4,fy:0.65});
+  typed(t,X0+10,300,48,ws('Comment',[67.0]),{ink:true});
+  sprite(t,67.2,'tag',X0+20,360,300,{rot:-6,dy:-80});
+  ctx.save();ctx.translate(X0+170,690);ctx.rotate(-6*Math.PI/180);ctx.font='900 84px Serif';const rw=ctx.measureText('READ').width;
+  title(t,-rw/2,0,84,[['READ',67.35,RED]],{ink:true,weight:900,maxW:2000});ctx.restore();
+  ink(t,67.7,underline(X0+60,X0+290,740,11),0.4,6,RED);
+  typed(t,X0+380,500,40,ws('and I’ll send you where to find this book.',[67.56,67.64,67.76,67.88,67.98,68.08,68.22,68.38,68.58]),{ink:true,maxW:420,lh:52});
 }]);
 
-// ---------- background ----------
-const DUST=(()=>{const R=rng(42),r=[];for(let i=0;i<60;i++)r.push({x:R()*W,y:R()*H,s:0.8+R()*2.2,v:6+R()*14,a:0.03+R()*0.09,ph:R()*6});return r})();
-function background(t){
-  ctx.fillStyle='#0C0907';ctx.fillRect(0,0,W,H);
-  const cold=ease((t-45.9)/1.2)*(1-ease((t-53.3)/1.0));       // verdict scene turns colder
-  const gx=480+Math.sin(t*0.13)*90,gy=760+Math.cos(t*0.11)*80;
-  const g=ctx.createRadialGradient(gx,gy,0,gx,gy,1050);
-  const wr=Math.round(lerp(120,60,cold)),wg=Math.round(lerp(68,72,cold)),wb=Math.round(lerp(34,86,cold));
-  g.addColorStop(0,`rgba(${wr},${wg},${wb},0.34)`);g.addColorStop(0.55,`rgba(${wr},${wg},${wb},0.10)`);g.addColorStop(1,'rgba(0,0,0,0)');
-  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  DUST.forEach(d=>{const y=((d.y-t*d.v)%H+H)%H,x=d.x+Math.sin(t*0.4+d.ph)*12;ctx.beginPath();ctx.arc(x,y,d.s,0,7);ctx.fillStyle=rgba(WHITE,d.a*(0.6+0.4*Math.sin(t*1.3+d.ph)));ctx.fill()});
-}
-function vignette(){const g=ctx.createRadialGradient(W/2,H*0.45,H*0.25,W/2,H*0.5,H*0.78);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,0.72)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
-
+// ---------- frame ----------
+const DUST=(()=>{const R=rng(42),r=[];for(let i=0;i<45;i++)r.push({x:R()*W,y:R()*H,s:0.8+R()*2,v:5+R()*12,a:0.04+R()*0.10,ph:R()*6});return r})();
+function vignette(){const g=ctx.createRadialGradient(W/2,H*0.45,H*0.22,W/2,H*0.5,H*0.8);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,0.62)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
 function render(t){
-  ctx.setTransform(1,0,0,1,0,0);ctx.filter='none';ctx.globalAlpha=1;
-  background(t);
+  ctx.setTransform(1,0,0,1,0,0);ctx.filter='none';ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  const X=0.45; // dissolve length
   for(const [a,b,draw] of S){
-    if(t<a-0.01||t>b+0.35)continue;
-    const pin=ease((t-a+0.05)/0.45), pout=ease((t-b)/0.32);   // scene in / out (out overlaps next scene by 0.32s)
-    const alpha=pin*(1-pout);if(alpha<=0.002)continue;
-    ctx.save();ctx.globalAlpha=alpha;
-    const z=1+0.03*clamp((t-a)/(b-a+0.3));                     // slow push-in
-    ctx.translate(480,960);ctx.scale(z,z);ctx.translate(-480,-960-pout*40);
-    if(pout>0.01)ctx.filter=`blur(${(pout*10).toFixed(1)}px)`;
+    if(t<a-0.001||t>b+X)continue;
+    const pin=a===0?1:ease((t-a)/X);                 // incoming scene dissolves in over the outgoing one
+    ctx.save();ctx.globalAlpha=pin;
+    if(pin<0.99)ctx.filter=`blur(${((1-pin)*14).toFixed(1)}px)`;
     draw(t);ctx.restore();
   }
+  // re-draw order: scenes are visited in order, so the next scene draws after the outgoing one;
+  DUST.forEach(d=>{const y=((d.y-t*d.v)%H+H)%H,x=d.x+Math.sin(t*0.4+d.ph)*10;ctx.beginPath();ctx.arc(x,y,d.s,0,7);ctx.fillStyle=`rgba(255,240,215,${d.a})`;ctx.fill()});
   vignette();
 }
-window.render=render;window.ready=document.fonts.load('500 40px Corm').then(()=>document.fonts.load('italic 500 40px Corm')).then(()=>document.fonts.load('600 40px Inter')).then(()=>document.fonts.ready);
+window.render=render;
+window.ready=Promise.all([...Array(14).keys()].map(i=>load(String(i+1).padStart(2,'0'),`img/${String(i+1).padStart(2,'0')}.jpg`)).concat([load('strip','img/strip.png'),load('tag','img/tag.png'),load('card','img/card.png')]))
+  .then(()=>Promise.all([document.fonts.load('40px Type'),document.fonts.load('800 40px Serif'),document.fonts.load('900 40px Serif')]));
 </script></body></html>

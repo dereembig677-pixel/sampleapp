@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const fs=require('fs');const path=require
 const [out,fps,dur,workers,only]=[process.argv[2],+process.argv[3],+process.argv[4],+process.argv[5],process.argv[6]];
 fs.mkdirSync(out,{recursive:true});
 const frames=only?only.split(',').map(Number).map(t=>Math.round(t*fps)):[...Array(Math.round(dur*fps)).keys()];
-(async()=>{const b=await chromium.launch();
+(async()=>{const b=await chromium.launch({args:['--allow-file-access-from-files','--disable-web-security']});
  await Promise.all([...Array(workers).keys()].map(async w=>{
   const p=await b.newPage({viewport:{width:1080,height:1920}});
   await p.goto('file://'+path.resolve(__dirname,'index.html'));await p.evaluate(()=>window.ready);
