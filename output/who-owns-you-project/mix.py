@@ -19,10 +19,11 @@ for c in [5.45,23.2,32.1,60.15]:                             # paper tears
     put('paper_flip.mp3',c-0.15,0.75);put('whoosh.mp3',c-0.5,0.12)
 for c in [28.8,45.7]:put('whoosh.mp3',c-0.5,0.30)            # push-throughs
 put('shutter.mp3',8.10,0.30);put('whoosh.mp3',8.75,0.26)    # polaroid flies in, camera pushes into it
-for c in [0.0,1.62,2.42,5.46,8.15,12.8,14.68,15.28,16.15,16.74,18.92,20.38,21.70,22.30,
-          38.96,43.18,44.0,49.62,50.40,57.2]:                 # paper scraps / slips / ribbons
+for c in [0.0,1.62,2.42,5.46,8.15,12.8,14.68,15.28,16.15,16.74,21.70,22.30,
+          38.96,43.18,44.0,49.62,50.40]:                 # paper scraps / slips / ribbons
     put('paper_flip.mp3',c-0.05,0.5)
 for c in [15.95,16.15,16.35,28.95,29.15,29.35]:put('paper_flip.mp3',c,0.30,maxlen=0.25)   # flip-book
+for c in [4.26,52.16,52.80]:put('paper_flip.mp3',c,0.18,maxlen=0.4)   # pen writing on paper / book
 for c in [33.18,33.86,34.52,35.46]:put('shutter.mp3',c,0.22,maxlen=0.3)                 # pushpins
 for c in [24.2,38.6,55.3,56.1,62.7,39.7,48.95]:put('whoosh.mp3',c-0.25,0.16)            # objects enter / hourglass turns
 for c in [11.34,45.32,67.49]:put('boom_cinematic.mp3',c-0.05,0.30,fade_out=1.0,maxlen=1.6)  # stamps

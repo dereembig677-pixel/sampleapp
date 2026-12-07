@@ -45,6 +45,7 @@ function camAt(t,a,b,o){const p=io((t-a)/(b-a+0.45));
   const dz=((o.z1||1.08)/(o.z0||1.0)-1)*F*1.1;
   let roll=lerp(-(o.roll||0.6),(o.roll||0.6),p)*D2R;
   if(o.rollKeys){roll=keys(t,o.rollKeys)*D2R}
+  if(o.camKeys){const k=i=>keys(t,o.camKeys.map(r=>[r[0],r[i]]));const zm=k(3);return {x:k(1),y:k(2),z:(F+120)*(1-1/zm),roll}}
   return {x:lerp(0,(o.px??((o.fx??0.5)-0.5)*90),p),y:lerp(0,(o.py??((o.fy??0.5)-0.5)*90),p),
           z:lerp(((o.z0||1)-1)*F,((o.z0||1)-1)*F+dz,p),roll}}
 function keys(t,K){if(t<=K[0][0])return K[0][1];for(let i=1;i<K.length;i++)if(t<K[i][0]){const p=io((t-K[i-1][0])/(K[i][0]-K[i-1][0]));return lerp(K[i-1][1],K[i][1],p)}return K[K.length-1][1]}
@@ -56,16 +57,39 @@ function nullObject(t,a,b){const p=clamp((t-a)/(b-a));const dy=lerp(10,-14,p),ro
   ctx.translate(X0,500);ctx.rotate(rot);ctx.translate(-X0,-500+dy)}
 // background: clean plate (far) + layer behind the subject + rotoscoped subject (near)
 function bg(t,name,a,b,o={}){CAM=camAt(t,a,b,o);const roto=IMG[name+'_fg'];
-  ctx.save();layerTransform(roto?260:120);if(roto)ctx.filter='blur(1.2px)';drawCover(roto?IMG[name+'_bg']:IMG[name]);ctx.restore();
+  ctx.save();layerTransform(roto?260:120);if(roto)ctx.filter='blur(1.2px)';drawCover(roto?IMG[name+'_bg']:IMG[name]);ctx.filter='none';
+  if(o.plate){ctx.globalCompositeOperation='multiply';o.plate(t);ctx.globalCompositeOperation='source-over'}ctx.restore();
   if(o.behind){ctx.save();layerTransform(130);o.behind(t);ctx.restore()}
-  if(roto&&!o.noFg){ctx.save();layerTransform(0);if(o.fgAlpha!=null)ctx.globalAlpha*=o.fgAlpha;drawCover(roto);ctx.restore();
+  if(roto&&!o.noFg){ctx.save();layerTransform(0);if(o.fgAlpha!=null)ctx.globalAlpha*=o.fgAlpha;
+    if(o.alive)alive(t,name,o.alive);else drawCover(roto);ctx.restore();
     if(QC){const oc=mk();const o2=oc.getContext('2d');const keep=ctx;ctx=o2;layerTransform(0);drawCover(roto);ctx=keep;QC.subject=o2.getImageData(0,0,W,H).data}}
   if(o.after)o.after(t);
+  if(o.side){ctx.save();ctx.setTransform(1,0,0,1,0,0);const g=ctx.createLinearGradient(0,0,720,0);g.addColorStop(0,`rgba(8,5,3,${o.side})`);g.addColorStop(1,'rgba(8,5,3,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore()}
   if(o.dark){ctx.fillStyle=`rgba(10,7,4,${o.dark})`;ctx.fillRect(0,0,W,H)}
   spotlight(o.spot??0.5);
   const pp=io((t-a)/(b-a+0.45));ctx.translate(W/2,H/2);ctx.rotate(CAM.roll*0.5);ctx.scale(1+0.025*pp,1+0.025*pp);
-  ctx.translate(-W/2-CAM.x*0.4,-H/2-CAM.y*0.4);nullObject(t,a,b);
+  const tp=o.camKeys?0.05:0.4;ctx.translate(-W/2-CAM.x*tp,-H/2-CAM.y*tp);nullObject(t,a,b);
 }
+// "alive" subject: the rotoscoped person is split into head + body (feathered ellipse mask);
+// the head turns / shakes around a neck pivot and the body breathes, so a still photo comes alive.
+function splitHead(name,hx,hy,rx,ry){const fg=IMG[name+'_fg'];const mkPart=(mode)=>{const k=mk(),g=k.getContext('2d');const keep=ctx;ctx=g;drawCover(fg);ctx=keep;
+    g.globalCompositeOperation=mode;g.translate(hx,hy);g.scale(1,ry/rx);const gr=g.createRadialGradient(0,0,rx*0.72,0,0,rx);gr.addColorStop(0,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=gr;g.fillRect(-rx*2,-rx*2,rx*4,rx*4);return k};IMG[name+'_head']=mkPart('destination-in');IMG[name+'_body']=mkPart('destination-out')}
+function alive(t,name,a){const {px,py,foot,turn,f,nod}=a;const br=Math.sin(t*2*Math.PI/3.6);
+  ctx.save();ctx.translate(px,foot);ctx.scale(1,1+0.006*br);ctx.translate(-px,-foot);ctx.drawImage(IMG[name+'_body'],0,0);
+  const ang=(turn*Math.sin(t*f*2*Math.PI)+turn*0.35*Math.sin(t*f*2*Math.PI*2.3+1))*D2R,ny=nod*Math.sin(t*f*2*Math.PI*1.7);
+  ctx.translate(px,py-0.006*br*(foot-py));ctx.rotate(ang);ctx.translate(-px+Math.sin(ang)*30,-py+ny);ctx.drawImage(IMG[name+'_head'],0,0);ctx.restore()}
+// draw in the local space of a flat object in the photo (paper, book page): origin = its top-left corner at rest
+function onObject(x,y,rot,fn){ctx.save();ctx.translate(x,y);ctx.rotate(rot*D2R);fn();ctx.restore()}
+// handwriting-style reveal: the word is uncovered left→right like a pen stroke
+function writeOn(t,t0,dur,x,y,size,text,col=INK,w=900){const p=clamp((t-t0)/dur);if(p<=0)return;ctx.save();ctx.font=`${w} ${size}px Serif`;ctx.textBaseline='alphabetic';
+  const tw=ctx.measureText(text).width;ctx.beginPath();ctx.rect(x-4,y-size,lerp(0,tw+8,p),size*1.4);ctx.clip();ctx.fillStyle=col;ctx.globalAlpha*=0.92;ctx.fillText(text,x,y);ctx.restore();
+  if(p>0.9)qbox(x,y-size*0.8,tw,size,'write:'+text)}
+// cinema film-strip edges with sprocket holes (cue for "In the film")
+function filmStrip(t,a){if(a<=0)return;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=a;
+  for(const x0 of [0,W-74]){ctx.fillStyle='#0C0907';ctx.fillRect(x0,0,74,H);ctx.fillStyle='#E9DDC4';const off=(t*260)%96;
+    for(let y=-96+off;y<H;y+=96){ctx.beginPath();ctx.roundRect(x0+22,y,30,46,6);ctx.fill()}}
+  ctx.fillStyle='rgba(12,9,7,0.9)';ctx.fillRect(74,0,W-148,10);ctx.fillRect(74,H-10,W-148,10);ctx.restore()}
 // heavy oval spotlight vignette (reference look)
 function spotlight(a){if(a<=0)return;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.translate(W/2,H*0.46);ctx.scale(1,1.55);
   const g=ctx.createRadialGradient(0,0,W*0.32,0,0,W*0.78);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(4,3,2,${a})`);
@@ -227,9 +251,8 @@ function element(t,t0,name,x,y,w,o={}){const im=IMG[name];if(!im)return;const h=
   const e=back(p),from=o.from||'right',d=o.dist||700;const off={left:[-d,0],right:[d,0],top:[0,-d],bottom:[0,d]}[from];
   const sway=(o.sway||0)*Math.sin((t-t0)*(o.swayF||2.2))*Math.exp(-(t-t0)*0.15),rot=(o.rot||0)+sway+(o.rotK?keys(t,o.rotK):0)+(1-clamp(e))*(o.spin??-25);
   const bob=Math.sin((t-t0)*1.7)*5;
-  const N=p<1?6:1;
-  for(let k=0;k<N;k++){const ek=back(p-k*0.05);ctx.save();ctx.globalAlpha*=clamp(p*3)*(N>1?(k===0?1:0.35/k):1);
-    ctx.translate(x+w/2+off[0]*(1-ek),y+off[1]*(1-ek)+bob);ctx.rotate(rot*D2R);shadowOn(36,22,0.6);ctx.drawImage(im,-w/2,0,w,h);ctx.restore()}}
+  ctx.save();ctx.globalAlpha*=clamp(p*3);ctx.translate(x+w/2+off[0]*(1-e),y+off[1]*(1-e)+bob);ctx.rotate(rot*D2R);if(p<0.7)ctx.filter=`blur(${((0.7-p)*16).toFixed(1)}px)`;
+  shadowOn(36,22,0.6);ctx.drawImage(im,-w/2,0,w,h);ctx.restore()}
 // 12) red hand-drawn ink (draw-on)
 function ink(t,t0,pts,dur=0.5,lw=6,col=RED){const p=ease((t-t0)/dur);if(p<=0)return;let L=0;const seg=[];
   for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);L+=d}
@@ -250,24 +273,30 @@ S.push([0,1.75,t=>{ bg(t,'01',0,1.75,{z0:1.04,z1:1.16,fx:0.5,fy:0.55,behind:t=>b
   brush(t,0.0,X0,380,64,ws('A dying king',[0.0,0.24,0.50]));
   note(t,0.74,X0+16,470,38,ws('in Kingdom of Heaven',[0.80,1.0,1.22,1.44]),{rot:1.5});
 },null]);
-S.push([1.75,5.45,t=>{ bg(t,'02',1.75,5.45,{z0:1.0,z1:1.08,fx:0.55,fy:0.6});topShade(0.45);
-  scraps(t,X0,390,64,ws('says one line',[1.62,1.86,2.20],{1:RED,2:RED}));
-  note(t,2.42,X0+10,500,38,ws('that Tolstoy needed',[2.48,2.74,3.30]),{rot:-1.5});
-  ribbon(t,3.58,X0,700,72,ws('an entire novel',[3.66,3.90,4.30]),{rot:-2});
-  typed(t,X0+20,860,44,ws('to explain.',[4.62,4.86]));
+S.push([1.75,5.45,t=>{ bg(t,'02',1.75,5.45,{camKeys:[[1.75,0,0,1.0],[2.3,-20,10,1.03],[3.3,-305,193,1.5],[5.45,-318,205,1.57]],
+    plate:t=>onObject(162,832,3.5,()=>{
+      typed(t,16,100,28,ws('that Tolstoy',[2.48,2.74]),{ink:true,maxW:205});
+      typed(t,16,138,28,[['needed',3.30]],{ink:true});
+      title(t,16,222,36,ws('an entire',[3.66,3.90]),{ink:true,weight:900,maxW:210});
+      writeOn(t,4.26,0.42,16,292,54,'novel',RED);
+      ink(t,4.62,underline(16,178,308,4),0.3,4,RED);
+      typed(t,16,372,28,ws('to explain.',[4.62,4.86]),{ink:true,maxW:210});})});
+  const f=1-ease((t-2.35)/0.35);if(f>0){topShade(0.45*f);ctx.save();ctx.globalAlpha*=f;scraps(t,X0,390,64,ws('says one line',[1.62,1.86,2.20],{1:RED,2:RED}));ctx.restore()}
 },{type:'whip',dx:0,dy:1}]);
 S.push([5.45,9.38,t=>{ bg(t,'03',5.45,9.38,{z0:1.0,z1:1.1,fx:0.5,fy:0.72});topShade(0.5);
   note(t,5.46,X0+10,300,36,ws('I’m Jack Gordon, and this is',[5.50,5.70,5.84,6.20,6.26,6.42]),{rot:-1});
   brush(t,6.66,X0,470,66,ws('Traits of the Greats',[6.74,7.16,7.46,7.70]),{rot:-2});
   scraps(t,X0,640,56,ws('the audience of one.',[8.22,8.34,8.72,9.04],{3:RED}));
 },{type:'tear'}]);
-S.push([9.38,13.7,t=>{ bg(t,'04',9.38,13.7,{z0:1.0,z1:1.09,fx:0.62,fy:0.42,
-    behind:t=>{bigBehind(t,9.70,60,1200,170,'BALDWIN');bigBehind(t,10.10,60,1370,170,'IV',{col:REDL})}});topShade(0.4,620);
+S.push([9.38,13.7,t=>{ bg(t,'04',9.38,13.7,{z0:1.0,z1:1.09,fx:0.62,fy:0.42,side:0.85,alive:{px:616,py:845,foot:1800,turn:3.2,f:0.38,nod:2},
+    behind:t=>{bigBehind(t,9.70,60,1210,170,'BALDWIN');bigBehind(t,10.10,60,1380,170,'IV',{col:REDL})}});topShade(0.4,620);
   typed(t,X0+10,320,44,ws('The real',[9.44,9.56]));
-  stamp(t,11.2,X0+120,560,96,'LEPER',{rot:-10});
-  typed(t,X0+260,580,46,ws('who became',[11.46,11.68]));
-  ribbon(t,11.86,X0,730,58,ws('king of Jerusalem',[11.94,12.28,12.46]),{rot:-1.5,amp:18});
-  note(t,12.8,X0+20,840,38,ws('as a teenager.',[12.86,13.12,13.30]),{rot:2});
+  stamp(t,11.2,X0+130,520,88,'LEPER',{rot:-10});
+  typed(t,X0+10,700,38,ws('who became',[11.46,11.68]));
+  title(t,X0,790,48,ws('king of',[11.94,12.28]),{weight:700});
+  title(t,X0,872,72,[['Jerusalem',12.46]],{weight:900});
+  ink(t,12.9,underline(X0,X0+370,895,6),0.4,5,REDL);
+  typed(t,X0+10,980,38,ws('as a teenager.',[12.86,13.12,13.30]));
 },{type:'polaroid',caption:'Baldwin IV · 1174',cx:600,cy:1240,pw:330,rot:7}]);
 S.push([13.7,16.7,t=>{ bg(t,'05',13.7,16.7,{z0:1.0,z1:1.08,fx:0.5,fy:0.62});topShade(0.55,700);
   typed(t,X0+10,330,46,ws('and then, at',[13.76,13.84,13.94]));
@@ -277,15 +306,16 @@ S.push([13.7,16.7,t=>{ bg(t,'05',13.7,16.7,{z0:1.0,z1:1.08,fx:0.5,fy:0.62});topS
   strip(t,16.15,X0,760,58,ws('Montgisard',[16.20]),{rot:-1.5});
   flipbook(t,15.95,0.7,X0+530,700,250,170,1100,1177,{rot:5,steps:14});
 },{type:'whip',dx:1,dy:0,roll:14}]);
-S.push([16.7,23.2,t=>{ bg(t,'06',16.7,23.2,{z0:1.0,z1:1.1,fx:0.45,fy:0.62,behind:t=>bigBehind(t,18.9,20,1520,900,'“',{col:REDL,alpha:0.8})});topShade(0.6,980);
+S.push([16.7,23.2,t=>{ bg(t,'06',16.7,23.2,{z0:1.0,z1:1.1,fx:0.45,fy:0.62});topShade(0.65,1000);
+  filmStrip(t,ease((t-16.75)/0.35)*(1-ease((t-18.75)/0.4)));
   note(t,16.74,X0+10,290,32,ws('In the film, while dying, he tells Balian:',[16.74,16.82,16.94,17.30,17.52,18.02,18.10,18.40]),{maxW:560,lines:2,rot:-1});
-  const dimA=1-0.45*ease((t-21.6)/0.5);
+  const dimA=1-0.75*ease((t-21.55)/0.45);
   ctx.save();ctx.globalAlpha*=dimA;
-  ribbon(t,18.92,X0,470,46,ws('Whoever tries to play you,',[19.02,19.34,19.68,19.88,20.10]),{rot:-1.5,amp:16});
-  ribbon(t,20.38,X0+30,590,46,ws('kings or men of power,',[20.48,20.68,20.92,21.08,21.32]),{rot:1.5,amp:16,phase:2.2});
+  title(t,X0,500,48,ws('“Whoever tries to play you,',[19.02,19.34,19.68,19.88,20.10]),{weight:700});
+  title(t,X0,575,48,ws('kings or men of power,',[20.48,20.68,20.92,21.08,21.32]),{weight:700});
   ctx.restore();
-  scraps(t,X0,750,66,ws('your soul is in',[21.70,21.82,22.08,22.22]));
-  scraps(t,X0,870,66,ws('your keeping alone.',[22.30,22.46,22.76],{2:RED}));
+  scraps(t,X0,750,62,ws('your soul is in',[21.70,21.82,22.08,22.22]));
+  scraps(t,X0,865,62,ws('your keeping alone.”',[22.30,22.46,22.76],{2:RED}));
 },{type:'whip',dx:0,dy:-1}]);
 S.push([23.2,28.8,t=>{ bg(t,'07',23.2,28.8,{z0:1.0,z1:1.06,fx:0.5,fy:0.45});topShade(0.55,700);
   brush(t,23.2,X0-10,330,50,ws('When you stand before God,',[23.26,23.34,23.42,23.56,23.80,24.08]),{rot:-1.5});
@@ -311,7 +341,7 @@ S.push([30.5,32.1,t=>{ bg(t,'09',30.5,32.1,{z0:1.0,z1:1.07,fx:0.4,fy:0.65});
   ctx.font='900 70px Serif';const bw=ctx.measureText('Ivan Ilyich').width;
   title(t,-bw/2,-40,70,ws('Ivan Ilyich',[31.36,31.56]),{ink:true,maxW:2000,weight:900});ctx.restore();
 },{type:'whip',dx:-1,dy:0}]);
-S.push([32.1,36.25,t=>{ bg(t,'10',32.1,36.25,{z0:1.0,z1:1.08,fx:0.55,fy:0.5,behind:t=>bigBehind(t,32.3,70,1390,220,'JUDGE',{alpha:0.7})});topShade(0.6,900);
+S.push([32.1,36.25,t=>{ bg(t,'10',32.1,36.25,{z0:1.0,z1:1.08,fx:0.55,fy:0.5,alive:{px:616,py:960,foot:1820,turn:2.6,f:0.75,nod:3},behind:t=>bigBehind(t,32.3,70,1390,220,'JUDGE',{alpha:0.7})});topShade(0.6,900);
   typed(t,X0+10,330,46,ws('Ivan is a judge.',[32.16,32.38,32.74,32.90]));
   const L=[['Good career',33.20],['Good house',33.88],['The right friends',34.54],['The right opinions',35.48]];
   const pins=[];
@@ -332,7 +362,9 @@ S.push([40.45,45.7,t=>{ bg(t,'12',40.45,45.7,{z0:1.0,z1:1.09,fx:0.5,fy:0.6});top
   ribbon(t,44.0,X0,800,46,ws('for other people’s approval.',[44.12,44.40,44.74,45.18],{3:RED}),{rot:-1.5,amp:16});
   stamp(t,45.18,760,980,90,'APPROVED',{rect:true,rot:-12});
 },{type:'whip',dx:1,dy:0,roll:-20}]);
-S.push([45.7,53.45,t=>{ bg(t,'13',45.7,53.45,{z0:1.0,z1:1.1,fx:0.5,fy:0.7});topShade(0.4,600);
+S.push([45.7,53.45,t=>{ bg(t,'13',45.7,53.45,{camKeys:[[45.7,0,0,1.0],[51.5,0,10,1.07],[52.3,174,152,1.3],[53.45,182,160,1.34]],
+    plate:t=>onObject(415,896,-20,()=>{writeOn(t,52.16,0.36,52,190,58,'most');writeOn(t,52.80,0.5,52,275,58,'terrible.”',RED);
+      ink(t,53.2,underline(52,350,295,6),0.3,4,RED)})});topShade(0.4,600);
   // newspaper clipping: masthead + typed lede, then it whips away
   const pin_=ease((t-45.66)/0.45),out=io((t-48.95)/0.35);
   if(out<1){ctx.save();ctx.translate(80+(1-pin_)*-900-out*1100,250+out*-80);ctx.rotate((-2-out*12)*D2R);ctx.globalAlpha*=clamp(pin_*1.5);
@@ -348,7 +380,6 @@ S.push([45.7,53.45,t=>{ bg(t,'13',45.7,53.45,{z0:1.0,z1:1.1,fx:0.5,fy:0.7});topS
   scraps(t,X0,450,64,ws('most simple',[49.62,49.90]));
   scraps(t,X0,570,64,ws('and most ordinary,',[50.40,50.78,51.04]));
   typed(t,X0+10,710,44,ws('and therefore',[51.72,51.84]));
-  brush(t,52.1,X0-10,830,80,ws('most terrible.”',[52.20,52.84]),{col:'rgba(150,40,30,',rot:-2.5});
 },{type:'push'}]);
 S.push([53.45,60.15,t=>{ bg(t,'03',53.45,60.15,{z0:1.08,z1:1.3,fx:0.5,fy:0.76});topShade(0.55,950);
   typed(t,X0+10,330,46,ws('The Greats lived for',[53.52,53.64,54.02,54.16]));
@@ -357,7 +388,8 @@ S.push([53.45,60.15,t=>{ bg(t,'03',53.45,60.15,{z0:1.08,z1:1.3,fx:0.5,fy:0.76});
   typed(t,X0+10,610,44,ws('maybe God,',[55.54,55.78]));
   element(t,56.1,'mirror2',720,640,150,{from:'right',rot:10,sway:3});
   typed(t,X0+10,690,42,ws('maybe their own judgment,',[56.32,56.54,56.76,56.96]),{maxW:520,lh:56});
-  ribbon(t,57.2,X0,900,62,ws('but never the room.',[57.30,57.64,57.90,58.20],{3:RED}),{rot:-2,amp:20});
+  title(t,X0,900,66,ws('but never the room.',[57.30,57.64,57.90,58.20],{3:REDL}));
+  ctx.font='800 66px Serif';{const x1=X0+ctx.measureText('but never the ').width,x2=X0+ctx.measureText('but never the room.').width;ink(t,58.5,underline(x1,x2,924,12),0.4,6,REDL)}
 },{type:'whip',dx:0,dy:-1}]);
 S.push([60.15,66.9,t=>{ bg(t,'14',60.15,66.9,{z0:1.0,z1:1.07,fx:0.5,fy:0.55,rollKeys:[[60.2,0],[63.3,0],[63.8,-3.2],[64.7,-3.2],[65.2,3.2],[66.9,3.2]]});
   typed(t,X0+10,305,40,ws('So ask yourself the question Ivan asked too late:',[60.24,60.28,60.50,60.76,60.92,61.24,61.52,61.80,62.04]),{ink:true,lh:52});
@@ -393,7 +425,12 @@ function shake(t){let x=0,y=0,r=0;for(const [h,a] of SHAKES){const d=t-h;if(d<0|
 // ---------- compositor: camera rig over scene layers ----------
 const LAY=[mk(),mk()],ACC=mk();
 function renderLayer(i,t,k){const cv=LAY[k],keep=ctx;ctx=cv.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.filter='none';ctx.globalAlpha=1;
-  ctx.globalCompositeOperation='source-over';shadowOff();ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);CUR=i;S[i][2](t);ctx=keep;return cv}
+  ctx.globalCompositeOperation='source-over';shadowOff();ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);CUR=i;S[i][2](t);theme(ctx);ctx=keep;return cv}
+function theme(g){g.save();g.setTransform(1,0,0,1,0,0);g.filter='none';g.shadowColor='transparent';
+  g.globalCompositeOperation='saturation';g.globalAlpha=0.45;g.fillStyle='#808080';g.fillRect(0,0,W,H);      // calm the greens / teals
+  g.globalCompositeOperation='soft-light';g.globalAlpha=0.38;g.fillStyle='#9A6A3C';g.fillRect(0,0,W,H);     // one warm sepia key
+  g.globalCompositeOperation='multiply';g.globalAlpha=0.9;g.drawImage(IMG.texture,0,0);                    // aged paper: fibres, folds, foxing
+  g.globalCompositeOperation='screen';g.globalAlpha=0.06;g.fillStyle='#F2E7CF';g.fillRect(0,0,W,H);g.restore()}
 // draw a layer with a transform; N>1 = motion blur (average of N samples along the move)
 function place(cv,f,p,shutter,N){const g=ACC.getContext('2d');
   if(N<=1){ctx.save();const m=f(p);applyM(ctx,m);ctx.globalAlpha=m.a??1;if(m.blur>0.3)ctx.filter=`blur(${m.blur.toFixed(1)}px)`;ctx.drawImage(cv,0,0);ctx.restore();return}
@@ -401,7 +438,7 @@ function place(cv,f,p,shutter,N){const g=ACC.getContext('2d');
   for(let k=0;k<N;k++){const m=f(p-shutter*(k/(N-1)-0.5));g.save();applyM(g,m);g.globalAlpha=(m.a??1)/N;g.drawImage(cv,0,0);g.restore()}
   ctx.drawImage(ACC,0,0)}
 function applyM(g,m){g.translate(W/2+(m.x||0),H/2+(m.y||0));g.rotate(m.r||0);g.scale(m.s||1,m.s||1);g.translate(-W/2,-H/2)}
-const TW={whip:[0.2,0.42],tear:[0.12,0.55],push:[0.22,0.46],polaroid:[1.3,1.3]};
+const TW={whip:[0.17,0.34],tear:[0.2,0.62],push:[0.2,0.42],polaroid:[1.3,1.3]};
 function render(t){
   ctx=MAIN;ctx.setTransform(1,0,0,1,0,0);ctx.filter='none';ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
   let i=0;S.forEach(([a],k)=>{if(t>=a)i=k});
@@ -420,42 +457,51 @@ function render(t){
   const fl=0.025*(Math.sin(t*23.0)+Math.sin(t*37.7)*0.6);if(fl>0){ctx.fillStyle=`rgba(0,0,0,${fl})`;ctx.fillRect(0,0,W,H)}
   if(t>69.9){ctx.fillStyle=`rgba(0,0,0,${clamp((t-69.9)/0.5)})`;ctx.fillRect(0,0,W,H)}
 }
+const expo=x=>{x=clamp(x);return x===0?0:x===1?1:x<0.5?Math.pow(2,20*x-10)/2:(2-Math.pow(2,-20*x+10))/2};
+// directional motion blur: squeeze the layer along the move direction, then stretch it back (a smooth smear, no ghost copies)
+const SMA=[mk(),mk()],TMP=mk(8,8);
+function smear(cv,k,horiz,slot){if(k<1.6)return cv;const o=SMA[slot].getContext('2d');let src=cv,w=W,h=H;const tw=horiz?Math.max(6,Math.round(W/k)):W,th=horiz?H:Math.max(6,Math.round(H/k));
+  // progressive halving keeps the downsample clean
+  while((horiz?w/2:h/2)>(horiz?tw:th)){w=horiz?Math.round(w/2):w;h=horiz?h:Math.round(h/2);TMP.width=w;TMP.height=h;const g=TMP.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,w,h);
+    const c2=mk(w,h);c2.getContext('2d').drawImage(TMP,0,0);src=c2}
+  o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,W,H);o.imageSmoothingEnabled=true;o.imageSmoothingQuality='high';o.drawImage(src,0,0,W,H);return SMA[slot]}
 function transition(tr,A,B,p,t){
-  if(tr.type==='whip'){ // one continuous canvas: both layers travel together, plus optional camera roll
-    const gap=1.04,dx=tr.dx,dy=tr.dy,roll=(tr.roll||0)*D2R;
-    const fo=q=>{const e=io(q);return {x:-dx*W*gap*e,y:-dy*H*gap*e,r:roll*Math.sin(Math.PI*clamp(q)),s:1+0.06*Math.sin(Math.PI*clamp(q))}};
-    const fi=q=>{const e=io(q);return {x:dx*W*gap*(1-e),y:dy*H*gap*(1-e),r:roll*Math.sin(Math.PI*clamp(q)),s:1+0.06*Math.sin(Math.PI*clamp(q))}};
-    place(A,fo,p,0.09,16);place(B,fi,p,0.09,16);return}
-  if(tr.type==='push'){
-    place(A,q=>{const e=io(q);return {s:1+0.9*e,a:1-clamp(e*1.6-0.3),blur:e*10}},p,0.14,6);
-    place(B,q=>{const e=io(q);return {s:lerp(0.7,1,e),a:clamp(e*1.8-0.4),blur:(1-e)*8}},p,0.14,6);return}
-  if(tr.type==='tear'){ // the outgoing page is ripped away, revealing the next one underneath
+  const dur=TW[tr.type][1],dp=1/(30*dur);
+  if(tr.type==='whip'){ // one continuous canvas: both layers travel together; smear = pixels moved per frame
+    const horiz=tr.dx!==0,dist=horiz?W:H,sgn=horiz?tr.dx:tr.dy,e=expo(p),v=(expo(p+dp/2)-expo(p-dp/2))*dist;
+    const roll=(tr.roll||0)*D2R*Math.sin(Math.PI*e),sc=1+0.07*Math.sin(Math.PI*e),k=Math.min(140,1+v*0.9);
+    const a=smear(A,k,horiz,0),b=smear(B,k,horiz,1);
+    for(const [cv,off] of [[a,-e],[b,1-e]]){ctx.save();ctx.translate(W/2,H/2);ctx.rotate(roll);ctx.scale(sc,sc);
+      ctx.translate(-W/2+(horiz?sgn*off*W:0),-H/2+(horiz?0:sgn*off*H));ctx.drawImage(cv,0,0);ctx.restore()}
+    return}
+  if(tr.type==='push'){ // zoom-through: we fly into the outgoing frame, the next one lands from a zoomed blur
+    const e=io(p);
+    if(e<0.55){const q=e/0.55;ctx.save();applyM(ctx,{s:1+0.7*q*q});ctx.filter=`blur(${(q*q*22).toFixed(1)}px)`;ctx.drawImage(A,0,0);ctx.restore()}
+    if(e>0.4){const q=clamp((e-0.4)/0.6),r=1-q;ctx.save();ctx.globalAlpha=clamp((e-0.4)/0.15);applyM(ctx,{s:1+0.45*r*r});if(r>0.02)ctx.filter=`blur(${(r*r*22).toFixed(1)}px)`;ctx.drawImage(B,0,0);ctx.restore()}
+    return}
+  if(tr.type==='tear'){ // the outgoing print is ripped diagonally and pulled away; its torn edge shows white paper core
     ctx.drawImage(B,0,0);const e=io(p),dir=tr.dir||1;
-    const R=rng(77),edge=[];for(let y=-60;y<=H+60;y+=22)edge.push([(R()-0.5)*46+(y/H-0.5)*-260,y]);
-    const ex=lerp(W+260,-560,e);                         // tear line sweeps across
-    const pts=edge.map(([x,y])=>[ex+x,y]);
-    const mx=dir>0?pts:pts.map(([x,y])=>[W-x,y]);
-    const side=dir>0?-100:W+100;
-    ctx.save();ctx.translate(dir*-e*120,e*40);ctx.rotate(dir*-e*3*D2R);
-    ctx.beginPath();ctx.moveTo(side,-100);for(const q of mx)ctx.lineTo(...q);ctx.lineTo(side,H+100);ctx.closePath();
-    ctx.save();ctx.shadowColor='rgba(0,0,0,0.7)';ctx.shadowBlur=40;ctx.shadowOffsetX=dir*20;ctx.fillStyle='#000';ctx.fill();ctx.restore();
-    ctx.save();ctx.clip();ctx.drawImage(A,0,0);ctx.restore();
-    // white paper fibre rim along the tear
-    ctx.beginPath();mx.forEach((q,k)=>k?ctx.lineTo(...q):ctx.moveTo(...q));ctx.strokeStyle='#EFE6D2';ctx.lineWidth=12;ctx.lineJoin='round';ctx.stroke();
-    ctx.strokeStyle='rgba(120,100,70,0.6)';ctx.lineWidth=3;ctx.stroke();ctx.restore();return}
-  if(tr.type==='polaroid'){ // match-cut: a polaroid of the next scene flies in, then the camera pushes into it
+    const R=rng(77),ph=[R()*6,R()*6,R()*6],jit=[];for(let y=0;y<=H+80;y+=7)jit.push((R()-0.5)*7);
+    const ex=lerp(W+420,-700,e);
+    const edgeX=(y,k)=>ex+(y-H/2)*0.42+28*Math.sin(y*0.004+ph[0])+12*Math.sin(y*0.013+ph[1])+5*Math.sin(y*0.05+ph[2])+jit[Math.min(jit.length-1,Math.max(0,Math.round((y+40)/7)))]+k;
+    const mir=x=>dir>0?x:W-x,side=dir>0?-400:W+400;
+    const piece=(k)=>{ctx.beginPath();ctx.moveTo(side,-60);for(let y=-40;y<=H+40;y+=7)ctx.lineTo(mir(edgeX(y,k)),y);ctx.lineTo(side,H+60);ctx.closePath()};
+    ctx.save();ctx.translate(W/2,H/2);ctx.rotate(dir*-e*2.5*D2R);ctx.scale(1+0.025*e,1+0.025*e);ctx.translate(-W/2-dir*e*60,-H/2);
+    piece(0);ctx.save();ctx.shadowColor='rgba(0,0,0,0.65)';ctx.shadowBlur=34;ctx.shadowOffsetX=dir*14;ctx.shadowOffsetY=10;ctx.fillStyle='#111';ctx.fill();ctx.restore();
+    ctx.save();ctx.clip();ctx.drawImage(A,0,0);
+    // white fibrous core along the tear (inside the piece), varying width
+    ctx.beginPath();for(let y=-40;y<=H+40;y+=7)ctx.lineTo(mir(edgeX(y,0)),y);for(let y=H+40;y>=-40;y-=7)ctx.lineTo(mir(edgeX(y,-(9+7*Math.sin(y*0.02+ph[1])+jit[Math.round((y+40)/7)]*0.8))),y);ctx.closePath();
+    ctx.fillStyle=paperFill();ctx.filter='blur(0.6px)';ctx.fill();ctx.filter='none';ctx.restore();ctx.restore();return}
+  if(tr.type==='polaroid'){ // match-cut: a polaroid of the next scene lands, then the camera pushes into it
     const {cx,cy,pw,rot}=tr,phh=pw*H/W,R0=rot*D2R;
-    const fly=clamp(p/0.42),push=io((p-0.6)/0.4);
+    const fly=clamp(p/0.42),push=io((p-0.58)/0.42);
     const k=Math.pow(W/pw,push),ang=-R0*push;
     ctx.save();ctx.translate(lerp(cx,W/2,push),lerp(cy,H/2,push));ctx.rotate(ang);ctx.scale(k,k);ctx.translate(-cx,-cy);
-    if(push>0)ctx.filter=`blur(${(Math.sin(push*Math.PI)*3).toFixed(1)}px)`;ctx.drawImage(A,0,0);ctx.filter='none';
-    const drawPol=(e,al)=>{ctx.save();ctx.globalAlpha=al;ctx.translate(cx+(1-e)*500,cy+(1-e)*700);ctx.rotate(R0+(1-e)*30*D2R);
-      const bw=pw*0.06,bb=pw*0.3;shadowOn(50,24,0.7);ctx.fillStyle='#F4EEDF';ctx.fillRect(-pw/2-bw,-phh/2-bw,pw+2*bw,phh+bw+bb);shadowOff();
-      ctx.drawImage(B,-pw/2,-phh/2,pw,phh);ctx.fillStyle='rgba(0,0,0,0.08)';ctx.fillRect(-pw/2,-phh/2,pw,phh);
-      ctx.fillStyle=INK;ctx.font=`${Math.round(pw*0.085)}px Type`;ctx.textAlign='center';ctx.fillText(tr.caption,0,phh/2+bb*0.58);ctx.restore()};
-    if(fly<1){for(let s=0;s<6;s++){const e=back(fly-s*0.04);drawPol(e,s?0.3/s:1)}}else drawPol(1,1);
-    ctx.restore();
-    if(push>=0.999)ctx.drawImage(B,0,0);return}
+    if(push>0)ctx.filter=`blur(${(Math.sin(push*Math.PI)*4).toFixed(1)}px)`;ctx.drawImage(A,0,0);ctx.filter='none';
+    const e=back(fly);ctx.save();ctx.translate(cx+(1-e)*420,cy+(1-e)*620);ctx.rotate(R0+(1-e)*24*D2R);if(fly<0.8)ctx.filter=`blur(${((0.8-fly)*14).toFixed(1)}px)`;
+    const bw=pw*0.06,bb=pw*0.3;shadowOn(50,24,0.7);ctx.fillStyle='#F4EEDF';ctx.fillRect(-pw/2-bw,-phh/2-bw,pw+2*bw,phh+bw+bb);shadowOff();
+    ctx.drawImage(B,-pw/2,-phh/2,pw,phh);ctx.fillStyle=INK;ctx.font=`${Math.round(pw*0.085)}px Type`;ctx.textAlign='center';ctx.fillText(tr.caption,0,phh/2+bb*0.58);ctx.restore();
+    ctx.restore();if(push>=0.999)ctx.drawImage(B,0,0);return}
 }
 const DUST=(()=>{const R=rng(42),r=[];for(let i=0;i<45;i++)r.push({x:R()*W,y:R()*H,s:0.8+R()*2,v:5+R()*12,a:0.04+R()*0.10,ph:R()*6});return r})();
 function vignette(){const g=ctx.createRadialGradient(W/2,H*0.45,H*0.22,W/2,H*0.5,H*0.8);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,0.5)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
@@ -466,7 +512,7 @@ window.qc=function(t){QC=[];render(t);const act=S.reduce((k,[a],i)=>t>=a+0.5?i:k
 buildTextures();
 window.ready=Promise.all([...Array(14).keys()].map(i=>load(String(i+1).padStart(2,'0'),`img/${String(i+1).padStart(2,'0')}.jpg`))
   .concat(['01','04','06','08','10'].flatMap(n=>[load(n+'_fg',`roto/${n}_fg.png`),load(n+'_bg',`roto/${n}_bg.jpg`)]))
-  .concat([load('08_line','roto/08_line.png'),load('strip','img/strip.png'),load('tag','img/tag.png'),load('card','img/card.png')])
+  .concat([load('texture','img/texture.jpg'),load('08_line','roto/08_line.png'),load('strip','img/strip.png'),load('tag','img/tag.png'),load('card','img/card.png')])
   .concat(['hourglass','watch1','scale1','opera','mirror2'].map(n=>load(n,`elements/${n}.png`))))
-  .then(()=>Promise.all([document.fonts.load('40px Type'),document.fonts.load('800 40px Serif'),document.fonts.load('900 40px Serif')]));
+  .then(()=>{splitHead('04',616,730,120,150);splitHead('10',616,845,100,128)}).then(()=>Promise.all([document.fonts.load('40px Type'),document.fonts.load('800 40px Serif'),document.fonts.load('900 40px Serif')]));
 </script></body></html>
