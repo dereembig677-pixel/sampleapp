@@ -27,3 +27,11 @@ sci-fi click, sub drop, ui-sounds-pack).
   pimple comes back) with slide in/out; giant behind-head words bigger and higher; impact on «دست نزنید».
 - Stronger warm grade + highlight glow; continuous smoothstep camera (`cam` keyframes) instead of jump cuts;
   0.8 s end hold. Extra SFX synthesised: boing.wav (anger), tick.wav (from click4), whooshes (from Riser 2).
+
+## v3 (user notes) -> `../clinic-reel-fa-v3.mp4`
+- «دخترم نترکونش!» reveals word by word on her actual word times (1.44 s / 2.52 s).
+- Steps card moved behind the speaker (rotoscoped back layer), bigger; front shot reframed lower (zoom anchored
+  at the top edge) so the card never covers her face. "۱۰۰٪" is now a giant rolling counter behind/above her head,
+  no push-in on the face.
+- Background music removed (voice + SFX only). All text/motion inside the Instagram Reels safe zone
+  (x 60-960, y 250-1580).

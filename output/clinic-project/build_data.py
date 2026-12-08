@@ -12,14 +12,15 @@ TOTAL = round(t + TAIL, 3)
 def o1(x): return round(x + (off[0] if x < 12.3 else off[1]), 3)
 def o2(x): return round(x + off[2], 3)
 
+# safe zone (Instagram Reels, organic): x 60-960, y 250-1580
 # camera keyframes [t, zoom, cx, cy] - smoothstep between neighbours; two keys at one time = cut
 CAM = [
     [0.00, 1.55, 525, 875], [1.55, 1.63, 525, 875],            # slow push on the squeeze
     [2.30, 1.00, 540, 800],                                      # smooth pull-out: the girl in brown walks in
     [6.50, 1.08, 540, 720], [12.00, 1.00, 540, 720],
-    [o1(12.70), 1.10, 540, 800], [16.20, 1.00, 540, 850],        # front shot: gentle pull, then push
-    [o1(22.40), 1.10, 540, 850], [o1(22.78), 1.24, 540, 720],    # push on "100 percent"
-    [o2(0.00) - 0.001, 1.26, 540, 720],
+    [o1(12.70), 1.18, 540, 0], [16.20, 1.14, 540, 0],          # front shot framed lower (zoom anchored at the top)
+    [o1(22.30), 1.18, 540, 0], [o1(22.83), 1.20, 540, 0],      # room above her head for the card / counter
+    [o2(0.00) - 0.001, 1.20, 540, 0],
     [o2(0.00), 1.00, 540, 700], [o2(3.90), 1.05, 520, 720],
     [o2(4.40), 1.14, 430, 760], [o2(5.40), 1.14, 430, 760],      # lean in on the finger tap
     [o2(7.40), 1.00, 540, 700], [o2(9.80), 1.04, 540, 680],
@@ -35,7 +36,7 @@ K = lambda s: (s, 1)
 N = lambda s: (s, 0)
 # (clip, start, end, tokens, designed)  designed: 1 = keyword block, 4 = keyword block + impact
 SUB = [
- ("1", 1.44, 3.32, [N("دخترم"), K("نترکونش!")], 1),
+ ("1", 1.44, 3.32, [N("دخترم"), K("نترکونش!")], 1, [1.44, 2.52]),
  ("1", 3.78, 5.42, [N("بعداً میان می‌گن")], 0),
  ("1", 5.48, 6.58, [K("فیشیال"), N("چیه دیگه؟")], 0),
  ("1", 6.60, 7.62, [N("همون"), K("تخلیه‌ست")], 0),
@@ -69,9 +70,12 @@ SUB = [
  ("2", 25.07, 26.00 + TAIL, [N("جوش‌هاتون رو"), K("دست نزنید!")], 4),
 ]
 subs = []
-for c, a, b, toks, d in SUB:
+for row in SUB:
+    c, a, b, toks, d = row[:5]
     f = o1 if c == "1" else o2
-    subs.append({"a": f(a), "b": min(f(b) if b <= 26 else o2(b), TOTAL), "t": [list(x) for x in toks], "d": d})
+    sub = {"a": f(a), "b": min(f(b) if b <= 26 else o2(b), TOTAL), "t": [list(x) for x in toks], "d": d}
+    if len(row) > 5: sub["ts"] = [f(x) for x in row[5]]          # per-word start times
+    subs.append(sub)
 
 G = {
  # source-coordinate effects (drawn on the clip frame before the camera move); times are CLIP times

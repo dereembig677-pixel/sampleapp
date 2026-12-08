@@ -83,6 +83,7 @@ function caption(sub, t, cx, cy) {
       // designed blocks: word-by-word stagger (5 f), plain: whole chunk together
       let st = designed ? idx * 5 / FPS : 0; idx++;
       if (sub.d === 4 && u.kind === 1) st = D.g.punch - sub.a + 0.05;
+      if (sub.ts) st = sub.ts[Math.min(idx - 1, sub.ts.length - 1)] - sub.a + 0.05;
       const pe = expo(prog(t, sub.a - 0.05 + st, 0.2));
       const a = Math.min(pe, e.o), bl = (1 - pe) * 12 + (1 - clamp((sub.b + 0.03 - t) / 0.1)) * 8;
       const dy = (1 - pe) * 16;
@@ -123,7 +124,7 @@ function caption(sub, t, cx, cy) {
 // ---- facial steps card (chips) ----
 function steps(t) {
   const g = D.g.check; const e = env(t, g.in, g.out, 0.4, 0.3); if (!e) return;
-  const cx = 480, top = 250, W = 820, H = 214;
+  const cx = 480, top = 258, W = 840, H = 226;
   const dy = -(1 - clamp((g.out - t) / 0.3)) * 30;
   withFx(e.o, e.blur, () => {
     ctx.translate(0, dy);
@@ -131,12 +132,12 @@ function steps(t) {
     shadow(true, 0.5); ctx.fillStyle = C.card; rr(cx - W / 2, top, W, H, 36); ctx.fill(); shadow(false);
     ctx.strokeStyle = C.cardStroke; ctx.lineWidth = 2; rr(cx - W / 2, top, W, H, 36); ctx.stroke();
     ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = font(42, false); ctx.fillStyle = 'rgba(255,255,255,0.88)';
+    ctx.font = font(48, false); ctx.fillStyle = 'rgba(255,255,255,0.9)';
     ctx.fillText('مراحل فیشیال حرفه‌ای', cx, top + 52);
     const items = ['لایه‌برداری', 'تخلیه', 'اسید و دستگاه'];
-    ctx.font = font(40); const tw = items.map(s => ctx.measureText(s).width);
-    const cw = tw.map(w => w + 44 + 46), gap = 16, total = cw.reduce((a, b) => a + b, 0) + gap * 2;
-    let x = cx + total / 2; const y = top + 142;
+    ctx.font = font(44); const tw = items.map(s => ctx.measureText(s).width);
+    const cw = tw.map(w => w + 44 + 50), gap = 16, total = cw.reduce((a, b) => a + b, 0) + gap * 2;
+    let x = cx + total / 2; const y = top + 146;
     items.forEach((s, i) => {
       const p = expo(prog(t, g.rows[i] - 0.03, 0.22));
       const w = cw[i];
@@ -147,7 +148,7 @@ function steps(t) {
         ctx.strokeStyle = 'rgba(237,186,130,0.55)'; ctx.lineWidth = 2; rr(x - w, y - 36, w, 72, 36); ctx.stroke();
         ctx.fillStyle = C.box; ctx.beginPath(); ctx.arc(x - 36, y, 22, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = C.boxText; ctx.font = font(30); ctx.textAlign = 'center'; ctx.fillText(FA(i + 1), x - 36, y + 2);
-        ctx.fillStyle = C.white; ctx.font = font(40); ctx.textAlign = 'right'; ctx.fillText(s, x - 66, y + 3);
+        ctx.fillStyle = C.white; ctx.font = font(44); ctx.textAlign = 'right'; ctx.fillText(s, x - 68, y + 3);
         ctx.restore();
       });
       x -= w + gap;
@@ -219,7 +220,7 @@ function giant(t) {
   for (const [a, b, word] of D.g.giant) {
     const e = env(t, a, b, 0.2, 0.15); if (!e) continue; drawn = true;
     withFx(e.o, e.blur * 1.4, () => {
-      ctx.font = font(300); const w = ctx.measureText(word).width, fs = Math.min(300, 300 * 880 / w);
+      ctx.font = font(300); const w = ctx.measureText(word).width, fs = Math.min(300, 300 * 820 / w);
       const s = 1.06 - 0.06 * e.p; ctx.translate(480, 345); ctx.scale(s, s);
       ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = font(fs); shadow(true, 0.25); ctx.fillStyle = C.giant; ctx.fillText(word, 0, 0); shadow(false);
@@ -308,39 +309,32 @@ function srcFx(clip, ct) {
   return d;
 }
 
-// ---------- "100" rolling counter ----------
+// ---------- "100" rolling counter (behind the speaker's head) ----------
 function counter(t) {
-  const g = D.g.counter; const e = env(t, g.a - 0.04, g.b, 0.25, 0.2); if (!e) return;
-  const cx = 480, top = 255, H = 230, digits = [1, 0, 0], size = 175;
-  ctx.font = font(size); const dw = ctx.measureText('۰').width + 18;
-  ctx.font = font(120); const pw = ctx.measureText('٪').width;
-  const W = dw * 3 + pw + 110;
+  const g = D.g.counter; const e = env(t, g.a - 0.04, g.b, 0.2, 0.2); if (!e) return false;
+  const digits = [1, 0, 0], size = 230, cy = 345;
+  ctx.font = font(size); const dw = ctx.measureText('۰').width + 26;
+  ctx.font = font(170); const pw = ctx.measureText('٪').width;
+  const W = dw * 3 + pw + 20, x0 = 480 - W / 2 + pw + 20;
   withFx(e.o, e.blur, () => {
-    const land = prog(t, g.a + g.roll, 0.3), sc = (0.92 + 0.08 * e.p) * (1 + 0.06 * Math.sin(Math.PI * land) * (land < 1));
-    ctx.translate(cx, top + H / 2); ctx.scale(sc, sc); ctx.translate(-cx, -(top + H / 2));
-    shadow(true, 0.5); ctx.fillStyle = C.card; rr(cx - W / 2, top, W, H, 44); ctx.fill(); shadow(false);
-    ctx.strokeStyle = C.cardStroke; ctx.lineWidth = 2; rr(cx - W / 2, top, W, H, 44); ctx.stroke();
-    if (land > 0 && land < 1) { ctx.save(); ctx.globalAlpha = 1 - land; ctx.strokeStyle = C.caramel; ctx.lineWidth = 6;
-      rr(cx - W / 2 - 14 * land, top - 14 * land, W + 28 * land, H + 28 * land, 50); ctx.stroke(); ctx.restore(); }
-    // digit columns, left to right (Persian numerals read LTR)
-    const x0 = cx + W / 2 - 55 - dw * 3, cy = top + H / 2 + 8;
-    ctx.save(); rr(cx - W / 2 + 8, top + 18, W - 16, H - 36, 30); ctx.clip();
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'ltr'; ctx.font = font(size);
+    const land = prog(t, g.a + g.roll + 0.12, 0.3), sc = 1 + 0.07 * Math.sin(Math.PI * land) * (land < 1);
+    ctx.translate(480, cy); ctx.scale(sc, sc); ctx.translate(-480, -cy);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'ltr';
+    shadow(true, 0.25);
     digits.forEach((dg, i) => {
       const p = expo(prog(t, g.a + i * 0.06, g.roll));
-      const spins = 2 + i, v = dg + (spins * 10) * (1 - p);              // rolls down to the target digit
-      const base = Math.floor(v), frac = v - base, speed = (1 - p);
+      const v = dg + (2 + i) * 10 * (1 - p), base = Math.floor(v), frac = v - base, speed = 1 - p;
       for (let k = -1; k <= 1; k++) {
-        const val = ((base + k) % 10 + 10) % 10, yy = cy + (frac - k) * size * 1.05;
-        ctx.save(); ctx.globalAlpha *= 1 - Math.min(0.85, Math.abs(yy - cy) / (size * 1.1));
-        if (speed > 0.05) ctx.filter = `blur(${(speed * 6).toFixed(1)}px)`;
-        ctx.fillStyle = C.white; ctx.fillText(FA(val), x0 + dw * (i + 0.5), yy); ctx.restore();
+        const val = ((base + k) % 10 + 10) % 10, yy = cy + (frac - k) * size * 0.95;
+        const al = 1 - Math.min(1, Math.abs(yy - cy) / (size * 0.75)); if (al <= 0) continue;
+        ctx.save(); ctx.globalAlpha *= al; if (speed > 0.05) ctx.filter = `blur(${(speed * 7).toFixed(1)}px)`;
+        ctx.font = font(size); ctx.fillStyle = C.giant; ctx.fillText(FA(val), x0 + dw * (i + 0.5), yy); ctx.restore();
       }
     });
-    ctx.restore();
-    ctx.font = font(120); ctx.fillStyle = C.caramel; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('٪', cx - W / 2 + 45 + pw / 2, cy);
+    ctx.font = font(170); ctx.fillStyle = C.giant; ctx.fillText('٪', 480 - W / 2 + pw / 2, cy + 10);
+    shadow(false);
   });
+  return true;
 }
 
 // ---------- full-screen explainer: why the pimple comes back (root stays) ----------
@@ -451,9 +445,10 @@ function fullScreen(t) {
 
 function render(t, layer, src) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, 1080, 1920); ctx.globalAlpha = 1; ctx.filter = 'none';
-  if (layer === 'back') return giant(t);
+  if (layer === 'back') { const a = giant(t); steps(t); const c = counter(t);
+    const d = ctx.getImageData(0, 0, 1080, 1920).data; for (let i = 3; i < d.length; i += 64) if (d[i] > 0) return true; return false; }
   if (layer === 'src') return srcFx(src.clip, src.ct);
-  fullScreen(t); steps(t); spread(t); counter(t);
+  fullScreen(t); spread(t);
   for (const s of D.subs) if (t >= s.a - 0.06 && t <= s.b + 0.05) caption(s, t, 480, 1185);
   const d = ctx.getImageData(0, 0, 1080, 1920).data;
   for (let i = 3; i < d.length; i += 64) if (d[i] > 0) return true;

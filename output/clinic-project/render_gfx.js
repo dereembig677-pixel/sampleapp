@@ -18,7 +18,6 @@ const fs = require('fs'), path = require('path');
     let src = null;
     for (const sg of D.segs) if (t >= sg.start - 1e-6) src = { clip: sg.clip, ct: Math.min(sg.in + (t - sg.start), sg.out - 1 / D.fps) };
     for (const layer of ['front', 'back', 'src']) {
-      if (layer === 'back' && !giantWin.some(([a, bb]) => t >= a - 0.05 && t <= bb + 0.05)) continue;
       const url = await p.evaluate(([t, l, s]) => window.render(t, l, s) ? document.getElementById('c').toDataURL('image/png') : null, [t, layer, src]);
       if (url) fs.writeFileSync(path.join(out, layer, String(n).padStart(5, '0') + '.png'), Buffer.from(url.split(',')[1], 'base64'));
     }
