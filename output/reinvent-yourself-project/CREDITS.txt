@@ -1,0 +1,5 @@
+Music: "ES_Moorlands - Ealot" (Epidemic Sound), from the user's Google Drive sound/music folder.
+SFX: the user's Google Drive sound/sfx folders (Motionix Pop/Whooshes/Risers/Camera Shutter, SFX_UI, UI SFX CUTFLOW).
+Map data: Natural Earth via world-atlas / us-atlas (public domain), topojson-client (ISC).
+Fonts (not committed): Outfit and Instrument Serif, Google Fonts (OFL).
+Voice: the original narration, isolated with Demucs (htdemucs).
