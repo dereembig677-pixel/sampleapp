@@ -445,10 +445,10 @@ function fullScreen(t) {
 
 function render(t, layer, src) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, 1080, 1920); ctx.globalAlpha = 1; ctx.filter = 'none';
-  if (layer === 'back') { const a = giant(t); steps(t); const c = counter(t);
+  if (layer === 'back') { const a = giant(t);
     const d = ctx.getImageData(0, 0, 1080, 1920).data; for (let i = 3; i < d.length; i += 64) if (d[i] > 0) return true; return false; }
   if (layer === 'src') return srcFx(src.clip, src.ct);
-  fullScreen(t); spread(t);
+  fullScreen(t); steps(t); spread(t); counter(t);
   for (const s of D.subs) if (t >= s.a - 0.06 && t <= s.b + 0.05) caption(s, t, 480, 1185);
   const d = ctx.getImageData(0, 0, 1080, 1920).data;
   for (let i = 3; i < d.length; i += 64) if (d[i] > 0) return true;

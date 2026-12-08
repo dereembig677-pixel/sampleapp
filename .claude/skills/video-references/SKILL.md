@@ -46,11 +46,12 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
   `jonatasgrosman/wav2vec2-large-xlsr-53-persian` (Arabic-script phonetics fit Azeri), start each line on its
   first spoken syllable.
 - **Graphics never cover the speaker's face.** Cards / counters go above the head (reframe the shot lower
-  with a zoom anchored at the top edge to make room) or behind the speaker with a rotoscope matte.
+  with a zoom anchored at the top edge to make room) or behind the speaker with a rotoscope matte. Only put
+  a card behind the speaker if her hands can't sweep through it - a hand cutting the card reads as a glitch.
 - **Instagram Reels safe zone** (when the target is Instagram): keep all text and motion inside
   x 60–960, y 250–1580 (top 250, bottom 340, left 60, right 120 px of 1080×1920).
 - **Designed hook lines reveal word by word on the speaker's actual word times**, not a fixed stagger.
-- Background music is optional - ask / follow the brief; the clinic reel was delivered with SFX only.
+- Background music: the user wants a light ducked music bed under the voice (removed it once, then asked for it back).
 - Text colour per video may be **white + one colour from the video's palette** when the user picks it
   (clinic reel: caramel `#E2A86E` from the mocha uniform / cream walls).
 

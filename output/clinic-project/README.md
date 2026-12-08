@@ -35,3 +35,8 @@ sci-fi click, sub drop, ui-sounds-pack).
   no push-in on the face.
 - Background music removed (voice + SFX only). All text/motion inside the Instagram Reels safe zone
   (x 60-960, y 250-1580).
+
+## v4 (user notes) -> `../clinic-reel-fa-v4.mp4`
+- Background music back ("Made for you", ducked under the voice; drop on her first word at 1.44 s).
+- Steps card (17-21 s) and the counter moved back to the front layer: behind the speaker her raised hands
+  cut through the card, which read as the card fading. The lower framing keeps both clear of her face.
