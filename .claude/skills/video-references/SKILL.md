@@ -30,6 +30,16 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- **Light "stacked cards" UI style (ref 22, asked for on the Kanaani reel):** off-white background, big rounded
+  cards with heavy soft shadows, navy pills with a small gold dot as labels above the card, navy Persian text
+  with ONE gold key word (`#152038` navy, `#C29A55`-ish gold). In this style navy + gold replaces white + yellow.
+  Content inside the card moves like the reference: windows push in sideways with a 3D Y-rotation, rise up
+  with an X-tilt, app-icon style spin/morph, footage shrinks into white padding before it slides away.
+- Fonts now supplied: **Morabba** (Light…Heavy/Black) - licensed, keep out of git. Use it as the only font
+  when the user asks for one font.
+- Sound effects: the user's Google Drive SFX library (folder `sound/sfx`, e.g. `SFX_UI`, `UI SFX ( CUTFLOW )`)
+  - use those instead of the generic library when asked. Files are link-shared; direct download works via
+  `https://drive.usercontent.google.com/download?id=<ID>&export=download&confirm=t`.
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital
@@ -105,3 +115,20 @@ The combined rules are in `joseph-editing-style/SKILL.md` section 9. Headline fi
 | 19 | `19-joseph-claude-replicates-my-style.mp4` | [breakdown](../joseph-editing-style/breakdowns/16-claude-replicates-my-style.md) |
 | 20 | `20-joseph-282k-secret-program-offer.mp4` | [breakdown](../joseph-editing-style/breakdowns/17-282k-secret-program-offer.md) |
 | 21 | `21-joseph-purple-set-guarantee-plan.mp4` | [breakdown](../joseph-editing-style/breakdowns/18-purple-set-guarantee-plan.md) |
+
+## 22-light-stacked-cards-3d-ui-before-after.mp4 (16.7 s, 720×1280, Persian/English promo)
+Editor promo: "After $120" card over a "Before $10" card, a timeline screenshot and a thumbnail card, CTA text
+"DM me if you need an "Editor"" at the bottom. Style frame `22-style-frame-light-navy-gold-before-after.png`
+(the user's own before/after poster in the same language: قبل/بعد navy pills, Morabba-like heavy navy type,
+gold «ادیت»).
+- Layout: off-white (#F2F2F2→white centre) background, stacked rounded cards (r≈40 px at 720 w) with big soft
+  shadows, small dark pills as labels above each card; everything centred, lots of air.
+- Motion inside the top card (the only part that moves): footage shrinks into white padding (0→1.0 s), a macOS
+  calendar window slides in from the right and pushes the footage left (1.0–2.4 s), the card wipes to
+  white/black, editing-app screens rise from below with a strong 3D X-tilt and settle (2.8–3.5 s), slide off,
+  a YouTube-channel page drops in (5–6.5 s), footage returns; at 10.5 s the footage shrinks into an
+  app-icon square, turns black, morphs into a clock icon that **rotates and settles** while dates tick
+  (11–14.3 s), then the footage pops back. Pace: a new move every ~1–1.5 s, all expo in/out, no bounce.
+- Text: plain white Persian captions inside the footage (small); the static layout carries the message.
+- Sound: soft music, UI clicks/whooshes on each move.
+- Weak points: tiny text, English/Persian mix, busy lower half that never changes, no clear hook.

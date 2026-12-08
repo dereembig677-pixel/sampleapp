@@ -4,7 +4,7 @@ const {chromium}=require('playwright');const fs=require('fs');const path=require
   const wi=+(process.argv[6]||0),wc=+(process.argv[7]||1);fs.mkdirSync(out,{recursive:true});
   const b=await chromium.launch({args:['--allow-file-access-from-files']});const p=await b.newPage({viewport:{width:1080,height:1920}});
   p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>console.log('LOG',m.text()));
-  await p.goto('file://'+path.resolve(__dirname,'gfx.html'));await p.evaluate(()=>window.ready);
+  await p.goto('file://'+path.resolve(__dirname,process.env.PAGE||'gfx.html'));await p.evaluate(()=>window.ready);
   const frames=(list||[...Array(n).keys()]).filter((f,i)=>i%wc===wi);
   for(const f of frames){const d=await p.evaluate(async t=>{await window.renderAt(t);return document.getElementById('c').toDataURL('image/jpeg',0.93)},f/fps);
     fs.writeFileSync(`${out}/${String(f).padStart(5,'0')}.jpg`,Buffer.from(d.split(',')[1],'base64'))}
