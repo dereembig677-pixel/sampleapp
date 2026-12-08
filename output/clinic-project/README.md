@@ -40,3 +40,11 @@ sci-fi click, sub drop, ui-sounds-pack).
 - Background music back ("Made for you", ducked under the voice; drop on her first word at 1.44 s).
 - Steps card (17-21 s) and the counter moved back to the front layer: behind the speaker her raised hands
   cut through the card, which read as the card fading. The lower framing keeps both clear of her face.
+
+## Raw cut + before/after template
+- `../clinic-reel-raw-cut.mp4`: same cuts and 0.8 s end hold as v4, no subtitles / graphics / zoom / grade,
+  original sound only.
+- `../clinic-reel-before-after.mp4`: layout after the user's reference (small "قبل" card = raw cut, big "بعد"
+  card = v4, in sync; CTA «ادیت» رو کامنت کنید / تا ادیت ویدیوتون رو سفارش بدید), mocha + caramel colours,
+  audio from v4. Background/masks: `node render_before_after.js before_after.html <fontdir> <outdir>`, then
+  ffmpeg alphamerge + overlay (before at 105,610 315x560; after at 420,300 540x960).

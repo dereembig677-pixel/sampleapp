@@ -1,0 +1,46 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:MorB;src:url("FONTDIR/Morabba-SemiBold.ttf")}
+html,body{margin:0;background:transparent}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Before/after template (layout after the user's reference; colours from the clinic reel: mocha + caramel)
+const L = { after: [420, 300, 540, 960, 30], before: [105, 610, 315, 560, 24] };
+const MOCHA = '#2B1D17', CARAMEL = '#C68B50', DOT = '#E0AE74';
+const c = document.getElementById('c'), x = c.getContext('2d');
+function rr(a, b, w, h, r) { x.beginPath(); x.roundRect(a, b, w, h, r); }
+window.draw = (mode) => {
+  x.clearRect(0, 0, 1080, 1920);
+  if (mode === 'mask_after' || mode === 'mask_before') {          // white rounded rect at card size
+    const [, , w, h, r] = L[mode.slice(5)]; c.width = w; c.height = h;
+    x.fillStyle = '#fff'; rr(0, 0, w, h, r); x.fill(); return;
+  }
+  // background: warm off-white with a soft centre glow
+  let g = x.createRadialGradient(540, 860, 100, 540, 900, 1250);
+  g.addColorStop(0, '#FBFAF8'); g.addColorStop(1, '#E9E5E0'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+  // card shadows
+  for (const k of ['before', 'after']) { const [a, b, w, h, r] = L[k];
+    x.save(); x.shadowColor = 'rgba(45,28,18,0.28)'; x.shadowBlur = 60; x.shadowOffsetY = 22;
+    x.fillStyle = '#d8d2cb'; rr(a, b, w, h, r); x.fill(); x.restore(); }
+  // label pills
+  const pill = (label, cx, cy) => {
+    x.font = '42px MorB'; const tw = x.measureText(label).width, w = tw + 92, h = 62;
+    x.save(); x.shadowColor = 'rgba(40,25,15,0.3)'; x.shadowBlur = 18; x.shadowOffsetY = 6;
+    x.fillStyle = MOCHA; rr(cx - w / 2, cy - h / 2, w, h, h / 2); x.fill(); x.restore();
+    x.fillStyle = '#fff'; x.direction = 'rtl'; x.textAlign = 'right'; x.textBaseline = 'middle';
+    x.fillText(label, cx + w / 2 - 30, cy + 3);
+    x.fillStyle = DOT; x.beginPath(); x.arc(cx - w / 2 + 30, cy, 7, 0, 7); x.fill();
+  };
+  pill('بعد', 510, 250); pill('قبل', 190, 558);
+  // CTA
+  x.direction = 'rtl'; x.textBaseline = 'middle'; x.textAlign = 'right';
+  const line = (parts, cy, size) => {
+    x.font = `${size}px MorB`; const ws = parts.map(([s]) => x.measureText(s).width);
+    let tot = ws.reduce((a, b) => a + b, 0); let k = Math.min(1, 840 / tot); x.font = `${size * k}px MorB`;
+    const ws2 = parts.map(([s]) => x.measureText(s).width); tot = ws2.reduce((a, b) => a + b, 0);
+    let px = 540 + tot / 2;
+    parts.forEach(([s, col], i) => { x.fillStyle = col; x.fillText(s, px, cy); px -= ws2[i]; });
+  };
+  line([['«ادیت»', CARAMEL], [' رو کامنت کنید', MOCHA]], 1395, 78);
+  line([['تا ادیت ویدیوتون رو سفارش بدید', MOCHA]], 1495, 78);
+};
+</script></body></html>
