@@ -1,6 +1,6 @@
 # Clinic reel (Azerbaijani Turkish -> Persian subtitles)
 
-Output: `../clinic-reel-fa.mp4` (1080x1920, 30 fps, 48.9 s, H.264 + AAC, -14 LUFS / -1.5 dBTP).
+Output: `../clinic-reel-fa-v2.mp4` (v1: `../clinic-reel-fa.mp4`) (1080x1920, 30 fps, 50.1 s, H.264 + AAC, -14 LUFS / -1.5 dBTP).
 Style: Joseph structure + Arabic-Reels text ideas; white text + one caramel accent taken from the
 footage (cream walls, mocha uniform). Fonts: Morabba Regular / SemiBold (user-supplied, not committed).
 
@@ -17,3 +17,13 @@ Pipeline (raw files, fonts and sounds downloaded from the user's Drive into a sc
 Sound (from the user's Drive "0-asits/sound"): music "Made for you - STRLGHT" (Epidemic Sound, from 36.72 s
 so the drop lands on the first word); SFX from the SFX_UI folder (ui-pop-up, Text Animation, sharp hit,
 sci-fi click, sub drop, ui-sounds-pack).
+
+## v2 (user notes)
+- Subtitles retimed with CTC character alignment (wav2vec2-large-xlsr-53-persian greedy decode of the Azeri
+  speech, Persian script); Whisper word times were up to 0.4 s off.
+- Hook title card removed; tracked red pimple swelling between the fingers (0-2 s); cartoon anger marks + steam
+  pinned to the head of the girl in brown at the tap; white circle on the finger tap (fades as the finger leaves).
+- Rolling "۱۰۰٪" odometer counter with ticks + landing hit; full-screen caramel explainer (root stays,
+  pimple comes back) with slide in/out; giant behind-head words bigger and higher; impact on «دست نزنید».
+- Stronger warm grade + highlight glow; continuous smoothstep camera (`cam` keyframes) instead of jump cuts;
+  0.8 s end hold. Extra SFX synthesised: boing.wav (anger), tick.wav (from click4), whooshes (from Riser 2).

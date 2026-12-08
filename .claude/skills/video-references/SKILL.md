@@ -30,6 +30,23 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- **Camera is never static** (feedback on the clinic reel): use slow, eased zoom-ins / zoom-outs that follow
+  the sentences (≈1.00↔1.15, smoothstep), not hard jump-cut punch-ins; push in gently on key words.
+- **Don't cover a strong visual hook** with a title card - let the opening action play, add tracked VFX on it
+  instead (e.g. a red pimple drawn on the face, swelling under the fingers).
+- **Tracked VFX on gestures are wanted:** a white circle drawn on the spot a finger taps (fades when the finger
+  leaves); funny cartoon reactions (anger marks + steam) on comic moments, pinned to the head.
+- **Numbers spoken aloud get a counter** (rolling odometer digits) with tick SFX and a landing hit.
+- **Final CTA gets an impact**: keyword slams in on the spoken word + burst + small camera punch + hit SFX.
+- **Explainer beats can go full screen** on the video's secondary text colour, drawn with motion, with a clean
+  slide-in / slide-out back to the A-roll.
+- **Giant words behind the head** must be big and high enough to read (head covers only their bottom edge).
+- **Subtitle sync for non-Persian speech** (e.g. Azerbaijani Turkish, Persian subtitles supplied by the user):
+  Whisper word times drift up to 0.4 s; get timings from CTC greedy decoding / alignment with
+  `jonatasgrosman/wav2vec2-large-xlsr-53-persian` (Arabic-script phonetics fit Azeri), start each line on its
+  first spoken syllable.
+- Text colour per video may be **white + one colour from the video's palette** when the user picks it
+  (clinic reel: caramel `#E2A86E` from the mocha uniform / cream walls).
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital

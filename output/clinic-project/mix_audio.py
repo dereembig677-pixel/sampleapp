@@ -6,13 +6,26 @@ D = json.load(open(tl)); T = D['total']
 
 MUSIC = ('music_made_for_you.wav', 36.72)   # drop (38.82 s in the track) lands on her first word at 2.10 s
 SFX = [  # (time, file, gain dB) - one sound per real visual event, kept low
-    (0.05, 'text_anim.wav', -13), (2.06, 'sharp_hit.mp3', -14),
-    (12.05, 'ui6.mp3', -13), (14.77, 'pop.mp3', -11), (16.47, 'pop.mp3', -11), (18.15, 'pop.mp3', -11),
-    (21.72, 'sharp_hit.mp3', -13),
-    (26.22, 'ui6.mp3', -13), (27.57, 'pop.mp3', -11), (31.31, 'text_anim3.wav', -15),
-    (37.08, 'ui6.mp3', -13), (38.70, 'sound7.mp3', -16),
-    (43.30, 'click4.mp3', -15), (44.27, 'sharp_hit.mp3', -12), (45.47, 'pop.mp3', -13),
-    (46.55, 'subdrop.wav', -12),
+    (2.02, 'boing.wav', -9), (2.04, 'pop.mp3', -14),                       # anger marks pop on the girl in brown
+    (12.08, 'ui6.mp3', -14), (15.43, 'pop.mp3', -12), (17.81, 'pop.mp3', -12), (18.89, 'pop.mp3', -12),
+    (22.10, 'ui6.mp3', -13),
+    (22.150, 'tick.wav', -15.0),
+    (22.209, 'tick.wav', -15.4),
+    (22.276, 'tick.wav', -15.8),
+    (22.351, 'tick.wav', -16.2),
+    (22.434, 'tick.wav', -16.6),
+    (22.525, 'tick.wav', -17.0),
+    (22.624, 'tick.wav', -17.4),
+    (22.731, 'tick.wav', -17.8),
+    (22.846, 'tick.wav', -18.2),
+    (22.969, 'tick.wav', -18.6),
+    (23.100, 'tick.wav', -19.0),
+    (22.85, 'sharp_hit.mp3', -10),                                          # counter lands on 100
+    (26.95, 'ui6.mp3', -14), (27.62, 'text_anim3.wav', -17), (28.05, 'pop.mp3', -12), (31.87, 'pop.mp3', -14),
+    (32.75, 'whoosh_in.wav', -11), (34.97, 'pop.mp3', -10), (35.64, 'sound7.mp3', -17), (36.40, 'whoosh_rev.wav', -12),
+    (37.75, 'ui6.mp3', -14), (39.29, 'sound7.mp3', -17),
+    (43.52, 'click4.mp3', -15), (44.77, 'sharp_hit.mp3', -13), (45.89, 'pop.mp3', -13),
+    (48.72, 'sharp_hit.mp3', -7), (48.72, 'subdrop.wav', -9),               # impact on "don't touch"
 ]
 inputs, fc = [], []
 # voice segments
@@ -23,7 +36,7 @@ for i, s in enumerate(D['segs']):
     fc.append(f"[{i}:a]aformat=sample_rates=48000:channel_layouts=stereo,afade=t=in:d=0.012,afade=t=out:st={d-0.015:.3f}:d=0.015[v{i}]")
     vl.append(f"[v{i}]")
 nv = len(D['segs'])
-fc.append(f"{''.join(vl)}concat=n={nv}:v=0:a=1,highpass=f=80,afftdn=nr=8:nf=-32,"
+fc.append(f"{''.join(vl)}concat=n={nv}:v=0:a=1,apad=whole_dur={T:.3f},highpass=f=80,afftdn=nr=8:nf=-32,"
           "equalizer=f=250:t=q:w=1.2:g=-2,equalizer=f=3200:t=q:w=1.0:g=2.5,"
           "acompressor=threshold=-22dB:ratio=3:attack=6:release=90:makeup=3,alimiter=limit=0.89,asplit=2[voice][sc]")
 # music

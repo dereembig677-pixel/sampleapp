@@ -11,24 +11,28 @@ D = json.load(open(tl_path)); FPS = D['fps']; N = round(D['total'] * FPS); W, H 
 
 # colour grade per clip: gentle S-curve, a touch more contrast/saturation, warm the cooler clip 2,
 # soft vignette. Clip 1 is already warm.
-BASE = "curves=master='0/0.015 0.25/0.235 0.5/0.5 0.75/0.775 1/0.985',eq=contrast=1.04:saturation=1.07,vignette=angle=0.32"
-GRADE = {"1": "colorbalance=rh=-0.01:bh=0.01," + BASE,
-         "2": "colorbalance=rm=0.025:gm=0.0:bm=-0.02:rh=0.01:bh=-0.01," + BASE}
+# warm "cream & mocha" look: S-curve, warm mids/highlights, slightly lifted warm blacks, richer skin.
+BASE = ("curves=r='0/0.035 0.25/0.26 0.5/0.53 0.75/0.79 1/1':g='0/0.025 0.25/0.235 0.5/0.5 0.75/0.765 1/0.975'"
+        ":b='0/0.03 0.25/0.21 0.5/0.455 0.75/0.72 1/0.93',"
+        "eq=contrast=1.07:saturation=1.13:gamma=0.98,vignette=angle=0.38")
+GRADE = {"1": "colorbalance=rh=-0.015:bh=0.01," + BASE,
+         "2": "colorbalance=rm=0.03:gm=0.0:bm=-0.02:rh=0.01:bh=-0.015," + BASE}
+
+def glow(img):
+    """soft highlight bloom - gives skin and the cream wall a gentle glow"""
+    f = img.astype(np.float32) / 255.0
+    hi = np.clip((f - 0.62) / 0.38, 0, 1)
+    b = cv2.GaussianBlur(hi, (0, 0), 18)
+    return np.clip((f + 0.16 * b * (1 - f)) * 255, 0, 255).astype(np.uint8)
 
 def framing(t):
-    fr = D['framing']; cur = fr[0]; prev = None
-    for f in fr:
-        if f['t'] <= t + 1e-6: prev, cur = cur, f
-    z, cx, cy = cur['z'], cur['cx'], cur['cy']
-    if 'to' in cur:   # slow animated zoom inside one framing
-        p = min(1, max(0, (t - cur['t']) / (cur['to']['t'] - cur['t'])))
-        p = p * p * (3 - 2 * p)
-        z = cur['z'] + (cur['to']['z'] - cur['z']) * p
-    if cur['ease'] and prev is not None and t < cur['t'] + cur['ease']:   # eased push from previous framing
-        p = (t - cur['t']) / cur['ease']; p = 1 - (1 - p) ** 3
-        pz = prev['to']['z'] if 'to' in prev else prev['z']
-        z = pz + (z - pz) * p; cx = prev['cx'] + (cx - prev['cx']) * p; cy = prev['cy'] + (cy - prev['cy']) * p
-    return z, cx, cy
+    k = D['cam']
+    if t <= k[0][0]: return k[0][1], k[0][2], k[0][3]
+    for a, b in zip(k, k[1:]):
+        if a[0] <= t < b[0]:
+            p = (t - a[0]) / max(1e-6, b[0] - a[0]); p = p * p * (3 - 2 * p)
+            return tuple(a[i] + (b[i] - a[i]) * p for i in (1, 2, 3))
+    return k[-1][1], k[-1][2], k[-1][3]
 
 def zoom(img, z, cx, cy):
     if abs(z - 1) < 1e-4: return img
@@ -69,10 +73,16 @@ def frames():
             if len(buf) < W * H * 3: break
             yield n, np.frombuffer(buf, np.uint8).reshape(H, W, 3); n += 1
         p.stdout.close(); p.wait()
+    last = np.frombuffer(buf, np.uint8).reshape(H, W, 3)
+    while n < N:                       # tail: hold the last frame, the camera keeps moving
+        yield n, last; n += 1
 
 def compose(n, rgb):
     t = n / FPS
-    img = zoom(rgb, *framing(t))
+    img = glow(rgb)
+    src = load_rgba(os.path.join(gfx, 'src', f'{n:05d}.png'))
+    if src is not None: img = over(img, src)
+    img = zoom(img, *framing(t))
     back = load_rgba(os.path.join(gfx, 'back', f'{n:05d}.png'))
     if back is not None: img = over(img, back, person_matte(img))
     front = load_rgba(os.path.join(gfx, 'front', f'{n:05d}.png'))
