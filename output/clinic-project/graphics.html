@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:MorR;src:url("FONTDIR/Morabba-Regular.ttf")}
+@font-face{font-family:MorB;src:url("FONTDIR/Morabba-SemiBold.ttf")}
+html,body{margin:0;background:transparent}
+canvas{display:block}
+</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Clinic reel graphics - deterministic render(t, layer). Palette from the footage:
+// cream wall, mocha uniform -> white text + one caramel accent.
+const C = {
+  white: '#FFFFFF', caramel: '#EDBA82', box: '#E2A86E', boxText: '#2B1A11',
+  card: 'rgba(44,29,22,0.86)', cardStroke: 'rgba(255,232,206,0.22)',
+  skin: '#EBC9AE', pimple: '#C46F4C', giant: '#CF8F55'
+};
+const FPS = 30;
+let D = null;                          // timeline.json (injected)
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+
+// ---- helpers ----
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const expo = x => x >= 1 ? 1 : 1 - Math.pow(2, -10 * x);              // ease-out expo
+const smooth = x => { x = clamp(x); return x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2; };
+const prog = (t, a, dur) => clamp((t - a) / dur);
+const FA = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+function font(size, bold = true) { return `${size}px ${bold ? 'MorB' : 'MorR'}`; }
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function withFx(alpha, blur, fn) {
+  if (alpha <= 0.001) return;
+  ctx.save(); ctx.globalAlpha *= alpha; if (blur > 0.3) ctx.filter = `blur(${blur.toFixed(1)}px)`;
+  fn(); ctx.restore();
+}
+function shadow(on, k = 1) {
+  if (on) { ctx.shadowColor = `rgba(20,10,5,${0.55 * k})`; ctx.shadowBlur = 22; ctx.shadowOffsetY = 3; }
+  else { ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; }
+}
+// in/out envelope: pop in over `inDur`, fade out over `outDur` before b
+function env(t, a, b, inDur = 0.2, outDur = 0.12) {
+  if (t < a || t > b) return null;
+  const pi = expo(prog(t, a, inDur)), po = clamp((b - t) / outDur);
+  return { p: pi, o: Math.min(pi, po), blur: (1 - pi) * 12 + (1 - po) * 8 };
+}
+
+// ---- RTL token layout ----
+// units: {text, kind}  kind 0 plain, 1 keyword, 3 strike
+function layout(tokens, size, maxW, keepTokens) {
+  const units = [];
+  for (const [txt, k] of tokens) {
+    if (k === 0 && !keepTokens) txt.split(' ').forEach(w => units.push({ text: w, kind: 0 }));
+    else units.push({ text: txt, kind: k });
+  }
+  const sp = size * 0.3;
+  for (const u of units) { ctx.font = font(size); u.w = ctx.measureText(u.text).width + (u.kind === 1 ? size * 0.0 : 0); }
+  const width = arr => arr.reduce((s, u) => s + u.w, 0) + sp * Math.max(0, arr.length - 1);
+  if (width(units) <= maxW) return { lines: [units], sp };
+  let best = null;
+  for (let i = 1; i < units.length; i++) {
+    const a = units.slice(0, i), b = units.slice(i), m = Math.max(width(a), width(b));
+    if (!best || m < best.m) best = { m, lines: [a, b] };
+  }
+  return { lines: best.lines, sp };
+}
+// draw caption block centred at (cx, cy)
+function caption(sub, t, cx, cy) {
+  const designed = sub.d > 0;
+  const size = designed ? 84 : 62, lh = size * (designed ? 1.5 : 1.62);
+  const { lines, sp } = layout(sub.t, size, designed ? 830 : 740, designed);
+  const e = env(t, sub.a - 0.05, sub.b + 0.03, 0.2, 0.1);
+  if (!e) return;
+  const y0 = cy - (lines.length - 1) * lh / 2;
+  let idx = 0;
+  lines.forEach((line, li) => {
+    const W = line.reduce((s, u) => s + u.w, 0) + sp * (line.length - 1);
+    let x = cx + W / 2;                                   // RTL: start at the right edge
+    const y = y0 + li * lh;
+    if (!designed) {                                      // soft dark pill (ref 02 style) for legibility
+      const ph = size * 1.42, pw = W + 60;
+      withFx(e.o * 0.9, e.blur, () => { ctx.fillStyle = 'rgba(36,23,17,0.62)'; rr(cx - pw / 2, y - ph / 2 + (1 - e.p) * 16, pw, ph, ph / 2); ctx.fill(); });
+    }
+    for (const u of line) {
+      // designed blocks: word-by-word stagger (5 f), plain: whole chunk together
+      const st = designed ? idx * 5 / FPS : 0; idx++;
+      const pe = expo(prog(t, sub.a - 0.05 + st, 0.2));
+      const a = Math.min(pe, e.o), bl = (1 - pe) * 12 + (1 - clamp((sub.b + 0.03 - t) / 0.1)) * 8;
+      const dy = (1 - pe) * 16;
+      withFx(a, bl, () => {
+        ctx.font = font(size); ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        let text = u.text;
+        if (sub.d === 2 && u.kind === 1 && D.g.counter) {             // 0 -> 100 counter
+          const [c0, cd] = D.g.counter; const n = Math.round(100 * smooth(prog(t, c0, cd)));
+          text = FA(n) + '٪';
+        }
+        if (u.kind === 1 && designed) {
+          const pad = size * 0.22, bh = size * 1.22;
+          shadow(true, 0.6); ctx.fillStyle = C.box; rr(x - u.w - pad, y + dy - bh / 2 - 2, u.w + pad * 2, bh, 18); ctx.fill();
+          shadow(false); ctx.fillStyle = C.boxText; ctx.fillText(text, x, y + dy + 2);
+        } else {
+          shadow(true); ctx.fillStyle = u.kind === 1 ? C.caramel : C.white; ctx.fillText(text, x, y + dy + 2); shadow(false);
+          if (u.kind === 3 && D.g.strike) {                            // strike-through draws right -> left
+            const sp2 = smooth(prog(t, D.g.strike, 0.35));
+            if (sp2 > 0) { ctx.strokeStyle = C.caramel; ctx.lineWidth = 7; ctx.lineCap = 'round';
+              ctx.beginPath(); ctx.moveTo(x + 6, y + dy + 2); ctx.lineTo(x + 6 - (u.w + 12) * sp2, y + dy + 2); ctx.stroke(); }
+          }
+        }
+      });
+      x -= u.w + sp;
+    }
+  });
+}
+
+// ---- hook headline card ----
+function headline(t) {
+  const [a, b] = D.g.headline; const e = env(t, a, b, 0.45, 0.3); if (!e) return;
+  const size = 84, lines = [[['جوشاتو', 0], ['خودت', 1]], [['تخلیه می‌کنی؟', 0]]];
+  ctx.font = font(size);
+  const ws = lines.map(l => l.map(([s]) => ctx.measureText(s).width));
+  const sp = size * 0.3, W = Math.max(...ws.map(w => w.reduce((x, y) => x + y, 0) + sp * (w.length - 1))) + 110;
+  const H = 2 * size * 1.45 + 70, cx = 480, top = 280;
+  const sc = 0.92 + 0.08 * e.p, dy = -(1 - clamp((b - t) / 0.3)) * 24;
+  withFx(e.o, e.blur, () => {
+    ctx.translate(cx, top + H / 2 + dy); ctx.scale(sc, sc);
+    shadow(true, 0.5); ctx.fillStyle = C.card; rr(-W / 2, -H / 2, W, H, 40); ctx.fill(); shadow(false);
+    ctx.strokeStyle = C.cardStroke; ctx.lineWidth = 2; rr(-W / 2, -H / 2, W, H, 40); ctx.stroke();
+    ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.font = font(size);
+    lines.forEach((l, li) => {
+      const lw = ws[li].reduce((x, y) => x + y, 0) + sp * (l.length - 1);
+      let x = lw / 2; const y = -H / 2 + 35 + size * 1.45 * (li + 0.5);
+      l.forEach(([s, k], wi) => {
+        const pw = expo(prog(t, a + 0.12 + (li * 2 + wi) * 6 / FPS, 0.22));
+        withFx(pw, (1 - pw) * 10, () => {
+          if (k) { const pad = 16, bh = size * 1.2; ctx.fillStyle = C.box; rr(x - ws[li][wi] - pad, y - bh / 2, ws[li][wi] + pad * 2, bh, 18); ctx.fill(); ctx.fillStyle = C.boxText; }
+          else ctx.fillStyle = C.white;
+          ctx.fillText(s, x, y + 3 + (1 - pw) * 14);
+        });
+        x -= ws[li][wi] + sp;
+      });
+    });
+  });
+}
+
+// ---- facial steps card (chips) ----
+function steps(t) {
+  const g = D.g.check; const e = env(t, g.in, g.out, 0.4, 0.3); if (!e) return;
+  const cx = 480, top = 250, W = 820, H = 214;
+  const dy = -(1 - clamp((g.out - t) / 0.3)) * 30;
+  withFx(e.o, e.blur, () => {
+    ctx.translate(0, dy);
+    const sc = 0.94 + 0.06 * e.p; ctx.translate(cx, top + H / 2); ctx.scale(sc, sc); ctx.translate(-cx, -(top + H / 2));
+    shadow(true, 0.5); ctx.fillStyle = C.card; rr(cx - W / 2, top, W, H, 36); ctx.fill(); shadow(false);
+    ctx.strokeStyle = C.cardStroke; ctx.lineWidth = 2; rr(cx - W / 2, top, W, H, 36); ctx.stroke();
+    ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = font(42, false); ctx.fillStyle = 'rgba(255,255,255,0.88)';
+    ctx.fillText('مراحل فیشیال حرفه‌ای', cx, top + 52);
+    const items = ['لایه‌برداری', 'تخلیه', 'اسید و دستگاه'];
+    ctx.font = font(40); const tw = items.map(s => ctx.measureText(s).width);
+    const cw = tw.map(w => w + 44 + 46), gap = 16, total = cw.reduce((a, b) => a + b, 0) + gap * 2;
+    let x = cx + total / 2; const y = top + 142;
+    items.forEach((s, i) => {
+      const p = expo(prog(t, g.rows[i] - 0.03, 0.22));
+      const w = cw[i];
+      withFx(p, (1 - p) * 10, () => {
+        const ccx = x - w / 2, s2 = 0.7 + 0.3 * p;
+        ctx.save(); ctx.translate(ccx, y); ctx.scale(s2, s2); ctx.translate(-ccx, -y);
+        ctx.fillStyle = 'rgba(255,240,224,0.10)'; rr(x - w, y - 36, w, 72, 36); ctx.fill();
+        ctx.strokeStyle = 'rgba(237,186,130,0.55)'; ctx.lineWidth = 2; rr(x - w, y - 36, w, 72, 36); ctx.stroke();
+        ctx.fillStyle = C.box; ctx.beginPath(); ctx.arc(x - 36, y, 22, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = C.boxText; ctx.font = font(30); ctx.textAlign = 'center'; ctx.fillText(FA(i + 1), x - 36, y + 2);
+        ctx.fillStyle = C.white; ctx.font = font(40); ctx.textAlign = 'right'; ctx.fillText(s, x - 66, y + 3);
+        ctx.restore();
+      });
+      x -= w + gap;
+    });
+  });
+}
+
+// ---- spreading pimple card ----
+function rnd(i) { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+function spread(t) {
+  const g = D.g.spread;
+  let phase = 0, e = env(t, g.in, g.out, 0.4, 0.25);
+  if (!e) { e = env(t, g.in2, g.out2, 0.4, 0.25); phase = 2; }
+  if (!e) return;
+  const cx = 480, top = 250, W = 640, H = 200;
+  withFx(e.o, e.blur, () => {
+    const sc = 0.94 + 0.06 * e.p; ctx.translate(cx, top + H / 2); ctx.scale(sc, sc); ctx.translate(-cx, -(top + H / 2));
+    shadow(true, 0.5); ctx.fillStyle = C.card; rr(cx - W / 2, top, W, H, 36); ctx.fill(); shadow(false);
+    ctx.strokeStyle = C.cardStroke; ctx.lineWidth = 2; rr(cx - W / 2, top, W, H, 36); ctx.stroke();
+    // skin patch (left side)
+    const px = cx - W / 2 + 30, py = top + 26, pw = 290, ph = H - 52, pcx = px + pw / 2, pcy = py + ph / 2;
+    ctx.save(); rr(px, py, pw, ph, 28); ctx.clip();
+    const gr = ctx.createRadialGradient(pcx - 40, pcy - 30, 10, pcx, pcy, 200);
+    gr.addColorStop(0, '#F3D6BF'); gr.addColorStop(1, '#D9AE90'); ctx.fillStyle = gr; ctx.fillRect(px, py, pw, ph);
+    // dots
+    let n = 1, burst = 0;
+    if (phase === 0) {
+      burst = prog(t, g.burst, 0.6);
+      const sp = prog(t, g.spread, 0.7); n = 1 + Math.floor(sp * 7 + 1e-6) ;
+    } else {
+      const m = smooth(prog(t, g.multiply, 0.9)); n = 1 + Math.round(m * 23);
+    }
+    for (let i = 0; i < n; i++) {
+      const r0 = i === 0 ? 0 : 1, ang = rnd(i) * Math.PI * 2, dist = 30 + rnd(i + 50) * 105;
+      const dx = i === 0 ? 0 : Math.cos(ang) * dist, dyy = i === 0 ? 0 : Math.sin(ang) * dist * 0.55;
+      const born = phase === 0 ? g.spread + (i - 1) * 0.1 : g.multiply + (i - 1) * 0.9 / 23;
+      const pp = i === 0 ? 1 : expo(prog(t, born, 0.25));
+      const rad = (i === 0 ? 11 : 6 + rnd(i + 9) * 4) * pp;
+      ctx.fillStyle = 'rgba(196,111,76,0.35)'; ctx.beginPath(); ctx.arc(pcx + dx * pp, pcy + dyy * pp, rad * 2.1, 0, 7); ctx.fill();
+      ctx.fillStyle = C.pimple; ctx.beginPath(); ctx.arc(pcx + dx * pp, pcy + dyy * pp, rad, 0, 7); ctx.fill();
+      if (phase === 0 && i > 0) { // faint dashed path from the source
+        ctx.setLineDash([5, 7]); ctx.strokeStyle = 'rgba(160,80,50,0.45)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(pcx, pcy); ctx.lineTo(pcx + dx * pp, pcy + dyy * pp); ctx.stroke(); ctx.setLineDash([]);
+      }
+    }
+    if (burst > 0 && burst < 1) { // ring when it bursts open
+      ctx.strokeStyle = `rgba(196,111,76,${0.8 * (1 - burst)})`; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(pcx, pcy, 12 + expo(burst) * 70, 0, 7); ctx.stroke();
+    }
+    ctx.restore();
+    // label (right side)
+    const lx = cx + W / 2 - 40;
+    ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    let big, small;
+    if (phase === 0) {
+      const spd = t >= g.spread;
+      big = spd ? 'سرایت' : (t >= g.burst ? 'باز شد' : 'یک جوش');
+      small = spd ? 'به ناحیه‌های سالم' : 'تخلیه در خانه';
+    } else { big = n > 1 ? FA(n) + ' جوش' : 'یک جوش'; small = n > 1 ? 'از همون یک جوش' : 'بعد از مدت‌ها'; }
+    ctx.font = font(64); ctx.fillStyle = (phase === 0 && t >= g.spread) || n > 1 ? C.caramel : C.white;
+    ctx.fillText(big, lx, top + 82);
+    ctx.font = font(36, false); ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fillText(small, lx, top + 146);
+  });
+}
+
+// ---- giant word behind the head (back layer) ----
+function giant(t) {
+  let drawn = false;
+  for (const [a, b, word] of D.g.giant) {
+    const e = env(t, a, b, 0.2, 0.15); if (!e) continue; drawn = true;
+    withFx(e.o, e.blur * 1.4, () => {
+      const s = 1.06 - 0.06 * e.p; ctx.translate(540, 440); ctx.scale(s, s);
+      ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = font(250); shadow(true, 0.25); ctx.fillStyle = C.giant; ctx.fillText(word, 0, 0); shadow(false);
+    });
+  }
+  return drawn;
+}
+
+function render(t, layer) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, 1080, 1920); ctx.globalAlpha = 1; ctx.filter = 'none';
+  if (layer === 'back') return giant(t);
+  headline(t); steps(t); spread(t);
+  for (const s of D.subs) if (t >= s.a - 0.06 && t <= s.b + 0.05) {
+    caption(s, t, 480, 1185);
+  }
+  // anything visible?
+  const d = ctx.getImageData(0, 0, 1080, 1920).data;
+  for (let i = 3; i < d.length; i += 64) if (d[i] > 0) return true;
+  return false;
+}
+window.setData = d => { D = d; };
+window.render = render;
+</script></body></html>
