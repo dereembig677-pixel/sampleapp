@@ -14,3 +14,9 @@ v2 (kanaani-ui-motion-v2.mp4) - light "stacked cards" style from reference 22:
 - SFX: the user's Google Drive library (sound/sfx/SFX_UI and "UI SFX ( CUTFLOW )"): whoosh1, tonal-whoosh,
   zoom-out (transitions: push/rise/spin), pop, click2/4/5, select2, ui6, sharp-hit, text-anim, error-low, unlock.
   Download: https://drive.usercontent.google.com/download?id=<ID>&export=download&confirm=t
+
+v3 (kanaani-ui-motion-v3-fullscreen.mp4): gfx3.html = v2 made full screen. Full-bleed footage with punch-in zooms,
+frosted caption plate that also hides the source's burned-in subtitles, hook headline in the first 3 s.
+Render: PAGE=gfx3.html node render.js frames3 30 2189 - <i> 4
+Before/after (kanaani-before-after.mp4): ba.html + ba_render.js, reads ff/ (raw) and frames3/ (edit):
+node ba_render.js framesBA 30 2189 - <i> 4 ; same audio mix as v2/v3.
