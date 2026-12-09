@@ -70,13 +70,23 @@ The look of `video-references/references/22-persian-glow-kashida-captions.mp4`. 
 {"style":"glow-caption","lines":["اگر اون *ایده‌ای *که","به ذهنت رسیده"],"t":6.4,"dur":3,"y":0.44,"size":84,
  "times":[[0,0.25,0.5,0.7],[1.0,1.2,1.5]]}
 ```
-- Lines: string or `{"text","big"}`. Default: line 1 white medium at `ratio` (0.8) × size, other lines bold at `size`.
-  Single-line cues are small unless `"big":true`. Block is right-aligned and centred on `x`.
-- Markup: `*word` yellow→orange gradient + glow · `!word` red neon · `ـ` inside a word = **kashida that stretches**
-  after the word appears («بنظـر», «علـت», «میخـوایی»). Stretch length `kashida` px (default 0.42 × size per ـ).
+- Lines: string or `{"text","big","px","fam"}`. Default: line 1 white at `ratio` 0.84 × size in `CAPM`, other lines
+  in `CAPB` at `size`. Single-line cues are big unless `"big":false`. `fam` can be `CAPB`/`CAPM`/`CAPR`.
+  Block is right-aligned and centred on `x`.
+- **Fonts (matter most for the look):** the reference uses **Peyda** (wide, rounded, geometric). Put
+  `Peyda-ExtraBold.ttf`, `Peyda-SemiBold.ttf`, `Peyda-Regular.ttf` in `engine/` to match exactly; otherwise
+  Estedad Black / Bold / Medium (OFL, closest open match) are used. Vazirmatn is too narrow for this style.
+- **Measured values (A/B-matched against the reference at 1080×1920):** line 2 ≈ 84 px (≈ 540 px wide for
+  «به ذهنت رسیده»), line 1 0.84 ×, line gap 1.13 ×, word space 0.15 × size (`space`), block centre ≈ 47 % of
+  the height (`y` 0.45–0.48), chips centre ≈ 56 %, chip text ≈ 0.029 × height, red keyword lines ≈ 100 px.
+- Markup: `*word` yellow gradient (#FFEA55 → #FFD21C → #FFA40A) + orange glow · `!word` red neon
+  (#FF5545 → #D80000, strong red glow) · `ـ` inside a word = **kashida that stretches** after the word appears
+  («بنظـر», «علـت», «اگـر»); length `kashida` px, default ≈ 1.05 × size. White words sit on a soft dark halo.
 - `times[line][word]` = seconds from cue start, from Whisper/forced alignment, so each word lands on the spoken word.
   Without it: `lineGap` (0.5 s) and `wordGap` (0.13 s). Exit: words leave in reading order over the last ~0.3 s.
-- Entrance per word: slide up 0.38 × size + fade + blur over 0.24 s (expo). Kashida grows 0.12 s later over 0.5 s.
+- Entrance per word: slide up 0.4 × size while fading from transparent (passes through a grey, semi-transparent
+  state like the reference) over 0.26 s, expo. Kashida grows 0.12 s later over 0.5 s.
+- Side-by-side check: `output/persian-text-styles/examples/glow-ab-comparison.jpg`.
 - Companions: `script` (handwritten accent written on R→L; `color` white/red/blue/yellow, `rot`; font = `Script.ttf`
   in `engine/` if supplied, else Aref Ruqaa), `chips` (`items`, `variant` outline|yellow, staggered pop),
   `banner` (dark pill, glowing yellow border opens from the centre), `bg-word` (big red neon Latin outline word
@@ -118,7 +128,7 @@ Change text inside each style's `draw`; `*word` in `W_('…')` marks the yellow 
 - One focal text per beat; don't stack more than two glossy elements at once except score + timer HUD.
 - Each overlay moment gets an SFX in the edit (whoosh for slam/zoom, ticks for timer, ding for score,
   riser + hit for result) — see the `sound-effects` skill.
-- Fonts: glossy `GLOSSY` = `Kalameh-Black.ttf` if placed in `engine/`, else Lalezar (OFL). Script accents `SCRIPT` = `Script.ttf` if placed in `engine/`, else Aref Ruqaa (OFL); `LATIN` = Oswald (OFL). Clean `BOLD`/`SEMI`/`LIGHT`
+- Fonts: glossy `GLOSSY` = `Kalameh-Black.ttf` if placed in `engine/`, else Lalezar (OFL). Glow captions `CAPB`/`CAPM`/`CAPR` = Peyda ExtraBold/SemiBold/Regular if placed in `engine/`, else Estedad (OFL). Script accents `SCRIPT` = `Script.ttf` if placed in `engine/`, else Aref Ruqaa (OFL); `LATIN` = Oswald (OFL). Clean `BOLD`/`SEMI`/`LIGHT`
   = Peyda ExtraBold / Peyda Medium / Morabba UltraLight if placed in `engine/`, else Vazirmatn (OFL).
   Licensed fonts are never committed.
 - Gotcha: when cutting text out with `destination-out`, set an opaque fillStyle first, or the cut is partial
