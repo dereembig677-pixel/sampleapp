@@ -1,0 +1,6 @@
+Music (Mixkit Stock Music Free License — free for YouTube, no attribution required):
+  "Cyberpunk City", "Deep Techno Ambience", "Digital Clouds" — mixkit.co
+Animated emoji: Noto Emoji Animation by Google, CC BY 4.0 (https://googlefonts.github.io/noto-emoji-animation/)
+  -> CC BY requires attribution: add "Animated emoji: Google Noto Emoji (CC BY 4.0)" to the YouTube description.
+Sound effects: from the user's own SFX Drive folder (SFX_UI, UI SFX CUTFLOW, Motionix packs).
+Fonts: Peyda, Morabba (user-supplied, licensed; not included in the repo).
