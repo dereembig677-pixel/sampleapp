@@ -124,3 +124,5 @@ correct RTL and letter joins; avoid excessive animation, glow and clutter. Apply
 - Implementation: `output/rolet-hook-project/text3d.js` (`text3D(txt, fs, 'gold'|'cream')` returns a cached
   sprite). Build the bevel from the glyph mask (mask minus shifted mask), never from strokeText: strokes show
   the font's internal glyph overlaps. Animate only with a short scale 0.82→1 + fade + small blur-in.
+- Text hierarchy used with it (rolet hook): normal line 104 px (cream + gold key word, chest height y≈1030);
+  key moments as kicker 96 px cream (y≈870) + hero 150–178 px gold (y≈1045). No pills, no underlines.

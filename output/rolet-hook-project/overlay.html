@@ -18,7 +18,8 @@ const CH=[
  {a:3.74,b:4.55,w:[['یه',3.68],['رولت',3.78,1],['گل‌دار',4.24,1]]},
  {a:4.62,b:5.34,w:[['درست',4.64],['می‌کنیم',4.98]]},
  {a:5.40,b:6.44,w:[['که',5.42],['خیلی',5.54],['راحته',5.82,1]]},
- {a:7.22,b:8.50,w:[['و',7.24],['خیلی',7.34],['هم',7.58],['خوشمزه',7.70,1],['است',8.16]]},
+ {a:7.22,b:8.50,w:[['و',7.24],['خیلی',7.34],['هم',7.58]],kick:1},
+ {a:7.62,b:8.50,w:[['خوشمزه',7.70,1],['است',8.16]],big:1},
 ];
 const BIG=[{txt:'می‌شکنه؟',a:2.04,b:2.64,split:2.20},{txt:'نمی‌شکنه',a:6.48,b:7.22,under:6.62}];
 const FS=72, PILLY=1030;
@@ -99,7 +100,7 @@ function drawSparkles(t,cam){
     X.shadowColor='rgba(255,214,10,0.9)'; X.shadowBlur=24; star(0,0,r*sc); X.restore();}
 }
 // ---- 3D extruded style (first 4 s): key words gold, the rest cream; no pill, no extra effects
-const STYLE3D_END=4.0;
+const STYLE3D_END=99; // whole video
 function spriteAt(sp,x,yc,sc,alpha,blur){ // x = right edge (RTL), yc = visual centre
   const fsz=sp.fs; X.save(); X.globalAlpha=alpha; if(blur>0.3) X.filter=`blur(${blur}px)`;
   const w=sp.w*sc, cxw=x-w/2; X.translate(cxw,yc); X.scale(sc,sc);
@@ -116,7 +117,7 @@ function draw3DLine(words,t,yc,fs,a,b){
 window.render=function(t,i){
   X.clearRect(0,0,1080,1920); const cam=CAM[i];
   drawRing(t,cam); drawSparkles(t,cam);
-  for(const c of CH){ if(c.a<STYLE3D_END) draw3DLine(c.w,t,c.kick?870:PILLY,c.kick?96:104,c.a,c.b); else drawCaption(c,t); }
+  for(const c of CH){ if(c.a<STYLE3D_END) draw3DLine(c.w,t,c.kick?870:(c.big?1045:PILLY),c.kick?96:(c.big?150:104),c.a,c.b); else drawCaption(c,t); }
   for(const B of BIG){ if(B.a<STYLE3D_END) draw3DLine([[B.txt,B.a+0.07,1]],t,1045,178,B.a,B.b); else drawBig(B,t); }
 };
 window.setCam=c=>{CAM=c};
