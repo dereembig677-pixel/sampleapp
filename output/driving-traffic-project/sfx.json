@@ -1,0 +1,497 @@
+[
+ {
+  "t": 0.0,
+  "name": "hit",
+  "vol": -10
+ },
+ {
+  "t": 0.68,
+  "name": "whoosh_up",
+  "vol": -13
+ },
+ {
+  "t": 1.63,
+  "name": "whoosh_up",
+  "vol": -13
+ },
+ {
+  "t": 1.91,
+  "name": "whoosh_down",
+  "vol": -20
+ },
+ {
+  "t": 2.53,
+  "name": "whoosh_up",
+  "vol": -13
+ },
+ {
+  "t": 2.86,
+  "name": "whoosh_down",
+  "vol": -20
+ },
+ {
+  "t": 3.48,
+  "name": "whoosh_up",
+  "vol": -13
+ },
+ {
+  "t": 3.76,
+  "name": "whoosh_down",
+  "vol": -20
+ },
+ {
+  "t": 4.24,
+  "name": "whoosh_down",
+  "vol": -20
+ },
+ {
+  "t": 4.65,
+  "name": "glitch",
+  "vol": -12
+ },
+ {
+  "t": 7.53,
+  "name": "whoosh_up",
+  "vol": -13
+ },
+ {
+  "t": 7.7,
+  "name": "error",
+  "vol": -12
+ },
+ {
+  "t": 7.9,
+  "name": "pop",
+  "vol": -16
+ },
+ {
+  "t": 8.45,
+  "name": "whoosh_cine",
+  "vol": -12
+ },
+ {
+  "t": 8.81,
+  "name": "whoosh_down",
+  "vol": -20
+ },
+ {
+  "t": 10.48,
+  "name": "whoosh_up",
+  "vol": -13
+ },
+ {
+  "t": 11.41,
+  "name": "whoosh_down",
+  "vol": -20
+ },
+ {
+  "t": 11.88,
+  "name": "whoosh_up",
+  "vol": -13
+ },
+ {
+  "t": 12.96,
+  "name": "whoosh_down",
+  "vol": -20
+ },
+ {
+  "t": 13.45,
+  "name": "whoosh_fast",
+  "vol": -15
+ },
+ {
+  "t": 14.1,
+  "name": "whoosh_fast",
+  "vol": -15
+ },
+ {
+  "t": 14.6,
+  "name": "riser",
+  "vol": -14
+ },
+ {
+  "t": 14.75,
+  "name": "whoosh_fast",
+  "vol": -15
+ },
+ {
+  "t": 15.4,
+  "name": "whoosh_fast",
+  "vol": -15
+ },
+ {
+  "t": 16.2,
+  "name": "subdrop",
+  "vol": -9
+ },
+ {
+  "t": 16.65,
+  "name": "click_sci",
+  "vol": -14
+ },
+ {
+  "t": 21.6,
+  "name": "ui_open",
+  "vol": -16
+ },
+ {
+  "t": 25.55,
+  "name": "pop_soft",
+  "vol": -15
+ },
+ {
+  "t": 26.0,
+  "name": "pop_soft",
+  "vol": -15
+ },
+ {
+  "t": 26.45,
+  "name": "pop_soft",
+  "vol": -15
+ },
+ {
+  "t": 31.4,
+  "name": "glitch",
+  "vol": -13
+ },
+ {
+  "t": 31.45,
+  "name": "whoosh_data",
+  "vol": -12
+ },
+ {
+  "t": 31.8,
+  "name": "click_sci",
+  "vol": -15
+ },
+ {
+  "t": 34.65,
+  "name": "ui_premium",
+  "vol": -13
+ },
+ {
+  "t": 52.65,
+  "name": "ui_open",
+  "vol": -16
+ },
+ {
+  "t": 58.05,
+  "name": "ui_open",
+  "vol": -16
+ },
+ {
+  "t": 67.05,
+  "name": "ui_open",
+  "vol": -16
+ },
+ {
+  "t": 74.0,
+  "name": "glitch",
+  "vol": -13
+ },
+ {
+  "t": 74.05,
+  "name": "whoosh_data",
+  "vol": -12
+ },
+ {
+  "t": 74.4,
+  "name": "click_sci",
+  "vol": -15
+ },
+ {
+  "t": 75.65,
+  "name": "gear",
+  "vol": -11
+ },
+ {
+  "t": 77.35,
+  "name": "ui_premium",
+  "vol": -15
+ },
+ {
+  "t": 83.45,
+  "name": "ui_open",
+  "vol": -16
+ },
+ {
+  "t": 89.05,
+  "name": "pop",
+  "vol": -17
+ },
+ {
+  "t": 94.75,
+  "name": "hit_soft",
+  "vol": -13
+ },
+ {
+  "t": 109.45,
+  "name": "ui_open",
+  "vol": -16
+ },
+ {
+  "t": 120.45,
+  "name": "ui_open",
+  "vol": -16
+ },
+ {
+  "t": 124.3,
+  "name": "glitch",
+  "vol": -13
+ },
+ {
+  "t": 124.35,
+  "name": "whoosh_data",
+  "vol": -12
+ },
+ {
+  "t": 124.7,
+  "name": "click_sci",
+  "vol": -15
+ },
+ {
+  "t": 131.25,
+  "name": "pop_soft",
+  "vol": -15
+ },
+ {
+  "t": 137.35,
+  "name": "ui_premium",
+  "vol": -15
+ },
+ {
+  "t": 151.85,
+  "name": "ui_open",
+  "vol": -16
+ },
+ {
+  "t": 161.45,
+  "name": "ui_open",
+  "vol": -16
+ },
+ {
+  "t": 170.6,
+  "name": "glitch",
+  "vol": -13
+ },
+ {
+  "t": 170.65,
+  "name": "whoosh_data",
+  "vol": -12
+ },
+ {
+  "t": 171.0,
+  "name": "click_sci",
+  "vol": -15
+ },
+ {
+  "t": 209.15,
+  "name": "ui_open",
+  "vol": -16
+ },
+ {
+  "t": 211.45,
+  "name": "error",
+  "vol": -12
+ },
+ {
+  "t": 211.65,
+  "name": "pop",
+  "vol": -17
+ },
+ {
+  "t": 229.85,
+  "name": "hit_soft",
+  "vol": -13
+ },
+ {
+  "t": 235.75,
+  "name": "click_digital",
+  "vol": -14
+ },
+ {
+  "t": 241.65,
+  "name": "ui_open",
+  "vol": -16
+ },
+ {
+  "t": 248.65,
+  "name": "pop_item",
+  "vol": -14
+ },
+ {
+  "t": 250.35,
+  "name": "pop_item",
+  "vol": -14
+ },
+ {
+  "t": 253.15,
+  "name": "pop_item",
+  "vol": -14
+ },
+ {
+  "t": 260.75,
+  "name": "pop_item",
+  "vol": -14
+ },
+ {
+  "t": 268.65,
+  "name": "ui_open",
+  "vol": -17
+ },
+ {
+  "t": 273.25,
+  "name": "pop_item",
+  "vol": -14
+ },
+ {
+  "t": 284.75,
+  "name": "pop_item",
+  "vol": -14
+ },
+ {
+  "t": 312.05,
+  "name": "ui_premium",
+  "vol": -15
+ },
+ {
+  "t": 350.05,
+  "name": "whoosh_cine",
+  "vol": -13
+ },
+ {
+  "t": 361.45,
+  "name": "gear",
+  "vol": -11
+ },
+ {
+  "t": 379.45,
+  "name": "success",
+  "vol": -13
+ },
+ {
+  "t": 396.15,
+  "name": "ui_open",
+  "vol": -16
+ },
+ {
+  "t": 409.15,
+  "name": "ui_open",
+  "vol": -17
+ },
+ {
+  "t": 419.5,
+  "name": "glitch",
+  "vol": -13
+ },
+ {
+  "t": 419.55,
+  "name": "whoosh_data",
+  "vol": -12
+ },
+ {
+  "t": 419.9,
+  "name": "click_sci",
+  "vol": -15
+ },
+ {
+  "t": 434.15,
+  "name": "ui_open",
+  "vol": -16
+ },
+ {
+  "t": 442.85,
+  "name": "gear",
+  "vol": -11
+ },
+ {
+  "t": 445.15,
+  "name": "hit_soft",
+  "vol": -14
+ },
+ {
+  "t": 460.25,
+  "name": "click_digital",
+  "vol": -14
+ },
+ {
+  "t": 467.45,
+  "name": "hit_soft",
+  "vol": -13
+ },
+ {
+  "t": 470.85,
+  "name": "ui_open",
+  "vol": -17
+ },
+ {
+  "t": 507.05,
+  "name": "pop_item",
+  "vol": -14
+ },
+ {
+  "t": 508.65,
+  "name": "pop_item",
+  "vol": -14
+ },
+ {
+  "t": 510.75,
+  "name": "pop_item",
+  "vol": -14
+ },
+ {
+  "t": 517.55,
+  "name": "pop_item",
+  "vol": -14
+ },
+ {
+  "t": 520.2,
+  "name": "glitch",
+  "vol": -13
+ },
+ {
+  "t": 520.25,
+  "name": "whoosh_data",
+  "vol": -12
+ },
+ {
+  "t": 520.6,
+  "name": "click_sci",
+  "vol": -15
+ },
+ {
+  "t": 525.55,
+  "name": "ui_open",
+  "vol": -16
+ },
+ {
+  "t": 536.85,
+  "name": "pop",
+  "vol": -16
+ },
+ {
+  "t": 537.25,
+  "name": "hit_soft",
+  "vol": -14
+ },
+ {
+  "t": 544.85,
+  "name": "gear",
+  "vol": -11
+ },
+ {
+  "t": 563.35,
+  "name": "hit_soft",
+  "vol": -14
+ },
+ {
+  "t": 581.85,
+  "name": "ui_premium",
+  "vol": -13
+ },
+ {
+  "t": 598.45,
+  "name": "ui_open",
+  "vol": -15
+ }
+]

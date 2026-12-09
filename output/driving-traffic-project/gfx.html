@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:PB;src:url(fonts/Peyda-Black.ttf)}
+@font-face{font-family:PS;src:url(fonts/Peyda-SemiBold.ttf)}
+@font-face{font-family:PM;src:url(fonts/Peyda-Medium.ttf)}
+@font-face{font-family:MR;src:url(fonts/Morabba-Regular.ttf)}
+@font-face{font-family:MS;src:url(fonts/Morabba-SemiBold.ttf)}
+html,body{margin:0;background:transparent}
+canvas{display:block}
+</style>
+<script src="assets/lottie.min.js"></script>
+</head><body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<div id="lot" style="position:absolute;left:-4000px;top:0;width:512px;height:512px"></div>
+<script>
+// ---------------------------------------------------------------
+// Graphics engine for the driving tutorial edit (1920x1080, transparent).
+// render(t) draws every cue in window.CUES active at time t (output timeline, s).
+// Palette: white #FFFFFF, yellow #FFD60A (accent), dark #0B0D10 panels. No other text colours.
+// ---------------------------------------------------------------
+const W=1920,H=1080,Y='#FFD60A',WH='#FFFFFF',DK='rgba(8,10,14,';
+const c=document.getElementById('c'),x=c.getContext('2d');
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const expoOut=p=>p>=1?1:1-Math.pow(2,-10*p);
+const expoIn=p=>p<=0?0:Math.pow(2,10*(p-1));
+const cubicIn=p=>p*p*p;
+const cubicOut=p=>1-Math.pow(1-p,3);
+const ease=(t,a,b,f=expoOut)=>f(clamp((t-a)/(b-a)));
+const lerp=(a,b,p)=>a+(b-a)*p;
+const fa=s=>String(s).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+function rnd(seed){let s=seed*9301+49297;return()=>{s=(s*9301+49297)%233280;return s/233280}}
+
+// ---------- text helpers ----------
+function setFont(f,size){x.font=`${size}px ${f}`;x.direction='rtl';x.textAlign='center';x.textBaseline='middle'}
+function strokeText(str,px,py,size,fill,mode){
+  // mode 'solid': coloured fill + thick dark stroke; 'outline': hollow coloured stroke
+  x.lineJoin='round';x.miterLimit=2;
+  if(mode==='outline'){
+    x.lineWidth=size*0.055;x.strokeStyle=fill;x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=18;
+    x.strokeText(str,px,py);x.shadowBlur=0;return}
+  x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=size*0.25;x.shadowOffsetY=size*0.06;
+  x.lineWidth=size*0.17;x.strokeStyle='#0B0D10';x.strokeText(str,px,py);
+  x.shadowBlur=0;x.shadowOffsetY=0;
+  x.fillStyle=fill;x.fillText(str,px,py);
+  // thin coloured rim (white rim on yellow text, yellow rim on white text) for the "stroke" look
+  x.lineWidth=size*0.035;x.strokeStyle=fill===Y?WH:Y;x.globalAlpha*=0.9;x.strokeText(str,px,py);x.globalAlpha/=0.9;
+}
+
+// ---------- THROWN TEXT: flies up from the bottom, hangs, falls back down ----------
+function throwPose(q,t){
+  const d=q.dur,size=q.size||150,ty=q.y??540,up=0.34,dn=0.32;
+  const start=H+size*1.1,end=H+size*1.6;
+  let y,rot=0,sc=1;
+  if(t<up){const p=ease(t,0,up,expoOut);y=lerp(start,ty,p);sc=lerp(0.86,1,p);rot=lerp(q.r0??-6,0,p)}
+  else if(t<d-dn){const p=(t-up)/Math.max(0.01,d-dn-up);y=ty-10*Math.sin(p*Math.PI*0.5);}
+  else{const p=ease(t,d-dn,d,cubicIn);y=lerp(ty-10,end,p);rot=lerp(0,q.r1??5,p);sc=lerp(1,0.94,p)}
+  return {y,rot,sc}
+}
+function drawThrow(q,t){
+  if(t<0||t>q.dur)return;
+  const size=q.size||150,px=q.x??960;
+  setFont('PB',size);
+  const now=throwPose(q,t),prev=throwPose(q,Math.max(0,t-1/30));
+  const v=now.y-prev.y; // px per frame
+  const ghosts=Math.min(7,Math.floor(Math.abs(v)/14));
+  for(let g=ghosts;g>=0;g--){
+    const k=g/(ghosts||1);
+    const gy=now.y-v*k*0.9;
+    x.save();x.globalAlpha=g===0?1:0.16*(1-k*0.6);
+    x.translate(px,gy);x.rotate(now.rot*Math.PI/180);x.scale(now.sc,now.sc);
+    strokeText(q.text,0,0,size,q.color==='y'?Y:WH,q.mode||'solid');
+    x.restore();
+  }
+}
+
+// ---------- CHAPTER CARD (futuristic: line sweep + glitch slices) ----------
+const off=document.createElement('canvas');off.width=W;off.height=H;const ox=off.getContext('2d');
+function drawChapter(q,t){
+  const d=q.dur;if(t<0||t>d)return;
+  const inP=ease(t,0,0.5),outP=ease(t,d-0.35,d,cubicIn);
+  const a=inP*(1-outP);
+  ox.clearRect(0,0,W,H);
+  const cy=q.y??540;
+  // band
+  const g=ox.createLinearGradient(0,cy-150,0,cy+150);g.addColorStop(0,'rgba(8,10,14,0)');g.addColorStop(.5,'rgba(8,10,14,.62)');g.addColorStop(1,'rgba(8,10,14,0)');
+  ox.fillStyle=g;ox.fillRect(0,cy-150,W,300);
+  // sweeping yellow line (RTL: from right to left)
+  const lw=lerp(0,900,inP);ox.fillStyle=Y;ox.fillRect(960+450-lw,cy+92,lw,4);
+  ox.fillStyle='rgba(255,255,255,.5)';ox.fillRect(960+450-lw*0.6,cy+104,lw*0.6,1.5);
+  // number
+  ox.direction='rtl';ox.textAlign='right';ox.textBaseline='middle';
+  ox.font='120px PB';ox.lineWidth=3;ox.strokeStyle=Y;ox.strokeText(fa(q.num),1410,cy-8);
+  // title
+  ox.font='92px PB';ox.fillStyle=WH;ox.shadowColor='rgba(0,0,0,.6)';ox.shadowBlur=20;
+  const nw=ox.measureText(fa(q.num)).width;
+  ox.font='120px PB';const nW=ox.measureText(fa(q.num)).width;
+  ox.font='92px PB';ox.fillText(q.title,1410-nW-40,cy-14);
+  if(q.sub){ox.font='40px MR';ox.fillStyle='rgba(255,255,255,.85)';ox.fillText(q.sub,1410-nW-42,cy+56)}
+  ox.shadowBlur=0;
+  // glitch slices during enter/exit
+  const gl=(t<0.28)||(t>d-0.25);
+  x.save();x.globalAlpha=a;
+  if(gl){const r=rnd(Math.floor(t*30)+7);
+    for(let s=0;s<14;s++){const sy=cy-160+s*23,dx=(r()-0.5)*80;x.drawImage(off,0,sy,W,23,dx,sy,W,23)}
+    x.globalCompositeOperation='lighter';x.globalAlpha=a*0.35;x.drawImage(off,6,0);x.globalCompositeOperation='source-over';
+  } else x.drawImage(off,0,0);
+  // scan line
+  if(t<0.7){const sx=lerp(W,0,ease(t,0,0.7,cubicOut));x.globalAlpha=0.6*(1-t/0.7);x.fillStyle=WH;x.fillRect(sx,cy-150,3,300)}
+  x.restore();
+}
+
+// ---------- HUD TAG: corner brackets lock onto a region + label pill ----------
+function brackets(rx,ry,rw,rh,len,col,lw){
+  x.strokeStyle=col;x.lineWidth=lw;x.lineCap='square';x.beginPath();
+  [[rx,ry,1,1],[rx+rw,ry,-1,1],[rx,ry+rh,1,-1],[rx+rw,ry+rh,-1,-1]].forEach(([a,b,sx,sy])=>{x.moveTo(a+sx*len,b);x.lineTo(a,b);x.lineTo(a,b+sy*len)});x.stroke()}
+function pill(str,cx,cy,size,font='PS',dot=true){
+  setFont(font,size);const tw=x.measureText(str).width;const pw=tw+size*1.4+(dot?size*0.9:0),ph=size*1.75;
+  x.fillStyle=DK+'.72)';x.beginPath();x.roundRect(cx-pw/2,cy-ph/2,pw,ph,ph/2);x.fill();
+  x.strokeStyle='rgba(255,255,255,.22)';x.lineWidth=1.5;x.stroke();
+  x.fillStyle=WH;x.fillText(str,cx-(dot?size*0.4:0),cy+size*0.04);
+  if(dot){x.fillStyle=Y;x.beginPath();x.arc(cx+pw/2-size*0.85,cy,size*0.2,0,7);x.fill()}
+}
+function drawTag(q,t){
+  const d=q.dur;if(t<0||t>d)return;
+  const p=ease(t,0,0.45),o=1-ease(t,d-0.3,d,cubicIn);
+  const [rx,ry,rw,rh]=q.box;const e=lerp(60,0,p);
+  x.save();x.globalAlpha=o*clamp(t/0.12);
+  brackets(rx-e,ry-e,rw+2*e,rh+2*e,Math.min(rw,rh)*0.22,Y,5);
+  // faint fill + scan
+  x.fillStyle='rgba(255,214,10,.06)';x.fillRect(rx,ry,rw,rh);
+  if(t<0.9){const sy=lerp(ry,ry+rh,ease(t,0.1,0.9,cubicOut));x.fillStyle='rgba(255,214,10,.45)';x.fillRect(rx,sy,rw,2)}
+  const lp=ease(t,0.2,0.6);
+  const ly=q.labelPos==='top'?ry-50:ry+rh+50;
+  x.globalAlpha=o*lp;x.save();x.translate(rx+rw/2,ly+lerp(16,0,lp));pill(q.text,0,0,q.size||40);x.restore();
+  x.restore();
+}
+
+// ---------- GEAR / VALUE BADGE (big digit with label) ----------
+function drawBadge(q,t){
+  const d=q.dur;if(t<0||t>d)return;
+  const p=ease(t,0,0.5),o=1-ease(t,d-0.3,d,cubicIn);
+  const cx=q.x??1700,cy=q.y??190,r=96;
+  x.save();x.globalAlpha=o*clamp(t/0.1);x.translate(cx,cy);
+  x.fillStyle=DK+'.7)';x.beginPath();x.arc(0,0,r,0,7);x.fill();
+  // rotating segmented ring
+  x.strokeStyle=Y;x.lineWidth=6;x.beginPath();x.arc(0,0,r-8,-Math.PI/2,-Math.PI/2+Math.PI*2*p);x.stroke();
+  x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=2;
+  for(let i=0;i<24;i++){const a=i/24*Math.PI*2+t*0.6;x.beginPath();x.moveTo(Math.cos(a)*(r+10),Math.sin(a)*(r+10));x.lineTo(Math.cos(a)*(r+18),Math.sin(a)*(r+18));x.stroke()}
+  setFont('PB',110);x.fillStyle=WH;x.globalAlpha*=p;x.fillText(fa(q.value),0,4);
+  setFont('PS',34);x.fillStyle=Y;x.fillText(q.label||'دنده',0,r+46);
+  x.restore();
+}
+
+// ---------- CHECKLIST / STEPS card ----------
+function drawList(q,t){
+  const d=q.dur;if(t<0||t>d)return;
+  const o=1-ease(t,d-0.35,d,cubicIn);
+  const items=q.items,size=q.size||50,lh=size*1.9;
+  const bw=q.w||760,bh=items.length*lh+(q.title?size*2.4:size*0.8),bx=q.x??1880-bw,by=q.y??(H-bh)/2;
+  const p=ease(t,0,0.5);
+  x.save();x.globalAlpha=o;
+  x.translate(lerp(80,0,p),0);x.globalAlpha=o*p;
+  x.fillStyle=DK+'.74)';x.beginPath();x.roundRect(bx,by,bw,bh,28);x.fill();
+  x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=1.5;x.stroke();
+  x.fillStyle=Y;x.fillRect(bx+bw-6,by+28,6,bh-56);
+  let yy=by+size*0.9;
+  if(q.title){setFont('PB',size*1.05);x.textAlign='right';x.fillStyle=Y;x.fillText(q.title,bx+bw-48,yy+size*0.3);yy+=size*1.6}
+  items.forEach((it,i)=>{
+    const ti=q.times?q.times[i]:0.25+i*0.35;const ip=ease(t,ti,ti+0.45);
+    if(ip<=0)return;
+    x.save();x.globalAlpha=o*ip;x.translate(lerp(40,0,ip),0);
+    const cy2=yy+lh*i+lh*0.5;
+    x.fillStyle=Y;x.beginPath();x.arc(bx+bw-64,cy2,size*0.36,0,7);x.fill();
+    setFont('PB',size*0.5);x.fillStyle='#0B0D10';x.fillText(fa(i+1),bx+bw-64,cy2+2);
+    setFont('PS',size);x.textAlign='right';x.fillStyle=WH;x.fillText(it,bx+bw-110,cy2+3);
+    x.restore()});
+  x.restore();
+}
+
+// ---------- LOWER PILL (short key phrase, used sparingly outside the intro) ----------
+function drawKey(q,t){
+  const d=q.dur;if(t<0||t>d)return;
+  const p=ease(t,0,0.4),o=1-ease(t,d-0.25,d,cubicIn);
+  x.save();x.globalAlpha=p*o;x.filter=`blur(${(1-p)*10}px)`;
+  x.translate(q.x??960,(q.y??930)+lerp(20,0,p));
+  if(q.big){setFont('PB',q.size||76);strokeText(q.text,0,0,q.size||76,q.color==='y'?Y:WH,'solid')}
+  else pill(q.text,0,0,q.size||44,'PS',q.dot!==false);
+  x.restore();
+}
+
+// ---------- FLASH / GLITCH overlay for transitions ----------
+function drawFlash(q,t){
+  const d=q.dur||0.25;if(t<0||t>d)return;
+  const a=(1-t/d);x.save();x.globalAlpha=a*(q.a||0.8);x.fillStyle=WH;x.fillRect(0,0,W,H);x.restore()}
+function drawScan(q,t){ // full-frame futuristic scan bars
+  const d=q.dur||0.5;if(t<0||t>d)return;const r=rnd(Math.floor(t*30)+3);
+  x.save();
+  for(let i=0;i<9;i++){const yy=r()*H,hh=4+r()*30;x.globalAlpha=0.25+r()*0.35;x.fillStyle=r()>0.7?Y:WH;x.fillRect(0,yy,W,hh*(1-t/d))}
+  const sy=lerp(-40,H+40,t/d);const g=x.createLinearGradient(0,sy-60,0,sy+60);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');
+  x.globalAlpha=1;x.fillStyle=g;x.fillRect(0,sy-60,W,120);
+  x.restore()}
+
+// ---------- HUD frame (persistent subtle futuristic frame, low opacity) ----------
+function drawFrame(q,t){
+  const d=q.dur;if(t<0||t>d)return;
+  const o=ease(t,0,0.6)*(1-ease(t,d-0.4,d,cubicIn))*(q.a??0.55);
+  x.save();x.globalAlpha=o;
+  brackets(40,40,W-80,H-80,70,'rgba(255,255,255,.85)',3);
+  // top-right tiny readout
+  setFont('PM',26);x.textAlign='right';x.fillStyle=WH;x.fillText(q.label||'',W-120,82);
+  x.fillStyle=Y;x.beginPath();x.arc(W-94,80,7,0,7);x.globalAlpha=o*(0.5+0.5*Math.sin(t*6));x.fill();
+  x.restore()}
+
+// ---------- EMOJI (Noto animated emoji, Lottie, CC BY 4.0) ----------
+const LOT={};
+async function loadLottie(name){if(LOT[name])return;const div=document.createElement('div');div.style.cssText='position:absolute;left:-4000px;width:512px;height:512px';document.body.appendChild(div);
+  const data=await (await fetch('assets/emoji/'+name+'.json')).json();
+  const anim=lottie.loadAnimation({container:div,renderer:'canvas',loop:false,autoplay:false,animationData:data,rendererSettings:{clearCanvas:true}});
+  await new Promise(r=>anim.addEventListener('DOMLoaded',r));LOT[name]={anim,div,fr:data.fr,op:data.op}}
+function drawEmoji(q,t){
+  const d=q.dur;if(t<0||t>d)return;const L=LOT[q.name];if(!L)return;
+  const fr=(t*L.fr)%L.op;L.anim.goToAndStop(fr,true);const src=L.div.querySelector('canvas');
+  const p=ease(t,0,0.4),o=1-ease(t,d-0.3,d,cubicIn);const s=(q.size||300)*lerp(0.6,1,p);
+  x.save();x.globalAlpha=p*o;x.filter=`blur(${(1-p)*8}px)`;x.drawImage(src,(q.x??1600)-s/2,(q.y??760)-s/2+lerp(40,0,p),s,s);x.restore();
+}
+
+
+// ---------- TITLE sting: two-line big title (thrown in), subtitle in light font ----------
+function drawTitle(q,t){
+  const d=q.dur;if(t<0||t>d)return;
+  const o=1-ease(t,d-0.25,d,cubicIn);
+  x.save();x.globalAlpha=o;
+  const g=x.createRadialGradient(960,540,100,960,540,900);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,.15)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  drawThrow({text:q.l1,color:'w',x:960,y:318,size:112,dur:99,r0:-4},t);
+  if(t>0.12)drawThrow({text:q.l2,color:'y',x:960,y:560,size:215,dur:99,r0:5},t-0.12);
+  const sp=ease(t,0.5,1.0);x.globalAlpha=o*sp;x.filter=`blur(${(1-sp)*8}px)`;
+  setFont('MR',44);x.fillStyle=WH;x.fillText(q.sub,960,760);
+  x.filter='none';x.fillStyle=Y;const lw=lerp(0,520,sp);x.fillRect(960-lw/2,812,lw,4);
+  x.restore();
+}
+// ---------- COMMENTS: generic viewer-comment cards stacking up (no real names) ----------
+function drawComments(q,t){
+  const d=q.dur;if(t<0||t>d)return;const o=1-ease(t,d-0.3,d,cubicIn);
+  q.items.forEach((it,i)=>{const ti=0.15+i*0.45;const p=ease(t,ti,ti+0.45);if(p<=0)return;
+    const cx=1440,cy=330+i*150;x.save();x.globalAlpha=o*p;x.translate(lerp(60,0,p),0);x.filter=`blur(${(1-p)*6}px)`;
+    setFont('PS',40);const tw=x.measureText(it).width;const bw=tw+170,bh=104;
+    x.fillStyle='rgba(8,10,14,.78)';x.beginPath();x.roundRect(cx+bw/2-bw,cy-bh/2,bw,bh,26);x.fill();x.strokeStyle='rgba(255,255,255,.2)';x.lineWidth=1.5;x.stroke();
+    // avatar circle + speech icon
+    x.fillStyle=i===2?Y:'rgba(255,255,255,.85)';x.beginPath();x.arc(cx+bw/2-56,cy,28,0,7);x.fill();
+    x.fillStyle='#0B0D10';x.beginPath();x.arc(cx+bw/2-56,cy-6,9,0,7);x.fill();x.beginPath();x.ellipse(cx+bw/2-56,cy+14,15,9,0,Math.PI,0);x.fill();
+    x.textAlign='right';x.fillStyle=WH;x.fillText(it,cx+bw/2-100,cy+3);x.restore()});
+}
+// ---------- PEOPLE: five passenger icons popping in ----------
+function drawPeople(q,t){
+  const d=q.dur;if(t<0||t>d)return;const o=1-ease(t,d-0.3,d,cubicIn);
+  x.save();x.globalAlpha=o;x.fillStyle=DK+'.72)';x.beginPath();x.roundRect(560,860,800,150,40);x.fill();
+  for(let i=0;i<5;i++){const p=ease(t,0.1+i*0.12,0.5+i*0.12);if(p<=0)continue;const cx=1270-i*150,cy=935;
+    x.save();x.globalAlpha=o*p;x.translate(cx,cy+lerp(30,0,p));x.fillStyle=i===0?Y:WH;
+    x.beginPath();x.arc(0,-26,20,0,7);x.fill();x.beginPath();x.roundRect(-30,0,60,44,[24,24,6,6]);x.fill();x.restore()}
+  x.restore();
+}
+// ---------- END CARD ----------
+function drawEnd(q,t){
+  const d=q.dur;if(t<0||t>d)return;const p=ease(t,0,0.6);
+  x.save();x.globalAlpha=p;x.fillStyle='rgba(6,8,12,.55)';x.fillRect(0,0,W,H);
+  setFont('PB',96);strokeText('ممنون که تا آخر دیدی',960,470,96,WH,'solid');
+  setFont('PS',44);x.globalAlpha=ease(t,0.4,1.0);x.save();x.translate(960,640);pill('قسمت بعد: رانندگی دور میدان',0,0,44);x.restore();
+  x.restore();
+}
+
+// ---------- full-screen DIAGRAM scenes are added in diagrams.js ----------
+const DRAW={title:drawTitle,comments:drawComments,people:drawPeople,endcard:drawEnd,throw:drawThrow,chapter:drawChapter,tag:drawTag,badge:drawBadge,list:drawList,key:drawKey,flash:drawFlash,scan:drawScan,frame:drawFrame,emoji:drawEmoji};
+window.render=function(t,layer='front'){
+  x.clearRect(0,0,W,H);
+  for(const q of window.CUES){const lt=t-q.t;if(lt<0||lt>q.dur)continue;if((q.layer||'front')!==layer)continue;const f=DRAW[q.type];if(f){x.save();f(q,lt);x.restore()}}
+};
+window.ready=(async()=>{
+  await Promise.all(['PB','PS','PM','MR','MS'].map(f=>document.fonts.load(`40px ${f}`,'سلام')));
+  window.CUES=await (await fetch('cues.json')).json();
+  const names=[...new Set(window.CUES.filter(q=>q.type==='emoji').map(q=>q.name))];
+  for(const n of names)await loadLottie(n);
+  if(window.DIAGRAMS_READY)await window.DIAGRAMS_READY;
+  return true})();
+</script>
+<script src="diagrams.js"></script>
+</body></html>

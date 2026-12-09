@@ -30,6 +30,13 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- **Long-form YouTube tutorials (16:9)** (driving-tutorial brief, Dec 2026): the first 30 s (hook) matter most;
+  no full Reels-style subtitles. Intro text = **thrown texts** that fly up from the bottom, hang, and fall back down,
+  white / yellow with a stroke, only where needed. After the intro: copyright-free memes/reactions (Noto animated
+  emoji, CC BY 4.0), SFX on real moments, background music only where it helps (hook, montages, outro), motion
+  graphics / diagrams where they make the lesson clearer, colour grade + relight (lift dark shots), roto where useful,
+  a tasteful **futuristic** feel (HUD brackets, scan lines, glitch only on chapter cuts). Do not use the Joseph style
+  unless asked.
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital
