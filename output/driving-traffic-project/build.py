@@ -17,11 +17,11 @@ def seg(v_in, v_out, a_in=None, kind='pov', zoom=(1.0, 1.0, .5, .5), mute=False,
 FACE = (.53, .40)
 # ---- INTRO / HOOK (first ~30 s) ----
 seg(38.10, 42.75, kind='face', zoom=(1.18, 1.30, *FACE), tag='q')                 # "تو ترافیک دنده چند باشه؟ کلاچ کی...؟ ترمز چطوری؟"
-seg(242.55, 246.35, a_in=249.05, kind='pov', zoom=(1.0, 1.12, .45, .55), tag='roll')  # rollback visual + "ترمز و ول کنم... ماشینم دنده عقب میره"
+seg(242.55, 246.80, a_in=249.05, kind='pov', zoom=(1.0, 1.12, .45, .55), tag='roll')  # rollback visual + "ترمز و ول کنم... ماشینم دنده عقب میره"
 seg(413.45, 416.45, kind='pov', zoom=(1.08, 1.0, .5, .5), tag='pay')              # "ماشین حرکت میکنه میره بالا، به همین راحتی"
 seg(45.15, 49.90, kind='face', zoom=(1.0, 1.06, *FACE), tag='promise',            # "همه اون سوالا جواب بدم و براتون فیلم‌برداری کنم..."
     inserts=[(47.15, 112.0), (47.80, 516.0), (48.45, 268.2), (49.10, 236.5)])     # (raw time in this seg, raw source of 0.65 s insert)
-seg(59.80, 62.20, kind='pov', zoom=(1.0, 1.10, .5, .5), mute=True, tag='title')   # title sting over open road
+seg(59.80, 61.75, kind='pov', zoom=(1.0, 1.10, .5, .5), mute=True, tag='title')   # title sting over open road
 seg(1.60, 7.65, kind='face', zoom=(1.0, 1.0, *FACE), tag='hello')                 # "سلام... آموزش صفر تا صد رانندگی با خودروی دنده دستی"
 seg(12.85, 15.35, kind='face', zoom=(1.14, 1.14, *FACE), tag='comments')          # "یه سری از دوستان کامنت گذاشتن..."
 seg(33.60, 35.45, kind='face', zoom=(1.0, 1.0, *FACE), tag='comments2')           # "...ما تو ترافیک باید چطوری رانندگی کنیم"
@@ -95,7 +95,7 @@ sfx(seg_start('q'), 'hit', -10)
 t_roll = seg_start('roll')
 sfx(t_roll, 'glitch', -12)
 cue(type='scan', t=t_roll, dur=0.35)
-throw(ata(252.05, 'roll'), 'عقب میره!', 'y', 960, 520, 190, 1.6, 'front', -5, 6)
+throw(ata(252.05, 'roll'), 'عقب میره!', 'y', 960, 520, 190, 1.35, 'front', -5, 6)
 sfx(ata(252.05, 'roll') + 0.05, 'error', -12)
 cue(type='emoji', t=ata(252.3, 'roll'), dur=1.3, name='grimace', x=1500, y=300, size=260)
 sfx(ata(252.3, 'roll'), 'pop', -16)
@@ -174,7 +174,7 @@ cue(type='key', t=at(241.3), dur=2.0, text='اگه ترمز رو ول کنیم..
 cue(type='key', t=at(243.6), dur=2.4, text='عقب میره!', big=True, color='y', size=96); sfx(at(243.6), 'error', -12)
 cue(type='emoji', t=at(243.8), dur=1.8, name='scream', x=1500, y=300, size=250); sfx(at(243.8), 'pop', -17)
 cue(type='key', t=at(262.0), dur=2.6, text='ترفند: ترمز دستی', big=True, color='w', size=84); sfx(at(262.0), 'hit_soft', -13)
-cue(type='tag', t=at(267.9), dur=3.0, box=[960, 620, 520, 420], text='ترمز دستی', labelPos='top'); sfx(at(267.9), 'click_digital', -14)
+cue(type='tag', t=at(266.55), dur=1.7, box=[700, 640, 560, 400], text='ترمز دستی', labelPos='top'); sfx(at(266.55), 'click_digital', -14)
 cue(type='key', t=at(273.8), dur=3.0, text='پا رو از ترمز برنداریم', size=46); sfx(at(273.8), 'ui_open', -16)
 L4 = at(280.6)
 cue(type='list', t=L4, dur=at(321.0) - L4, title='مراحل حرکت در سربالایی', size=44, w=700, x=1150, y=250,
@@ -202,7 +202,7 @@ trans(at(457.4)); chapter(at(457.7), 5, 'ترافیک سبک', 'بزرگراه �
 cue(type='key', t=at(472.3), dur=3.2, text='حداقل سرعت حدود ۲۰', size=46); sfx(at(472.3), 'ui_open', -16)
 cue(type='badge', t=at(481.0), dur=3.4, value='۱/۲', label='دنده'); sfx(at(481.0), 'gear', -11)
 cue(type='key', t=at(483.3), dur=2.6, text='نیازی به کلاچ نیست', big=True, color='w', size=76); sfx(at(483.3), 'hit_soft', -14)
-cue(type='tag', t=at(498.4), dur=7.0, box=[700, 470, 380, 360], text='دور موتور حدود ۱۰۰۰', labelPos='top'); sfx(at(498.4), 'click_digital', -14)
+cue(type='tag', t=at(498.4), dur=3.4, box=[700, 470, 380, 360], text='دور موتور حدود ۱۰۰۰', labelPos='top'); sfx(at(498.4), 'click_digital', -14)
 cue(type='key', t=at(505.6), dur=3.6, text='دور موتور به ۱۰۰۰ رسید ← کلاچ', big=True, color='y', size=70); sfx(at(505.6), 'hit_soft', -13)
 cue(type='key', t=at(509.0), dur=3.0, text='بالای ۱۰۰۰؟ کلاچ لازم نیست', size=44, y=820); sfx(at(509.0), 'ui_open', -17)
 # recap
