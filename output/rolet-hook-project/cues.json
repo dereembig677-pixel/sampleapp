@@ -1,0 +1,145 @@
+{
+ "w": 1080,
+ "h": 1920,
+ "textStyle": "reel-glow",
+ "cues": [
+  {
+   "style": "glow-caption",
+   "textStyle": "reel-glow",
+   "t": 0.19,
+   "dur": 1.342,
+   "lines": [
+    "تو هم وقتی",
+    "*رولت درست می‌کنی"
+   ],
+   "times": [
+    [
+     0,
+     0.1,
+     0.241
+    ],
+    [
+     0.541,
+     0.821,
+     1.081
+    ]
+   ]
+  },
+  {
+   "style": "glow-caption",
+   "textStyle": "reel-glow",
+   "t": 1.552,
+   "dur": 1.078,
+   "lines": [
+    "رولتات",
+    "!می‌شکنه؟"
+   ],
+   "times": [
+    [
+     0
+    ],
+    [
+     0.44
+    ]
+   ]
+  },
+  {
+   "style": "glow-caption",
+   "textStyle": "reel-glow",
+   "t": 2.853,
+   "dur": 0.741,
+   "lines": [
+    {
+     "text": "امروز با هم",
+     "big": true
+    }
+   ],
+   "times": [
+    [
+     0,
+     0.441,
+     0.581
+    ]
+   ]
+  },
+  {
+   "style": "glow-caption",
+   "textStyle": "reel-glow",
+   "t": 3.614,
+   "dur": 1.722,
+   "lines": [
+    "یه *رولت",
+    "*گل‌دار درست می‌کنیم"
+   ],
+   "times": [
+    [
+     0,
+     0.1
+    ],
+    [
+     0.56,
+     0.961,
+     1.301
+    ]
+   ]
+  },
+  {
+   "style": "glow-caption",
+   "textStyle": "reel-glow",
+   "t": 5.356,
+   "dur": 1.061,
+   "lines": [
+    {
+     "text": "که خیلـی *راحته",
+     "big": true
+    }
+   ],
+   "times": [
+    [
+     0,
+     0.12,
+     0.4
+    ]
+   ]
+  },
+  {
+   "style": "glow-caption",
+   "textStyle": "reel-glow",
+   "t": 6.437,
+   "dur": 0.721,
+   "lines": [
+    {
+     "text": "*نمی‌شکنه",
+     "big": true
+    }
+   ],
+   "times": [
+    [
+     0
+    ]
+   ]
+  },
+  {
+   "style": "glow-caption",
+   "textStyle": "reel-glow",
+   "t": 7.178,
+   "dur": 1.581,
+   "lines": [
+    "و خیلی هم",
+    "*خوشمزه است"
+   ],
+   "times": [
+    [
+     0,
+     0.1,
+     0.34
+    ],
+    [
+     0.46,
+     0.921
+    ]
+   ]
+  }
+ ],
+ "duration": 8.43
+}

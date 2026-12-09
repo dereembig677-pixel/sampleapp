@@ -117,6 +117,7 @@ function draw3DLine(words,t,yc,fs,a,b){
 window.render=function(t,i){
   X.clearRect(0,0,1080,1920); const cam=CAM[i];
   drawRing(t,cam); drawSparkles(t,cam);
+  if(window.NO_TEXT) return;
   for(const c of CH){ if(c.a<STYLE3D_END) draw3DLine(c.w,t,c.kick?870:(c.big?1045:PILLY),c.kick?96:(c.big?150:104),c.a,c.b); else drawCaption(c,t); }
   for(const B of BIG){ if(B.a<STYLE3D_END) draw3DLine([[B.txt,B.a+0.07,1]],t,1045,178,B.a,B.b); else drawBig(B,t); }
 };

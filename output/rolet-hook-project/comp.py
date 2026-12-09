@@ -37,6 +37,13 @@ def work(i):
   n=cv2.resize(n,(W,H))[...,None]; g=np.clip(g.astype(np.float32)+n,0,255)
   ov=cv2.imread(f'ov/{i:04d}.png',cv2.IMREAD_UNCHANGED).astype(np.float32)
   a=ov[...,3:4]/255.; g=g*(1-a)+ov[...,:3]*a
+  ov=cv2.imread(f'ov2/{i:04d}.png',cv2.IMREAD_UNCHANGED).astype(np.float32)
+  a=ov[...,3:4]/255.
+  # deepen the style's soft dark halo so white words separate from the white coat
+  sm=cv2.resize(ov[...,3],(W//4,H//4)); sm=cv2.dilate(sm,np.ones((9,9),np.uint8)); sm=cv2.GaussianBlur(sm,(0,0),9)
+  halo=cv2.resize(sm,(W,H))[...,None]/255.
+  g=g*(1-0.42*np.clip(halo*1.6,0,1))
+  g=g*(1-a)+ov[...,:3]*a
   return np.clip(g+0.5,0,255).astype(np.uint8).tobytes()
 if __name__=='__main__':
   p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','1080x1920','-r','30','-i','-',

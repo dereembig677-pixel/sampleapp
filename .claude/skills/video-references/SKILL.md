@@ -30,7 +30,7 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
-- **Emphasized Persian text: 3D extruded style** (text-style reference 22, the «استایل» image) when the user asks
+- **Emphasized Persian text: 3D extruded style** (text-style reference 23, the «استایل» image) when the user asks
   for it: bold thick Persian type, premium 3D extrusion, clean outline + subtle shadow, colours adapted to the
   footage, transparent background, key words only, correct RTL/joins, no extra glow/animation/clutter.
 
@@ -109,7 +109,7 @@ The combined rules are in `joseph-editing-style/SKILL.md` section 9. Headline fi
 | 20 | `20-joseph-282k-secret-program-offer.mp4` | [breakdown](../joseph-editing-style/breakdowns/17-282k-secret-program-offer.md) |
 | 21 | `21-joseph-purple-set-guarantee-plan.mp4` | [breakdown](../joseph-editing-style/breakdowns/18-purple-set-guarantee-plan.md) |
 
-## 22-text-style-3d-extruded-persian.png - text style reference (image, not video)
+## 23-text-style-3d-extruded-persian.png - text style reference (image, not video)
 The user's master reference for emphasized Persian text overlays («استایل» in yellow 3D lettering), with this
 master prompt: bold thick Persian typography; premium 3D extruded lettering; clean high-quality outlines with
 subtle shadows; strong contrast and readability; keep the reference's identity; adapt text colours to the
