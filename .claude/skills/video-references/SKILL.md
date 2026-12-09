@@ -30,6 +30,9 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- **Emphasized Persian text: 3D extruded style** (text-style reference 22, the «استایل» image) when the user asks
+  for it: bold thick Persian type, premium 3D extrusion, clean outline + subtle shadow, colours adapted to the
+  footage, transparent background, key words only, correct RTL/joins, no extra glow/animation/clutter.
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital
@@ -105,3 +108,19 @@ The combined rules are in `joseph-editing-style/SKILL.md` section 9. Headline fi
 | 19 | `19-joseph-claude-replicates-my-style.mp4` | [breakdown](../joseph-editing-style/breakdowns/16-claude-replicates-my-style.md) |
 | 20 | `20-joseph-282k-secret-program-offer.mp4` | [breakdown](../joseph-editing-style/breakdowns/17-282k-secret-program-offer.md) |
 | 21 | `21-joseph-purple-set-guarantee-plan.mp4` | [breakdown](../joseph-editing-style/breakdowns/18-purple-set-guarantee-plan.md) |
+
+## 22-text-style-3d-extruded-persian.png - text style reference (image, not video)
+The user's master reference for emphasized Persian text overlays («استایل» in yellow 3D lettering), with this
+master prompt: bold thick Persian typography; premium 3D extruded lettering; clean high-quality outlines with
+subtle shadows; strong contrast and readability; keep the reference's identity; adapt text colours to the
+footage; transparent backgrounds; no unnecessary decoration; concise text, emphasize only important words;
+correct RTL and letter joins; avoid excessive animation, glow and clutter. Apply consistently to emphasized text.
+- Layers (front to back): yellow vertical gradient face (`#FFF25A`→`#FFD21C`→`#FFA60C`) with a soft light
+  bevel on the top inner edge, orange rim (`#E8580E`), dark-red extrusion straight down ~8.5 % of font size
+  (`#C4300C`→`#5A0E04`), thick near-black outline (`#250602`, ~13 % of font size) and a soft drop shadow.
+- Font: a heavy rounded Persian display face; **Lalezar** (free, OFL, Google Fonts) matches it closely.
+- Secondary (non-key) words: same build with a cream-white face (`#FFFFFF`→`#F2E2C8`) and the same dark-red
+  extrusion; key words in the gold face.
+- Implementation: `output/rolet-hook-project/text3d.js` (`text3D(txt, fs, 'gold'|'cream')` returns a cached
+  sprite). Build the bevel from the glyph mask (mask minus shifted mask), never from strokeText: strokes show
+  the font's internal glyph overlaps. Animate only with a short scale 0.82→1 + fade + small blur-in.

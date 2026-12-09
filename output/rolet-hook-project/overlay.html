@@ -1,8 +1,9 @@
 <!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:MB;src:url(Morabba-SemiBold.ttf)}
 @font-face{font-family:MR;src:url(Morabba-Regular.ttf)}
+@font-face{font-family:LZ;src:url(Lalezar-Regular.ttf)}
 html,body{margin:0;background:transparent}canvas{display:block}
-</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script src="text3d.js"></script><script>
 const C=document.getElementById('c'),X=C.getContext('2d');
 const Y='#FFD60A',WH='#FFFFFF',CX=480;
 let CAM=[];
@@ -97,11 +98,26 @@ function drawSparkles(t,cam){
     X.save(); X.translate(x,y); X.rotate(k*0.6); X.fillStyle='rgba(255,250,230,0.95)';
     X.shadowColor='rgba(255,214,10,0.9)'; X.shadowBlur=24; star(0,0,r*sc); X.restore();}
 }
+// ---- 3D extruded style (first 4 s): key words gold, the rest cream; no pill, no extra effects
+const STYLE3D_END=4.0;
+function spriteAt(sp,x,yc,sc,alpha,blur){ // x = right edge (RTL), yc = visual centre
+  const fsz=sp.fs; X.save(); X.globalAlpha=alpha; if(blur>0.3) X.filter=`blur(${blur}px)`;
+  const w=sp.w*sc, cxw=x-w/2; X.translate(cxw,yc); X.scale(sc,sc);
+  X.drawImage(sp.c,-sp.cx,-(sp.by-fsz*0.34)); X.restore();}
+function getSp(txt,fs,pal){const r=text3D(txt,fs,pal); r.fs=fs; return r;}
+function draw3DLine(words,t,yc,fs,a,b){
+  if(t<a-0.1||t>b) return; const out=clamp((b-t)/0.08,0,1);
+  const sps=words.map(w=>getSp(w[0],fs,w[2]?'gold':'cream')); const gap=fs*0.26;
+  let tot=sps.reduce((s,p)=>s+p.w+gap,0)-gap; const fit=Math.min(1,820/tot);
+  let x=CX+tot*fit/2;
+  words.forEach((w,i)=>{const v=eo((t-(w[1]-0.07))/0.24); if(v>0) spriteAt(sps[i],x,yc,fit*(0.82+0.18*v),out*clamp(v*1.8,0,1),(1-v)*6);
+    x-=(sps[i].w+gap)*fit;});
+}
 window.render=function(t,i){
   X.clearRect(0,0,1080,1920); const cam=CAM[i];
   drawRing(t,cam); drawSparkles(t,cam);
-  for(const c of CH) drawCaption(c,t);
-  for(const B of BIG) drawBig(B,t);
+  for(const c of CH){ if(c.a<STYLE3D_END) draw3DLine(c.w,t,c.kick?870:PILLY,c.kick?96:104,c.a,c.b); else drawCaption(c,t); }
+  for(const B of BIG){ if(B.a<STYLE3D_END) draw3DLine([[B.txt,B.a+0.07,1]],t,1045,178,B.a,B.b); else drawBig(B,t); }
 };
 window.setCam=c=>{CAM=c};
 </script></body></html>
