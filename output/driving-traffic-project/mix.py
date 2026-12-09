@@ -45,6 +45,14 @@ MAP = {  # v2: soft, warm, short sounds only (no beeps / hits / error tones)
     'gear': ('mx_gear/Soft Gear 1.wav', 'onset', 1.0),
     'glitch': ('mx_ui2/Ui Glitch, Flicker, Text  (2).wav', 'onset', 0.5),
     'riser': ('mx_riser/Smooth Riser.wav', 'end', 2.2),
+    'whoosh_fall': ('mx_whoosh/Whoosh Deep Light 2.wav', 'peak', 1.0),
+    'whoosh_low': ('mx_whoosh/Cinematic Low Whoosh.wav', 'peak', 1.6),
+    'sub_soft': ('sfx_ui/Sub Drop 2.wav', 'onset', 2.0),
+    'tick': ('mx_clicks/Click 2.wav', 'onset', 0.15),
+    'swipe': ('mx_ui2/Ui stretch.wav', 'onset', 1.0),
+    'thunk': ('mx_gear/Soft Gear 2.wav', 'onset', 0.8),
+    'servo': ('cutflow/mixkit-user-interface-zoom-out-2620.wav', 'onset', 1.2),
+    'shine': ('cutflow/Shine Sound Effect.mp3', 'onset', 2.0),
 }
 cache = {}
 def sfx_clip(name):
@@ -63,9 +71,29 @@ def sfx_clip(name):
     a = a / (np.abs(a).max() + 1e-9) * 0.9   # peak-normalise every SFX, then apply cue gain
     cache[name] = (a, anchor); return cache[name]
 
+def synth(s):
+    """procedural layers: engine idle/judder rumble and analogue TV static"""
+    n = int(s['dur'] * SR); tt = np.arange(n) / SR; rng = np.random.default_rng(11)
+    if s['name'] == 'syn_rumble':
+        f0 = 26.0  # ~780 rpm 4-cyl firing frequency
+        a = sum(np.sin(2 * np.pi * f0 * h * tt + h) / h for h in range(1, 7))
+        a += 0.25 * np.convolve(rng.normal(0, 1, n), np.ones(60) / 60, 'same')   # low mechanical noise
+        sh, go = s['shake'], s['go']
+        judder = np.clip((tt - sh) / 0.35, 0, 1) * (1 - np.clip((tt - go - 0.3) / 0.9, 0, 1))
+        a *= 1 + judder * (0.9 * np.sin(2 * np.pi * 13 * tt) + 0.5)                # amplitude judder at the bite point
+        env = np.clip(tt / 0.4, 0, 1) * np.clip((s['dur'] - tt) / 0.5, 0, 1)
+        a = a * env
+    else:  # syn_static
+        a = rng.normal(0, 1, n)
+        a = a - np.convolve(a, np.ones(8) / 8, 'same')                            # remove lows -> hiss
+        gate = (rng.random(n // 480 + 1) > 0.35).repeat(480)[:n]                  # choppy 10 ms gating
+        a = a * gate * np.clip(tt / 0.02, 0, 1) * np.clip((s['dur'] - tt) / 0.12, 0, 1)
+    a = (a / (np.abs(a).max() + 1e-9) * 0.9).astype(np.float32)
+    return np.stack([a, a], 1), 0
+
 sfx = np.zeros((N, 2), np.float32)
 for s in SFX:
-    a, anchor = sfx_clip(s['name'])
+    a, anchor = synth(s) if s['name'].startswith('syn_') else sfx_clip(s['name'])
     st = int(s['t'] * SR) - anchor
     if st < 0: a = a[-st:]; st = 0
     g = 10 ** (s['vol'] / 20)

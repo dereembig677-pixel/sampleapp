@@ -39,7 +39,7 @@ def at(rt):
 
 C = []; SFX = []
 def cue(**k): C.append(k); return k
-def sfx(t, name, vol): SFX.append(dict(t=round(t, 3), name=name, vol=vol))
+def sfx(t, name, vol, **k): SFX.append(dict(t=round(t, 3), name=name, vol=vol, **k))
 
 # ---------- cue helpers ----------
 def throw(rt, words, color, x, y, size, dur=1.6, mode='solid'):
@@ -139,6 +139,36 @@ cue(type='next', t=at(619.6), dur=round(at(627.4) - at(619.6), 3), glass=True,
 sfx(at(619.6), 'pop_glass', -25)
 pill(636.6, 'لایک و سابسکرایب یادت نره', 3.0)
 cue(type='endcard', t=TOTAL, dur=3.5, glass=True)
+
+# ======================= SOUND DESIGN PASS =======================
+# Every visual beat gets a soft, matched sound; two layers are synthesised in mix.py (syn_*).
+for q in list(C):
+    t, d = q['t'], q['dur']
+    if q['type'] == 'throw': sfx(t + d - 0.42, 'whoosh_fall', -31)           # the words fall back down
+    elif q['type'] == 'chapter':
+        sfx(t, 'sub_soft', -31); sfx(t + d - 0.5, 'scene_out', -32)
+    elif q['type'] == 'tag':
+        sfx(t + 0.25, 'tick', -33); sfx(t + 0.42, 'tick', -35)                # brackets lock on
+    elif q['type'] == 'next':
+        for k, tt in enumerate(q['times'][1:]): sfx(t + tt, 'pop_tiny', -30)
+    elif q['type'] == 'endcard': sfx(t + 0.1, 'shine', -29)
+    elif q['type'] == 'scene':
+        k = q['kind']
+        if k == 'comments':
+            sfx(q['hl'][2][0] - 0.05, 'swipe', -33)                           # list scrolls
+            for i in range(9): sfx(q['like'] + i * 0.11, 'tick', -37 - i * 0.6)  # like counter ticking up
+        elif k == 'traffic':
+            for tt, _ in q['hl'][:2]: sfx(tt, 'click_soft', -32)
+        elif k == 'shake':
+            sfx(t + 0.3, 'syn_rumble', -25, dur=round(d - 0.6, 3), shake=round(q['shake'] - t - 0.3, 3),
+                go=round(q['go'] - t - 0.3, 3))                                  # engine idle -> judder at the bite point
+        elif k == 'people':
+            for tt in q['seats']: sfx(tt, 'pop_tiny', -29)
+            sfx(q['weight'] + 0.2, 'swipe', -31); sfx(q['weight'] + 1.3, 'thunk', -30)
+        elif k == 'slope':
+            sfx(q['tilt'], 'servo', -30); sfx(q['grav'] + 0.6, 'whoosh_low', -29); sfx(q['hold'], 'thunk', -26)
+for g in GLITCH: sfx(g - 0.08, 'syn_static', -30, dur=0.36)                  # TV static under the glitch
+sfx(INTRO_END, 'sub_soft', -28)                                               # letterbox opens
 
 json.dump(EDL, open('edl.json', 'w'), ensure_ascii=False, indent=1)
 json.dump(sorted(C, key=lambda q: q['t']), open('cues.json', 'w'), ensure_ascii=False, indent=1)
