@@ -33,27 +33,18 @@ for e in EDL:
 # end hold: voice silent
 
 # ---------- SFX ----------
-MAP = {
-    'whoosh_up': ('mx_whoosh/High And Fast Whoosh.wav', 'peak', 1.2),
-    'whoosh_down': ('mx_whoosh/Whoosh Deep Short.wav', 'peak', 1.0),
-    'hit': ('sfx_ui/artificial-experimental-sharp-hit-412512.mp3', 'onset', 0.6),
-    'glitch': ('mx_ui2/Ui Glitch, Flicker, Text  (2).wav', 'onset', 0.6),
-    'error': ('cutflow/CB Sounddesign - Activation - Descending Beeps Wrong.wav', 'onset', 0.5),
-    'pop': ('sfx_ui/ui-pop-up-2-197887.mp3', 'onset', 0.5),
-    'whoosh_cine': ('mx_whoosh/Cinematic Fast Whoosh.wav', 'peak', 1.4),
-    'whoosh_fast': ('mx_whoosh/Fast Whoosh.wav', 'peak', 1.0),
-    'riser': ('mx_riser/Premium Riser.wav', 'end', 2.5),
-    'subdrop': ('sfx_ui/Sub Drop 2.wav', 'onset', 3.0),
-    'click_sci': ('sfx_ui/AM - SCI FI CLICK 5.MP3', 'onset', 0.8),
-    'ui_open': ('mx_ui2/Ui Open.wav', 'onset', 0.8),
-    'pop_soft': ('mx_pop/Smooth Pop.wav', 'onset', 0.5),
-    'whoosh_data': ('mx_whoosh/Data_Whoosh.wav', 'peak', 1.6),
-    'ui_premium': ('mx_ui2/UI Premium Open.wav', 'onset', 1.6),
-    'gear': ('mx_gear/Smooth And Premium Gear.wav', 'onset', 1.3),
-    'hit_soft': ('sfx_ui/Text Animation 3.wav', 'onset', 1.0),
-    'click_digital': ('mx_ui2/Ui Click Digital 03.wav', 'onset', 0.3),
-    'pop_item': ('mx_pop/Normal Pop.wav', 'onset', 0.6),
-    'success': ('cutflow/Ni Sound - Matching Game - Positive Notification Ascending Synth.wav', 'onset', 1.8),
+MAP = {  # v2: soft, warm, short sounds only (no beeps / hits / error tones)
+    'whoosh_soft': ('mx_whoosh/Smooth Like A Butter Whoosh.wav', 'peak', 1.2),
+    'whoosh_cine': ('mx_whoosh/Slow And Smooth Whoosh .wav', 'peak', 1.6),
+    'scene_in': ('mx_whoosh/Cinematic Mediam Whoosh.wav', 'peak', 1.4),
+    'scene_out': ('mx_whoosh/Simple Whoosh.wav', 'peak', 1.0),
+    'pop_soft': ('mx_pop/Slow And Smooth Pop.wav', 'onset', 0.6),
+    'pop_glass': ('mx_pop/Premium And Smooth Pop.wav', 'onset', 0.6),
+    'pop_tiny': ('mx_pop/Smooth Pop.wav', 'onset', 0.4),
+    'click_soft': ('mx_clicks/Cinematic Click.wav', 'onset', 0.6),
+    'gear': ('mx_gear/Soft Gear 1.wav', 'onset', 1.0),
+    'glitch': ('mx_ui2/Ui Glitch, Flicker, Text  (2).wav', 'onset', 0.5),
+    'riser': ('mx_riser/Smooth Riser.wav', 'end', 2.2),
 }
 cache = {}
 def sfx_clip(name):

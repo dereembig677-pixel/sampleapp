@@ -3,7 +3,7 @@
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
 (async()=>{const [out,listf,wi,wc]=[process.argv[2],process.argv[3],+process.argv[4],+process.argv[5]];
   const list=JSON.parse(fs.readFileSync(listf)).filter((f,i)=>i%wc===wi);
-  for(const L of ['front','back'])fs.mkdirSync(`${out}/${L}`,{recursive:true});
+  for(const L of ['front','back','glass'])fs.mkdirSync(`${out}/${L}`,{recursive:true});
   const b=await chromium.launch({args:['--allow-file-access-from-files']});const p=await b.newPage({viewport:{width:1920,height:1080}});
   p.on('pageerror',e=>console.log('ERR',e.message));
   await p.goto('file://'+path.resolve(__dirname,'gfx.html'));await p.evaluate(()=>window.ready);

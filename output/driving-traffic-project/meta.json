@@ -1,43 +1,43 @@
 {
  "music": [
   {
-   "track": "cyberpunk-city",
+   "track": "sci-fi-score",
    "start": 0.0,
-   "end": 29.8,
-   "gain": -17,
-   "fi": 0.05,
-   "fo": 1.8,
-   "off": 4.0
+   "end": 52.6,
+   "gain": -20,
+   "fi": 0.8,
+   "fo": 2.2,
+   "off": 0.0
   },
   {
    "track": "deep-techno-ambience",
-   "start": 349.75,
-   "end": 384.15,
-   "gain": -24,
-   "fi": 1.0,
+   "start": 380.35,
+   "end": 414.75,
+   "gain": -26,
+   "fi": 1.5,
    "fo": 2.5,
    "off": 10.0
   },
   {
    "track": "digital-clouds",
-   "start": 579.45,
-   "end": 604.95,
-   "gain": -21,
+   "start": 610.05,
+   "end": 635.55,
+   "gain": -22,
    "fi": 1.5,
    "fo": 3.0,
    "off": 0.0
   }
  ],
- "trans": [
-  29.0,
-  74.05,
-  124.35,
-  170.65,
-  349.75,
-  419.25
+ "glitch": [
+  51.0,
+  449.85,
+  201.3
  ],
- "total": 601.45,
- "intro_end": 29.0,
+ "smooth": [
+  380.35
+ ],
+ "total": 632.05,
+ "intro_end": 51.0,
  "face_raw": [
   [
    0,
@@ -47,5 +47,9 @@
    552.0,
    640
   ]
+ ],
+ "letterbox": [
+  0.0,
+  51.0
  ]
 }

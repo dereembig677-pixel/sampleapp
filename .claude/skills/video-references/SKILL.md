@@ -37,6 +37,27 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
   graphics / diagrams where they make the lesson clearer, colour grade + relight (lift dark shots), roto where useful,
   a tasteful **futuristic** feel (HUD brackets, scan lines, glitch only on chapter cuts). Do not use the Joseph style
   unless asked.
+- **Feedback on the long-form v1 (Dec 2026) - do this from the start next time:**
+  - Keep the intro in the **speaker's own order** (no reordered hook montage), with a **cinematic** treatment:
+    letterbox, slow push-in, filmic grade.
+  - **No jump cuts or punch-in zooms** inside an explanation, and never cut mid-sentence.
+  - **Not crowded:** few texts, few motion graphics.
+    - No Noto/"Android" emoji.
+    - No pedal (brake/clutch/gas) HUD.
+    - No title sting.
+  - Text animation uses the **kinetic-typography** skill: smooth per-word thrown text, some **pop-up** texts.
+  - Text boxes are **clean glass UI**: frosted blur of the video, light tint, hairline edge. No dark pills.
+  - Explanatory motion graphics go **full-screen on the user's light background**:
+    `radial-gradient(circle at 50% 40%, #F8F6F5 0%, #F0EFEB 100%)`.
+    - Palette there: ink text `#1C1C1E`, muted `#7A766F`, white cards with soft shadows, yellow `#FFD60A` accent.
+    - Never a dark "blueprint/robotic" palette.
+    - When the speaker mentions viewer comments, rebuild an **accurate YouTube comments UI** there.
+  - Chapter titles must look premium. Look at Pinterest-style references first, e.g. a glass card with a
+    per-word mask reveal.
+  - Transitions:
+    - **multi-colour TV glitch** only at real section changes;
+    - smooth zoom-blur elsewhere.
+  - SFX **soft and carefully chosen**: smooth whooshes and pops, no beeps, error tones or hard hits.
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital
