@@ -30,6 +30,9 @@ faster-whisper, PyTorch). For Persian subtitle alignment also `pip install trans
    - `shorts` (long video → shorts), `sound-effects`, `soundtrack`, `video-delivery-specs`,
    - `threejs-*` / `3dviz-pro-max` only when 3D is really needed.
    - `voicestudio` for voice-over / narration / dubbing (local TTS; check the model licence first — OmniVoice is non-commercial).
+   - `persian-text-styles` for ALL on-screen Persian/Arabic text: clean white+yellow captions for reels,
+     3D glossy text for YouTube titles/chapters/thumbnails, challenge parts (slam, countdown, timer, score,
+     result) and fun moments (sticker, wave, zoom-punch) — cue JSON → transparent overlay.
    - `joseph-editing-style` when the user said yes to the Joseph style (or asks for a planning
      document per script line, or a sound cue sheet).
 6. If the user gives a reference video: follow CLAUDE.md — save it into `video-references` first.

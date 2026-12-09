@@ -1,9 +1,10 @@
-# Persian / Arabic reel text styles
+# Persian / Arabic text styles: rendered previews
 
-12 After-Effects-style animated text styles for RTL Reels, rendered from code. Preview: `../persian-text-styles.mp4`
-(1080×1920, 30 fps, 36.6 s). Sample transparent overlay: `overlay-03-marker-highlight-alpha.mov` (ProRes 4444).
-How to render, and the list of styles: `.claude/skills/persian-text-styles/SKILL.md`.
+The code and docs are in the skill: `.claude/skills/persian-text-styles/` (`SKILL.md`, `engine/`, `examples/`).
 
-Fonts: Vazirmatn and Lalezar, both under the SIL Open Font License (`fonts/OFL-*.txt`). Licensed Peyda/Morabba are used
-automatically if you put `Peyda-ExtraBold.ttf`, `Peyda-Medium.ttf` and `Morabba-UltraLight.ttf` next to `gfx.html`.
-Research sources (ideas only, no assets used): see the commit message / chat summary.
+- `../persian-text-styles.mp4`: the 12 clean reel caption animations (white + yellow)
+- `glossy/`: the 8 glossy 3D thumbnail presets (grid PNG, animated MP4, transparent PNGs)
+- `examples/`: YouTube, challenge and fun cue lists rendered as previews, plus a transparent WebM overlay
+- `overlay-03-marker-highlight-alpha.mov`: sample transparent ProRes 4444 overlay
+
+Fonts are Vazirmatn and Lalezar (SIL Open Font License). Licensed Peyda, Morabba and Kalameh are used if you place them in `engine/`.

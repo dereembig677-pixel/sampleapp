@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:GLOSSY;src:url(Kalameh-Black.ttf),url(fonts/lalezar-arabic-400-normal.woff2)}
+@font-face{font-family:BOLD;src:url(Peyda-ExtraBold.ttf),url(fonts/vazirmatn-arabic-900-normal.woff2)}
+@font-face{font-family:LIGHT;src:url(Morabba-UltraLight.ttf),url(fonts/vazirmatn-arabic-300-normal.woff2)}
+html,body{margin:0;background:transparent}canvas{display:block}
+</style></head><body>
+<canvas id="c"></canvas>
+<script src="glossy.js"></script>
+<script>
+// ───────── Cue-driven overlay: YouTube titles · challenge · fun moments ─────────
+// window.setup(spec) once, then window.render(t) → transparent frame.
+// spec: {w,h,cues:[{style,text,t,dur,preset,x,y,size,...style options}]}; x,y are 0–1 of the frame, size is px.
+const C=document.getElementById('c'), X=C.getContext('2d');
+let SPEC={w:1920,h:1080,cues:[]};
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), lerp=(a,b,p)=>a+(b-a)*p;
+const expo=p=>p>=1?1:1-Math.pow(2,-10*p), expoIn=p=>p<=0?0:Math.pow(2,10*p-10);
+const pr=(t,s,d)=>clamp((t-s)/d), ep=(t,s,d)=>expo(pr(t,s,d));
+const FA=s=>String(s).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const P=k=>PRESETS[k]||PRESETS.yellow;
+// standard in/out envelope: blur-to-sharp in, blur + fade out
+function env(lt,dur,inD=.35,outD=.3){const i=ep(lt,0,inD), o=pr(lt,dur-outD,outD);return {i,o,a:i*(1-o),blur:(1-i)*22+o*18}}
+function glossy(c,text,x,y,px,preset,o){drawGlossy(c,text,x,y,px,P(preset),o)}
+function plain(c,text,x,y,px,{fam='BOLD',col='#fff',a=1,blur=0,align='center'}={}){c.save();c.globalAlpha=a;if(blur>.2)c.filter=`blur(${blur}px)`;
+  c.font=`${px}px ${fam}`;c.direction='rtl';c.textAlign=align;c.fillStyle=col;c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=px*.15;c.shadowOffsetY=px*.04;c.fillText(text,x,y);c.restore()}
+// motion blur: average n sub-frame samples of fn(t) (additive, premultiplied)
+const _mb=document.createElement('canvas'), _mx=_mb.getContext('2d'), _acc=document.createElement('canvas'), _ax=_acc.getContext('2d');
+function mblur(c,t,fn,n=5,span=1/60){if(n<=1)return fn(c,t);_acc.width=_mb.width=C.width;_acc.height=_mb.height=C.height;
+  _ax.clearRect(0,0,C.width,C.height);_ax.globalCompositeOperation='lighter';
+  for(let i=0;i<n;i++){_mx.clearRect(0,0,C.width,C.height);_mx.save();fn(_mx,t-span*i/(n-1));_mx.restore();_ax.globalAlpha=1/n;_ax.drawImage(_mb,0,0)}
+  c.drawImage(_acc,0,0)}
+
+const STYLES={
+// ── YouTube ──────────────────────────────────────────────────────────────
+// title card / hook title: glossy text, blur-in with scale settle, optional light subtitle below
+'yt-title'(c,q,lt,X0,Y0){const e=env(lt,q.dur);const s=lerp(1.18,1,e.i)*(1+.02*pr(lt,.35,q.dur));      // slow push while held
+  glossy(c,q.text,X0,Y0,q.size,q.preset,{scale:s,alpha:e.a,blur:e.blur});
+  if(q.sub){const b=ep(lt,.25,.4);plain(c,q.sub,X0,Y0+q.size*.62,q.size*.3,{fam:'LIGHT',a:b*(1-e.o),blur:(1-b)*12+e.o*14})}},
+// chapter marker: glossy number + white chapter name, enters from the right (RTL)
+'yt-chapter'(c,q,lt,X0,Y0){const e=env(lt,q.dur), n=FA(q.number??1);
+  const dx=(1-e.i)*q.size*1.6;glossy(c,n,X0+q.size*.75+dx,Y0+q.size*.08,q.size*1.25,q.preset,{alpha:e.a,blur:e.blur});
+  const b=ep(lt,.15,.45);plain(c,q.text,X0+q.size*.25+(1-b)*q.size*1.2,Y0-q.size*.1,q.size*.55,{a:b*(1-e.o),blur:(1-b)*14+e.o*16,align:'right'})},
+// lower-third style label for long-form (name / topic): glossy word + light line
+'yt-label'(c,q,lt,X0,Y0){const e=env(lt,q.dur);const w=q.size*5*e.i*(1-e.o);
+  c.save();c.globalAlpha=e.a;c.fillStyle=P(q.preset).face[1];c.fillRect(X0-w/2,Y0+q.size*.28,w,Math.max(3,q.size*.05));c.restore();
+  glossy(c,q.text,X0,Y0,q.size,q.preset,{alpha:e.a,blur:e.blur,depth:q.size*.06})},
+// ── Challenge ────────────────────────────────────────────────────────────
+// slam: big word drops in from scale 2.4, motion blur, white shock ring, then holds
+'slam'(c,q,lt,X0,Y0){const o=pr(lt,q.dur-.25,.25);
+  mblur(c,lt,(cc,t)=>{const p=ep(t,0,.32);glossy(cc,q.text,X0,Y0,q.size,q.preset,{scale:lerp(2.4,1,p)*(1+o*.4),alpha:clamp(t/.08)*(1-o),blur:o*20})},lt<.4||o>0?5:1);
+  const r=ep(lt,.22,.5);if(r>0&&r<1){c.save();c.globalAlpha=(1-r)*.9;c.strokeStyle='#fff';c.lineWidth=q.size*.08*(1-r)+2;
+    c.beginPath();c.ellipse(X0,Y0-q.size*.35,q.size*(1+r*2.2),q.size*(.45+r*1.1),0,0,7);c.stroke();c.restore()}},
+// countdown: ۳ ۲ ۱ then the final word (q.go), each slams in, 1 s per step (q.step)
+'countdown'(c,q,lt,X0,Y0){const st=q.step||1, n=q.from||3, k=Math.floor(lt/st), l=lt-k*st;
+  const label=k<n?FA(n-k):(q.go||'شروع!'), pre=k<n?(k===n-1?'red':q.preset):(q.goPreset||'yellow');
+  const last=k>=n, dur=last?q.dur-n*st:st;
+  STYLES.slam(c,{...q,text:label,preset:pre,dur,size:last?q.size*.8:q.size},l,X0,Y0)},
+// timer: seconds counting down "۰:۱۰"; last 3 s switch to red and pulse
+'timer'(c,q,lt,X0,Y0){const e=env(lt,q.dur,.3,.3), left=Math.max(0,Math.ceil((q.seconds??10)-lt)), m=Math.floor(left/60), s=left%60;
+  const txt=FA(`${m}:${String(s).padStart(2,'0')}`), hot=left<=3, ph=(lt%1);
+  const pulse=hot?1+.08*(1-expo(ph/.4)):1;
+  glossy(c,txt,X0,Y0,q.size,hot?'red':q.preset,{alpha:e.a,blur:e.blur,scale:pulse})},
+// score: label + number; on every change the number pops 1.3 → 1. q.values=[[t,v],...]
+'score'(c,q,lt,X0,Y0){const e=env(lt,q.dur);const vs=(q.values||[[0,0]]).filter(v=>v[0]<=lt);const cur=vs.at(-1)||[0,0];
+  const pop=1+.3*(1-ep(lt,cur[0],.35));
+  if(q.label)plain(c,q.label,X0,Y0-q.size*.95,q.size*.36,{a:e.a,blur:e.blur});
+  glossy(c,FA(cur[1]),X0,Y0,q.size,q.preset,{alpha:e.a,blur:e.blur,scale:pop})},
+// result: winner / loser banner with rotating light rays behind
+'result'(c,q,lt,X0,Y0){const e=env(lt,q.dur,.4,.35), cy=Y0-q.size*.35;
+  c.save();c.globalAlpha=e.a*.55;c.translate(X0,cy);c.rotate(lt*.35);const R=q.size*3.2*lerp(.6,1,e.i);
+  const g=c.createRadialGradient(0,0,q.size*.2,0,0,R);g.addColorStop(0,P(q.preset).face[0]);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;
+  for(let i=0;i<16;i++){c.beginPath();c.moveTo(0,0);c.arc(0,0,R,i*Math.PI/8,i*Math.PI/8+Math.PI/16);c.fill()}c.restore();
+  STYLES.slam(c,{...q,dur:q.dur},lt,X0,Y0)},
+// ── Fun moments ──────────────────────────────────────────────────────────
+// sticker: tilted glossy word that pops in and keeps a gentle wiggle (±3°)
+'sticker'(c,q,lt,X0,Y0){const e=env(lt,q.dur,.3,.25), rot=(q.tilt??-7)*Math.PI/180+Math.sin(lt*7)*.05;
+  c.save();c.translate(X0,Y0-q.size*.35);c.rotate(rot);glossy(c,q.text,0,q.size*.35,q.size,q.preset,{alpha:e.a,blur:e.blur,scale:lerp(1.5,1,e.i)});c.restore()},
+// wave: words of a phrase bob up and down one after another (laughing / silly beat)
+'wave'(c,q,lt,X0,Y0){const e=env(lt,q.dur);const ws=q.text.split(' ');c.font=`${q.size}px GLOSSY`;c.direction='rtl';
+  const sp=q.size*.28, wd=ws.map(w=>c.measureText(w).width), tot=wd.reduce((a,b)=>a+b,0)+sp*(ws.length-1);let x=X0+tot/2;
+  ws.forEach((w,i)=>{const cx=x-wd[i]/2, b=ep(lt,i*.08,.35);
+    glossy(c,w,cx,Y0-Math.abs(Math.sin(lt*6-i*.9))*q.size*.16,q.size,q.preset,{alpha:b*(1-e.o),blur:(1-b)*18+e.o*18,scale:lerp(1.4,1,b)});x-=wd[i]+sp})},
+// zoom-punch: word holds, then flies toward the camera and blurs out (exit for a punchline)
+'zoom-punch'(c,q,lt,X0,Y0){const i=ep(lt,0,.3), o=expoIn(pr(lt,q.dur-.35,.35));
+  mblur(c,lt,(cc,t)=>{const oo=expoIn(pr(t,q.dur-.35,.35));glossy(cc,q.text,X0,Y0,q.size,q.preset,{scale:lerp(.6,1,i)*lerp(1,4,oo),alpha:i*(1-oo),blur:(1-i)*18+oo*10})},o>0?5:1)},
+};
+window.STYLE_NAMES=Object.keys(STYLES);
+window.setup=function(spec){SPEC={w:1920,h:1080,...spec};C.width=SPEC.w;C.height=SPEC.h;
+  SPEC.cues=SPEC.cues.map(q=>({preset:'yellow',x:.5,y:.5,size:Math.round(SPEC.h*.16),dur:2.5,...q}));
+  return SPEC.cues.reduce((m,q)=>Math.max(m,q.t+q.dur),0)};
+window.render=function(t){X.clearRect(0,0,C.width,C.height);
+  for(const q of SPEC.cues){const lt=t-q.t;if(lt<0||lt>q.dur)continue;const f=STYLES[q.style];if(!f){console.log('unknown style',q.style);continue}
+    X.save();f(X,q,lt,q.x*C.width,q.y*C.height+q.size*.35);X.restore()}};
+window.ready=Promise.all(['GLOSSY','BOLD','LIGHT'].map(f=>document.fonts.load(`10px ${f}`,'آ'))).then(()=>1);
+</script></body></html>

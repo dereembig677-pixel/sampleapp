@@ -22,6 +22,10 @@ The user starts edits with `/edit-video <brief>`. For any video edit, run the `e
 **Before every video edit, ask the user:** «می‌خوای با سبک ادیت جوزپ ادیت بزنم یا نه؟» (Joseph editing style or not).
 If yes, use the `joseph-editing-style` skill (rulebook + Joseph's reference videos).
 
+## Persian text styles
+For any Persian/Arabic on-screen text (subtitles, titles, thumbnails, challenge and fun graphics) use the
+`persian-text-styles` skill (glossy 3D presets for YouTube / challenge / fun parts, clean white+yellow for reels).
+
 ## Design work
 For anything visual (video graphics, subtitles, thumbnails, posters, slides, layouts), use the
 `graphic-design-principles` skill (the user's design guide) and run its pre-delivery checklist.
