@@ -1,0 +1,107 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:MB;src:url(Morabba-SemiBold.ttf)}
+@font-face{font-family:MR;src:url(Morabba-Regular.ttf)}
+html,body{margin:0;background:transparent}canvas{display:block}
+</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+const C=document.getElementById('c'),X=C.getContext('2d');
+const Y='#FFD60A',WH='#FFFFFF',CX=480;
+let CAM=[];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const eo=t=>1-Math.pow(1-clamp(t,0,1),4), eio=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+// caption chunks: words [text,start,yellow]
+const CH=[
+ {a:0.20,b:0.72,w:[['تو',0.26],['هم',0.36],['وقتی',0.50]]},
+ {a:0.78,b:1.55,w:[['رولت',0.80,1],['درست',1.08],['می‌کنی',1.34]]},
+ {a:1.58,b:2.64,w:[['رولتات',1.62]],kick:1},
+ {a:2.90,b:3.62,w:[['امروز',2.92],['با',3.36],['هم',3.50]]},
+ {a:3.74,b:4.55,w:[['یه',3.68],['رولت',3.78,1],['گل‌دار',4.24,1]]},
+ {a:4.62,b:5.34,w:[['درست',4.64],['می‌کنیم',4.98]]},
+ {a:5.40,b:6.44,w:[['که',5.42],['خیلی',5.54],['راحته',5.82,1]]},
+ {a:7.22,b:8.50,w:[['و',7.24],['خیلی',7.34],['هم',7.58],['خوشمزه',7.70,1],['است',8.16]]},
+];
+const BIG=[{txt:'می‌شکنه؟',a:2.04,b:2.64,split:2.20},{txt:'نمی‌شکنه',a:6.48,b:7.22,under:6.62}];
+const FS=72, PILLY=1030;
+function measure(font,s){X.font=font;return X.measureText(s).width}
+function drawCaption(c,t){
+  const out=clamp((c.b-t)/0.08,0,1); if(t<c.a-0.1||t>c.b) return;
+  const fs=c.kick?58:FS, font=`${fs}px MB`, gap=fs*0.32;
+  const ws=c.w.map(w=>measure(font,w[0]));
+  // visible words → pill width grows
+  let vis=c.w.map(w=>eo((t-(w[1]-0.07))/0.28));
+  let total=ws.reduce((s,w,i)=>s+(w+gap)*eio(vis[i]*1.4),0)-gap*eio(vis[vis.length-1]*1.4);
+  total=Math.max(total,0);
+  const y=c.kick?PILLY-150:PILLY, ph=fs*1.55, pw=total+fs*1.0;
+  X.save(); X.globalAlpha=out*eo((t-c.a+0.1)/0.2);
+  if(pw>fs*1.05){
+    X.fillStyle='rgba(16,12,10,0.62)'; X.shadowColor='rgba(0,0,0,0.35)'; X.shadowBlur=30; X.shadowOffsetY=8;
+    rr(CX-pw/2,y-ph/2,pw,ph,ph/2); X.fill(); X.shadowColor='transparent';
+    X.strokeStyle='rgba(255,255,255,0.14)'; X.lineWidth=2; rr(CX-pw/2,y-ph/2,pw,ph,ph/2); X.stroke();
+  }
+  // RTL layout: first word at right
+  const full=ws.reduce((s,w)=>s+w+gap,0)-gap; let x=CX+total/2;
+  X.font=font; X.textBaseline='middle'; X.direction='rtl'; X.textAlign='right';
+  c.w.forEach((w,i)=>{const v=vis[i]; if(v<=0) return;
+    X.save(); X.globalAlpha*=clamp(v*1.6,0,1); X.filter=`blur(${(1-v)*10}px)`;
+    X.fillStyle=w[2]?Y:WH; X.fillText(w[0],x,y+fs*0.06+(1-v)*26); X.restore();
+    x-=(ws[i]+gap)*eio(v*1.4);});
+  X.restore();
+}
+function rr(x,y,w,h,r){X.beginPath();X.roundRect(x,y,w,h,r)}
+function drawBig(B,t){
+  if(t<B.a||t>B.b) return; const out=clamp((B.b-t)/0.1,0,1), v=eo((t-B.a)/0.2);
+  const fs=150,y=PILLY; const font=`${fs}px MB`; const w=measure(font,B.txt);
+  const sc=1.25-0.25*v;
+  // offscreen text
+  const o=document.createElement('canvas');o.width=1080;o.height=400;const ox=o.getContext('2d');
+  ox.font=font;ox.direction='rtl';ox.textAlign='center';ox.textBaseline='middle';
+  ox.shadowColor='rgba(0,0,0,0.6)';ox.shadowBlur=40;ox.shadowOffsetY=12;ox.lineJoin='round';ox.lineWidth=16;ox.strokeStyle='rgba(22,15,10,0.92)';ox.strokeText(B.txt,540,210);ox.shadowColor='transparent';ox.fillStyle=Y;ox.fillText(B.txt,540,210);
+  X.save(); X.globalAlpha=out*clamp(v*1.5,0,1); X.filter=`blur(${(1-v)*14}px)`;
+  X.translate(CX,y); X.scale(sc,sc);
+  if(B.split){
+    const s=eo((t-B.split)/0.16)*(t>=B.split); const d=17*s;
+    // slanted cut line through the word
+    for(const half of [0,1]){
+      X.save(); X.beginPath();
+      if(half===0){X.moveTo(-540,-200);X.lineTo(540,-200);X.lineTo(540,-28);X.lineTo(-540,28);}
+      else{X.moveTo(-540,28+3*s);X.lineTo(540,-28+3*s);X.lineTo(540,200);X.lineTo(-540,200);}
+      X.closePath();X.clip();
+      const dx=half?d:-d, dy=half?d*0.5:-d*0.5, rot=(half?1:-1)*0.025*s;
+      X.translate(dx,dy);X.rotate(rot);X.drawImage(o,-540,-210);X.restore();
+    }
+  } else X.drawImage(o,-540,-210);
+  X.restore();
+  if(B.under&&t>B.under){ // hand-drawn swoosh under the word, drawn right→left
+    const p=eo((t-B.under)/0.3); const half=w/2+10;
+    X.save(); X.globalAlpha=out; X.lineCap='round'; X.beginPath(); const N=40;
+    for(let k=0;k<=N*p;k++){const u=k/N; const xx=CX+half-u*2*half; const yy=y+96+Math.sin(u*Math.PI)*-10+u*8;
+      k?X.lineTo(xx,yy):X.moveTo(xx,yy);}
+    X.shadowColor='rgba(0,0,0,0.45)';X.shadowBlur=16;X.strokeStyle='rgba(22,15,10,0.9)';X.lineWidth=20;X.stroke();X.shadowColor='transparent';X.strokeStyle=Y;X.lineWidth=10;X.stroke(); X.restore();
+  }
+}
+function drawRing(t,cam){ // hand-drawn ellipse around the cake, 4.24 → 5.40
+  const a=4.22,b=5.42; if(t<a||t>b) return;
+  const [x0,y0,x1,y1]=cam.cake; const cw=x1-x0, cx=x0+cw*0.33, cy=(y0+y1)/2-30, rx=cw*0.70+45, ry=(y1-y0)/2+80;
+  const p=eo((t-a)/0.5), out=clamp((b-t)/0.15,0,1);
+  X.save(); X.globalAlpha=out; X.lineCap='round'; X.lineJoin='round';
+  X.beginPath(); const turns=1.12, N=120;
+  for(let k=0;k<=N*p;k++){const u=k/N*turns; const th=-Math.PI*0.62+u*Math.PI*2;
+    const wob=1+0.035*Math.sin(u*9)+0.05*u; const xx=cx+Math.cos(th)*rx*wob, yy=cy+Math.sin(th)*ry*wob*(1-0.06*u);
+    k?X.lineTo(xx,yy):X.moveTo(xx,yy);}
+  X.shadowColor='rgba(0,0,0,0.4)';X.shadowBlur=14;X.strokeStyle='rgba(22,15,10,0.75)';X.lineWidth=16;X.stroke();X.shadowColor='transparent';X.strokeStyle=Y;X.lineWidth=8;X.stroke(); X.restore();
+}
+function star(x,y,r){X.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4, rr=k%2?r*0.18:r;X.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}X.closePath();X.fill();}
+function drawSparkles(t,cam){
+  const [x0,y0,x1,y1]=cam.cake; const S=[[0.05,-1.0,7.66,62],[0.5,-1.7,7.76,46],[0.88,-0.9,7.86,70],[0.28,0.1,7.98,40],[0.7,-1.3,8.06,54],[1.0,-0.2,8.16,42]];
+  for(const [u,v,s,r] of S){const k=(t-s)/0.42; if(k<0||k>1) continue;
+    const sc=Math.sin(k*Math.PI); const x=x0+(x1-x0)*u, y=y0+(y1-y0)*0.5*v;
+    X.save(); X.translate(x,y); X.rotate(k*0.6); X.fillStyle='rgba(255,250,230,0.95)';
+    X.shadowColor='rgba(255,214,10,0.9)'; X.shadowBlur=24; star(0,0,r*sc); X.restore();}
+}
+window.render=function(t,i){
+  X.clearRect(0,0,1080,1920); const cam=CAM[i];
+  drawRing(t,cam); drawSparkles(t,cam);
+  for(const c of CH) drawCaption(c,t);
+  for(const B of BIG) drawBig(B,t);
+};
+window.setCam=c=>{CAM=c};
+</script></body></html>
