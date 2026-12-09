@@ -171,7 +171,18 @@ STYLES['bg-word']=function(c,q,lt,X0,Y0){const px=q.size||Math.round(SPEC.h*.09)
   c.strokeStyle=q.color||'#FF2B2B';c.shadowColor=q.color||'rgba(255,30,30,1)';c.shadowBlur=px*.25;c.lineWidth=px*.05;c.strokeText(q.text,0,0);
   c.shadowBlur=0;c.strokeStyle='rgba(60,0,0,.9)';c.lineWidth=px*.015;c.strokeText(q.text,0,0);c.restore()};
 window.STYLE_NAMES=Object.keys(STYLES);
+// ── Saved text styles: spec.textStyle (or cue.textStyle) fills in every value a cue leaves out ──
+const TEXT_STYLES={
+  'reel-glow':{ // learned from reference 22, see presets/reel-glow.json (keep both in sync)
+    'glow-caption':{x:.5,y:.47,size:.0458,ratio:.78,lead:1.12,space:.12,indent1:.14},
+    'chips':{x:.5,y:.56,size:.029}, 'banner':{x:.5,y:.54,size:.028},
+    'script':{x:.42,y:.49,size:.044,rot:-5,color:'red'}, 'bg-word':{x:.5,y:.455,size:.099}},
+};
+window.TEXT_STYLES=TEXT_STYLES;
+function applyTextStyle(q,name,h){const d=TEXT_STYLES[name]?.[q.style];if(!d)return q;const o={...d,...q};
+  if(q.size===undefined&&d.size!==undefined)o.size=Math.round(d.size*h);return o}
 window.setup=function(spec){SPEC={w:1920,h:1080,...spec};C.width=SPEC.w;C.height=SPEC.h;
+  SPEC.cues=SPEC.cues.map(q=>{const n=q.textStyle||SPEC.textStyle;return n?applyTextStyle(q,n,SPEC.h):q});
   const DEF={chips:.029,banner:.028,script:.045,'bg-word':.09,'glow-caption':.0458};
   SPEC.cues=SPEC.cues.map(q=>({preset:'yellow',x:.5,y:.5,size:Math.round(SPEC.h*(DEF[q.style]||.16)),dur:2.5,...q}));
   return SPEC.cues.reduce((m,q)=>Math.max(m,q.t+q.dur),0)};

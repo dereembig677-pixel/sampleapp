@@ -1,0 +1,16 @@
+{
+  "name": "reel-glow",
+  "fa": "سبک گلو (کشیده + هایلایت زرد درخشان)",
+  "source": "video-references/references/22-persian-glow-kashida-captions.mp4",
+  "about": "Persian talking-head reel captions: two-tier right-aligned block on the chest, Peyda, yellow gradient glow keywords, red neon accents, animated kashida, word-synced slide-up entrance, RTL exit. Values fitted to the reference at 1080x1920.",
+  "fonts": {"line2_and_keywords": "Peyda Black (CAPB)", "line1": "Peyda SemiBold (CAPM)", "chips": "Peyda Regular (CAPR)", "fallback": "Estedad (OFL)"},
+  "colors": {"white": "#FFFFFF on a soft dark halo", "keyword": "#FFEA55 -> #FFD21C -> #FFA40A + orange glow", "accent": "#FF5545 -> #D80000 red neon", "script": "white / red / blue / yellow"},
+  "defaults": {
+    "glow-caption": {"x": 0.5, "y": 0.47, "size": 0.0458, "ratio": 0.78, "lead": 1.12, "space": 0.12, "indent1": 0.14, "lineGap": 0.5, "wordGap": 0.13},
+    "chips":        {"x": 0.5, "y": 0.56, "size": 0.029},
+    "banner":       {"x": 0.5, "y": 0.54, "size": 0.028},
+    "script":       {"x": 0.42, "y": 0.49, "size": 0.044, "rot": -5, "color": "red"},
+    "bg-word":      {"x": 0.5, "y": 0.455, "size": 0.099}
+  },
+  "notes": "size values are fractions of the frame height. Markup: *word = yellow glow, !word = red neon, ـ inside a word = animated kashida."
+}

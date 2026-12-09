@@ -8,6 +8,29 @@ description: Persian/Arabic (RTL) text styles for video editing, rendered from c
 Everything is in `engine/` next to this file (self-contained: fonts, renderers, presets).
 Examples: `examples/*.json`. Rendered previews: `output/persian-text-styles/`.
 
+
+## 0. Saved text styles (use by name)
+| Name | Persian | What it is | Preset |
+|---|---|---|---|
+| **`reel-glow`** | سبک گلو | Reference-22 look: Peyda two-tier block, yellow glow keywords, red neon, animated kashida, word-synced entrance, chips / banner / script / neon background word | `presets/reel-glow.json` |
+
+When the user asks for "the glow style", "سبک گلو", "the style of reference 22" or "that text style we saved",
+use `reel-glow`. Put `"textStyle":"reel-glow"` at the top of a cue file (or on one cue) and every value a cue
+leaves out (position, size, line ratio, line gap, word spacing, indent, colours) comes from the style.
+Template: `examples/template-reel-glow.json`; preview: `output/persian-text-styles/examples/reel-glow-template-preview.mp4`.
+
+**Subtitles from a transcript in this style:**
+```bash
+E=.claude/skills/persian-text-styles/engine
+node $E/captions-to-cues.js words.json cues.json --style=reel-glow     # words.json = Whisper / forced-alignment word times
+node $E/render-overlay.js cues.json overlay.mov                        # or out.mp4 --over=footage.mp4
+```
+Before converting, edit the words in `words.json`: `*word` keyword (yellow glow), `!word` red neon, `ـ` inside a
+word for the kashida stretch, `word|` ends the top line (split by meaning), `word||` forces a new caption.
+Then add chips / banner / script / bg-word cues by hand where the script calls for them.
+To add a new saved style later: add a preset JSON in `presets/` and the same values to `TEXT_STYLES` in
+`engine/overlay.html`.
+
 ## 1. Pick the look by the kind of moment
 | Moment in the video | Look | Engine |
 |---|---|---|
@@ -16,7 +39,7 @@ Examples: `examples/*.json`. Rendered previews: `output/persian-text-styles/`.
 | Challenge video: start, countdown, timer, score, result | **3D glossy** (`slam`, `countdown`, `timer`, `score`, `result`) | `overlay.html` |
 | Fun / funny parts: reactions, jokes, punchlines | **3D glossy** (`sticker`, `wave`, `zoom-punch`) | `overlay.html` |
 | Talking-head reels, educational Shorts, subtitles | **Clean** white + yellow (12 animations) | `gfx.html` |
-| Talking-head reel captions in the **glow / kashida style** (reference 22) | `glow-caption` + `script`, `chips`, `banner`, `bg-word` | `overlay.html` |
+| Talking-head reel captions in the **glow / kashida style** (saved as `reel-glow`, reference 22) | `glow-caption` + `script`, `chips`, `banner`, `bg-word` | `overlay.html` |
 
 The user's general rule is **text in white + yellow only**. The glossy colours (red, purple, orange…) were
 explicitly requested for YouTube, challenge and fun parts, so they are allowed **there only**. Keep subtitles
