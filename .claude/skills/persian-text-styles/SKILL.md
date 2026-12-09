@@ -34,3 +34,18 @@ Workers: run `node render.js <dir> 30 i 4` for i=0..3 in parallel. Each style is
 - Fonts: `BOLD`/`SEMI`/`LIGHT` try licensed Peyda ExtraBold / Peyda Medium / Morabba UltraLight placed next
   to gfx.html first (never commit them), else fall back to Vazirmatn 900/500/300 (OFL, in `fonts/`).
   `POSTER` = Lalezar (OFL, 1960s–70s Iranian film-poster lettering) — display only, never subtitles.
+
+## 3D glossy thumbnail text (`glossy.html`, `render-glossy.js`)
+YouTube/Instagram-thumbnail look from the user's reference (8 colour variants of «استایل»): gradient face,
+light bevel rim, thick dark outline, extruded side (darker at the back), drop shadow, light inner top edge,
+dark inner bottom edge, soft gloss. Presets: `yellow orange chrome silver red purple amber gold` (edit `PRESETS`).
+Font `GLOSSY` = Kalameh Black if `Kalameh-Black.ttf` is next to the page, else Lalezar.
+These were explicitly requested in colour, so they are an exception to the white+yellow-only rule.
+```bash
+node render-glossy.js still out.png "متن"        # 1920×1080 grid of all 8 on a grunge background
+node render-glossy.js png outdir "متن"           # one transparent PNG per preset (crop with PIL getbbox)
+node render-glossy.js anim framedir "متن"        # 2.2 s staggered blur-in, then ffmpeg → mp4
+```
+Reuse in any page: `drawGlossy(ctx, text, cx, baselineY, px, PRESETS.red, {scale, alpha, blur, depth})`.
+Gotcha: when cutting text out with `destination-out`, set an opaque fillStyle first, or the cut is only partial
+and greys the whole face.
