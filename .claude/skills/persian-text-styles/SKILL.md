@@ -16,6 +16,7 @@ Examples: `examples/*.json`. Rendered previews: `output/persian-text-styles/`.
 | Challenge video: start, countdown, timer, score, result | **3D glossy** (`slam`, `countdown`, `timer`, `score`, `result`) | `overlay.html` |
 | Fun / funny parts: reactions, jokes, punchlines | **3D glossy** (`sticker`, `wave`, `zoom-punch`) | `overlay.html` |
 | Talking-head reels, educational Shorts, subtitles | **Clean** white + yellow (12 animations) | `gfx.html` |
+| Talking-head reel captions in the **glow / kashida style** (reference 22) | `glow-caption` + `script`, `chips`, `banner`, `bg-word` | `overlay.html` |
 
 The user's general rule is **text in white + yellow only**. The glossy colours (red, purple, orange…) were
 explicitly requested for YouTube, challenge and fun parts, so they are allowed **there only**. Keep subtitles
@@ -62,6 +63,27 @@ fun montages.
 
 Example cue files: `examples/youtube.json`, `examples/challenge.json`, `examples/fun.json`.
 
+
+## 2b. Glow / kashida captions (learned from reference 22) — `overlay.html`
+The look of `video-references/references/22-persian-glow-kashida-captions.mp4`. Demo: `examples/glow-reel.json`.
+```json
+{"style":"glow-caption","lines":["اگر اون *ایده‌ای *که","به ذهنت رسیده"],"t":6.4,"dur":3,"y":0.44,"size":84,
+ "times":[[0,0.25,0.5,0.7],[1.0,1.2,1.5]]}
+```
+- Lines: string or `{"text","big"}`. Default: line 1 white medium at `ratio` (0.8) × size, other lines bold at `size`.
+  Single-line cues are small unless `"big":true`. Block is right-aligned and centred on `x`.
+- Markup: `*word` yellow→orange gradient + glow · `!word` red neon · `ـ` inside a word = **kashida that stretches**
+  after the word appears («بنظـر», «علـت», «میخـوایی»). Stretch length `kashida` px (default 0.42 × size per ـ).
+- `times[line][word]` = seconds from cue start, from Whisper/forced alignment, so each word lands on the spoken word.
+  Without it: `lineGap` (0.5 s) and `wordGap` (0.13 s). Exit: words leave in reading order over the last ~0.3 s.
+- Entrance per word: slide up 0.38 × size + fade + blur over 0.24 s (expo). Kashida grows 0.12 s later over 0.5 s.
+- Companions: `script` (handwritten accent written on R→L; `color` white/red/blue/yellow, `rot`; font = `Script.ttf`
+  in `engine/` if supplied, else Aref Ruqaa), `chips` (`items`, `variant` outline|yellow, staggered pop),
+  `banner` (dark pill, glowing yellow border opens from the centre), `bg-word` (big red neon Latin outline word
+  behind the caption with an entry flicker; Oswald).
+- Placement: block top ≈ 44 % of height on the chest; chips/banner ≈ 52–53 %; script overlaps the block's lower left.
+- Colour budget: white + yellow is the base; red neon and blue/red script only as single accents.
+
 ## 3. Thumbnail / still text — `engine/glossy.html`
 ```bash
 node $E/render-glossy.js still grid.png "متن"     # all 8 presets on a grunge background (1920×1080)
@@ -96,7 +118,7 @@ Change text inside each style's `draw`; `*word` in `W_('…')` marks the yellow 
 - One focal text per beat; don't stack more than two glossy elements at once except score + timer HUD.
 - Each overlay moment gets an SFX in the edit (whoosh for slam/zoom, ticks for timer, ding for score,
   riser + hit for result) — see the `sound-effects` skill.
-- Fonts: glossy `GLOSSY` = `Kalameh-Black.ttf` if placed in `engine/`, else Lalezar (OFL). Clean `BOLD`/`SEMI`/`LIGHT`
+- Fonts: glossy `GLOSSY` = `Kalameh-Black.ttf` if placed in `engine/`, else Lalezar (OFL). Script accents `SCRIPT` = `Script.ttf` if placed in `engine/`, else Aref Ruqaa (OFL); `LATIN` = Oswald (OFL). Clean `BOLD`/`SEMI`/`LIGHT`
   = Peyda ExtraBold / Peyda Medium / Morabba UltraLight if placed in `engine/`, else Vazirmatn (OFL).
   Licensed fonts are never committed.
 - Gotcha: when cutting text out with `destination-out`, set an opaque fillStyle first, or the cut is partial

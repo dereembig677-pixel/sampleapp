@@ -107,3 +107,28 @@ The combined rules are in `joseph-editing-style/SKILL.md` section 9. Headline fi
 | 19 | `19-joseph-claude-replicates-my-style.mp4` | [breakdown](../joseph-editing-style/breakdowns/16-claude-replicates-my-style.md) |
 | 20 | `20-joseph-282k-secret-program-offer.mp4` | [breakdown](../joseph-editing-style/breakdowns/17-282k-secret-program-offer.md) |
 | 21 | `21-joseph-purple-set-guarantee-plan.mp4` | [breakdown](../joseph-editing-style/breakdowns/18-purple-set-guarantee-plan.md) |
+
+## 22-persian-glow-kashida-captions.mp4 (68.7 s, 720×1280, 30 fps, Persian, -14.1 LUFS)
+Persian talking-head reel about social-media growth, single locked-off medium shot (black tee, gaming chair,
+blue/teal backlight, bokeh practical top-left). **The user asked to learn its text animation and style**;
+rebuilt as the `glow-caption`, `script`, `chips`, `banner` and `bg-word` styles in `persian-text-styles`.
+- **Caption block** on the chest, centred horizontally, top at ≈ 44 % of the height; lines are right-aligned
+  inside the block, tight leading (~1.18). Block width ≈ 50 % of the frame.
+- **Two tiers:** line 1 medium weight, white, ~0.8× size; line 2 bold, bigger. Rounded geometric Persian sans.
+- **Colour:** white + one keyword group in a **yellow→orange vertical gradient (≈ #FFEC6E → #FFC61E → #FF9A0A)
+  with a soft orange glow**; measured median yellow #F4CC48. Occasional **red neon** keyword (علت اصلی). White text
+  has a soft dark shadow and faint white glow so it reads over the black tee.
+- **Kashida stretch** (signature): words like «بنظـــر», «بـــدونی», «اگـــر», «علـــت», «میخـــوایی» appear
+  normal, then the tatweel grows over ~0.4 s and pushes the following words left.
+- **Entrance:** words appear one by one exactly with speech: slide up ~⅓ of the font size + fade, ~6–7 frames,
+  ease-out. Keywords can light up later. **Exit:** words vanish in reading order (right → left), ~1 frame apart,
+  fade + slight blur, often on a cut/defocus.
+- **Handwritten accents:** a script word (Persian handwriting or Latin "idea"/"CHECK LIST") in white, red, blue or
+  yellow, rotated a few degrees, overlapping the bottom-left of the block, written on.
+- **UI under the text:** outlined dark pills (تمرین کردن / چکش کاری), yellow-outlined chips (جدید / بروز / ترند),
+  dark banner pill with glowing yellow border, neon glass icons (camera, film strip, IG/YT/X, chart, 4-3-2-1
+  number tiles, Instagram profile card), big red outline neon word behind ("CHECK LIST").
+- **Other motion:** top-right glass panel counting down percentages (30% → 20% → 10% → 3% → 1%) in a yellow
+  italic serif; transitions = whole-frame defocus blur, white/inverted flash, green/red pixel-grid glitches.
+- Weak points: a lot of simultaneous colours (white, yellow, orange, red, blue, green) and icon clutter near the end;
+  some handwritten words are hard to read; text sits low on the chest, close to the hands.

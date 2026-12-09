@@ -1,0 +1,15 @@
+{"w":1080,"h":1920,"cues":[
+ {"style":"glow-caption","lines":[{"text":"بنظـر من","big":false}],"t":0.2,"dur":2.8,"y":0.44,"size":84},
+ {"style":"script","text":"افراد موفق","color":"white","t":1.0,"dur":2.0,"x":0.4,"y":0.497,"size":86,"rot":-5},
+ {"style":"glow-caption","lines":["اگر یک ایـده‌ای","*به *ذهنت *میاد!"],"t":3.2,"dur":3.0,"y":0.44,"size":84},
+ {"style":"script","text":"ایده","color":"red","t":3.9,"dur":2.2,"x":0.33,"y":0.455,"size":80,"rot":-8},
+ {"style":"glow-caption","lines":["اگر اون *ایده‌ای *که","به ذهنت رسیده"],"t":6.4,"dur":3.0,"y":0.44,"size":84},
+ {"style":"chips","items":["تمرین کردن","چکش کاری"],"t":7.4,"dur":2.0,"y":0.525},
+ {"style":"glow-caption","lines":[{"text":"!علـت !اصلی","big":true},{"text":"موفقیت توی سوشال مدیا","big":false}],"t":9.6,"dur":2.8,"y":0.44,"size":96,"ratio":0.62},
+ {"style":"chips","items":["جدید","بروز","ترند"],"variant":"yellow","t":10.6,"dur":1.8,"y":0.53},
+ {"style":"bg-word","text":"CHECK LIST","t":12.6,"dur":3.0,"y":0.445,"size":170},
+ {"style":"glow-caption","lines":["حالا من برات","یک *چک *لیست آماده کردم"],"t":12.6,"dur":3.0,"y":0.44,"size":84},
+ {"style":"glow-caption","lines":[{"text":"سیستم تکرار بهتر","big":true}],"t":15.8,"dur":3.0,"y":0.43,"size":84},
+ {"style":"script","text":"و با آنالیز","color":"red","t":16.4,"dur":2.4,"x":0.42,"y":0.462,"size":70,"rot":-4},
+ {"style":"banner","text":"تورو به موفقیت تو سوشال مدیا برسونه","t":17.0,"dur":1.8,"y":0.515}
+]}
