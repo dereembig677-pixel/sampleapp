@@ -1,0 +1,4 @@
+# licensed fonts (never commit)
+.claude/skills/persian-text-styles/engine/licensed/
+*.ttf
+!.claude/skills/persian-text-styles/engine/fonts/*

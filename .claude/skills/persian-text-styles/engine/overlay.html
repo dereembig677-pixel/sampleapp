@@ -2,11 +2,11 @@
 <html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <style>
 @font-face{font-family:GLOSSY;src:url(Kalameh-Black.ttf),url(fonts/lalezar-arabic-400-normal.woff2)}
-@font-face{font-family:BOLD;src:url(Peyda-ExtraBold.ttf),url(fonts/vazirmatn-arabic-900-normal.woff2)}
-@font-face{font-family:SEMI;src:url(Peyda-Medium.ttf),url(fonts/vazirmatn-arabic-500-normal.woff2)}
-@font-face{font-family:CAPB;src:url(Peyda-ExtraBold.ttf),url(Peyda-Black.ttf),url(fonts/estedad-Black.woff2)}
-@font-face{font-family:CAPM;src:url(Peyda-SemiBold.ttf),url(Peyda-Medium.ttf),url(fonts/estedad-Bold.woff2)}
-@font-face{font-family:CAPR;src:url(Peyda-Regular.ttf),url(fonts/estedad-Medium.woff2)}
+@font-face{font-family:BOLD;src:url(licensed/Peyda-Black.ttf),url(Peyda-ExtraBold.ttf),url(fonts/vazirmatn-arabic-900-normal.woff2)}
+@font-face{font-family:SEMI;src:url(licensed/Peyda-Medium.ttf),url(Peyda-Medium.ttf),url(fonts/vazirmatn-arabic-500-normal.woff2)}
+@font-face{font-family:CAPB;src:url(licensed/Peyda-Black.ttf),url(Peyda-Black.ttf),url(fonts/estedad-Black.woff2)}
+@font-face{font-family:CAPM;src:url(licensed/Peyda-SemiBold.ttf),url(Peyda-SemiBold.ttf),url(fonts/estedad-Bold.woff2)}
+@font-face{font-family:CAPR;src:url(licensed/Peyda-Regular.ttf),url(Peyda-Regular.ttf),url(fonts/estedad-Medium.woff2)}
 @font-face{font-family:SCRIPT;src:url(Script.ttf),url(fonts/aref-ruqaa-arabic-700-normal.woff2)}
 @font-face{font-family:LATIN;src:url(fonts/oswald-latin-700-normal.woff2)}
 @font-face{font-family:LIGHT;src:url(Morabba-UltraLight.ttf),url(fonts/vazirmatn-arabic-300-normal.woff2)}
@@ -104,7 +104,7 @@ const GC={ // colours measured from reference 22
     glow:[['rgba(40,0,0,.7)',.3],['rgba(255,15,10,1)',.6],['rgba(255,60,40,.7)',.2]]},
   blue:{fill:()=>'#5EC2FF',glow:[['rgba(0,0,0,.6)',.3],['rgba(40,150,255,.95)',.45]]},
 };
-const KS=(q,k,px)=>q.kashida??Math.max(1.05,k.n*.4)*px; // kashida stretch (reference: ≈1.3 × font size)
+const KS=(q,k,px)=>q.kashida??Math.max(.9,k.n*.36)*px; // kashida stretch (reference: ≈1.3 × font size)
 function gcParse(w){if(w.startsWith('*'))return{t:w.slice(1),c:'yellow'};if(w.startsWith('!'))return{t:w.slice(1),c:'red'};return{t:w,c:'white'}}
 function gcSplit(t){const i=t.indexOf('ـ');if(i<0)return null;let j=i;while(t[j]==='ـ')j++;return{a:t.slice(0,i)+'ـ',b:'ـ'+t.slice(j),n:j-i}}
 function gcWidth(c,w,stretch){const k=gcSplit(w.t);if(!k)return c.measureText(w.t).width;return c.measureText(k.a).width+c.measureText(k.b).width+stretch-2}
@@ -119,17 +119,18 @@ function gcDraw(c,w,xr,y,px,fam,{a=1,dy=0,blur=0,stretch=0}={}){if(a<=.003)retur
   for(const [col,r] of st.glow){c.shadowColor=col;c.shadowBlur=px*r;c.shadowOffsetY=0;paint()}   // halo + colour glow passes
   c.shadowColor='transparent';paint();c.restore()}
 STYLES['glow-caption']=function(c,q,lt,X0,Y0){
-  const big=q.size, small=Math.round(big*(q.ratio||.84)), lead=q.lead||1.13;
+  const big=q.size, small=Math.round(big*(q.ratio||.78)), lead=q.lead||1.12;
   const L=q.lines.map((ln,li)=>{const o=typeof ln==='string'?{text:ln}:ln;const isBig=o.big??(li>0||q.lines.length===1);
     return{px:o.px||(isBig?big:small),fam:o.fam||(isBig?'CAPB':'CAPM'),words:o.text.split(' ').map(gcParse)}});
   // timing: q.times[line][word] (s from cue start) or automatic
   let n=0;L.forEach((l,li)=>l.words.forEach((w,wi)=>{w.ts=q.times?.[li]?.[wi]??(li*(q.lineGap??.5)+wi*(q.wordGap??.13));w.n=n++}));
   const exitStart=q.dur-.3-n*.035;
   // block is right-aligned inside itself and centred on X0 (width measured at full kashida stretch)
-  let maxW=0;L.forEach(l=>{c.font=`${l.px}px ${l.fam}`;c.direction='rtl';let tw=l.px*(q.space??.15)*(l.words.length-1);
+  let maxW=0;L.forEach(l=>{c.font=`${l.px}px ${l.fam}`;c.direction='rtl';let tw=l.px*(q.space??.12)*(l.words.length-1);
     l.words.forEach(w=>{const k=gcSplit(w.t);tw+=gcWidth(c,w,k?KS(q,k,l.px):0)});maxW=Math.max(maxW,tw)});
   const right=X0+maxW/2; let y=Y0-((L.length-1)*big*lead)/2;
-  L.forEach((l,li)=>{c.font=`${l.px}px ${l.fam}`;c.direction='rtl';const sp=l.px*(q.space??.15);let x=right;
+  L.forEach((l,li)=>{c.font=`${l.px}px ${l.fam}`;c.direction='rtl';const sp=l.px*(q.space??.12);
+    let x=right-(li===0&&L.length>1?big*(q.indent1??.14):0);   // reference: first line sits slightly in from the right edge
     if((q.align||'right')==='center'){let tw=0;l.words.forEach(w=>{const k=gcSplit(w.t);w.st=k?ep(lt,w.ts+.12,.5)*KS(q,k,l.px):0;tw+=gcWidth(c,w,w.st)});tw+=sp*(l.words.length-1);x=X0+tw/2}
     for(const w of l.words){const k=gcSplit(w.t);const stv=k?ep(lt,w.ts+.12,.5)*KS(q,k,l.px):0;
       const p=ep(lt,w.ts,.26), o=pr(lt,exitStart+w.n*.035,.14);
@@ -171,7 +172,7 @@ STYLES['bg-word']=function(c,q,lt,X0,Y0){const px=q.size||Math.round(SPEC.h*.09)
   c.shadowBlur=0;c.strokeStyle='rgba(60,0,0,.9)';c.lineWidth=px*.015;c.strokeText(q.text,0,0);c.restore()};
 window.STYLE_NAMES=Object.keys(STYLES);
 window.setup=function(spec){SPEC={w:1920,h:1080,...spec};C.width=SPEC.w;C.height=SPEC.h;
-  const DEF={chips:.029,banner:.028,script:.045,'bg-word':.09,'glow-caption':.044};
+  const DEF={chips:.029,banner:.028,script:.045,'bg-word':.09,'glow-caption':.0458};
   SPEC.cues=SPEC.cues.map(q=>({preset:'yellow',x:.5,y:.5,size:Math.round(SPEC.h*(DEF[q.style]||.16)),dur:2.5,...q}));
   return SPEC.cues.reduce((m,q)=>Math.max(m,q.t+q.dur),0)};
 window.render=function(t){X.clearRect(0,0,C.width,C.height);
