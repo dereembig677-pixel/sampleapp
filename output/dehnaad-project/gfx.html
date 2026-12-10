@@ -138,13 +138,13 @@ function glassCard(c,x,y,w,h,r,{fill='rgba(8,22,64,0.82)',stroke='rgba(255,255,2
   const g=c.createLinearGradient(x,y,x,y+h*0.5); g.addColorStop(0,'rgba(255,255,255,0.10)'); g.addColorStop(1,'rgba(255,255,255,0)'); roundRect(c,x+2,y+2,w-4,h*0.5,r); c.fillStyle=g; c.fill(); c.restore();
 }
 // Dehnaad mark, redrawn as a vector from the logo in the footage (navy D, rising bars, green arrow), optionally on a white tile
+// the real Dehnaad mark (assets/dehnaad-mark.png, cut from the user's original logo: navy D, black bars, green arrow)
+const LOGO=new Image(); LOGO.src='assets/dehnaad-mark.png'; const logoReady=LOGO.decode();
 function logoIcon(c,size,tile=true){
   const s=size; c.save();
   if(tile){c.save(); c.shadowColor='rgba(3,236,105,0.45)'; c.shadowBlur=s*0.35; roundRect(c,-s/2,-s/2,s,s,s*0.26); c.fillStyle='#FFFFFF'; c.fill(); c.restore();}
-  const u=s*0.36; c.beginPath(); c.moveTo(-u*0.95,-u); c.lineTo(0,-u); c.arc(0,0,u,-Math.PI/2,Math.PI/2); c.lineTo(-u*0.95,u); c.closePath(); c.fillStyle=NAVY; c.fill();
-  c.fillStyle='#FFFFFF'; [[-0.70,0.40],[-0.42,0.62],[-0.14,0.86]].forEach(([x,h])=>{c.fillRect(x*u,u*0.95-h*u*1.5,u*0.16,h*u*1.5);});
-  c.strokeStyle=GREEN; c.lineWidth=s*0.075; c.lineCap='round'; c.beginPath(); c.moveTo(-u*1.15,u*0.75); c.quadraticCurveTo(-u*0.7,-u*0.95,u*0.75,-u*1.12); c.stroke();
-  c.beginPath(); c.moveTo(u*1.02,-u*1.2); c.lineTo(u*0.55,-u*1.45); c.lineTo(u*0.62,-u*0.78); c.closePath(); c.fillStyle=GREEN; c.fill(); c.restore();
+  const h=s*(tile?0.74:0.98), w=h*LOGO.naturalWidth/LOGO.naturalHeight;
+  c.imageSmoothingQuality='high'; c.drawImage(LOGO,-w/2,-h/2,w,h); c.restore();
 }
 function docIcon(c,s,col='#FFFFFF'){c.save(); c.strokeStyle=col; c.lineWidth=s*0.07; c.lineJoin='round'; const w=s*0.7,h=s*0.9,f=s*0.22;
   c.beginPath(); c.moveTo(-w/2,-h/2); c.lineTo(w/2-f,-h/2); c.lineTo(w/2,-h/2+f); c.lineTo(w/2,h/2); c.lineTo(-w/2,h/2); c.closePath(); c.stroke();
@@ -363,6 +363,6 @@ function render(t,layer){
   if(t<TRACK_END&&DATA.track) trackTransform(t);
   if(layer==='back') backScenes(t); else frontScenes(t);
 }
-window.ready=Promise.all(['MorHeavy','PyBlack','PyBold','PyMed','PyLight'].map(f=>document.fonts.load(`40px ${f}`))).then(()=>document.fonts.ready).then(()=>{ if(window.DATA) layouts(); });
+window.ready=logoReady.then(()=>0).then(()=>Promise.all(['MorHeavy','PyBlack','PyBold','PyMed','PyLight'].map(f=>document.fonts.load(`40px ${f}`)))).then(()=>document.fonts.ready).then(()=>{ if(window.DATA) layouts(); });
 window.init=()=>layouts();
 </script></body></html>
