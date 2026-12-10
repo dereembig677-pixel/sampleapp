@@ -247,19 +247,19 @@ function dehnaadScene(t){
 const K={}; // kashida keyword layouts, shared by back (keyword) and front (kicker aligned to it)
 function layouts(){
   K.f1=kashidaLayout('ف','رق',6,190,headX(5.6));
-  K.f3=kashidaLayout('ی','ه ماه',6,170,headX(33.5));
+  K.f3=kashidaLayout('ی','ه ماه',6,205,headX(33.5));
 }
 function backScenes(t){
   hudRing(t,582,640,250,0.40,1.55);
-  kashidaWord(t,'ق','وانین',7,164,470,1.36,0.42,2.70,whiteFill,'rgba(150,190,255,0.55)',headX(1.9));
-  bigWord(t,K.f1.s,K.f1.right-K.f1.wAll/2,470,190,5.34,0.42,6.92,whiteFill,'rgba(150,190,255,0.55)');
+  kashidaWord(t,'ق','وانین',7,196,415,1.36,0.42,2.70,whiteFill,'rgba(150,190,255,0.55)',headX(1.9));
+  bigWord(t,K.f1.s,K.f1.right-K.f1.wAll/2,405,190,5.34,0.42,6.92,whiteFill,'rgba(150,190,255,0.55)');
   popGroup(t,9.22,9.82,headX(9.3),400,(c)=>textGlow(c,'؟',0,0,font('B',230),greenFill(c,120),'rgba(3,236,105,0.7)',34,'center'),{din:0.35,s0:0.7,dy:0});
-  bigWord(t,K.f3.s,K.f3.right-K.f3.wAll/2,470,170,33.02,0.42,35.02,greenFill,'rgba(3,236,105,0.75)');
+  bigWord(t,K.f3.s,K.f3.right-K.f3.wAll/2,400,205,33.02,0.42,35.02,greenFill,'rgba(3,236,105,0.75)');
   popGroup(t,37.60,39.25,Math.min(800,headX(37.8)+230),450,(c)=>{textGlow(c,'«اپ»',0,0,font('B',150),greenFill(c,200),'rgba(3,236,105,0.75)',30,'center');},{din:0.4,s0:0.8,dy:0});
 }
 function frontScenes(t){
   // 0.4 – 2.9 : approved hook
-  X.font='58px PyLight'; kickerWords(t,['اگه','سر','و','کارت','با'],[0.46,0.68,0.90,0.98,1.31],'58px PyLight',830-X.measureText('اگه سر و کارت با').width/2,340,2.70);
+  X.font='58px PyLight'; kickerWords(t,['اگه','سر','و','کارت','با'],[0.46,0.68,0.90,0.98,1.31],'58px PyLight',830-X.measureText('اگه سر و کارت با').width/2,280,2.70);
   pill(t,'مالیاتیه',560,1030,1.90,2.72);
   // 2.9 – 4.6 : "this post is for you" (moved down, clear of the mouth)
   scrim(t,500,1150,540,210,0.75,2.95,4.42);
@@ -269,7 +269,7 @@ function frontScenes(t){
     bigWord(t,'برای',r-w1/2,1170,size,3.46,0.34,4.44,whiteFill,'rgba(255,255,255,0.35)');
     bigWord(t,'تـــوئه',r-w1-gap-w2/2,1170,size,3.86,0.40,4.44,greenFill,'rgba(3,236,105,0.75)'); }
   // 4.6 – 7.1 : "do you know the difference"
-  kickerRight(t,['می‌دونی'],[5.04],58,K.f1.right,330,6.92);
+  kickerRight(t,['می‌دونی'],[5.04],58,K.f1.right,275,6.92);
   pill(t,'هوش مصنوعی مالیاتی',500,1030,5.84,6.92,'spark');
   // 7.1 – 9.9 : Dehnaad vs the other AIs
   { const slide=expoOut(lin(t,8.0,8.45));
@@ -285,7 +285,7 @@ function frontScenes(t){
   strikeLine(t,'نه','خلاصه',1010,30.10,30.36,30.62,31.98);
   strikeLine(t,'و نه','تفسیر',1190,30.98,31.10,31.40,31.98);
   // 32.47 – 35.2 : one month free, then paid
-  kickerRight(t,['فقط','تا'],[32.53,32.91],58,K.f3.right,330,35.02);
+  kickerRight(t,['فقط','تا'],[32.53,32.91],58,K.f3.right,272,35.02);
   pill(t,'رایگانه',540,1040,33.36,35.02,'check','پولی میشه',34.58);
   monthBar(t,540,1165,33.44,35.02);
   // 35.2 – 39.5 : call to action
@@ -293,13 +293,33 @@ function frontScenes(t){
   commentBox(t,500,1060,37.10,39.25);
   chevrons(t,500,1260,38.95,39.25);
 }
+// word that gets crossed out and breaks: a red X is drawn over it, then it cracks along a diagonal and the halves drift apart
 function strikeLine(t,small,word,y,tSmall,tWord,tStrike,tout){
-  X.font=font('B',150); const ww=X.measureText(word).width; X.font=font('L',60); const sw=X.measureText(small).width; const gap=30, total=ww+gap+sw, right=490+total/2;
+  X.font=font('K',150); const ww=X.measureText(word).width; X.font=font('L',60); const sw=X.measureText(small).width; const gap=30, total=ww+gap+sw, right=490+total/2;
   kickerWords(t,[small],[tSmall],font('L',60),right-sw/2,y+10,tout);
-  bigWord(t,word,right-sw-gap-ww/2,y,150,tWord,0.34,tout,whiteFill,'rgba(255,255,255,0.35)');
-  const p=expoOut(lin(t,tStrike,tStrike+0.35)), po=expoIn(lin(t,tout,tout+0.18)); if(p>0&&po<1){
-    const x1=right-sw-gap+12, x0=x1-ww-24; X.save(); X.globalAlpha=1-po; X.strokeStyle=GREEN; X.shadowColor=GREEN; X.shadowBlur=16; X.lineWidth=12; X.lineCap='round';
-    X.beginPath(); X.moveTo(x1,y+4); X.lineTo(x1-(x1-x0)*p,y+4-10*p); X.stroke(); X.restore();}
+  const cx=right-sw-gap-ww/2, tb=tStrike+0.30;                 // crack starts once the X is drawn
+  if(t<tb){ bigWord(t,word,cx,y,150,tWord,0.34,tout,whiteFill,'rgba(255,255,255,0.35)'); }
+  const po=expoIn(lin(t,tout,tout+0.18)); if(po>=1) return;
+  if(t>=tb){
+    const k=expoOut(lin(t,tb,tb+0.45)), grey=Math.round(255-95*k), f=font('K',150);
+    const hw=ww/2+40, sl=0.22;                                  // crack line: through the centre, slight slope
+    [[-1,-1],[1,1]].forEach(([side,dir])=>{
+      X.save(); X.globalAlpha=(1-po)*(1-0.35*k); X.beginPath();
+      if(side<0){X.moveTo(cx-hw,y-200); X.lineTo(cx+hw,y-200); X.lineTo(cx+hw,y-hw*sl); X.lineTo(cx-hw,y+hw*sl);}
+      else{X.moveTo(cx-hw,y+hw*sl); X.lineTo(cx+hw,y-hw*sl); X.lineTo(cx+hw,y+200); X.lineTo(cx-hw,y+200);}
+      X.closePath(); X.clip();
+      X.translate(cx+dir*16*k,y+dir*18*k); X.rotate(dir*0.045*k);
+      textGlow(X,word,ww/2,0,f,`rgb(${grey},${grey},${grey})`,'rgba(255,255,255,0.25)',20); X.restore();
+    });
+    const fl=1-lin(t,tb,tb+0.18); if(fl>0){X.save(); X.globalAlpha=fl*(1-po); X.strokeStyle='#FFFFFF'; X.shadowColor='#FFFFFF'; X.shadowBlur=18; X.lineWidth=5;
+      X.beginPath(); X.moveTo(cx-hw,y+hw*sl); X.lineTo(cx+hw,y-hw*sl); X.stroke(); X.restore();}
+  }
+  // red X over the word, two quick strokes
+  const a1=expoOut(lin(t,tStrike,tStrike+0.16)), a2=expoOut(lin(t,tStrike+0.12,tStrike+0.28)); if(a1>0){
+    const hx=ww/2+18, hy=78; X.save(); X.globalAlpha=1-po; X.strokeStyle='#FF3B4E'; X.shadowColor='rgba(255,59,78,0.8)'; X.shadowBlur=18; X.lineWidth=15; X.lineCap='round';
+    X.beginPath(); X.moveTo(cx+hx,y-hy); X.lineTo(cx+hx-2*hx*a1,y-hy+2*hy*a1); X.stroke();
+    if(a2>0){X.beginPath(); X.moveTo(cx-hx,y-hy); X.lineTo(cx-hx+2*hx*a2,y-hy+2*hy*a2); X.stroke();}
+    X.restore();}
 }
 function monthBar(t,cx,cy,tin,tout){
   popGroup(t,tin,tout,cx,cy,(c)=>{const w=420; roundRect(c,-w/2,-10,w,20,10); c.fillStyle='rgba(255,255,255,0.18)'; c.fill();

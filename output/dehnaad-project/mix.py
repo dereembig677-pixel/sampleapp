@@ -36,7 +36,9 @@ S = [(0.40, 'tonal_whoosh.wav', -20, 1.4),        # hook text enters
      (27.20, 'select_confirm.wav', -16, .7),      # search pressed
      (27.77, 'achievement.wav', -18, 1.4),        # original law text comes back
      (29.50, 'tonal_whoosh.wav', -18, 1.4),       # she grows back to full frame
-     (30.36, 'text_anim.wav', -12, 1.2), (31.10, 'text_anim.wav', -12, 1.2),  # strike lines
+     (30.36, 'text_anim.wav', -12, 1.2), (31.10, 'text_anim.wav', -12, 1.2),  # crossed-out words enter
+     (30.62, 'scifi_click4.mp3', -20, .6), (31.40, 'scifi_click4.mp3', -20, .6),  # red X drawn
+     (30.92, 'sharp_hit.mp3', -16, .5), (31.70, 'sharp_hit.mp3', -16, .5),  # word breaks
      (32.33, 'whoosh1.wav', -16, 1.8),            # light-leak transition
      (33.02, 'sharp_hit.mp3', -20, .5),           # «یه ماه» keyword
      (33.36, 'ui_popup.mp3', -16, .45),           # «رایگانه» pill
