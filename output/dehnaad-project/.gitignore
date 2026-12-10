@@ -1,0 +1,11 @@
+src/
+mask/
+gfx/
+comp/
+web/
+fonts/
+raw.mp4
+*.wav
+*.png
+*.jpg
+whisper.json

@@ -1,0 +1,6 @@
+Brand colours/logo: taken from the Dehnaad logo in the supplied footage (navy #001F67, green #03EC69). dehnaad.app refused connections from the build machine.
+Font: Vazirmatn (SIL Open Font License).
+SFX: ghost-editor library (Mixkit / CC0): cinematic-deep-boom, tech-digital-whoosh, click-1, whoosh-1, whoosh-2, whoosh-cine, impact-1, impact-2, pop-2, cinematic-film-flash
+Music: Mixkit 'Digital Clouds' (Mixkit free licence, ghost-editor library)
+Subtitle timing: Whisper large-v3 + CTC forced alignment (jonatasgrosman/wav2vec2-large-xlsr-53-persian), align.py
+Style: reference 22 (video-references skill)

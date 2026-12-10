@@ -1,0 +1,2 @@
+Fonts not included. This draft uses Vazirmatn (SIL OFL, https://github.com/rastikerdar/vazirmatn, release v33.003):
+put Vazirmatn-Black.ttf, Vazirmatn-ExtraBold.ttf, Vazirmatn-Light.ttf in fonts/ next to gfx.html.
