@@ -17,7 +17,7 @@ def fit(f, w, h):   # cover-fit 9:16 source into the card
     return g[y:y + h, x:x + w].astype(np.float32)
 def put(fr, img, box, m):
     x, y, w, h, _ = box; fr[y:y + h, x:x + w] = fr[y:y + h, x:x + w] * (1 - m) + img * m
-cb, ca = cv2.VideoCapture('raw.mp4'), cv2.VideoCapture('in/edited.mp4')
+cb, ca = cv2.VideoCapture('raw.mp4'), cv2.VideoCapture(os.environ.get('AFTER', '../dehnaad-reel-v5-music.mp4'))
 cb.set(cv2.CAP_PROP_POS_FRAMES, F0); ca.set(cv2.CAP_PROP_POS_FRAMES, F0)
 lastb = None
 for n in range(F0, F1):
