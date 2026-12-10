@@ -5,7 +5,7 @@ const {chromium}=require('playwright');const fs=require('fs');const path=require
   const shots=JSON.parse(fs.readFileSync(path.join(__dirname,'shots.json'))), faces=JSON.parse(fs.readFileSync(path.join(__dirname,'faces.json')));
   const b=await chromium.launch({args:['--allow-file-access-from-files']});const p=await b.newPage({viewport:{width:1080,height:1920}});
   p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>console.log('LOG',m.text()));
-  await p.goto('file://'+path.resolve(__dirname,'gfx.html'));await p.evaluate(d=>{window.DATA=d},{shots:shots.shots,faces});await p.evaluate(()=>window.ready);await p.evaluate(()=>window.init());
+  await p.goto('file://'+path.resolve(__dirname,'gfx.html'));await p.evaluate(d=>{window.DATA=d},{shots:shots.shots,faces,track:JSON.parse(fs.readFileSync(path.resolve(__dirname,'headtrack.json'),'utf8'))});await p.evaluate(()=>window.ready);await p.evaluate(()=>window.init());
   for(let f=f0+wi;f<f1;f+=wc){for(const l of ['page','back','front']){
     const d=await p.evaluate(([t,l])=>{render(t,l);const c=document.getElementById('c');const x=c.getContext('2d').getImageData(0,0,1080,1920).data;let any=false;for(let i=3;i<x.length;i+=4*97){if(x[i]>0){any=true;break;}}return any?c.toDataURL('image/png'):null},[f/fps,l]);
     const fn=`${out}/${l}/${String(f).padStart(5,'0')}.png`; if(d) fs.writeFileSync(fn,Buffer.from(d.split(',')[1],'base64')); else if(fs.existsSync(fn)) fs.unlinkSync(fn);}}

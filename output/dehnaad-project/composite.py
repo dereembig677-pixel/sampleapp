@@ -13,7 +13,7 @@ expoOut = lambda p: 1 if p >= 1 else 1 - 2 ** (-10 * p)
 expoIn = lambda p: 0 if p <= 0 else 2 ** (10 * p - 10)
 expoInOut = lambda p: 0 if p <= 0 else 1 if p >= 1 else (2 ** (20 * p - 10) / 2 if p < 0.5 else (2 - 2 ** (-20 * p + 10)) / 2)
 
-cap = cv2.VideoCapture('raw.mp4'); NRAW = int(cap.get(7)); _cache = {}
+cap = cv2.VideoCapture('clean.mp4')   # raw.mp4 lightly denoised + debanded (see README step in quality notes); NRAW = int(cap.get(7)); _cache = {}
 def raw(n):
     n = int(clamp(n, 0, NRAW - 1))
     if n not in _cache:
@@ -25,7 +25,7 @@ def mask(n):
         p = f'mask/{int(clamp(k, 0, NRAW - 1)):05d}.png'
         if os.path.exists(p): return cv2.resize(cv2.imread(p, 0), (W, H), interpolation=cv2.INTER_CUBIC)
     raise FileNotFoundError(n)
-def affine(img, z, c, to=None, interp=cv2.INTER_CUBIC, border=cv2.BORDER_REFLECT):
+def affine(img, z, c, to=None, interp=cv2.INTER_LANCZOS4, border=cv2.BORDER_REFLECT):
     to = to or c
     M = np.float32([[z, 0, to[0] - c[0] * z], [0, z, to[1] - c[1] * z]])
     return cv2.warpAffine(img, M, (W, H), flags=interp, borderMode=border)
@@ -47,11 +47,16 @@ def over(base, l):
     rgb, a = l; return base * (1 - a) + rgb * a
 def soft(m): return cv2.GaussianBlur(np.clip((m.astype(np.float32) / 255 - 0.35) / 0.4, 0, 1), (0, 0), 1.5)[..., None]
 
+def sharpen(img, amount=0.7, sigma=1.1, thr=1.5):
+    """detail-only unsharp mask on the footage (graphics are drawn on top afterwards, so they stay clean)"""
+    d = img - cv2.GaussianBlur(img, (0, 0), sigma)
+    return np.clip(img + amount * d * (np.abs(d) > thr), 0, 255)
+
 def aroll(n, t, s, z=None, c=None, src=None):
     """reframed speaker shot (ungraded) with back/front graphics of frame n"""
     zz, cc = zoom(s, t)
     z = z or zz; c = c or cc; src = n if src is None else src
-    fr = affine(raw(src), z, c).astype(np.float32)          # no colour grade (user request)
+    fr = sharpen(affine(raw(src), z, c).astype(np.float32))  # no colour grade (user request)
     back = lay(f'{G}/back/{n:05d}.png')
     if back is not None:
         m = soft(affine(mask(src), z, c, interp=cv2.INTER_LINEAR))
@@ -60,7 +65,7 @@ def aroll(n, t, s, z=None, c=None, src=None):
 PLATE = cv2.imread('plate.png').astype(np.float32)          # her own room with the speaker removed (plate.py)
 def Mz(z, c, to=None):
     to = to or c; return np.float32([[z, 0, to[0] - c[0] * z], [0, z, to[1] - c[1] * z]])
-def warp(img, M, interp=cv2.INTER_CUBIC, border=cv2.BORDER_CONSTANT):
+def warp(img, M, interp=cv2.INTER_LANCZOS4, border=cv2.BORDER_CONSTANT):
     return cv2.warpAffine(img, M, (W, H), flags=interp, borderMode=border)
 M_PAGE = Mz(PC['scale'], PC['anchor'], PC['to'])
 def plate_M(t): return Mz(1.0 + 0.035 * sIO(lin(t, 9.92, 29.75)), (540, 760))   # slow push on the room
@@ -68,7 +73,7 @@ def pagecomp(n, t, Ms=None, Mb=None):
     """motion-graphics section on her own room: speaker cut out small (lip-sync kept) + front graphics"""
     Ms = M_PAGE if Ms is None else Ms; Mb = plate_M(t) if Mb is None else Mb
     base = warp(PLATE, Mb, border=cv2.BORDER_REFLECT)
-    sub = warp(raw(n).astype(np.float32), Ms)
+    sub = sharpen(warp(raw(n).astype(np.float32), Ms))
     m = soft(warp(mask(n), Ms, interp=cv2.INTER_LINEAR))
     d = sIO(lin(t, 19.26, 19.5)); rim = cv2.GaussianBlur(m[..., 0], (0, 0), 12)[..., None]
     col = np.array([235, 235, 235], np.float32) * (1 - d) + np.array([105, 236, 3], np.float32) * d
@@ -111,5 +116,5 @@ for n in range(F0, F1):
         if 4.566 <= t < 4.633: fr = flash(fr)
         elif 4.633 <= t < 4.70: fr = fr + (255 - fr) * 0.35 * (1 - lin(t, 4.633, 4.70))
     if t > DUR - 0.36: fr = fr * (1 - sIO(lin(t, DUR - 0.36, DUR)))   # fade to black at the end
-    cv2.imwrite(f'{O}/{n:05d}.jpg', np.clip(fr, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 95])
+    cv2.imwrite(f'{O}/{n:05d}.jpg', np.clip(fr, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 100, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444])
 print('ok', F0, F1)

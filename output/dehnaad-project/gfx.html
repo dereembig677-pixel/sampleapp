@@ -25,6 +25,12 @@ const font=(w,s)=>`${s}px ${F[w]}`;
 function shotAt(t){for(const s of DATA.shots) if(t>=s[0]&&t<s[1]) return s; return DATA.shots[DATA.shots.length-1];}
 function zoomAt(t){const s=shotAt(t); return {z:s[2]+(s[3]-s[2])*sIO(lin(t,s[0],Math.min(s[1],s[0]+3))), cx:s[4], cy:s[5]};}
 function faceAt(t){return DATA.faces[clamp(Math.round(t*30),0,DATA.faces.length-1)].face;}
+// head track for the opening (headtrack.py: optical flow fused with face detection), in output space
+const TRACK_END=2.95, TRACK_REF=1.9;
+function headOut(t){const tr=DATA.track, n=clamp(Math.round(t*30),0,tr.length-1), z=zoomAt(t), h=tr[n];
+  return {x:z.cx+(h.x-z.cx)*z.z, y:z.cy+(h.y-z.cy)*z.z, s:h.s*z.z};}
+// every graphic of the opening moves and scales with her head; identical to the approved layout at TRACK_REF
+function trackTransform(t){const h=headOut(t), r=headOut(TRACK_REF), k=h.s/r.s; X.setTransform(k,0,0,k,h.x-r.x*k,h.y-r.y*k);}
 function headX(t){const z=zoomAt(t), f=faceAt(t); return z.cx+(f[0]+f[2]/2-z.cx)*z.z;}   // head centre x in output space
 
 // ---------- low-level drawing ----------
@@ -354,6 +360,7 @@ function render(t,layer){
   const kind=shotAt(t)[6];
   if(layer==='page'){ if(kind==='page') page(t); return; }
   if(kind==='page'){ if(layer==='front'){ if(t<19.30) othersScene(t); else dehnaadScene(t); } return; }
+  if(t<TRACK_END&&DATA.track) trackTransform(t);
   if(layer==='back') backScenes(t); else frontScenes(t);
 }
 window.ready=Promise.all(['MorHeavy','PyBlack','PyBold','PyMed','PyLight'].map(f=>document.fonts.load(`40px ${f}`))).then(()=>document.fonts.ready).then(()=>{ if(window.DATA) layouts(); });
