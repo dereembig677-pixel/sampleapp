@@ -30,6 +30,14 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- **Never put text or graphics over the speaker's mouth.** Keep every text/graphic ≥ 60 px clear of the
+  mouth (detect the face per frame, derive the mouth box, check it in QC on every frame - dark scrims included).
+  Text goes in the head-room (may sit behind the head via the matte) or on the chest below the chin.
+- **Sound effects and music: use the user's Google Drive library first** -
+  https://drive.google.com/drive/folders/1CZNJ5AMNTsUPbCAW0iB2oo9Y5j9d2DCm (`sound/sfx`, `sound/music`; packs such as
+  "UI SFX ( CUTFLOW )", "SFX_UI", "Background tracks"). List with the Google Drive connector; download each file with
+  `curl -L "https://drive.usercontent.google.com/download?id=<id>&export=download&confirm=t"` (big WAVs don't fit
+  through the connector). Measure each sound's onset/peak before placing it. Never commit these files.
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital

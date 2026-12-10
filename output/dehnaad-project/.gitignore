@@ -10,3 +10,5 @@ raw.mp4
 *.jpg
 whisper.json
 __pycache__/
+drive/
+mix_full.wav

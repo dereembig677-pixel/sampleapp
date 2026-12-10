@@ -3,145 +3,339 @@
 <style>
 @font-face{font-family:VzBlack;src:url(fonts/Vazirmatn-Black.ttf)}
 @font-face{font-family:VzXB;src:url(fonts/Vazirmatn-ExtraBold.ttf)}
+@font-face{font-family:VzBold;src:url(fonts/Vazirmatn-Bold.ttf)}
+@font-face{font-family:VzMed;src:url(fonts/Vazirmatn-Medium.ttf)}
 @font-face{font-family:VzLight;src:url(fonts/Vazirmatn-Light.ttf)}
 body{margin:0;background:transparent}
 </style></head>
 <body><canvas id="c" width="1080" height="1920"></canvas>
 <script>
-// Dehnaad reel graphics. render(t, layer): layer 'back' = behind the speaker (matte), 'front' = over everything.
+// Dehnaad reel graphics (reference-22 style, brand navy + green).
+// render(t, layer): 'page' = full motion-graphics background page (opaque), 'back' = behind the speaker (matte), 'front' = over everything.
+// window.DATA = {shots, faces} is injected by render.js.
 const C=document.getElementById('c'), X=C.getContext('2d'), W=1080, H=1920;
 const NAVY='#001F67', GREEN='#03EC69', GREEN2='#8CFFC0';
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), lin=(t,a,b)=>clamp((t-a)/(b-a));
-const expoOut=p=>p>=1?1:1-Math.pow(2,-10*p), expoIn=p=>p<=0?0:Math.pow(2,10*p-10);
-const sIO=p=>p*p*(3-2*p);
+const expoOut=p=>p>=1?1:1-Math.pow(2,-10*p), expoIn=p=>p<=0?0:Math.pow(2,10*p-10), sIO=p=>p*p*(3-2*p);
 const off=document.createElement('canvas'); off.width=W; off.height=H; const O=off.getContext('2d');
+const F={B:'VzBlack',X:'VzXB',b:'VzBold',M:'VzMed',L:'VzLight'};
+const font=(w,s)=>`${s}px ${F[w]}`;
 
-// in/out envelope: returns {a: alpha, b: blur, p: reveal progress}
+// ---------- camera helpers (same maths as composite.py) ----------
+function shotAt(t){for(const s of DATA.shots) if(t>=s[0]&&t<s[1]) return s; return DATA.shots[DATA.shots.length-1];}
+function zoomAt(t){const s=shotAt(t); return {z:s[2]+(s[3]-s[2])*sIO(lin(t,s[0],Math.min(s[1],s[0]+3))), cx:s[4], cy:s[5]};}
+function faceAt(t){return DATA.faces[clamp(Math.round(t*30),0,DATA.faces.length-1)].face;}
+function headX(t){const z=zoomAt(t), f=faceAt(t); return z.cx+(f[0]+f[2]/2-z.cx)*z.z;}   // head centre x in output space
+
+// ---------- low-level drawing ----------
 function env(t,tin,din,tout,dout){
-  const pi=expoOut(lin(t,tin,tin+din)), po=tout==null?0:expoIn(lin(t,tout,tout+dout));
+  const pi=expoOut(lin(t,tin,tin+din)), po=tout==null?0:expoIn(lin(t,tout,tout+(dout||0.18)));
   return {p:pi, a:Math.min(clamp(lin(t,tin,tin+din*0.6)),1-po), b:(1-pi)*14+po*16, out:po};
 }
-// draw something into the offscreen canvas, reveal it right->left with a soft edge, then blit with blur/alpha
-function reveal(draw, x0, x1, p, alpha, blur, soft=90){
+function reveal(draw,x0,x1,p,alpha,blur,soft=90){
   if(alpha<=0.001) return;
-  O.setTransform(1,0,0,1,0,0); O.globalCompositeOperation='source-over'; O.filter='none'; O.clearRect(0,0,W,H);
+  O.setTransform(1,0,0,1,0,0); O.globalCompositeOperation='source-over'; O.filter='none'; O.globalAlpha=1; O.clearRect(0,0,W,H);
   draw(O);
-  if(p<1){
-    const edge=x1-(x1-x0+soft)*p;               // moves from right to left (RTL reading direction)
-    const g=O.createLinearGradient(edge,0,edge+soft,0); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,1)');
-    O.globalCompositeOperation='destination-in'; O.fillStyle=g; O.fillRect(0,0,W,H); O.globalCompositeOperation='source-over';
-  }
+  if(p<1){const edge=x1-(x1-x0+soft)*p; const g=O.createLinearGradient(edge,0,edge+soft,0); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,1)');
+    O.globalCompositeOperation='destination-in'; O.fillStyle=g; O.fillRect(0,0,W,H); O.globalCompositeOperation='source-over';}
   X.save(); X.globalAlpha=alpha; X.filter=blur>0.3?`blur(${blur.toFixed(1)}px)`:'none'; X.drawImage(off,0,0); X.restore();
 }
-// RTL words laid out centred on cx; returns per-word [right x, width]
-function layoutWords(ctx, words, font, cx, gap){
-  ctx.font=font; const ws=words.map(w=>ctx.measureText(w).width); const sp=gap??ctx.measureText(' ').width;
-  const total=ws.reduce((a,b)=>a+b,0)+sp*(words.length-1); let r=cx+total/2; const pos=[];
-  for(let i=0;i<words.length;i++){pos.push([r,ws[i]]); r-=ws[i]+sp;}
-  return {pos,total};
-}
-function textGlow(ctx, s, x, y, font, fill, glow, glowBlur, align='right'){
-  ctx.font=font; ctx.direction='rtl'; ctx.textAlign=align; ctx.textBaseline='middle';
-  if(glow){ctx.save(); ctx.shadowColor=glow; ctx.shadowBlur=glowBlur; ctx.fillStyle=fill; ctx.fillText(s,x,y); ctx.shadowBlur=glowBlur*2.2; ctx.globalAlpha=0.6; ctx.fillText(s,x,y); ctx.restore();}
+function layoutWords(ctx,words,f,cx,gap){ctx.font=f; const ws=words.map(w=>ctx.measureText(w).width); const sp=gap??ctx.measureText(' ').width;
+  const total=ws.reduce((a,b)=>a+b,0)+sp*(words.length-1); let r=cx+total/2; const pos=[]; for(let i=0;i<words.length;i++){pos.push([r,ws[i]]); r-=ws[i]+sp;} return {pos,total};}
+function textGlow(ctx,s,x,y,f,fill,glow,gb,align='right'){
+  ctx.font=f; ctx.direction='rtl'; ctx.textAlign=align; ctx.textBaseline='middle';
+  if(glow){ctx.save(); ctx.shadowColor=glow; ctx.shadowBlur=gb; ctx.fillStyle=fill; ctx.fillText(s,x,y); ctx.shadowBlur=gb*2.2; ctx.globalAlpha=0.6; ctx.fillText(s,x,y); ctx.restore();}
   ctx.fillStyle=fill; ctx.fillText(s,x,y);
 }
-// small light-weight words that pop in on their spoken times (blur -> sharp + small rise)
-function kickerWords(t, words, times, font, cx, y, tout, color='rgba(255,255,255,0.92)'){
-  const L=layoutWords(X, words, font, cx);
-  words.forEach((w,i)=>{
-    const e=env(t, times[i]-0.06, 0.32, tout, 0.18); if(e.a<=0) return;
-    reveal(c=>textGlow(c,w,L.pos[i][0],y+(1-e.p)*14,font,color,'rgba(255,255,255,0.35)',14), L.pos[i][0]-L.pos[i][1]-10, L.pos[i][0]+10, Math.min(1,e.p*1.4), e.a, e.b*0.8, 40);
-  });
+function T(ctx,s,x,y,f,fill,align='center'){ctx.font=f; ctx.direction='rtl'; ctx.textAlign=align; ctx.textBaseline='middle'; ctx.fillStyle=fill; ctx.fillText(s,x,y);}
+function kickerWords(t,words,times,f,cx,y,tout,color='rgba(255,255,255,0.92)'){
+  const L=layoutWords(X,words,f,cx);
+  words.forEach((w,i)=>{const e=env(t,times[i]-0.06,0.32,tout,0.18); if(e.a<=0) return;
+    reveal(c=>textGlow(c,w,L.pos[i][0],y+(1-e.p)*14,f,color,'rgba(255,255,255,0.35)',14), L.pos[i][0]-L.pos[i][1]-10, L.pos[i][0]+10, Math.min(1,e.p*1.4), e.a, e.b*0.8, 40);});
 }
+// kicker aligned to a right edge (Persian reads from the top right)
+function kickerRight(t,words,times,size,right,y,tout){X.font=font('L',size); const w=X.measureText(words.join(' ')).width; kickerWords(t,words,times,font('L',size),right-w/2,y,tout);}
 function roundRect(c,x,y,w,h,r){r=Math.min(r,h/2,w/2); c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath();}
-
-// ---------- scene pieces ----------
-function hudRing(t, cx, cy, R, tin, tout){
-  const a=Math.min(sIO(lin(t,tin,tin+0.35)), 1-sIO(lin(t,tout,tout+0.4))); if(a<=0) return;
-  const rot=-1.6*(1-expoOut(lin(t,tin,tin+1.0))) + (t-tin)*0.25, sweep=expoOut(lin(t,tin+0.05,tin+0.9));
-  X.save(); X.translate(cx,cy); X.globalAlpha=a; X.lineCap='round';
-  X.filter=`blur(${((1-expoOut(lin(t,tin,tin+0.4)))*8).toFixed(1)}px)`;
-  // thin full ring
-  X.strokeStyle='rgba(255,255,255,0.22)'; X.lineWidth=2; X.beginPath(); X.arc(0,0,R,0,Math.PI*2*sweep); X.stroke();
-  // tick ring
-  X.strokeStyle='rgba(140,255,192,0.55)'; X.lineWidth=2;
-  for(let i=0;i<72*sweep;i++){const an=rot*0.6+i*Math.PI*2/72; const r0=R+14, r1=R+(i%6==0?34:24); X.beginPath(); X.moveTo(Math.cos(an)*r0,Math.sin(an)*r0); X.lineTo(Math.cos(an)*r1,Math.sin(an)*r1); X.stroke();}
-  // thick accent arc
-  const g=X.createLinearGradient(-R,-R,R,R); g.addColorStop(0,GREEN); g.addColorStop(1,'rgba(3,236,105,0.15)');
-  X.shadowColor=GREEN; X.shadowBlur=24; X.strokeStyle=g; X.lineWidth=9;
-  X.beginPath(); X.arc(0,0,R-16,rot-Math.PI*0.95,rot-Math.PI*0.95+Math.PI*0.7*sweep); X.stroke();
-  X.lineWidth=4; X.beginPath(); X.arc(0,0,R-16,rot+Math.PI*0.15,rot+Math.PI*0.15+Math.PI*0.25*sweep); X.stroke();
-  X.restore();
+const greenFill=(c,w)=>{const g=c.createLinearGradient(-w/2,60,w/2,-60); g.addColorStop(0,'#00C957'); g.addColorStop(0.55,GREEN); g.addColorStop(1,GREEN2); return g;};
+const whiteFill=(c,w)=>{const g=c.createLinearGradient(0,-90,0,90); g.addColorStop(0,'#FFFFFF'); g.addColorStop(1,'#DCE6FF'); return g;};
+function bigWord(t,s,cx,cy,size,tin,din,tout,fillFn,glow){
+  const e=env(t,tin,din,tout,0.18); if(e.a<=0) return; const f=font('B',size); X.font=f; const w=X.measureText(s).width; const sc=1+0.06*(1-e.p);
+  reveal(c=>{c.save(); c.translate(cx,cy); c.scale(sc,sc); textGlow(c,s,w/2,0,f,fillFn(c,w),glow,34); c.restore();}, cx-w/2*sc-20, cx+w/2*sc+20, e.p, e.a, e.b, 120);
 }
-function pill(t, label, cx, cy, tin, tout){
-  const grow=expoOut(lin(t,tin,tin+0.34)), po=expoIn(lin(t,tout,tout+0.18)); if(grow<=0||po>=1) return;
-  const font='130px VzBlack'; X.font=font; const tw=X.measureText(label).width*0.62;  // drawn at 0.62 scale -> ~80px
-  const PH=128, PW=tw+150, w=PH+(PW-PH)*grow, s=1-0.08*po;
-  const alpha=Math.min(clamp(lin(t,tin,tin+0.12)),1-po), blur=(1-grow)*6+po*12;
-  X.save(); X.globalAlpha=alpha; X.translate(cx,cy); X.scale(s,s); if(blur>0.3) X.filter=`blur(${blur.toFixed(1)}px)`;
-  // glass outer ring
-  roundRect(X,-w/2-12,-PH/2-12,w+24,PH+24,PH); X.fillStyle='rgba(255,255,255,0.10)'; X.fill(); X.strokeStyle='rgba(255,255,255,0.38)'; X.lineWidth=2; X.stroke();
-  // pill body with shadow
-  X.shadowColor='rgba(0,8,40,0.55)'; X.shadowBlur=40; X.shadowOffsetY=14;
-  roundRect(X,-w/2,-PH/2,w,PH,PH); const g=X.createLinearGradient(0,-PH/2,0,PH/2); g.addColorStop(0,'#FFFFFF'); g.addColorStop(1,'#E9EEF8'); X.fillStyle=g; X.fill();
-  X.restore();
-  // label, revealed RTL after the pill opens
-  const tp=expoOut(lin(t,tin+0.12,tin+0.46));
-  reveal(c=>{c.save(); c.translate(cx,cy+4); c.scale(0.62*s,0.62*s); c.font=font; c.direction='rtl'; c.textAlign='center'; c.textBaseline='middle'; c.fillStyle=NAVY; c.fillText(label,0,0); c.restore();},
-         cx-tw/2-20, cx+tw/2+20, tp, alpha, (1-tp)*8+po*12, 60);
-  // badge on top: green disc + navy percent sign
-  const bp=expoOut(lin(t,tin+0.20,tin+0.46)); if(bp>0){
-    X.save(); X.globalAlpha=alpha*clamp(bp*1.5); X.translate(cx,cy-PH/2-4); X.scale(bp*s,bp*s);
-    X.shadowColor='rgba(3,236,105,0.8)'; X.shadowBlur=26; X.beginPath(); X.arc(0,0,40,0,Math.PI*2); X.fillStyle=GREEN; X.fill();
-    X.shadowBlur=0; X.lineWidth=5; X.strokeStyle='#FFFFFF'; X.stroke();
-    X.font='54px VzBlack'; X.textAlign='center'; X.textBaseline='middle'; X.fillStyle=NAVY; X.fillText('٪',0,3); X.restore();
-  }
+// keyword whose kashida run sits exactly behind the speaker's head: pre + kashida + post. Returns its right edge.
+function kashidaLayout(pre,post,n,size,hx){
+  const k='ـ'.repeat(n); X.font=font('B',size);
+  const wPre=X.measureText(pre).width, wK=X.measureText(pre+k).width-wPre, wAll=X.measureText(pre+k+post).width;
+  let right=hx+wK/2+wPre; right=Math.min(right,890); if(right-wAll<70) right=70+wAll; return {s:pre+k+post,right,wAll};
 }
-function bigWord(t, s, cx, cy, size, tin, din, tout, fillFn, glow){
-  const e=env(t,tin,din,tout,0.18); if(e.a<=0) return;
-  const font=`${size}px VzBlack`; X.font=font; const w=X.measureText(s).width;
-  const sc=1+0.06*(1-e.p);
-  reveal(c=>{c.save(); c.translate(cx,cy); c.scale(sc,sc); textGlow(c,s,w/2,0,font,fillFn(c,w),glow,34); c.restore();},
-         cx-w/2*sc-20, cx+w/2*sc+20, e.p, e.a, e.b, 120);
+function kashidaWord(t,pre,post,n,size,cy,tin,din,tout,fillFn,glow,hx){
+  const L=kashidaLayout(pre,post,n,size,hx); bigWord(t,L.s,L.right-L.wAll/2,cy,size,tin,din,tout,fillFn,glow); return L.right;
 }
-function scrim(t, cx, cy, rx, ry, a0, tin, tout){
+function scrim(t,cx,cy,rx,ry,a0,tin,tout){
   const a=Math.min(sIO(lin(t,tin,tin+0.3)),1-sIO(lin(t,tout,tout+0.25)))*a0; if(a<=0) return;
   X.save(); X.globalAlpha=a; X.translate(cx,cy); X.scale(rx/100,ry/100);
   const g=X.createRadialGradient(0,0,0,0,0,100); g.addColorStop(0,'rgba(0,6,30,0.85)'); g.addColorStop(0.55,'rgba(0,6,30,0.55)'); g.addColorStop(1,'rgba(0,6,30,0)');
   X.fillStyle=g; X.beginPath(); X.arc(0,0,100,0,Math.PI*2); X.fill(); X.restore();
 }
-function hairCircle(t, cx, cy, R, tin, tout, drift){
-  const a=Math.min(sIO(lin(t,tin,tin+0.5)),1-sIO(lin(t,tout,tout+0.3))); if(a<=0) return;
-  const k=expoOut(lin(t,tin,tin+0.9));
-  X.save(); X.globalAlpha=a*0.5; X.strokeStyle='rgba(200,255,225,0.8)'; X.lineWidth=1.6;
-  X.beginPath(); X.arc(cx+drift*(t-tin)*20, cy-drift*(t-tin)*10, R*(0.85+0.15*k), 0, Math.PI*2); X.stroke(); X.restore();
+function hairCircle(t,cx,cy,R,tin,tout,drift){
+  const a=Math.min(sIO(lin(t,tin,tin+0.5)),1-sIO(lin(t,tout,tout+0.3))); if(a<=0) return; const k=expoOut(lin(t,tin,tin+0.9));
+  X.save(); X.globalAlpha=a*0.5; X.strokeStyle='rgba(200,255,225,0.8)'; X.lineWidth=1.6; X.beginPath(); X.arc(cx+drift*(t-tin)*20,cy-drift*(t-tin)*10,R*(0.85+0.15*k),0,Math.PI*2); X.stroke(); X.restore();
 }
-const greenFill=(c,w)=>{const g=c.createLinearGradient(-w/2,60,w/2,-60); g.addColorStop(0,'#00C957'); g.addColorStop(0.55,GREEN); g.addColorStop(1,GREEN2); return g;};
-const whiteFill=(c,w)=>{const g=c.createLinearGradient(0,-90,0,90); g.addColorStop(0,'#FFFFFF'); g.addColorStop(1,'#DCE6FF'); return g;};
+function hudRing(t,cx,cy,R,tin,tout){
+  const a=Math.min(sIO(lin(t,tin,tin+0.35)),1-sIO(lin(t,tout,tout+0.4))); if(a<=0) return;
+  const rot=-1.6*(1-expoOut(lin(t,tin,tin+1.0)))+(t-tin)*0.25, sweep=expoOut(lin(t,tin+0.05,tin+0.9));
+  X.save(); X.translate(cx,cy); X.globalAlpha=a; X.lineCap='round'; X.filter=`blur(${((1-expoOut(lin(t,tin,tin+0.4)))*8).toFixed(1)}px)`;
+  X.strokeStyle='rgba(255,255,255,0.22)'; X.lineWidth=2; X.beginPath(); X.arc(0,0,R,0,Math.PI*2*sweep); X.stroke();
+  X.strokeStyle='rgba(140,255,192,0.55)'; X.lineWidth=2;
+  for(let i=0;i<72*sweep;i++){const an=rot*0.6+i*Math.PI*2/72, r0=R+14, r1=R+(i%6==0?34:24); X.beginPath(); X.moveTo(Math.cos(an)*r0,Math.sin(an)*r0); X.lineTo(Math.cos(an)*r1,Math.sin(an)*r1); X.stroke();}
+  const g=X.createLinearGradient(-R,-R,R,R); g.addColorStop(0,GREEN); g.addColorStop(1,'rgba(3,236,105,0.15)');
+  X.shadowColor=GREEN; X.shadowBlur=24; X.strokeStyle=g; X.lineWidth=9; X.beginPath(); X.arc(0,0,R-16,rot-Math.PI*0.95,rot-Math.PI*0.95+Math.PI*0.7*sweep); X.stroke();
+  X.lineWidth=4; X.beginPath(); X.arc(0,0,R-16,rot+Math.PI*0.15,rot+Math.PI*0.15+Math.PI*0.25*sweep); X.stroke(); X.restore();
+}
+function badgeGlyph(c,g,col){
+  c.strokeStyle=col; c.fillStyle=col; c.lineWidth=7; c.lineCap='round'; c.lineJoin='round';
+  if(g==='check'){c.beginPath(); c.moveTo(-15,1); c.lineTo(-4,12); c.lineTo(16,-12); c.stroke();}
+  else if(g==='spark'){for(const [x,y,r] of [[-2,2,17],[13,-13,7]]){c.beginPath(); c.moveTo(x,y-r); c.quadraticCurveTo(x,y,x+r,y); c.quadraticCurveTo(x,y,x,y+r); c.quadraticCurveTo(x,y,x-r,y); c.quadraticCurveTo(x,y,x,y-r); c.fill();}}
+  else {c.font=font('B',54); c.textAlign='center'; c.textBaseline='middle'; c.fillText(g,0,3);}
+}
+// white pill label with a green badge on top; the label can switch to label2 at tSwap
+function pill(t,label,cx,cy,tin,tout,badge='٪',label2,tSwap){
+  const grow=expoOut(lin(t,tin,tin+0.34)), po=expoIn(lin(t,tout,tout+0.18)); if(grow<=0||po>=1) return;
+  const f=font('B',130), k=0.62; X.font=f;
+  const sw=tSwap!=null?expoOut(lin(t,tSwap,tSwap+0.35)):0;
+  const tw1=X.measureText(label).width*k, tw2=label2?X.measureText(label2).width*k:tw1, tw=tw1+(tw2-tw1)*sw;
+  const PH=128, PW=tw+150, w=PH+(PW-PH)*grow, s=1-0.08*po, alpha=Math.min(clamp(lin(t,tin,tin+0.12)),1-po), blur=(1-grow)*6+po*12;
+  X.save(); X.globalAlpha=alpha; X.translate(cx,cy); X.scale(s,s); if(blur>0.3) X.filter=`blur(${blur.toFixed(1)}px)`;
+  roundRect(X,-w/2-12,-PH/2-12,w+24,PH+24,PH); X.fillStyle='rgba(255,255,255,0.10)'; X.fill(); X.strokeStyle='rgba(255,255,255,0.38)'; X.lineWidth=2; X.stroke();
+  X.shadowColor='rgba(0,8,40,0.55)'; X.shadowBlur=40; X.shadowOffsetY=14; roundRect(X,-w/2,-PH/2,w,PH,PH);
+  const g=X.createLinearGradient(0,-PH/2,0,PH/2); g.addColorStop(0,'#FFFFFF'); g.addColorStop(1,'#E9EEF8'); X.fillStyle=g; X.fill(); X.restore();
+  const drawLabel=(str,tp,a,b,twx)=>reveal(c=>{c.save(); c.translate(cx,cy+4); c.scale(k*s,k*s); c.font=f; c.direction='rtl'; c.textAlign='center'; c.textBaseline='middle'; c.fillStyle=NAVY; c.fillText(str,0,0); c.restore();}, cx-twx/2-20, cx+twx/2+20, tp, a, b, 60);
+  const tp=expoOut(lin(t,tin+0.12,tin+0.46));
+  if(sw<0.5) drawLabel(label,tp,alpha*(1-sw*2),(1-tp)*8+po*12+sw*20,tw1);
+  if(label2&&t>=tSwap) drawLabel(label2,expoOut(lin(t,tSwap+0.1,tSwap+0.45)),alpha,po*12,tw2);
+  const bp=expoOut(lin(t,tin+0.20,tin+0.46)); if(bp>0){
+    X.save(); X.globalAlpha=alpha*clamp(bp*1.5); X.translate(cx,cy-PH/2-4); X.scale(bp*s,bp*s);
+    X.shadowColor='rgba(3,236,105,0.8)'; X.shadowBlur=26; X.beginPath(); X.arc(0,0,40,0,Math.PI*2); X.fillStyle=GREEN; X.fill();
+    X.shadowBlur=0; X.lineWidth=5; X.strokeStyle='#FFFFFF'; X.stroke(); badgeGlyph(X,badge,NAVY); X.restore();
+  }
+}
+// generic pop-in group: draws fn() centred at (cx,cy) with scale/blur/alpha from an in/out envelope (no overshoot)
+function popGroup(t,tin,tout,cx,cy,fn,{din=0.4,dy=24,s0=0.9}={}){
+  const pi=expoOut(lin(t,tin,tin+din)), po=tout==null?0:expoIn(lin(t,tout,tout+0.2)); if(pi<=0||po>=1) return 0;
+  const a=Math.min(clamp(lin(t,tin,tin+din*0.5)),1-po), s=(s0+(1-s0)*pi)*(1-0.06*po), b=(1-pi)*10+po*12;
+  X.save(); X.globalAlpha=a; X.translate(cx,cy+(1-pi)*dy); X.scale(s,s); if(b>0.3) X.filter=`blur(${b.toFixed(1)}px)`; fn(X,pi); X.restore(); return a;
+}
+function glassCard(c,x,y,w,h,r,{fill='rgba(8,22,64,0.82)',stroke='rgba(255,255,255,0.22)',shadow=true}={}){
+  c.save(); if(shadow){c.shadowColor='rgba(0,4,24,0.6)'; c.shadowBlur=50; c.shadowOffsetY=18;}
+  roundRect(c,x,y,w,h,r); c.fillStyle=fill; c.fill(); c.restore();
+  c.save(); roundRect(c,x,y,w,h,r); c.strokeStyle=stroke; c.lineWidth=2; c.stroke();
+  const g=c.createLinearGradient(x,y,x,y+h*0.5); g.addColorStop(0,'rgba(255,255,255,0.10)'); g.addColorStop(1,'rgba(255,255,255,0)'); roundRect(c,x+2,y+2,w-4,h*0.5,r); c.fillStyle=g; c.fill(); c.restore();
+}
+// Dehnaad mark, redrawn as a vector from the logo in the footage (navy D, rising bars, green arrow), optionally on a white tile
+function logoIcon(c,size,tile=true){
+  const s=size; c.save();
+  if(tile){c.save(); c.shadowColor='rgba(3,236,105,0.45)'; c.shadowBlur=s*0.35; roundRect(c,-s/2,-s/2,s,s,s*0.26); c.fillStyle='#FFFFFF'; c.fill(); c.restore();}
+  const u=s*0.36; c.beginPath(); c.moveTo(-u*0.95,-u); c.lineTo(0,-u); c.arc(0,0,u,-Math.PI/2,Math.PI/2); c.lineTo(-u*0.95,u); c.closePath(); c.fillStyle=NAVY; c.fill();
+  c.fillStyle='#FFFFFF'; [[-0.70,0.40],[-0.42,0.62],[-0.14,0.86]].forEach(([x,h])=>{c.fillRect(x*u,u*0.95-h*u*1.5,u*0.16,h*u*1.5);});
+  c.strokeStyle=GREEN; c.lineWidth=s*0.075; c.lineCap='round'; c.beginPath(); c.moveTo(-u*1.15,u*0.75); c.quadraticCurveTo(-u*0.7,-u*0.95,u*0.75,-u*1.12); c.stroke();
+  c.beginPath(); c.moveTo(u*1.02,-u*1.2); c.lineTo(u*0.55,-u*1.45); c.lineTo(u*0.62,-u*0.78); c.closePath(); c.fillStyle=GREEN; c.fill(); c.restore();
+}
+function docIcon(c,s,col='#FFFFFF'){c.save(); c.strokeStyle=col; c.lineWidth=s*0.07; c.lineJoin='round'; const w=s*0.7,h=s*0.9,f=s*0.22;
+  c.beginPath(); c.moveTo(-w/2,-h/2); c.lineTo(w/2-f,-h/2); c.lineTo(w/2,-h/2+f); c.lineTo(w/2,h/2); c.lineTo(-w/2,h/2); c.closePath(); c.stroke();
+  for(let i=0;i<3;i++){c.beginPath(); c.moveTo(-w/2+s*0.14,-h/2+s*0.36+i*s*0.17); c.lineTo(w/2-s*0.14,-h/2+s*0.36+i*s*0.17); c.stroke();} c.restore();}
+function globeIcon(c,s,col){c.save(); c.strokeStyle=col; c.lineWidth=s*0.09; c.beginPath(); c.arc(0,0,s/2,0,Math.PI*2); c.stroke(); c.beginPath(); c.ellipse(0,0,s*0.2,s/2,0,0,Math.PI*2); c.stroke(); c.beginPath(); c.moveTo(-s/2,0); c.lineTo(s/2,0); c.stroke(); c.restore();}
+function skeleton(c,x1,y,widths,gap=34,col='rgba(255,255,255,0.22)',h=16){widths.forEach((w,i)=>{roundRect(c,x1-w,y+i*gap,w,h,h/2); c.fillStyle=col; c.fill();});}
+function typed(s,t,t0,t1){const n=Math.round(s.length*clamp(lin(t,t0,t1))); return s.slice(0,n);}
+function heart(c,s,col){c.beginPath(); c.moveTo(0,s*0.35); c.bezierCurveTo(-s*1.1,-s*0.35,-s*0.45,-s*1.05,0,-s*0.4); c.bezierCurveTo(s*0.45,-s*1.05,s*1.1,-s*0.35,0,s*0.35); c.fillStyle=col; c.fill();}
 
-// ---------- timeline (seconds; word times from CTC alignment) ----------
+// ================= PAGE (motion-graphics background, 9.92 -> 29.75) =================
+// "others" state (slate grey) until 19.30, then the Dehnaad state (navy + green)
+function page(t){
+  const d=sIO(lin(t,19.26,19.50));
+  const mix=(a,b)=>a.map((v,i)=>Math.round(v+(b[i]-v)*d));
+  const g=X.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,`rgb(${mix([18,22,32],[0,10,40])})`); g.addColorStop(0.55,`rgb(${mix([30,36,50],[0,27,92])})`); g.addColorStop(1,`rgb(${mix([14,17,26],[0,16,58])})`);
+  X.fillStyle=g; X.fillRect(0,0,W,H);
+  X.save(); X.fillStyle=`rgba(255,255,255,${0.06+0.03*d})`; const o=(t*12)%48;
+  for(let y=-48+o;y<H;y+=48) for(let x=12;x<W;x+=48){X.beginPath(); X.arc(x,y,1.6,0,Math.PI*2); X.fill();} X.restore();
+  X.save(); X.globalCompositeOperation='lighter'; X.filter='blur(30px)';
+  for(const [x0,a] of [[-200+((t*40)%1600),0.07],[500+((t*25)%1400),0.05]]){X.fillStyle=`rgba(${d>0.5?'120,255,190':'190,200,230'},${a})`; X.beginPath(); X.moveTo(x0,0); X.lineTo(x0+140,0); X.lineTo(x0-460,H); X.lineTo(x0-600,H); X.fill();}
+  X.restore();
+  const sp=X.createRadialGradient(520,1420,40,520,1420,620); sp.addColorStop(0,d>0.5?`rgba(3,236,105,${0.22*d})`:'rgba(160,175,205,0.16)'); sp.addColorStop(1,'rgba(0,0,0,0)'); X.fillStyle=sp; X.fillRect(0,700,W,1220);
+  const v=X.createRadialGradient(540,900,300,540,900,1250); v.addColorStop(0,'rgba(0,0,0,0)'); v.addColorStop(1,'rgba(0,0,0,0.55)'); X.fillStyle=v; X.fillRect(0,0,W,H);
+}
+const WW=800, WCX=490;
+// ---------- scene: the other AIs (grey) ----------
+function othersScene(t){
+  const out=19.22;
+  popGroup(t,10.05,out,WCX,625,(c)=>{
+    glassCard(c,-WW/2,-375,WW,750,44,{fill:'rgba(40,46,62,0.88)'});
+    c.save(); c.beginPath(); c.arc(WW/2-70,-305,34,0,Math.PI*2); c.fillStyle='#5B6478'; c.fill(); c.translate(WW/2-70,-305); badgeGlyph(c,'spark','#E4E8F0'); c.restore();
+    c.save(); c.globalAlpha*=expoOut(lin(t,10.30,10.70)); T(c,'بقیه‌ی هوش مصنوعی‌ها',WW/2-124,-305,font('b',40),'#E4E8F0','right'); c.restore();
+    c.fillStyle='rgba(255,255,255,0.12)'; c.fillRect(-WW/2+30,-245,WW-60,2);
+  },{din:0.45});
+  popGroup(t,10.85,out,WCX+175,505,(c)=>{roundRect(c,-215,-44,430,88,30); c.fillStyle='#6B7590'; c.fill(); T(c,'مالیات من چطور حساب میشه؟',0,2,font('M',34),'#FFFFFF');},{din:0.35,dy:14});
+  popGroup(t,11.52,out,WCX-90,690,(c)=>{
+    roundRect(c,-280,-100,560,200,30); c.fillStyle='rgba(255,255,255,0.10)'; c.fill(); c.strokeStyle='rgba(255,255,255,0.18)'; c.lineWidth=2; c.stroke();
+    skeleton(c,250,-48,[480,430,500,300],32,'rgba(255,255,255,0.28)');
+    roundRect(c,140,-130,130,52,26); c.fillStyle='#C9D1E0'; c.fill(); T(c,'خلاصه',205,-103,font('b',30),'#1E2433');
+  },{din:0.4,dy:18});
+  const chips=[['وبلاگ',-1.0,-0.8,700,860,-4],['فروم',1.2,-0.5,480,860,3],['سایت خبری',1.1,-0.3,240,860,-2],['اینستاگرام',-1.2,-0.2,650,950,2],['کانال تلگرام',-0.3,-1.3,400,955,-3],['ویکی',1.3,0.1,190,950,4]];
+  chips.forEach(([s,dx,dy,x,y,rot],i)=>{
+    const t0=12.60+i*0.13, p=expoOut(lin(t,t0,t0+0.5)), po=expoIn(lin(t,out,out+0.2)); if(p<=0||po>=1) return;
+    const dim=1-0.55*sIO(lin(t,15.3,15.7));
+    X.save(); X.globalAlpha=Math.min(clamp(lin(t,t0,t0+0.15)),1-po)*dim; X.translate(x+dx*700*(1-p),y+dy*700*(1-p)); X.rotate((rot*Math.PI/180)*p+(1-p)*dx*0.6);
+    if(p<0.95) X.filter=`blur(${((1-p)*12).toFixed(1)}px)`;
+    X.font=font('M',32); const w=X.measureText(s).width+86; roundRect(X,-w/2,-30,w,60,30); X.fillStyle='rgba(225,230,240,0.92)'; X.fill();
+    X.save(); X.translate(w/2-32,0); globeIcon(X,26,'#56607A'); X.restore(); T(X,s,w/2-56,1,font('M',32),'#2A3142','right'); X.restore();
+  });
+  popGroup(t,15.30,out,WCX+295,700,(c)=>{roundRect(c,-92,-30,184,60,30); c.fillStyle='rgba(255,255,255,0.16)'; c.fill(); c.strokeStyle='rgba(255,255,255,0.4)'; c.setLineDash([8,8]); c.lineWidth=2; c.stroke(); c.setLineDash([]); T(c,'منبع: ؟',0,2,font('b',32),'#FFFFFF');},{din:0.35,dy:10});
+  const flick=(k)=>0.45+0.55*(0.5+0.5*Math.sin((t-16.9)*Math.PI*4+k*Math.PI));
+  const settle=sIO(lin(t,17.95,18.25));
+  popGroup(t,16.44,out,650,1090,(c)=>{c.globalAlpha*=(t<16.88?1:(1-settle)*flick(0)+settle*0.35); roundRect(c,-130,-44,260,88,44); c.fillStyle='#FFFFFF'; c.fill(); T(c,'درسته؟',0,3,font('B',42),'#1E2433');},{din:0.35,dy:12});
+  popGroup(t,16.84,out,330,1090,(c)=>{c.globalAlpha*=(1-settle)*flick(1)+settle*0.35; roundRect(c,-130,-44,260,88,44); c.fillStyle='#FFFFFF'; c.fill(); T(c,'غلطه؟',0,3,font('B',42),'#1E2433');},{din:0.35,dy:12});
+  popGroup(t,17.98,out,490,1080,(c)=>{textGlow(c,'؟',0,0,font('B',170),'#E4E8F0','rgba(255,255,255,0.5)',30,'center');},{din:0.35,s0:0.6,dy:0});
+  popGroup(t,18.05,out,490,1195,(c)=>{T(c,'مشخص نیست',0,0,font('b',44),'rgba(255,255,255,0.85)');},{din:0.35,dy:10});
+}
+// ---------- scene: Dehnaad (navy + green) ----------
+function dehnaadScene(t){
+  const out=29.52;
+  popGroup(t,19.32,out,WCX,520,(c)=>{
+    glassCard(c,-WW/2,-270,WW,540,44,{fill:'rgba(4,24,84,0.90)',stroke:'rgba(140,255,192,0.35)'});
+    c.save(); c.translate(WW/2-74,-200); logoIcon(c,74); c.restore();
+    c.save(); c.globalAlpha*=expoOut(lin(t,19.60,20.00)); T(c,'هوش مصنوعی مالیاتی',WW/2-130,-200,font('b',40),'#FFFFFF','right'); c.restore();
+    c.font=font('b',40); const w1=c.measureText('هوش مصنوعی مالیاتی ').width;
+    c.save(); c.globalAlpha*=expoOut(lin(t,20.98,21.35)); textGlow(c,'دهناد اپ',WW/2-130-w1,-200,font('B',40),GREEN,'rgba(3,236,105,0.6)',12,'right'); c.restore();
+    const a3=expoOut(lin(t,24.60,24.95)); if(a3>0){c.save(); c.globalAlpha*=a3; roundRect(c,-WW/2+30,-228,170,56,28); c.fillStyle='rgba(3,236,105,0.16)'; c.fill(); c.beginPath(); c.arc(-WW/2+170,-200,9,0,Math.PI*2); c.fillStyle=GREEN; c.shadowColor=GREEN; c.shadowBlur=14; c.fill(); c.shadowBlur=0; T(c,'متصل',-WW/2+105,-198,font('b',32),GREEN); c.restore();}
+    c.fillStyle='rgba(255,255,255,0.12)'; c.fillRect(-WW/2+30,-145,WW-60,2);
+  },{din:0.45});
+  // link lines window -> law + circulars, with pulses once connected
+  const lp=expoOut(lin(t,22.15,22.75)), lo=expoIn(lin(t,out,out+0.2));
+  if(lp>0&&lo<1){X.save(); X.globalAlpha=1-lo; X.strokeStyle=GREEN; X.lineWidth=5; X.shadowColor=GREEN; X.shadowBlur=18; X.lineCap='round';
+    const sy=790, my=830, ey=875;
+    X.beginPath(); X.moveTo(WCX,sy); X.lineTo(WCX,sy+(my-sy)*clamp(lp*2)); X.stroke();
+    if(lp>0.5){const q=(lp-0.5)*2; for(const ex of [690,290]){X.beginPath(); X.moveTo(WCX,my); X.lineTo(WCX+(ex-WCX)*q,my); if(q>=0.999) X.lineTo(ex,ey); X.stroke();}}
+    if(t>24.6){X.shadowBlur=0; for(const ex of [690,290]) for(let k=0;k<2;k++){const u=((t-24.6)*1.2+k*0.5)%1;
+      const L1=ey-my, L2=Math.abs(ex-WCX), L3=my-sy, Lt=L1+L2+L3; let d=u*Lt, x, y; if(d<L1){x=ex;y=ey-d;} else if(d<L1+L2){x=ex+(WCX-ex)*((d-L1)/L2); y=my;} else {x=WCX; y=my-(d-L1-L2);}
+      X.beginPath(); X.arc(x,y,7,0,Math.PI*2); X.fillStyle='#FFFFFF'; X.fill();}}
+    X.restore();}
+  const dim=1-0.35*sIO(lin(t,25.0,25.4))+0.35*sIO(lin(t,27.75,28.1));
+  [[690,1000,'قانون مالیات‌های','مستقیم',22.88],[290,1000,'بخشنامه‌های','مالیاتی',23.40]].forEach(([x,y,a,b,t0])=>{
+    popGroup(t,t0,out,x,y,(c)=>{c.globalAlpha*=dim; glassCard(c,-185,-125,370,250,34,{fill:'rgba(255,255,255,0.10)',stroke:'rgba(255,255,255,0.35)'});
+      c.save(); c.translate(125,-40); docIcon(c,64,'#FFFFFF'); c.restore();
+      T(c,a,155,-80,font('b',32),'rgba(255,255,255,0.85)','right'); T(c,b,75,-28,font('B',46),'#FFFFFF','right');
+      skeleton(c,155,40,[290,220],28,'rgba(255,255,255,0.25)',12);
+      const cp=expoOut(lin(t,24.62,24.95)); if(cp>0){c.save(); c.translate(-150,-100); c.scale(cp,cp); c.beginPath(); c.arc(0,0,30,0,Math.PI*2); c.fillStyle=GREEN; c.shadowColor=GREEN; c.shadowBlur=20; c.fill(); c.shadowBlur=0; badgeGlyph(c,'check',NAVY); c.restore();}
+    },{din:0.4,dy:30});
+  });
+  popGroup(t,25.05,out,WCX,440,(c)=>{roundRect(c,-350,-48,700,96,48); c.fillStyle='rgba(255,255,255,0.95)'; c.fill();
+    const q=typed('نرخ مالیات بر ارزش افزوده',t,26.45,27.10); T(c,q||'جستجو در قوانین…',290,2,font('M',36),q?NAVY:'#8A93A8','right');
+    if(t>26.4&&t<27.25&&Math.floor(t*4)%2===0){c.font=font('M',36); const w=c.measureText(q).width; c.fillStyle=NAVY; c.fillRect(290-w-8,-22,4,44);}
+    const press=1-0.12*Math.sin(Math.PI*clamp(lin(t,27.18,27.38)));
+    c.save(); c.translate(-300,0); c.scale(press,press); c.beginPath(); c.arc(0,0,36,0,Math.PI*2); c.fillStyle=GREEN; c.fill();
+    c.strokeStyle=NAVY; c.lineWidth=6; c.beginPath(); c.arc(4,-4,13,0,Math.PI*2); c.stroke(); c.beginPath(); c.moveTo(-6,6); c.lineTo(-15,15); c.stroke(); c.restore();
+  },{din:0.4,dy:12});
+  popGroup(t,27.75,out,WCX,640,(c)=>{glassCard(c,-350,-110,700,220,30,{fill:'rgba(255,255,255,0.08)',stroke:'rgba(140,255,192,0.55)',shadow:false});
+    roundRect(c,90,-92,240,52,26); c.fillStyle=GREEN; c.fill(); T(c,'متن اصلی قانون',210,-65,font('B',30),NAVY);
+    const hp=sIO(lin(t,28.55,29.3)); if(hp>0){c.fillStyle='rgba(3,236,105,0.25)'; roundRect(c,330-640*hp,-24,640*hp,60,12); c.fill();}
+    T(c,'قانون مالیات بر ارزش افزوده',320,6,font('B',42),'#FFFFFF','right');
+    skeleton(c,320,50,[600,520],28,'rgba(255,255,255,0.3)',12);
+  },{din:0.45,dy:16});
+}
+
+// ================= A-ROLL SCENES =================
+const K={}; // kashida keyword layouts, shared by back (keyword) and front (kicker aligned to it)
+function layouts(){
+  K.f1=kashidaLayout('ف','رق',6,190,headX(5.6));
+  K.f3=kashidaLayout('ی','ه ماه',6,170,headX(33.5));
+}
+function backScenes(t){
+  hudRing(t,582,640,250,0.40,1.55);
+  kashidaWord(t,'ق','وانین',7,164,470,1.36,0.42,2.70,whiteFill,'rgba(150,190,255,0.55)',headX(1.9));
+  bigWord(t,K.f1.s,K.f1.right-K.f1.wAll/2,470,190,5.34,0.42,6.92,whiteFill,'rgba(150,190,255,0.55)');
+  popGroup(t,9.22,9.82,headX(9.3),400,(c)=>textGlow(c,'؟',0,0,font('B',230),greenFill(c,120),'rgba(3,236,105,0.7)',34,'center'),{din:0.35,s0:0.7,dy:0});
+  bigWord(t,K.f3.s,K.f3.right-K.f3.wAll/2,470,170,33.02,0.42,35.02,greenFill,'rgba(3,236,105,0.75)');
+  popGroup(t,37.60,39.25,Math.min(800,headX(37.8)+230),450,(c)=>{textGlow(c,'«اپ»',0,0,font('B',150),greenFill(c,200),'rgba(3,236,105,0.75)',30,'center');},{din:0.4,s0:0.8,dy:0});
+}
+function frontScenes(t){
+  // 0.4 – 2.9 : approved hook
+  X.font='58px VzLight'; kickerWords(t,['اگه','سر','و','کارت','با'],[0.46,0.68,0.90,0.98,1.31],'58px VzLight',830-X.measureText('اگه سر و کارت با').width/2,340,2.70);
+  pill(t,'مالیاتیه',560,1030,1.90,2.72);
+  // 2.9 – 4.6 : "this post is for you" (moved down, clear of the mouth)
+  scrim(t,500,1150,540,210,0.75,2.95,4.42);
+  hairCircle(t,1010,380,230,2.95,4.45,-1); hairCircle(t,90,1460,260,3.05,4.45,1);
+  kickerWords(t,['این','پست'],[3.07,3.27],'62px VzLight',500,1040,4.44);
+  { const size=164,gap=36; X.font=font('B',size); const w1=X.measureText('برای').width, w2=X.measureText('تـــوئه').width, r=500+(w1+gap+w2)/2;
+    bigWord(t,'برای',r-w1/2,1170,size,3.46,0.34,4.44,whiteFill,'rgba(255,255,255,0.35)');
+    bigWord(t,'تـــوئه',r-w1-gap-w2/2,1170,size,3.86,0.40,4.44,greenFill,'rgba(3,236,105,0.75)'); }
+  // 4.6 – 7.1 : "do you know the difference"
+  kickerRight(t,['می‌دونی'],[5.04],58,K.f1.right,330,6.92);
+  pill(t,'هوش مصنوعی مالیاتی',500,1030,5.84,6.92,'spark');
+  // 7.1 – 9.9 : Dehnaad vs the other AIs
+  { const slide=expoOut(lin(t,8.0,8.45));
+    popGroup(t,7.18,9.78,490+200*slide,1060,(c)=>{const w=440-60*slide; glassCard(c,-w/2,-80,w,160,40,{fill:'rgba(255,255,255,0.96)',stroke:'rgba(3,236,105,0.9)'});
+      c.save(); c.translate(w/2-70,0); logoIcon(c,86,false); c.restore(); T(c,'دهناد اپ',w/2-130,4,font('B',58),NAVY,'right');},{din:0.4});
+    popGroup(t,8.02,9.78,272,1060,(c)=>{glassCard(c,-190,-80,380,160,40,{fill:'rgba(60,68,88,0.92)',stroke:'rgba(255,255,255,0.25)'});
+      c.save(); c.translate(140,0); c.beginPath(); c.arc(0,0,30,0,Math.PI*2); c.fillStyle='#5B6478'; c.fill(); badgeGlyph(c,'spark','#E4E8F0'); c.restore();
+      T(c,'بقیه‌ی',95,-24,font('M',32),'#C9D1E0','right'); T(c,'هوش مصنوعی‌ها',95,22,font('B',38),'#FFFFFF','right');},{din:0.4});
+    popGroup(t,8.20,9.78,478,1060,(c)=>{c.beginPath(); c.arc(0,0,38,0,Math.PI*2); c.fillStyle=NAVY; c.fill(); c.strokeStyle='rgba(255,255,255,0.6)'; c.lineWidth=2; c.stroke(); T(c,'VS',0,2,font('B',30),'#FFFFFF');},{din:0.3,s0:0.5,dy:0});
+  }
+  // 29.75 – 32.1 : "not a summary, not an interpretation"
+  scrim(t,500,1140,560,250,0.8,29.80,31.95);
+  strikeLine(t,'نه','خلاصه',1010,30.10,30.36,30.62,31.98);
+  strikeLine(t,'و نه','تفسیر',1190,30.98,31.10,31.40,31.98);
+  // 32.47 – 35.2 : one month free, then paid
+  kickerRight(t,['فقط','تا'],[32.53,32.91],58,K.f3.right,330,35.02);
+  pill(t,'رایگانه',540,1040,33.36,35.02,'check','پولی میشه',34.58);
+  monthBar(t,540,1165,33.44,35.02);
+  // 35.2 – 39.5 : call to action
+  kickerRight(t,['اگه','لینک','مستقیمشو','می‌خوای'],[35.68,35.94,36.19,36.87],56,860,300,39.25);
+  commentBox(t,500,1060,37.10,39.25);
+  chevrons(t,500,1260,38.95,39.25);
+}
+function strikeLine(t,small,word,y,tSmall,tWord,tStrike,tout){
+  X.font=font('B',150); const ww=X.measureText(word).width; X.font=font('L',60); const sw=X.measureText(small).width; const gap=30, total=ww+gap+sw, right=490+total/2;
+  kickerWords(t,[small],[tSmall],font('L',60),right-sw/2,y+10,tout);
+  bigWord(t,word,right-sw-gap-ww/2,y,150,tWord,0.34,tout,whiteFill,'rgba(255,255,255,0.35)');
+  const p=expoOut(lin(t,tStrike,tStrike+0.35)), po=expoIn(lin(t,tout,tout+0.18)); if(p>0&&po<1){
+    const x1=right-sw-gap+12, x0=x1-ww-24; X.save(); X.globalAlpha=1-po; X.strokeStyle=GREEN; X.shadowColor=GREEN; X.shadowBlur=16; X.lineWidth=12; X.lineCap='round';
+    X.beginPath(); X.moveTo(x1,y+4); X.lineTo(x1-(x1-x0)*p,y+4-10*p); X.stroke(); X.restore();}
+}
+function monthBar(t,cx,cy,tin,tout){
+  popGroup(t,tin,tout,cx,cy,(c)=>{const w=420; roundRect(c,-w/2,-10,w,20,10); c.fillStyle='rgba(255,255,255,0.18)'; c.fill();
+    const f=sIO(lin(t,tin+0.2,34.50)), paid=sIO(lin(t,34.58,34.9)); const g=c.createLinearGradient(w/2,0,-w/2,0); g.addColorStop(0,GREEN); g.addColorStop(1,GREEN2);
+    roundRect(c,w/2-w*f,-10,w*f,20,10); c.fillStyle=g; c.fill();
+    if(paid>0){roundRect(c,w/2-w*f*paid,-10,w*f*paid,20,10); c.fillStyle='rgba(255,255,255,0.95)'; c.fill();}
+    T(c,'۳۰ روز رایگان',w/2,46,font('b',32),'rgba(255,255,255,0.9)','right'); T(c,'بعدش',-w/2,46,font('b',32),`rgba(255,255,255,${0.4+0.5*paid})`,'left');},{din:0.35,dy:10});
+}
+function commentBox(t,cx,cy,tin,tout){
+  const sent=sIO(lin(t,38.55,38.85));
+  popGroup(t,tin,tout,cx,cy,(c)=>{const w=760,h=112; glassCard(c,-w/2,-h/2,w,h,56,{fill:'rgba(255,255,255,0.97)',stroke:'rgba(255,255,255,0.9)'});
+    c.beginPath(); c.arc(w/2-62,0,34,0,Math.PI*2); c.fillStyle='#D5DBE8'; c.fill(); c.fillStyle='#FFFFFF'; c.beginPath(); c.arc(w/2-62,-8,12,0,Math.PI*2); c.fill(); c.beginPath(); c.arc(w/2-62,22,20,Math.PI,0); c.fill();
+    const q=typed('اپ',t,37.62,37.80); const s=sent>0.5?'':q;
+    T(c,s||(t<37.6||sent>0.5?'یه کامنت بنویس…':''),w/2-120,3,s?font('B',50):font('M',36),s?NAVY:'#8A93A8','right');
+    if(t>37.1&&t<38.55&&Math.floor(t*4)%2===0){c.font=font('B',50); const tw=s?c.measureText(s).width:0; c.fillStyle=NAVY; c.fillRect(w/2-128-tw,-24,4,48);}
+    const press=1-0.14*Math.sin(Math.PI*clamp(lin(t,38.50,38.70)));
+    c.save(); c.translate(-w/2+64,0); c.scale(press,press); c.beginPath(); c.arc(0,0,38,0,Math.PI*2); c.fillStyle=GREEN; c.fill(); c.fillStyle=NAVY; c.beginPath(); c.moveTo(14,0); c.lineTo(-12,-14); c.lineTo(-6,0); c.lineTo(-12,14); c.closePath(); c.fill(); c.restore();
+  },{din:0.4,dy:30});
+  const p=expoOut(lin(t,38.62,39.05)), po=expoIn(lin(t,tout,tout+0.2)); if(p>0&&po<1){
+    X.save(); X.globalAlpha=Math.min(p,1-po); X.translate(cx-190,cy+150-40*p); roundRect(X,-110,-50,220,100,50); X.fillStyle=GREEN; X.shadowColor=GREEN; X.shadowBlur=24; X.fill(); X.shadowBlur=0;
+    T(X,'اپ',20,4,font('B',52),NAVY); const hp=expoOut(lin(t,38.85,39.1)); X.save(); X.translate(-58,0); X.scale(hp,hp); heart(X,22,NAVY); X.restore(); X.restore();}
+}
+function chevrons(t,cx,cy,tin,tout){
+  const a=Math.min(sIO(lin(t,tin,tin+0.25)),1-sIO(lin(t,tout,tout+0.2))); if(a<=0) return;
+  X.save(); X.translate(cx,cy); X.strokeStyle=GREEN; X.lineWidth=9; X.lineCap='round'; X.lineJoin='round'; X.shadowColor=GREEN; X.shadowBlur=14;
+  for(let i=0;i<3;i++){const ph=((t-tin)*1.6-i*0.22+3)%1; X.globalAlpha=a*clamp(Math.sin(Math.PI*ph)); const y=i*34; X.beginPath(); X.moveTo(-30,y-12); X.lineTo(0,y+12); X.lineTo(30,y-12); X.stroke();}
+  X.restore();
+}
+
 function render(t,layer){
   X.setTransform(1,0,0,1,0,0); X.clearRect(0,0,W,H); X.filter='none'; X.globalAlpha=1;
-  if(layer==='back'){
-    hudRing(t, 582, 640, 250, 0.40, 1.55);
-    // stretch (kashida) placed exactly behind the head (x≈582), letters stay readable on both sides
-    { const size=164, k='ـــــــ', font=`${size}px VzBlack`; X.font=font;
-      const wq=X.measureText('ق'+k).width, wk=wq-X.measureText('ق').width, wAll=X.measureText('ق'+k+'وانین').width;
-      const right=582+wk/2+X.measureText('ق').width; const cx=right-wAll/2;
-      bigWord(t, 'ق'+k+'وانین', cx, 470, size, 1.36, 0.42, 2.70, whiteFill, 'rgba(150,190,255,0.55)'); }
-    return;
-  }
-  X.font='58px VzLight'; kickerWords(t, ['اگه','سر','و','کارت','با'], [0.46,0.68,0.90,0.98,1.31], '58px VzLight', 830-X.measureText('اگه سر و کارت با').width/2, 340, 2.70);
-  pill(t, 'مالیاتیه', 560, 1030, 1.90, 2.72);
-  scrim(t, 500, 1010, 540, 240, 0.75, 2.95, 4.42);
-  hairCircle(t, 1010, 380, 230, 2.95, 4.45, -1);
-  hairCircle(t, 90, 1380, 260, 3.05, 4.45, 1);
-  kickerWords(t, ['این','پست'], [3.07,3.27], '62px VzLight', 500, 900, 4.44);
-  // keyword line: «برای» (white) + «تـــوئه» (green), laid out RTL as one centred line
-  const size=164, gap=36; X.font=`${size}px VzBlack`;
-  const w1=X.measureText('برای').width, w2=X.measureText('تـــوئه').width, tot=w1+gap+w2, r=500+tot/2;
-  bigWord(t, 'برای', r-w1/2, 1040, size, 3.46, 0.34, 4.44, whiteFill, 'rgba(255,255,255,0.35)');
-  bigWord(t, 'تـــوئه', r-w1-gap-w2/2, 1040, size, 3.86, 0.40, 4.44, greenFill, 'rgba(3,236,105,0.75)');
+  const kind=shotAt(t)[6];
+  if(layer==='page'){ if(kind==='page') page(t); return; }
+  if(kind==='page'){ if(layer==='front'){ if(t<19.30) othersScene(t); else dehnaadScene(t); } return; }
+  if(layer==='back') backScenes(t); else frontScenes(t);
 }
-window.ready=document.fonts.load('100px VzBlack').then(()=>document.fonts.load('100px VzLight')).then(()=>document.fonts.ready);
+window.ready=Promise.all(['VzBlack','VzXB','VzBold','VzMed','VzLight'].map(f=>document.fonts.load(`40px ${f}`))).then(()=>document.fonts.ready).then(()=>{ if(window.DATA) layouts(); });
+window.init=()=>layouts();
 </script></body></html>

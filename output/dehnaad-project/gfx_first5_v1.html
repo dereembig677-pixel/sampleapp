@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:VzBlack;src:url(fonts/Vazirmatn-Black.ttf)}
+@font-face{font-family:VzXB;src:url(fonts/Vazirmatn-ExtraBold.ttf)}
+@font-face{font-family:VzLight;src:url(fonts/Vazirmatn-Light.ttf)}
+body{margin:0;background:transparent}
+</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Dehnaad reel graphics. render(t, layer): layer 'back' = behind the speaker (matte), 'front' = over everything.
+const C=document.getElementById('c'), X=C.getContext('2d'), W=1080, H=1920;
+const NAVY='#001F67', GREEN='#03EC69', GREEN2='#8CFFC0';
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), lin=(t,a,b)=>clamp((t-a)/(b-a));
+const expoOut=p=>p>=1?1:1-Math.pow(2,-10*p), expoIn=p=>p<=0?0:Math.pow(2,10*p-10);
+const sIO=p=>p*p*(3-2*p);
+const off=document.createElement('canvas'); off.width=W; off.height=H; const O=off.getContext('2d');
+
+// in/out envelope: returns {a: alpha, b: blur, p: reveal progress}
+function env(t,tin,din,tout,dout){
+  const pi=expoOut(lin(t,tin,tin+din)), po=tout==null?0:expoIn(lin(t,tout,tout+dout));
+  return {p:pi, a:Math.min(clamp(lin(t,tin,tin+din*0.6)),1-po), b:(1-pi)*14+po*16, out:po};
+}
+// draw something into the offscreen canvas, reveal it right->left with a soft edge, then blit with blur/alpha
+function reveal(draw, x0, x1, p, alpha, blur, soft=90){
+  if(alpha<=0.001) return;
+  O.setTransform(1,0,0,1,0,0); O.globalCompositeOperation='source-over'; O.filter='none'; O.clearRect(0,0,W,H);
+  draw(O);
+  if(p<1){
+    const edge=x1-(x1-x0+soft)*p;               // moves from right to left (RTL reading direction)
+    const g=O.createLinearGradient(edge,0,edge+soft,0); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,1)');
+    O.globalCompositeOperation='destination-in'; O.fillStyle=g; O.fillRect(0,0,W,H); O.globalCompositeOperation='source-over';
+  }
+  X.save(); X.globalAlpha=alpha; X.filter=blur>0.3?`blur(${blur.toFixed(1)}px)`:'none'; X.drawImage(off,0,0); X.restore();
+}
+// RTL words laid out centred on cx; returns per-word [right x, width]
+function layoutWords(ctx, words, font, cx, gap){
+  ctx.font=font; const ws=words.map(w=>ctx.measureText(w).width); const sp=gap??ctx.measureText(' ').width;
+  const total=ws.reduce((a,b)=>a+b,0)+sp*(words.length-1); let r=cx+total/2; const pos=[];
+  for(let i=0;i<words.length;i++){pos.push([r,ws[i]]); r-=ws[i]+sp;}
+  return {pos,total};
+}
+function textGlow(ctx, s, x, y, font, fill, glow, glowBlur, align='right'){
+  ctx.font=font; ctx.direction='rtl'; ctx.textAlign=align; ctx.textBaseline='middle';
+  if(glow){ctx.save(); ctx.shadowColor=glow; ctx.shadowBlur=glowBlur; ctx.fillStyle=fill; ctx.fillText(s,x,y); ctx.shadowBlur=glowBlur*2.2; ctx.globalAlpha=0.6; ctx.fillText(s,x,y); ctx.restore();}
+  ctx.fillStyle=fill; ctx.fillText(s,x,y);
+}
+// small light-weight words that pop in on their spoken times (blur -> sharp + small rise)
+function kickerWords(t, words, times, font, cx, y, tout, color='rgba(255,255,255,0.92)'){
+  const L=layoutWords(X, words, font, cx);
+  words.forEach((w,i)=>{
+    const e=env(t, times[i]-0.06, 0.32, tout, 0.18); if(e.a<=0) return;
+    reveal(c=>textGlow(c,w,L.pos[i][0],y+(1-e.p)*14,font,color,'rgba(255,255,255,0.35)',14), L.pos[i][0]-L.pos[i][1]-10, L.pos[i][0]+10, Math.min(1,e.p*1.4), e.a, e.b*0.8, 40);
+  });
+}
+function roundRect(c,x,y,w,h,r){r=Math.min(r,h/2,w/2); c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath();}
+
+// ---------- scene pieces ----------
+function hudRing(t, cx, cy, R, tin, tout){
+  const a=Math.min(sIO(lin(t,tin,tin+0.35)), 1-sIO(lin(t,tout,tout+0.4))); if(a<=0) return;
+  const rot=-1.6*(1-expoOut(lin(t,tin,tin+1.0))) + (t-tin)*0.25, sweep=expoOut(lin(t,tin+0.05,tin+0.9));
+  X.save(); X.translate(cx,cy); X.globalAlpha=a; X.lineCap='round';
+  X.filter=`blur(${((1-expoOut(lin(t,tin,tin+0.4)))*8).toFixed(1)}px)`;
+  // thin full ring
+  X.strokeStyle='rgba(255,255,255,0.22)'; X.lineWidth=2; X.beginPath(); X.arc(0,0,R,0,Math.PI*2*sweep); X.stroke();
+  // tick ring
+  X.strokeStyle='rgba(140,255,192,0.55)'; X.lineWidth=2;
+  for(let i=0;i<72*sweep;i++){const an=rot*0.6+i*Math.PI*2/72; const r0=R+14, r1=R+(i%6==0?34:24); X.beginPath(); X.moveTo(Math.cos(an)*r0,Math.sin(an)*r0); X.lineTo(Math.cos(an)*r1,Math.sin(an)*r1); X.stroke();}
+  // thick accent arc
+  const g=X.createLinearGradient(-R,-R,R,R); g.addColorStop(0,GREEN); g.addColorStop(1,'rgba(3,236,105,0.15)');
+  X.shadowColor=GREEN; X.shadowBlur=24; X.strokeStyle=g; X.lineWidth=9;
+  X.beginPath(); X.arc(0,0,R-16,rot-Math.PI*0.95,rot-Math.PI*0.95+Math.PI*0.7*sweep); X.stroke();
+  X.lineWidth=4; X.beginPath(); X.arc(0,0,R-16,rot+Math.PI*0.15,rot+Math.PI*0.15+Math.PI*0.25*sweep); X.stroke();
+  X.restore();
+}
+function pill(t, label, cx, cy, tin, tout){
+  const grow=expoOut(lin(t,tin,tin+0.34)), po=expoIn(lin(t,tout,tout+0.18)); if(grow<=0||po>=1) return;
+  const font='130px VzBlack'; X.font=font; const tw=X.measureText(label).width*0.62;  // drawn at 0.62 scale -> ~80px
+  const PH=128, PW=tw+150, w=PH+(PW-PH)*grow, s=1-0.08*po;
+  const alpha=Math.min(clamp(lin(t,tin,tin+0.12)),1-po), blur=(1-grow)*6+po*12;
+  X.save(); X.globalAlpha=alpha; X.translate(cx,cy); X.scale(s,s); if(blur>0.3) X.filter=`blur(${blur.toFixed(1)}px)`;
+  // glass outer ring
+  roundRect(X,-w/2-12,-PH/2-12,w+24,PH+24,PH); X.fillStyle='rgba(255,255,255,0.10)'; X.fill(); X.strokeStyle='rgba(255,255,255,0.38)'; X.lineWidth=2; X.stroke();
+  // pill body with shadow
+  X.shadowColor='rgba(0,8,40,0.55)'; X.shadowBlur=40; X.shadowOffsetY=14;
+  roundRect(X,-w/2,-PH/2,w,PH,PH); const g=X.createLinearGradient(0,-PH/2,0,PH/2); g.addColorStop(0,'#FFFFFF'); g.addColorStop(1,'#E9EEF8'); X.fillStyle=g; X.fill();
+  X.restore();
+  // label, revealed RTL after the pill opens
+  const tp=expoOut(lin(t,tin+0.12,tin+0.46));
+  reveal(c=>{c.save(); c.translate(cx,cy+4); c.scale(0.62*s,0.62*s); c.font=font; c.direction='rtl'; c.textAlign='center'; c.textBaseline='middle'; c.fillStyle=NAVY; c.fillText(label,0,0); c.restore();},
+         cx-tw/2-20, cx+tw/2+20, tp, alpha, (1-tp)*8+po*12, 60);
+  // badge on top: green disc + navy percent sign
+  const bp=expoOut(lin(t,tin+0.20,tin+0.46)); if(bp>0){
+    X.save(); X.globalAlpha=alpha*clamp(bp*1.5); X.translate(cx,cy-PH/2-4); X.scale(bp*s,bp*s);
+    X.shadowColor='rgba(3,236,105,0.8)'; X.shadowBlur=26; X.beginPath(); X.arc(0,0,40,0,Math.PI*2); X.fillStyle=GREEN; X.fill();
+    X.shadowBlur=0; X.lineWidth=5; X.strokeStyle='#FFFFFF'; X.stroke();
+    X.font='54px VzBlack'; X.textAlign='center'; X.textBaseline='middle'; X.fillStyle=NAVY; X.fillText('٪',0,3); X.restore();
+  }
+}
+function bigWord(t, s, cx, cy, size, tin, din, tout, fillFn, glow){
+  const e=env(t,tin,din,tout,0.18); if(e.a<=0) return;
+  const font=`${size}px VzBlack`; X.font=font; const w=X.measureText(s).width;
+  const sc=1+0.06*(1-e.p);
+  reveal(c=>{c.save(); c.translate(cx,cy); c.scale(sc,sc); textGlow(c,s,w/2,0,font,fillFn(c,w),glow,34); c.restore();},
+         cx-w/2*sc-20, cx+w/2*sc+20, e.p, e.a, e.b, 120);
+}
+function scrim(t, cx, cy, rx, ry, a0, tin, tout){
+  const a=Math.min(sIO(lin(t,tin,tin+0.3)),1-sIO(lin(t,tout,tout+0.25)))*a0; if(a<=0) return;
+  X.save(); X.globalAlpha=a; X.translate(cx,cy); X.scale(rx/100,ry/100);
+  const g=X.createRadialGradient(0,0,0,0,0,100); g.addColorStop(0,'rgba(0,6,30,0.85)'); g.addColorStop(0.55,'rgba(0,6,30,0.55)'); g.addColorStop(1,'rgba(0,6,30,0)');
+  X.fillStyle=g; X.beginPath(); X.arc(0,0,100,0,Math.PI*2); X.fill(); X.restore();
+}
+function hairCircle(t, cx, cy, R, tin, tout, drift){
+  const a=Math.min(sIO(lin(t,tin,tin+0.5)),1-sIO(lin(t,tout,tout+0.3))); if(a<=0) return;
+  const k=expoOut(lin(t,tin,tin+0.9));
+  X.save(); X.globalAlpha=a*0.5; X.strokeStyle='rgba(200,255,225,0.8)'; X.lineWidth=1.6;
+  X.beginPath(); X.arc(cx+drift*(t-tin)*20, cy-drift*(t-tin)*10, R*(0.85+0.15*k), 0, Math.PI*2); X.stroke(); X.restore();
+}
+const greenFill=(c,w)=>{const g=c.createLinearGradient(-w/2,60,w/2,-60); g.addColorStop(0,'#00C957'); g.addColorStop(0.55,GREEN); g.addColorStop(1,GREEN2); return g;};
+const whiteFill=(c,w)=>{const g=c.createLinearGradient(0,-90,0,90); g.addColorStop(0,'#FFFFFF'); g.addColorStop(1,'#DCE6FF'); return g;};
+
+// ---------- timeline (seconds; word times from CTC alignment) ----------
+function render(t,layer){
+  X.setTransform(1,0,0,1,0,0); X.clearRect(0,0,W,H); X.filter='none'; X.globalAlpha=1;
+  if(layer==='back'){
+    hudRing(t, 582, 640, 250, 0.40, 1.55);
+    // stretch (kashida) placed exactly behind the head (x≈582), letters stay readable on both sides
+    { const size=164, k='ـــــــ', font=`${size}px VzBlack`; X.font=font;
+      const wq=X.measureText('ق'+k).width, wk=wq-X.measureText('ق').width, wAll=X.measureText('ق'+k+'وانین').width;
+      const right=582+wk/2+X.measureText('ق').width; const cx=right-wAll/2;
+      bigWord(t, 'ق'+k+'وانین', cx, 470, size, 1.36, 0.42, 2.70, whiteFill, 'rgba(150,190,255,0.55)'); }
+    return;
+  }
+  X.font='58px VzLight'; kickerWords(t, ['اگه','سر','و','کارت','با'], [0.46,0.68,0.90,0.98,1.31], '58px VzLight', 830-X.measureText('اگه سر و کارت با').width/2, 340, 2.70);
+  pill(t, 'مالیاتیه', 560, 1030, 1.90, 2.72);
+  scrim(t, 500, 1010, 540, 240, 0.75, 2.95, 4.42);
+  hairCircle(t, 1010, 380, 230, 2.95, 4.45, -1);
+  hairCircle(t, 90, 1380, 260, 3.05, 4.45, 1);
+  kickerWords(t, ['این','پست'], [3.07,3.27], '62px VzLight', 500, 900, 4.44);
+  // keyword line: «برای» (white) + «تـــوئه» (green), laid out RTL as one centred line
+  const size=164, gap=36; X.font=`${size}px VzBlack`;
+  const w1=X.measureText('برای').width, w2=X.measureText('تـــوئه').width, tot=w1+gap+w2, r=500+tot/2;
+  bigWord(t, 'برای', r-w1/2, 1040, size, 3.46, 0.34, 4.44, whiteFill, 'rgba(255,255,255,0.35)');
+  bigWord(t, 'تـــوئه', r-w1-gap-w2/2, 1040, size, 3.86, 0.40, 4.44, greenFill, 'rgba(3,236,105,0.75)');
+}
+window.ready=document.fonts.load('100px VzBlack').then(()=>document.fonts.load('100px VzLight')).then(()=>document.fonts.ready);
+</script></body></html>
