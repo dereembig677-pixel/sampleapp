@@ -13,7 +13,7 @@ expoOut = lambda p: 1 if p >= 1 else 1 - 2 ** (-10 * p)
 expoIn = lambda p: 0 if p <= 0 else 2 ** (10 * p - 10)
 expoInOut = lambda p: 0 if p <= 0 else 1 if p >= 1 else (2 ** (20 * p - 10) / 2 if p < 0.5 else (2 - 2 ** (-20 * p + 10)) / 2)
 
-cap = cv2.VideoCapture('clean.mp4')   # raw.mp4 lightly denoised + debanded (see README step in quality notes); NRAW = int(cap.get(7)); _cache = {}
+cap = cv2.VideoCapture('clean.mp4'); NRAW = int(cap.get(7)); _cache = {}   # raw.mp4 lightly denoised + debanded
 def raw(n):
     n = int(clamp(n, 0, NRAW - 1))
     if n not in _cache:
