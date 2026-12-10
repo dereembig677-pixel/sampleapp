@@ -12,7 +12,7 @@ html,body{margin:0;background:#000}
 <script>
 const W=1080,H=1920,CX=490;           // CX: optical centre, kept inside the Shorts safe zone (x 60-900)
 const LIME='#BDE97C';
-const c=document.getElementById('c'),x=c.getContext('2d');
+const c=document.getElementById("c");let x=c.getContext("2d");
 const cl=v=>Math.max(0,Math.min(1,v));
 const seg=(t,a,b)=>cl((t-a)/(b-a));
 const eo=v=>v>=1?1:1-Math.pow(2,-10*v);            // expo out
@@ -108,15 +108,18 @@ function buildMan(){
   g.fillStyle='rgba(0,0,0,.10)';g.beginPath();g.ellipse(0,-690,40,10,0,0,7);g.fill();
   g.setTransform(1,0,0,1,0,0);
 }
-const manSil=document.createElement('canvas');manSil.width=man.width;manSil.height=man.height;
-function buildSil(){const g=manSil.getContext('2d');g.drawImage(man,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#000';g.fillRect(0,0,man.width,man.height);}
-function drawMan(fx,fy,s){ // feet at (fx,fy), scale s
-  x.drawImage(man,fx-300*s,fy-910*s,600*s,950*s);
+const manSil=document.createElement('canvas');manSil.width=1024;manSil.height=1536;
+function buildSil(){const g=manSil.getContext('2d');g.drawImage(PH,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#000';g.fillRect(0,0,man.width,man.height);}
+const PH=new Image();PH.src='figure.png';
+const PK=900/1458, PAX=545, PFY=1486;     // world height 900 px; anchor: body centre x, sole y in the photo
+function drawMan(fx,fy,s,blur){
+  x.save();if(blur>.3)x.filter=`blur(${blur.toFixed(1)}px)`;
+  const k=PK*s;x.drawImage(PH,fx-PAX*k,fy-PFY*k,1024*k,1536*k);x.restore();
 }
 function drawManShadow(fx,fy,s,a){
   x.save();x.globalAlpha=a*.13;x.filter='blur(18px)';
   x.translate(fx,fy);x.transform(1,0,0.95,0.3,0,0);x.translate(-fx,-fy);
-  x.drawImage(manSil,fx-300*s,fy-910*s,600*s,950*s);
+  const k=PK*s;x.drawImage(manSil,fx-PAX*k,fy-PFY*k,1024*k,1536*k);
   x.restore();
   x.save();const g=x.createRadialGradient(fx,fy,0,fx,fy,180*s);g.addColorStop(0,`rgba(0,0,0,${.28*a})`);g.addColorStop(1,'rgba(0,0,0,0)');
   x.fillStyle=g;x.beginPath();x.ellipse(fx,fy,180*s,30*s,0,0,7);x.fill();x.restore();
@@ -156,11 +159,9 @@ function scene1(t){
   // camera: big bust crop -> pull back to full body -> slow push
   const pull=eio(seg(t,2.1,3.05));
   let cs=lerp(1.5,1.0,pull)*(1+0.035*seg(t,3.05,4.3));
-  const fcx=CX,fcy=lerp(1250,1060,pull);
+  const fcx=CX,fcy=lerp(1290,1075,pull);
   // exit: push into the chest, blur + white
-  const ex=seg(t,4.18,4.42);cs*=1+3.2*ei(ex);
   x.save();
-  if(ex>0)x.filter=`blur(${(ex*22).toFixed(1)}px)`;
   x.translate(fcx,fcy);x.scale(cs,cs);x.translate(-CX,-1060);
   const FY=1600,FS=1.0;
   // skyline behind figure, fading into the floor
@@ -168,11 +169,11 @@ function scene1(t){
   const fg=x.createLinearGradient(0,1030,0,1340);fg.addColorStop(0,'rgba(235,235,238,0)');fg.addColorStop(1,'rgba(238,238,241,1)');
   x.fillStyle=fg;x.fillRect(0,1000,W,345);x.fillStyle='#eeeef1';x.fillRect(0,1340,W,600);x.restore();
   // orbit ring (back half), figure, ring (front half)
-  const rise=eo(seg(t,0.85,1.95));const dy=(1-rise)*820;
+  const rise=eo(seg(t,0.85,1.95));const dy=(1-rise)*820;const rv=Math.abs(eo(seg(t+1/60,0.85,1.95))-rise)*820*60;
   const ringA=eo(seg(t,2.55,3.3));
   orbit(t,ringA,'back',FY);
   drawManShadow(CX,FY,FS,eo(seg(t,2.3,3.1)));
-  drawMan(CX,FY+dy,FS);
+  drawMan(CX,FY+dy,FS,Math.min(9,rv/260));
   orbit(t,ringA,'front',FY);
   x.restore();
   // title (screen space)
@@ -184,11 +185,10 @@ function scene1(t){
   words([{w:"isn't",t:.62,f:'IR',s:48,col:SC},{w:'just',t:.98,f:'IR',s:48,col:SC},{w:'a',t:1.1,f:'IR',s:48,col:SC},{w:'CEO',t:1.26,f:'IS',s:48,col:'#3c3c41'}],CX,sy,t,2.0);
   words([{w:"he's",t:2.18,f:'IR',s:48,col:SC},{w:'a',t:2.40,f:'IR',s:48,col:SC},{w:'business',t:2.50,f:'IR',s:48,col:SC},{w:'empire',t:2.76,f:'IS',s:48,col:'#3c3c41'}],CX,sy,t,3.12);
   words([{w:'in',t:3.30,f:'IR',s:48,col:SC},{w:'one',t:3.48,f:'IR',s:48,col:SC},{w:'man!',t:3.68,f:'IS',s:48,col:'#3c3c41'}],CX,sy,t,4.12);
-  if(ex>0){x.fillStyle=`rgba(250,250,251,${eo(ex)})`;x.fillRect(0,0,W,H);}
 }
 function orbit(t,a,half,FY){
   if(a<=0)return;
-  const cx=CX,cy=FY-470,rx=330,ry=70,rot=t*0.9;
+  const cx=CX-8,cy=FY-505,rx=345,ry=72,rot=t*0.9;
   x.save();
   // ring line
   x.globalAlpha=a*.85;x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=3;x.shadowColor='rgba(189,233,124,.8)';x.shadowBlur=10;
@@ -226,7 +226,7 @@ function badge(id){
   x.textAlign='left';x.textBaseline='alphabetic';
 }
 function scene2(t){
-  const z=1+0.06*seg(t,4.35,9.33);
+  const z=(1+0.06*seg(t,4.35,9.33))*lerp(1,.62,ei(seg(t,9.02,9.36)));
   bgLight(t,WC.x,WC.y);
   x.save();x.translate(WC.x,WC.y);x.scale(z,z);x.translate(-WC.x,-WC.y);
   const inE=eo(seg(t,4.32,4.85));
@@ -275,9 +275,7 @@ function scene2(t){
     x.fillText(`0${idx+1} / 05`,WC.x,WC.y+DR+90);x.restore();}
   x.restore();
   // entry white wash from the zoom transition
-  const w=1-eo(seg(t,4.33,4.7));if(w>0){x.fillStyle=`rgba(250,250,251,${w})`;x.fillRect(0,0,W,H);}
   // exit: blur + push before the hard cut to black
-  const ex=seg(t,9.12,9.33);if(ex>0){x.fillStyle=`rgba(250,250,251,${ex*.6})`;x.fillRect(0,0,W,H);}
 }
 
 /* ---------- scene 3: ownership column ---------- */
@@ -290,8 +288,7 @@ function scene3(t){
   const out=ei(seg(t,13.62,13.95));
   const camX=lerp(40,-40,eio(seg(t,11.5,12.4)))*0+0;
   x.save();
-  x.translate(0,(1-fin)*260+out*520);x.globalAlpha=fin*(1-out);
-  if(fin<.98||out>0)x.filter=`blur(${((1-fin)*14+out*18).toFixed(1)}px)`;
+  x.translate(0,(1-fin)*180+out*420);x.globalAlpha=cl(fin*1.6)*(1-out*.6);
   const {x0,x1,top,bot}=COL,mid=(x0+x1)/2,hgt=bot-top;
   const yv=p=>bot-hgt*p/50;
   // glass column halves
@@ -326,7 +323,6 @@ function scene3(t){
   words([{w:'He',t:9.46,f:'IM',s:54,col:Wt},{w:'holds',t:9.58,f:'IM',s:54,col:Wt},{w:'around',t:9.88,f:'IM',s:54,col:Wt},{w:'13%',t:10.1,f:'IB',s:54,col:LIME},{w:'of',t:11.0,f:'IM',s:54,col:Wt},{w:'Tesla',t:11.16,f:'IB',s:54,col:Wt}],CX,520,t,11.45);
   words([{w:'and',t:11.54,f:'IM',s:54,col:Wt},{w:'about',t:11.98,f:'IM',s:54,col:Wt},{w:'42%',t:12.16,f:'IB',s:54,col:LIME},{w:'of',t:13.08,f:'IM',s:54,col:Wt},{w:'SpaceX',t:13.24,f:'IB',s:54,col:Wt}],CX,520,t,13.62);
   // flash on the hard cut
-  const fl=1-seg(t,9.33,9.45);if(fl>0){x.fillStyle=`rgba(255,255,255,${fl*.35})`;x.fillRect(0,0,W,H);}
 }
 function fillBar(a,b,yt,bot,on){
   if(!on)return;
@@ -361,15 +357,37 @@ function scene4(t){
   x.restore();
 }
 
+const SC=[scene1,scene2,scene3,scene4],BG=['#e4e4e7','#e4e4e7','#050505','#040404'];
+const MAIN=x,bufs=[0,1].map(()=>{const k=document.createElement('canvas');k.width=W;k.height=H;return k;});
+function layer(n,i,t,z,cx,cy,blur,alpha){
+  const k=bufs[n],g=k.getContext('2d');x=g;
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.filter='none';SC[i](t);x=MAIN;
+  if(alpha<=0)return;
+  MAIN.save();MAIN.globalAlpha=alpha;if(blur>.25)MAIN.filter=`blur(${blur.toFixed(2)}px)`;
+  MAIN.translate(cx,cy);MAIN.scale(z,z);MAIN.translate(-cx,-cy);MAIN.drawImage(k,0,0);MAIN.restore();
+}
+// transitions: [scene A, scene B, start, swap, end, A zoom target, B zoom start, max blur, zoom centre y]
+const TR=[[0,1,4.16,4.34,4.70,2.6,1.7,30,1010],[1,2,9.10,9.33,9.80,1.0,1.4,26,960],[2,3,13.62,13.92,14.30,.86,1.25,22,960]];
 function render(t){
-  x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.filter='none';
-  if(t<4.36)scene1(t);
-  else if(t<9.33)scene2(t);
-  else if(t<13.95)scene3(t);
-  else scene4(t);
+  x=MAIN;MAIN.setTransform(1,0,0,1,0,0);MAIN.globalAlpha=1;MAIN.filter='none';
+  let cur=t<4.34?0:t<9.33?1:t<13.92?2:3;
+  for(const [A,Bs,t0,ts,t1,za,zb,bm,cy] of TR){
+    if(t>=t0&&t<t1){
+      const pa=seg(t,t0,ts+.06),pb=seg(t,ts-.04,t1);
+      MAIN.fillStyle=t<ts?BG[A]:BG[Bs];MAIN.fillRect(0,0,W,H);
+      const aA=1-seg(t,ts-.03,ts+.07), aB=seg(t,ts-.03,ts+.07);
+      if(aA>0)layer(0,A,t,lerp(1,za,ei(pa)),CX,cy,bm*ei(pa),1);
+      if(aB>0)layer(1,Bs,t,lerp(zb,1,eo(pb)),CX,cy,bm*(1-eo(pb)),aB);
+      return;
+    }
+  }
+  MAIN.fillStyle=BG[cur];MAIN.fillRect(0,0,W,H);
+  // camera-move blur on the opening pull-back (blur follows zoom speed)
+  let bl=0;if(cur===0){const v=Math.abs(eio(seg(t+1/60,2.1,3.05))-eio(seg(t,2.1,3.05)))*60*.5;bl=Math.min(4,v*5);}
+  layer(0,cur,t,1,CX,960,bl,1);
 }
 window.ready=(async()=>{
   for(const f of ['124px IB','40px IXB','54px IM','48px IR','48px IS'])await document.fonts.load(f);
-  buildMan();buildSil();return true;
+  await PH.decode();buildSil();return true;
 })();
 </script></body></html>
