@@ -75,6 +75,25 @@ ONLY Claude" (cropped out of the 16:9 video, 15:49–16:42). Also saved: the who
   preferences; text sometimes small for phone viewing; very dense SFX can feel busy; ends abruptly
   with no CTA.
 
+## 22-light-to-dark-empire-infographic.mp4 (15.8 s, 720×1280, English, faceless motion graphic)
+A voice-over-driven business infographic about Elon Musk's companies; no talking head. The user asked
+for a full rebuild of it ("should come out like the reference itself", no Joseph style).
+Rebuild: `output/empire-motion-project/` → `output/empire-motion-rebuild.mp4`.
+- Format: two worlds, hard-cut at 9.33 s: **light grey studio** (radial white glow, grey type) for the
+  intro and company list, then **near-black** for the numbers and the closing line. One accent colour,
+  soft **lime green** (`~#BDE97C`), used for orbs, chart fills and the payoff phrase.
+- Beats: (1) name "Elon Musk" bold grey + light subline swapping word by word ("isn't just a CEO" →
+  "he's a business empire" → "in one man!"), a B&W cut-out figure rises from the bottom, camera pulls
+  back, grey skyline rises behind him, glowing lime orbs circle his waist on an ellipse;
+  (2) company wheel: white disk in the centre whose logo flips on each name, names placed around a thin
+  arc (Tesla, SpaceX, X, xAI, Neuralink, TBC) that draws as they're added;
+  (3) glass column with tick labels and a bracket, fill rises with "13% of Tesla" / "42% of SpaceX",
+  floor reflection; (4) "And yes he's **still growing!**" with a hand-drawn glowing ellipse around the key phrase.
+- Typography: SF/Inter-style sans; every word blur-to-sharp, small rise, ~3 frames before it is spoken.
+- Sound: voice-over + soft music bed; quiet, airy.
+- Weak points: creator watermark under the disk, odd chart tick values (16 %, 8 %) that don't match the
+  numbers said, tiny text in the dark section, xAI shown but not said, abrupt end.
+
 ## 04–21 - Joseph's 18 reference reels (Joseph editing style)
 720×1280, 30 fps, 43–122 s each, English talking-head promos and explainers by the creator of reference 03.
 Studied frame by frame per the PDF method. Full per-video breakdowns, timelines, measured values and weak
