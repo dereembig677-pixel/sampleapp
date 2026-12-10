@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8">
 <style>
-@font-face{font-family:VzBlack;src:url(fonts/Vazirmatn-Black.ttf)}
-@font-face{font-family:VzXB;src:url(fonts/Vazirmatn-ExtraBold.ttf)}
-@font-face{font-family:VzBold;src:url(fonts/Vazirmatn-Bold.ttf)}
-@font-face{font-family:VzMed;src:url(fonts/Vazirmatn-Medium.ttf)}
-@font-face{font-family:VzLight;src:url(fonts/Vazirmatn-Light.ttf)}
+@font-face{font-family:MorHeavy;src:url(fonts/Morabba-Heavy.ttf)}
+@font-face{font-family:PyBlack;src:url(fonts/Peyda-Black.ttf)}
+@font-face{font-family:PyBold;src:url(fonts/Peyda-Bold.ttf)}
+@font-face{font-family:PyMed;src:url(fonts/Peyda-Medium.ttf)}
+@font-face{font-family:PyLight;src:url(fonts/peyda-light.ttf)}
 body{margin:0;background:transparent}
 </style></head>
 <body><canvas id="c" width="1080" height="1920"></canvas>
@@ -18,7 +18,7 @@ const NAVY='#001F67', GREEN='#03EC69', GREEN2='#8CFFC0';
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), lin=(t,a,b)=>clamp((t-a)/(b-a));
 const expoOut=p=>p>=1?1:1-Math.pow(2,-10*p), expoIn=p=>p<=0?0:Math.pow(2,10*p-10), sIO=p=>p*p*(3-2*p);
 const off=document.createElement('canvas'); off.width=W; off.height=H; const O=off.getContext('2d');
-const F={B:'VzBlack',X:'VzXB',b:'VzBold',M:'VzMed',L:'VzLight'};
+const F={K:'MorHeavy',B:'PyBlack',b:'PyBold',M:'PyMed',L:'PyLight'};
 const font=(w,s)=>`${s}px ${F[w]}`;
 
 // ---------- camera helpers (same maths as composite.py) ----------
@@ -59,12 +59,12 @@ function roundRect(c,x,y,w,h,r){r=Math.min(r,h/2,w/2); c.beginPath(); c.moveTo(x
 const greenFill=(c,w)=>{const g=c.createLinearGradient(-w/2,60,w/2,-60); g.addColorStop(0,'#00C957'); g.addColorStop(0.55,GREEN); g.addColorStop(1,GREEN2); return g;};
 const whiteFill=(c,w)=>{const g=c.createLinearGradient(0,-90,0,90); g.addColorStop(0,'#FFFFFF'); g.addColorStop(1,'#DCE6FF'); return g;};
 function bigWord(t,s,cx,cy,size,tin,din,tout,fillFn,glow){
-  const e=env(t,tin,din,tout,0.18); if(e.a<=0) return; const f=font('B',size); X.font=f; const w=X.measureText(s).width; const sc=1+0.06*(1-e.p);
+  const e=env(t,tin,din,tout,0.18); if(e.a<=0) return; const f=font('K',size); X.font=f; const w=X.measureText(s).width; const sc=1+0.06*(1-e.p);
   reveal(c=>{c.save(); c.translate(cx,cy); c.scale(sc,sc); textGlow(c,s,w/2,0,f,fillFn(c,w),glow,34); c.restore();}, cx-w/2*sc-20, cx+w/2*sc+20, e.p, e.a, e.b, 120);
 }
 // keyword whose kashida run sits exactly behind the speaker's head: pre + kashida + post. Returns its right edge.
 function kashidaLayout(pre,post,n,size,hx){
-  const k='ـ'.repeat(n); X.font=font('B',size);
+  const k='ـ'.repeat(n); X.font=font('K',size);
   const wPre=X.measureText(pre).width, wK=X.measureText(pre+k).width-wPre, wAll=X.measureText(pre+k+post).width;
   let right=hx+wK/2+wPre; right=Math.min(right,890); if(right-wAll<70) right=70+wAll; return {s:pre+k+post,right,wAll};
 }
@@ -168,10 +168,10 @@ const WW=800, WCX=490;
 // ---------- scene: the other AIs (grey) ----------
 function othersScene(t){
   const out=19.22;
-  popGroup(t,10.05,out,WCX,625,(c)=>{
+  popGroup(t,10.32,out,WCX,625,(c)=>{
     glassCard(c,-WW/2,-375,WW,750,44,{fill:'rgba(40,46,62,0.88)'});
     c.save(); c.beginPath(); c.arc(WW/2-70,-305,34,0,Math.PI*2); c.fillStyle='#5B6478'; c.fill(); c.translate(WW/2-70,-305); badgeGlyph(c,'spark','#E4E8F0'); c.restore();
-    c.save(); c.globalAlpha*=expoOut(lin(t,10.30,10.70)); T(c,'بقیه‌ی هوش مصنوعی‌ها',WW/2-124,-305,font('b',40),'#E4E8F0','right'); c.restore();
+    c.save(); c.globalAlpha*=expoOut(lin(t,10.50,10.85)); T(c,'بقیه‌ی هوش مصنوعی‌ها',WW/2-124,-305,font('b',40),'#E4E8F0','right'); c.restore();
     c.fillStyle='rgba(255,255,255,0.12)'; c.fillRect(-WW/2+30,-245,WW-60,2);
   },{din:0.45});
   popGroup(t,10.85,out,WCX+175,505,(c)=>{roundRect(c,-215,-44,430,88,30); c.fillStyle='#6B7590'; c.fill(); T(c,'مالیات من چطور حساب میشه؟',0,2,font('M',34),'#FFFFFF');},{din:0.35,dy:14});
@@ -199,7 +199,7 @@ function othersScene(t){
 }
 // ---------- scene: Dehnaad (navy + green) ----------
 function dehnaadScene(t){
-  const out=29.52;
+  const out=29.25;
   popGroup(t,19.32,out,WCX,520,(c)=>{
     glassCard(c,-WW/2,-270,WW,540,44,{fill:'rgba(4,24,84,0.90)',stroke:'rgba(140,255,192,0.35)'});
     c.save(); c.translate(WW/2-74,-200); logoIcon(c,74); c.restore();
@@ -259,12 +259,12 @@ function backScenes(t){
 }
 function frontScenes(t){
   // 0.4 – 2.9 : approved hook
-  X.font='58px VzLight'; kickerWords(t,['اگه','سر','و','کارت','با'],[0.46,0.68,0.90,0.98,1.31],'58px VzLight',830-X.measureText('اگه سر و کارت با').width/2,340,2.70);
+  X.font='58px PyLight'; kickerWords(t,['اگه','سر','و','کارت','با'],[0.46,0.68,0.90,0.98,1.31],'58px PyLight',830-X.measureText('اگه سر و کارت با').width/2,340,2.70);
   pill(t,'مالیاتیه',560,1030,1.90,2.72);
   // 2.9 – 4.6 : "this post is for you" (moved down, clear of the mouth)
   scrim(t,500,1150,540,210,0.75,2.95,4.42);
   hairCircle(t,1010,380,230,2.95,4.45,-1); hairCircle(t,90,1460,260,3.05,4.45,1);
-  kickerWords(t,['این','پست'],[3.07,3.27],'62px VzLight',500,1040,4.44);
+  kickerWords(t,['این','پست'],[3.07,3.27],'62px PyLight',500,1040,4.44);
   { const size=164,gap=36; X.font=font('B',size); const w1=X.measureText('برای').width, w2=X.measureText('تـــوئه').width, r=500+(w1+gap+w2)/2;
     bigWord(t,'برای',r-w1/2,1170,size,3.46,0.34,4.44,whiteFill,'rgba(255,255,255,0.35)');
     bigWord(t,'تـــوئه',r-w1-gap-w2/2,1170,size,3.86,0.40,4.44,greenFill,'rgba(3,236,105,0.75)'); }
@@ -336,6 +336,6 @@ function render(t,layer){
   if(kind==='page'){ if(layer==='front'){ if(t<19.30) othersScene(t); else dehnaadScene(t); } return; }
   if(layer==='back') backScenes(t); else frontScenes(t);
 }
-window.ready=Promise.all(['VzBlack','VzXB','VzBold','VzMed','VzLight'].map(f=>document.fonts.load(`40px ${f}`))).then(()=>document.fonts.ready).then(()=>{ if(window.DATA) layouts(); });
+window.ready=Promise.all(['MorHeavy','PyBlack','PyBold','PyMed','PyLight'].map(f=>document.fonts.load(`40px ${f}`))).then(()=>document.fonts.ready).then(()=>{ if(window.DATA) layouts(); });
 window.init=()=>layouts();
 </script></body></html>

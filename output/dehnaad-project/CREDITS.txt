@@ -1,8 +1,8 @@
 Dehnaad reel – credits
 - Footage: supplied by the user.
 - Brand colours: taken from the Dehnaad logo in the footage (navy #001F67, green #03EC69).
-- Font: Vazirmatn by Saber Rastikerdar (SIL Open Font License) – substitute for Peyda.
-- Music: "Magnetize" (Cushy, Epidemic Sound) – from the user's Google Drive library.
-- Sound effects: UI clicks, whooshes, risers, hits and pops from the user's Google Drive SFX packs.
+- Fonts: Peyda (UI, kickers, pills) and Morabba (glow keywords), Fontiran – licensed fonts supplied by the user, not stored in this repo.
+- Music: none (removed at the user's request).
+- Sound effects: UI clicks, whooshes, risers, hits and pops (targeted, one per on-screen event) from the user's Google Drive SFX packs.
   Audio files are not stored in this repo. Licensing of the Drive library (Epidemic Sound etc.) is the user's responsibility.
 - Graphics: all drawn in code (gfx.html), no third-party images.

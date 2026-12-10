@@ -2,7 +2,7 @@
 # Layers per frame: A-roll (zoomed + graded) or motion-graphics page with the speaker cut out on it,
 # then 'back' graphics behind the speaker (matte), the speaker, then 'front' graphics; transitions on top.
 import sys, os, json, cv2, numpy as np
-from grade import grade
+# colour grade removed at the user's request (grade.py kept for reference)
 G, O, F0, F1 = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
 os.makedirs(O, exist_ok=True)
 CFG = json.load(open('shots.json')); SHOTS = CFG['shots']; PC = CFG['page_cutout']
@@ -11,6 +11,7 @@ clamp = lambda x, a=0, b=1: max(a, min(b, x)); lin = lambda t, a, b: clamp((t - 
 sIO = lambda p: p * p * (3 - 2 * p)
 expoOut = lambda p: 1 if p >= 1 else 1 - 2 ** (-10 * p)
 expoIn = lambda p: 0 if p <= 0 else 2 ** (10 * p - 10)
+expoInOut = lambda p: 0 if p <= 0 else 1 if p >= 1 else (2 ** (20 * p - 10) / 2 if p < 0.5 else (2 - 2 ** (-20 * p + 10)) / 2)
 
 cap = cv2.VideoCapture('raw.mp4'); NRAW = int(cap.get(7)); _cache = {}
 def raw(n):
@@ -47,28 +48,32 @@ def over(base, l):
 def soft(m): return cv2.GaussianBlur(np.clip((m.astype(np.float32) / 255 - 0.35) / 0.4, 0, 1), (0, 0), 1.5)[..., None]
 
 def aroll(n, t, s, z=None, c=None, src=None):
-    """graded, reframed speaker shot with back/front graphics of frame n"""
+    """reframed speaker shot (ungraded) with back/front graphics of frame n"""
     zz, cc = zoom(s, t)
     z = z or zz; c = c or cc; src = n if src is None else src
-    fr = grade(affine(raw(src), z, c)).astype(np.float32)
+    fr = affine(raw(src), z, c).astype(np.float32)          # no colour grade (user request)
     back = lay(f'{G}/back/{n:05d}.png')
     if back is not None:
         m = soft(affine(mask(src), z, c, interp=cv2.INTER_LINEAR))
         fr = over(fr, back) * (1 - m) + fr * m
     return over(fr, lay(f'{G}/front/{n:05d}.png'))
-def pagecomp(n, t):
-    """motion-graphics page with the speaker cut out (lip-sync kept) and front graphics"""
-    pg = lay(f'{G}/page/{n:05d}.png')
-    base = pg[0] if pg is not None else np.zeros((H, W, 3), np.float32)
-    sc, an, to = PC['scale'], PC['anchor'], PC['to']
-    sub = grade(raw(n)).astype(np.float32)
-    sub = affine(sub, sc, an, to, border=cv2.BORDER_CONSTANT)
-    m = affine(mask(n), sc, an, to, interp=cv2.INTER_LINEAR, border=cv2.BORDER_CONSTANT)
-    m = soft(m)
-    # soft rim light around the cut-out (grey before 19.3 s, brand green after)
-    d = sIO(lin(t, 19.26, 19.5)); rim = cv2.GaussianBlur(m, (0, 0), 14)[..., None] if m.ndim == 2 else cv2.GaussianBlur(m[..., 0], (0, 0), 14)[..., None]
-    col = np.array([200, 190, 170], np.float32) * (1 - d) + np.array([105, 236, 3], np.float32) * d
-    base = base + rim * (1 - m) * col * 0.35
+PLATE = cv2.imread('plate.png').astype(np.float32)          # her own room with the speaker removed (plate.py)
+def Mz(z, c, to=None):
+    to = to or c; return np.float32([[z, 0, to[0] - c[0] * z], [0, z, to[1] - c[1] * z]])
+def warp(img, M, interp=cv2.INTER_CUBIC, border=cv2.BORDER_CONSTANT):
+    return cv2.warpAffine(img, M, (W, H), flags=interp, borderMode=border)
+M_PAGE = Mz(PC['scale'], PC['anchor'], PC['to'])
+def plate_M(t): return Mz(1.0 + 0.035 * sIO(lin(t, 9.92, 29.75)), (540, 760))   # slow push on the room
+def pagecomp(n, t, Ms=None, Mb=None):
+    """motion-graphics section on her own room: speaker cut out small (lip-sync kept) + front graphics"""
+    Ms = M_PAGE if Ms is None else Ms; Mb = plate_M(t) if Mb is None else Mb
+    base = warp(PLATE, Mb, border=cv2.BORDER_REFLECT)
+    sub = warp(raw(n).astype(np.float32), Ms)
+    m = soft(warp(mask(n), Ms, interp=cv2.INTER_LINEAR))
+    d = sIO(lin(t, 19.26, 19.5)); rim = cv2.GaussianBlur(m[..., 0], (0, 0), 12)[..., None]
+    col = np.array([235, 235, 235], np.float32) * (1 - d) + np.array([105, 236, 3], np.float32) * d
+    a = clamp(1 - (Ms[0, 0] - M_PAGE[0, 0]) / 0.4)          # rim only once she is small
+    base = base + rim * (1 - m) * col * 0.22 * a
     fr = base * (1 - m) + sub * m
     return over(fr, lay(f'{G}/front/{n:05d}.png'))
 
@@ -81,15 +86,18 @@ for n in range(F0, F1):
     if t > DUR: break
     s = shot(t); kind = s[6]
     if kind == 'page':
-        fr = pagecomp(n, t)
-        p = expoOut(lin(t, 9.92, 10.24))                       # in: page settles from a blurred zoom
+        i = SHOTS.index(s)
+        p = expoInOut(lin(t, 9.92, 10.40))                     # in: she shrinks into the corner, room stays
+        q = expoInOut(lin(t, 29.40, 29.75))                    # out: she grows back to the next shot
         if p < 1:
-            prev = SHOTS[SHOTS.index(s) - 1]; z, c = zoom(prev, prev[1] - 0.001)
-            a = aroll(n, t, prev, z=z * (1 + 0.35 * p), c=c)
-            fr = zoomblur(a, 0.25 * p) * (1 - p) + zoomblur(affine(fr, 1.18 - 0.18 * p, (540, 960)), 0.22 * (1 - p)) * p
-        q = expoIn(lin(t, 29.55, 29.75))                       # out: page pushes in and blurs away
-        if q > 0: fr = zoomblur(affine(fr, 1 + 0.3 * q, (540, 900)), 0.25 * q)
-        if 19.30 <= t < 19.367: fr = flash(fr)                 # 2-frame negative flash on the music drop
+            prev = SHOTS[i - 1]; z, c = zoom(prev, prev[1] - 0.001); M1 = Mz(z, c)
+            fr = pagecomp(n, t, M1 * (1 - p) + M_PAGE * p, M1 * (1 - p) + plate_M(t) * p)
+        elif q > 0:
+            nxt = SHOTS[i + 1]; z, c = zoom(nxt, nxt[0]); M2 = Mz(z, c)
+            fr = pagecomp(n, t, M_PAGE * (1 - q) + M2 * q, plate_M(t) * (1 - q) + M2 * q)
+        else:
+            fr = pagecomp(n, t)
+        if 19.30 <= t < 19.367: fr = flash(fr)                 # 2-frame negative flash on the Dehnaad turn
     elif kind == 'leak':                                       # cover the raw light leak: freeze + zoom-blur through
         mid = (s[0] + s[1]) / 2
         if t < mid:
@@ -100,7 +108,6 @@ for n in range(F0, F1):
             fr = zoomblur(aroll(n, t, nxt, z=z * (1 + 0.3 * k), c=c, src=977), 0.3 * k)
     else:
         fr = aroll(n, t, s)
-        if 29.75 <= t < 29.95: fr = zoomblur(fr, 0.2 * (1 - expoOut(lin(t, 29.75, 29.95))))
         if 4.566 <= t < 4.633: fr = flash(fr)
         elif 4.633 <= t < 4.70: fr = fr + (255 - fr) * 0.35 * (1 - lin(t, 4.633, 4.70))
     if t > DUR - 0.36: fr = fr * (1 - sIO(lin(t, DUR - 0.36, DUR)))   # fade to black at the end
