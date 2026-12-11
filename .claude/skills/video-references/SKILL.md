@@ -30,6 +30,9 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- Keep every frame crisp: no muddy alpha cross-fades or translucent wipes on bright colours (read as blurry);
+  wipes erase to solid colour with a sharp soft edge. Dense motion-blur sampling on fast moves (no stepped ghosts),
+  never blur across a hard cut. Camera should breathe: zoom-outs on reveals, slow push-ins on holds, punch-ins into cuts.
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital

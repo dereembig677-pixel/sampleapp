@@ -7,8 +7,8 @@ const TXT = {
   l1: 'هر سفری، از جایی آغاز می‌شود.',
   l2: ['سفرِ من، با یک ', 'ایده', ' آغاز شد.'],          // middle segment = yellow accent
   stripes: ['یک داستان', 'با', 'یک پایان', 'برای تو'], // reading order (right to left)
-  name: 'اصلانی',
-  script: 'ادیت',
+  name: 'Pako',
+  script: '.frames',
   roles: ['طراح موشن‌گرافیک', 'تدوینگر سینمایی', 'روایتگر تصویری'],
 };
 const W = 1080, H = 1920, FPS = 60, SUB = 6, SHUTTER = 1 / 60;   // 60 fps, 360° shutter at 60 = 180° at 30 (reference-like blur)
@@ -25,7 +25,8 @@ const mix = (a, b, k) => a + (b - a) * k;
 // ===== fonts =====
 const F = [['PL', 'Peyda-Light.ttf', 400], ['PX', 'Peyda-ExtraLight.ttf', 400], ['PR', 'Peyda-Regular.ttf', 400],
   ['PB', 'Peyda-Bold.ttf', 400], ['MB', 'Morabba-Black.ttf', 400], ['V', 'vazirmatn-arabic-300-normal.woff2', 300],
-  ['N', 'noto-nastaliq-urdu-arabic-700-normal.woff2', 700]];
+  ['N', 'noto-nastaliq-urdu-arabic-700-normal.woff2', 700], ['LG', 'league-gothic-latin-400-normal.woff2', 400],
+  ['MS', 'mrs-saint-delafield-latin-400-normal.woff2', 400]];
 window.ready = Promise.all(F.map(([n, f, w]) => new FontFace(n, `url(fonts/${f})`, { weight: String(w) }).load()
   .then(ff => document.fonts.add(ff)))).then(build).then(() => new Promise(res => {
   const im = new Image(); im.onload = () => {          // use the photo car when assets/car.png exists
@@ -223,11 +224,15 @@ const STR = [ // [x0, x1, kind, wordIndex]
   [0, 378, 'black', 3], [378, 594, 'yellow', 2], [594, 842, 'dark', 1], [842, 1080, 'yellow', 0]];
 const STX = [950, 722, 508, 250];  // by word index (reading order)
 const ARR = [2.68, 2.76, 2.84, 2.92];   // arrival start per word index (rightmost colour first)
+function wipeBallX(t) { const k = lin(t, 4.55, 5.1); return mix(W + 100, 400, eo(k) * .55 + k * .45); }
 function act2(x, t) {
   if (t < 3.5) act1(x, Math.min(t, 2.9));
   if (t < 3.5) { x.fillStyle = `rgba(2,2,2,${eio(lin(t, 2.66, 2.86))})`; x.fillRect(0, 0, W, H); }
-  const fade = lin(t, 4.62, 4.98);             // stripes + first words go to black while the ball crosses
-  const z2 = 1 + .035 * eio(lin(t, 3.0, 5.1)); x.save(); x.translate(540, 960); x.scale(z2, z2); x.translate(-540, -960);
+  // camera: zoom-out as the colours land, slow push, then a punch-in that follows the ball into the cut
+  const bx = wipeBallX(t), pk = ei(lin(t, 4.62, 5.1));
+  const z = mix(1.12, 1, eo(lin(t, 2.7, 3.6))) * (1 + .035 * eio(lin(t, 3.5, 4.6))) * (1 + .38 * pk);
+  const zc = mix(540, bx, eio(lin(t, 4.55, 5.0)));
+  x.save(); x.translate(zc, 960); x.scale(z, z); x.translate(-zc, -960);
   const drift = 28 * eio(lin(t, 3.3, 4.7));
   x.save(); x.translate(drift, 0);
   for (let i = STR.length - 1; i >= 0; i--) {
@@ -240,11 +245,7 @@ function act2(x, t) {
     else if (k === 'dark') { g = x.createLinearGradient(a, 0, b, 0); g.addColorStop(0, '#050505'); g.addColorStop(1, '#2d2c2a'); }
     else g = '#020202';
     if (k !== 'black') { x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 70; x.shadowOffsetX = -20; }
-    const nw = w * (1 - .8 * eio(fade)), na = a + (w - nw) / 2;
-    x.globalAlpha = 1 - eio(fade) * (k === 'black' ? 0 : 1);
-    // the black stripe extends left to cover what is behind it
-    if (k === 'black') x.fillRect(a - 1400, -10, w + 1400 + 1, H + 20);
-    x.fillStyle = g; x.fillRect(k === 'black' ? a - 1400 : na, -10, (k === 'black' ? w + 1400 : nw) + 1, H + 20);
+    x.fillStyle = g; x.fillRect(k === 'black' ? a - 1400 : a, -400, (k === 'black' ? w + 1400 : w) + 1, H + 800);
     x.restore();
   }
   x.font = '84px PL'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
@@ -254,16 +255,19 @@ function act2(x, t) {
     x.save(); x.translate(STX[wi] + off, 960); x.rotate(-Math.PI / 2);
     const tw = x.measureText(TXT.stripes[wi]).width + 30, e = eo(wk);
     x.beginPath(); x.rect(tw / 2 - tw * e - 30, -80, tw * e + 60, 160); x.clip();   // written in reading direction
-    x.globalAlpha = (wi === 3 ? 1 : 1 - eio(fade)) * Math.min(1, e * 1.6);
-    x.filter = `blur(${(1 - e) * 9}px)`;
+    x.globalAlpha = Math.min(1, e * 1.6);
+    if (e < .999) x.filter = `blur(${(1 - e) * 9}px)`;
     x.fillStyle = k === 'yellow' ? '#120c04' : '#f4f1ea';
     x.fillText(TXT.stripes[wi], 0, 0); x.restore();
   });
   x.restore();
-  if (t > 4.55) {       // ball enters from the right and races towards the last word
-    const k = lin(t, 4.55, 5.1), bx = mix(W + 100, 560, eo(k) * .6 + k * .4);
-    streak(x, bx, 960, 380 + 300 * k, 1, 13 + 6 * k);
-    glowBall(x, bx, 960, 20 + 10 * k);
+  if (t > 4.55) {       // the ball races in from the right and erases everything behind it to clean black
+    const g = x.createLinearGradient(bx + 6, 0, bx + 46, 0); g.addColorStop(0, 'rgba(2,2,2,0)'); g.addColorStop(1, '#020202');
+    x.fillStyle = g; x.fillRect(bx + 6, -400, 41, H + 800);
+    x.fillStyle = '#020202'; x.fillRect(bx + 46, -400, W * 2, H + 800);
+    const k = lin(t, 4.55, 5.1);
+    streak(x, bx, 960, 300 + 260 * k, 1, 12 + 5 * k);
+    glowBall(x, bx, 960, 20 + 8 * k);
   }
   x.restore();
 }
@@ -273,7 +277,7 @@ const T3 = 5.1, CS = 1.2;
 const CAR_F = [560, 950], CAR_B = .3;          // final centre + body angle (nose up-left)
 function carAt(t) {
   const d = Math.max(0, t - T3);
-  const x = CAR_F[0] - 900 * Math.exp(-d * 5.2), y = CAR_F[1] + 260 * Math.exp(-d * 3.4);
+  const x = CAR_F[0] - 720 * Math.exp(-d * 5.2), y = CAR_F[1] + 260 * Math.exp(-d * 3.4);
   const b = CAR_B + 1.05 * Math.exp(-d * 2.3);
   return [x, y, b];
 }
@@ -298,8 +302,8 @@ function drawTracks(x, t, cs) {
   x.restore();
 }
 function act3(x, t) {
-  const zoom = 1 + .04 * eio(lin(t, 6.5, 11.07));
-  x.save(); x.translate(545, 760); x.scale(zoom, zoom); x.translate(-545, -760);
+  const zoom = (1 + .17 * Math.exp(-Math.max(0, t - T3) * 1.7)) * (1 + .05 * eio(lin(t, 6.8, 11.07)));
+  x.save(); x.translate(545, 860); x.scale(zoom, zoom); x.translate(-545, -860);
   let g = x.createRadialGradient(300, 500, 50, 540, 960, 1400);
   g.addColorStop(0, '#ffd23c'); g.addColorStop(.5, '#f4b51a'); g.addColorStop(1, '#d08a00');
   x.fillStyle = g; x.fillRect(-100, -100, W + 200, H + 200);
@@ -331,26 +335,39 @@ function act3(x, t) {
   x.fillStyle = g; x.fillRect(-100, -100, W + 200, H + 200);
   x.restore();
 }
-// tall condensed title fitted (by real pixel bounds) into the reference box: x 260–830, y 400–800
-const TBOX = { x0: 262, x1: 832, y0: 400, y1: 800 };
+// tall condensed title, fitted to the reference height (y 400–800), centred on x 545
+const TBOX = { cx: 545, y0: 400, y1: 800, stretch: 1.08 };
 function titleSprite() {
   const c = mk(2000, 900), x = c.getContext('2d');
-  x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = TITLE_FONT; x.fillStyle = '#22170a';
+  x.direction = 'ltr'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = TITLE_FONT; x.fillStyle = '#22170a';
   x.fillText(TXT.name, 1000, 450);
   const d = x.getImageData(0, 0, 2000, 900).data; let X0 = 2000, X1 = 0, Y0 = 900, Y1 = 0;
   for (let yy = 0; yy < 900; yy++) for (let xx = 0; xx < 2000; xx++) if (d[(yy * 2000 + xx) * 4 + 3] > 8) {
     if (xx < X0) X0 = xx; if (xx > X1) X1 = xx; if (yy < Y0) Y0 = yy; if (yy > Y1) Y1 = yy; }
-  c.bb = [X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1]; return c;
+  const bw = X1 - X0 + 1, bh = Y1 - Y0 + 1, H_ = TBOX.y1 - TBOX.y0, W_ = Math.round(bw * H_ / bh / TBOX.stretch);
+  const o = mk(W_, H_); o.getContext('2d').drawImage(c, X0, Y0, bw, bh, 0, 0, W_, H_);
+  o.x0 = TBOX.cx - W_ / 2; return o;
 }
 function drawTitle(x, t) {
-  if (!S.title) S.title = titleSprite();
-  const [bx, by, bw, bh] = S.title.bb;
-  x.drawImage(S.title, bx, by, bw, bh, TBOX.x0, TBOX.y0, TBOX.x1 - TBOX.x0, TBOX.y1 - TBOX.y0);
-  x.save(); x.translate(330, 392); x.rotate(-.1);
-  x.font = '700 84px N'; x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.fillStyle = INK; x.fillText(TXT.script, 0, 0); x.restore();
+  if (!S.title) { S.title = titleSprite(); S.sheen = mk(S.title.width, S.title.height); }
+  const T_ = S.title, sh = S.sheen, c = sh.getContext('2d');
+  c.globalCompositeOperation = 'copy'; c.drawImage(T_, 0, 0);
+  const k = lin(t, 7.3, 8.4);                                  // light sweep across the letters
+  if (k > 0 && k < 1) {
+    c.globalCompositeOperation = 'source-atop';
+    const cx = mix(-300, T_.width + 300, eio(k)), g = c.createLinearGradient(cx - 160, 0, cx + 160, T_.height * .35);
+    g.addColorStop(0, 'rgba(255,225,150,0)'); g.addColorStop(.5, 'rgba(255,225,150,.42)'); g.addColorStop(1, 'rgba(255,225,150,0)');
+    c.fillStyle = g; c.fillRect(0, 0, T_.width, T_.height);
+  }
+  x.drawImage(sh, T_.x0, TBOX.y0);
+  // script word at the top-right of the name, like "Edits" in the reference
+  x.save(); x.translate(T_.x0 + T_.width - 30, TBOX.y0 + 12); x.rotate(-.06);
+  x.font = '128px MS'; x.direction = 'ltr'; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+  x.fillStyle = INK; const sc = TXT.script.replace(/^\./, ''); x.fillText(sc, -60, 0);
+  if (TXT.script[0] === '.') { x.beginPath(); x.arc(-84, -4, 8, 0, 7); x.fill(); }   // a clear full stop
+  x.restore();
 }
-const TITLE_FONT = '300px MB';
+const TITLE_FONT = '300px LG';
 
 // ===== frame =====
 function scene(x, t) {
@@ -363,11 +380,20 @@ function scene(x, t) {
 const acc = mk(W, H), A = acc.getContext('2d'), tmp = mk(W, H), T = tmp.getContext('2d');
 window.render = function (t) {
   A.clearRect(0, 0, W, H);
-  for (let i = 0; i < SUB; i++) {
-    const ts = t - SHUTTER / 2 + SHUTTER * (i + .5) / SUB;
+  const fast = (t > 2.0 && t < 3.4) || (t > 4.5 && t < 5.9);   // high-speed moments get dense sampling (no stepped ghosts)
+  const n = fast ? 24 : SUB;
+  for (let i = 0; i < n; i++) {
+    let ts = t - SHUTTER / 2 + SHUTTER * (i + .5) / n;
+    ts = t < T3 ? Math.min(ts, T3 - 1e-4) : Math.max(ts, T3);   // never blur across the hard cut
     T.setTransform(1, 0, 0, 1, 0, 0); T.clearRect(0, 0, W, H); scene(T, Math.max(0, ts));
     A.globalAlpha = 1 / (i + 1); A.drawImage(tmp, 0, 0);
   }
-  C.globalAlpha = 1; C.drawImage(acc, 0, 0);
+  C.globalAlpha = 1; C.globalCompositeOperation = 'copy'; C.drawImage(acc, 0, 0);
+  if (!S.grain) S.grain = [0, 1, 2, 3, 4, 5].map(() => {      // very fine animated grain (also hides gradient banding)
+    const g = mk(540, 960), x = g.getContext('2d'), im = x.createImageData(540, 960);
+    for (let i = 0; i < im.data.length; i += 4) { const v = 128 + (Math.random() - .5) * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+    x.putImageData(im, 0, 0); return g; });
+  C.globalCompositeOperation = 'overlay'; C.globalAlpha = .07; C.drawImage(S.grain[Math.round(t * 60) % 6], 0, 0, W, H);
+  C.globalCompositeOperation = 'source-over'; C.globalAlpha = 1;
 };
 </script></body></html>
