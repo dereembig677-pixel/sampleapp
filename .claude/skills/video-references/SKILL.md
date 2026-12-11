@@ -129,5 +129,5 @@ A personal-brand logo intro for a motion designer/editor. Yellow + black only, t
   then a steady beat under the logo hold. About -14.7 LUFS.
 - **Weak points:** text in act 2 sits partly under the Shorts action buttons; act 1 text is very small for
   mobile; the 4 s static logo hold at the end is long for a reel.
-- **Persian rebuild (Dec 2026):** `output/persian-yellow-intro.mp4`, mirrored for RTL (ball writes right to
+- **Persian rebuild (Dec 2026):** `output/persian-yellow-intro-60fps.mp4`, mirrored for RTL (ball writes right to
   left, stripes enter from the left), vertical Persian words rotated so they read top to bottom.

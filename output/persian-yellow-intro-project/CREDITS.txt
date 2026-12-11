@@ -1,2 +1,2 @@
 Fonts (SIL Open Font License, via @fontsource on npm): Vazirmatn, Lalezar, Noto Nastaliq Urdu (Aref Ruqaa included, unused).
-Car, graphics, music and SFX: drawn / synthesised in code for this project. No stock assets.
+Car and graphics drawn in code. Music + SFX: taken from the reference video at the user's request.
