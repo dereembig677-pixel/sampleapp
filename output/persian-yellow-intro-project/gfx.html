@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// ===== editable text =====
+const TXT = {
+  l1: 'هر سفری از جایی شروع می‌شود.',
+  l2: ['سفرِ من با یک ', 'ایده', ' شروع شد.'],      // middle segment = yellow accent
+  stripes: ['سفرِ تو', 'ختم می‌شود', 'به یک', 'داستان'], // reading order (right to left)
+  name: 'اصلانی',
+  script: 'ادیت',
+  roles: ['طراح موشن‌گرافیک', 'تدوینگر سینمایی', 'قصه‌گوی بصری'],
+};
+const W = 1080, H = 1920, FPS = 30, SUB = 8, SHUTTER = 0.5 / FPS;
+const Y = '#FFC61A', INK = '#24180a';
+const cv = document.getElementById('c'), C = cv.getContext('2d');
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lin = (t, a, b) => clamp((t - a) / (b - a));
+const eo = x => x >= 1 ? 1 : 1 - Math.pow(2, -10 * x);           // expo out
+const ei = x => x <= 0 ? 0 : Math.pow(2, 10 * x - 10);           // expo in
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const mix = (a, b, k) => a + (b - a) * k;
+
+// ===== fonts =====
+const F = [['V', 'vazirmatn-arabic-300-normal.woff2', 300], ['V', 'vazirmatn-arabic-400-normal.woff2', 400],
+  ['V', 'vazirmatn-arabic-700-normal.woff2', 700], ['V', 'vazirmatn-arabic-900-normal.woff2', 900],
+  ['L', 'lalezar-arabic-400-normal.woff2', 400], ['N', 'noto-nastaliq-urdu-arabic-700-normal.woff2', 700]];
+window.ready = Promise.all(F.map(([n, f, w]) => new FontFace(n, `url(fonts/${f})`, { weight: String(w) }).load()
+  .then(ff => document.fonts.add(ff)))).then(build);
+
+let S = {};
+function textSprite(segs, size, pad = 40) {   // segs: [{t, font, color}] drawn RTL
+  const m = mk(10, 10).getContext('2d'); m.direction = 'rtl';
+  let ws = segs.map(s => { m.font = s.font; return m.measureText(s.t).width; });
+  const tw = ws.reduce((a, b) => a + b, 0), c = mk(Math.ceil(tw + pad * 2), Math.ceil(size * 2.2)), x = c.getContext('2d');
+  x.direction = 'rtl'; x.textAlign = 'right'; x.textBaseline = 'middle';
+  let cx = c.width - pad;
+  segs.forEach((s, i) => { x.font = s.font; x.fillStyle = s.color; x.fillText(s.t, cx, c.height / 2); cx -= ws[i]; });
+  c.tw = tw; c.pad = pad; return c;
+}
+
+// ---------- car (top-down, nose to the left) ----------
+function carPath(x) {
+  const top = [[70, 0], [74, -70], [96, -108], [150, -124], [230, -121], [300, -110], [370, -114], [420, -134],
+    [500, -144], [570, -140], [618, -118], [640, -76], [644, 0]];
+  const pts = top.concat(top.slice(0, -1).reverse().map(([a, b]) => [a, -b]).slice(0));
+  // catmull-rom closed
+  x.beginPath();
+  const P = pts.slice(0, -1), n = P.length;
+  x.moveTo(P[0][0], P[0][1]);
+  for (let i = 0; i < n; i++) {
+    const p0 = P[(i - 1 + n) % n], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[(i + 2) % n];
+    x.bezierCurveTo(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]);
+  }
+  x.closePath();
+}
+function rr(x, a, b, w, h, r) { x.beginPath(); x.roundRect(a, b, w, h, r); }
+function buildCar() {
+  const c = mk(720, 400), x = c.getContext('2d'); x.translate(0, 200);
+  // tyres
+  x.fillStyle = '#141008';
+  for (const [a, b, w, h] of [[125, -134, 105, 34], [125, 100, 105, 34], [458, -150, 118, 36], [458, 114, 118, 36]]) { rr(x, a, b, w, h, 14); x.fill(); }
+  // body
+  carPath(x);
+  let g = x.createLinearGradient(0, -150, 0, 150);
+  g.addColorStop(0, '#b77a00'); g.addColorStop(.12, '#f2b000'); g.addColorStop(.35, '#ffd43a'); g.addColorStop(.5, '#ffdf5c');
+  g.addColorStop(.65, '#ffd43a'); g.addColorStop(.88, '#f0a900'); g.addColorStop(1, '#a86c00');
+  x.fillStyle = g; x.fill(); x.strokeStyle = 'rgba(110,60,0,.55)'; x.lineWidth = 3; x.stroke();
+  x.save(); carPath(x); x.clip();
+  g = x.createLinearGradient(60, 0, 660, 0); g.addColorStop(0, 'rgba(255,255,255,.25)'); g.addColorStop(.3, 'rgba(255,255,255,0)');
+  g.addColorStop(.75, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(80,40,0,.35)'); x.fillStyle = g; x.fillRect(0, -200, 720, 400);
+  // fender highlights
+  x.strokeStyle = 'rgba(255,250,220,.55)'; x.lineWidth = 5; x.filter = 'blur(3px)';
+  x.beginPath(); x.moveTo(110, -96); x.quadraticCurveTo(180, -116, 250, -108); x.stroke();
+  x.beginPath(); x.moveTo(110, 96); x.quadraticCurveTo(180, 116, 250, 108); x.stroke();
+  x.beginPath(); x.moveTo(430, -120); x.quadraticCurveTo(520, -134, 600, -118); x.stroke();
+  x.beginPath(); x.moveTo(430, 120); x.quadraticCurveTo(520, 134, 600, 118); x.stroke();
+  x.filter = 'none';
+  // panel lines
+  x.strokeStyle = 'rgba(90,50,0,.45)'; x.lineWidth = 2;
+  x.beginPath(); x.moveTo(110, -70); x.quadraticCurveTo(170, -82, 236, -80); x.lineTo(236, 80); x.quadraticCurveTo(170, 82, 110, 70); x.stroke();
+  x.beginPath(); x.moveTo(84, -40); x.quadraticCurveTo(76, 0, 84, 40); x.stroke();
+  x.restore();
+  // hood vents
+  x.fillStyle = '#2a1c08';
+  x.globalAlpha = .7; for (const s of [-1, 1]) { x.beginPath(); x.ellipse(205, s * 30, 26, 3.5, 0, 0, 7); x.fill(); } x.globalAlpha = 1;
+  x.strokeStyle = 'rgba(255,248,210,.5)'; x.lineWidth = 3; x.beginPath(); x.moveTo(100, 0); x.lineTo(232, 0); x.stroke();
+  // windshield
+  x.fillStyle = '#17110a'; x.beginPath(); x.moveTo(242, -92); x.quadraticCurveTo(272, -100, 312, -96); x.lineTo(312, 96);
+  x.quadraticCurveTo(272, 100, 242, 92); x.quadraticCurveTo(230, 0, 242, -92); x.fill();
+  g = x.createLinearGradient(242, -90, 312, 60); g.addColorStop(0, 'rgba(255,255,255,.28)'); g.addColorStop(.5, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fill();
+  // side glass
+  x.fillStyle = '#1b130a';
+  for (const s of [-1, 1]) { x.beginPath(); x.moveTo(312, s * 98); x.lineTo(420, s * 96); x.lineTo(440, s * 84); x.lineTo(312, s * 86); x.fill(); }
+  // roof
+  g = x.createLinearGradient(0, -86, 0, 86); g.addColorStop(0, '#e8a400'); g.addColorStop(.5, '#ffe068'); g.addColorStop(1, '#e8a400');
+  x.fillStyle = g; rr(x, 312, -86, 118, 172, 18); x.fill();
+  // rear engine cover (dark with X brace)
+  x.fillStyle = '#1a1209'; rr(x, 436, -78, 110, 156, 16); x.fill();
+  x.strokeStyle = '#c99210'; x.lineWidth = 5; x.beginPath(); x.moveTo(446, -66); x.lineTo(536, 66); x.moveTo(446, 66); x.lineTo(536, -66); x.stroke();
+  x.strokeStyle = 'rgba(255,220,120,.35)'; x.lineWidth = 2; for (let i = 0; i < 6; i++) { x.beginPath(); x.moveTo(452 + i * 15, -70); x.lineTo(452 + i * 15, 70); x.stroke(); }
+  // mirrors
+  x.fillStyle = '#e8a600'; for (const s of [-1, 1]) { x.beginPath(); x.ellipse(262, s * 126, 18, 10, s * .3, 0, 7); x.fill(); }
+  // rear wing
+  x.fillStyle = '#120d07'; rr(x, 596, -168, 34, 336, 8); x.fill();
+  x.fillStyle = '#f0b000'; rr(x, 590, -172, 46, 16, 5); x.fill(); rr(x, 590, 156, 46, 16, 5); x.fill();
+  x.strokeStyle = 'rgba(255,255,255,.18)'; x.lineWidth = 3; x.beginPath(); x.moveTo(602, -160); x.lineTo(602, 160); x.stroke();
+  // headlights
+  for (const s of [-1, 1]) {
+    x.fillStyle = '#3a2a10'; x.beginPath(); x.ellipse(112, s * 90, 30, 13, s * .95, 0, 7); x.fill();
+    x.fillStyle = '#fffdf0'; x.beginPath(); x.ellipse(110, s * 89, 24, 9, s * .95, 0, 7); x.fill();
+  }
+  // tail lights
+  x.fillStyle = '#7a1d08'; rr(x, 636, -96, 8, 192, 3); x.fill();
+  return c;
+}
+function buildCarShadow(car) {
+  const c = mk(820, 500), x = c.getContext('2d');
+  x.filter = 'blur(22px)'; x.globalAlpha = .55; x.drawImage(car, 50, 50); x.globalCompositeOperation = 'source-in';
+  x.fillStyle = '#5a3500'; x.fillRect(0, 0, 820, 500); return c;
+}
+
+function build() {
+  const thin = '300 54px V';
+  S.l1 = textSprite([{ t: TXT.l1, font: thin, color: '#f3efe6' }], 54);
+  S.l2 = textSprite([{ t: TXT.l2[0], font: thin, color: '#f3efe6' }, { t: TXT.l2[1], font: '700 58px V', color: Y },
+    { t: TXT.l2[2], font: thin, color: '#f3efe6' }], 58);
+  S.car = buildCar(); S.carSh = buildCarShadow(S.car);
+}
+
+// ===== helpers =====
+function glowBall(x, cx, cy, r, a = 1) {
+  x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = a;
+  let g = x.createRadialGradient(cx, cy, 0, cx, cy, r * 9);
+  g.addColorStop(0, 'rgba(255,190,20,.55)'); g.addColorStop(.25, 'rgba(255,160,0,.18)'); g.addColorStop(1, 'rgba(255,140,0,0)');
+  x.fillStyle = g; x.fillRect(cx - r * 9, cy - r * 9, r * 18, r * 18);
+  g = x.createRadialGradient(cx, cy, 0, cx, cy, r);
+  g.addColorStop(0, '#fffbe0'); g.addColorStop(.45, '#ffe04a'); g.addColorStop(1, 'rgba(255,190,0,0)');
+  x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.restore();
+}
+function cornerGlow(x, a) {
+  const g = x.createRadialGradient(W + 60, -80, 0, W + 60, -80, 1300);
+  g.addColorStop(0, `rgba(255,176,20,${.42 * a})`); g.addColorStop(.35, `rgba(200,120,0,${.16 * a})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+}
+// draw sprite revealed between screen x0..x1 with soft edge
+function revealed(x, spr, sx, sy, x0, x1, soft = 50) {
+  if (x1 <= x0) return;
+  const t = mk(W, spr.height), c = t.getContext('2d');
+  c.drawImage(spr, sx, 0);
+  c.globalCompositeOperation = 'destination-in';
+  const g = c.createLinearGradient(x0 - soft, 0, x1 + soft, 0), L = x1 - x0 + 2 * soft;
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(clamp(soft / L), '#000'); g.addColorStop(clamp(1 - soft / L), '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = g; c.fillRect(0, 0, W, spr.height);
+  x.drawImage(t, 0, sy - spr.height / 2);
+}
+
+// ===== ACT 1: dark, ball writes (RTL) =====
+const CX = 520, CY = 960;
+function act1(x, t) {
+  x.fillStyle = '#060504'; x.fillRect(0, 0, W, H);
+  cornerGlow(x, mix(.35, 1, eo(lin(t, 0, 1.2))));
+  const drift = 70 * eio(lin(t, .6, 2.9));
+  const l1 = S.l1, l2 = S.l2;
+  const r1 = CX + l1.tw / 2 + drift, L1 = CX - l1.tw / 2 + drift;     // right/left ends
+  const r2 = CX + l2.tw / 2 + drift, L2 = CX - l2.tw / 2 + drift;
+  const s1x = r1 + l1.pad - l1.width, s2x = r2 + l2.pad - l2.width;
+  // write-on 0.25..1.25 (right -> left)
+  const wp = eo(lin(t, .25, 1.3)) * .25 + lin(t, .25, 1.3) * .75;
+  let ballX = mix(r1 + 10, L1 - 26, wp), ballR = 13;
+  if (t < 1.9) {
+    revealed(x, l1, s1x, CY, ballX + 8, r1 + 60, 26);
+    ballR = 13 + 1.5 * Math.sin(t * 9) * lin(t, 1.3, 1.5);
+  } else {
+    // sweep back (left -> right), new line appears behind the ball
+    const k = lin(t, 1.9, 2.75), e = ei(k) * .55 + k * k * .45;
+    ballX = mix(L1 - 26, W + 260, e);
+    revealed(x, l2, s2x, CY, L2 - 80, ballX - 14, 22);
+    revealed(x, l1, s1x, CY, ballX + 14, r1 + 80, 22);
+    // streak trail
+    const tl = 600 * lin(t, 2.1, 2.6);
+    if (tl > 0) {
+      x.save(); x.globalCompositeOperation = 'lighter';
+      const g = x.createLinearGradient(ballX - tl, 0, ballX, 0); g.addColorStop(0, 'rgba(255,170,0,0)'); g.addColorStop(1, 'rgba(255,190,30,.7)');
+      x.fillStyle = g; x.beginPath(); x.ellipse(ballX - tl / 2, CY, tl / 2, 9, 0, 0, 7); x.fill(); x.restore();
+    }
+  }
+  if (t > .15) glowBall(x, ballX, CY, ballR, eo(lin(t, .15, .35)));
+}
+
+// ===== ACT 2: stripes =====
+// layout in panel coords (x from left), mirrored for RTL; text kept inside x 60–900
+const STR = [ // [x0, x1, kind, wordIndex]
+  [0, 330, 'black', 3], [330, 505, 'yellow', 2], [505, 700, 'dark', 1], [700, 885, 'yellow', 0], [885, 1080, 'black', -1]];
+const STX = [792, 602, 417, 210]; // by word index (reading order)
+function act2(x, t) {
+  const ent = eo(lin(t, 2.62, 3.45));
+  const off = mix(-1180, 0, ent) + 30 * eio(lin(t, 3.3, 5.1));
+  // background: still act 1 on the right during the entrance
+  if (ent < 1) act1(x, Math.min(t, 2.9));
+  x.save(); x.translate(off, 0);
+  // stripes back to front, from right to left so each casts shadow on its left neighbour
+  for (let i = STR.length - 1; i >= 0; i--) {
+    const [a, b, k] = STR[i], w = b - a;
+    let g;
+    if (k === 'yellow') { g = x.createLinearGradient(a, 0, b, 0); g.addColorStop(0, '#b97f00'); g.addColorStop(.2, '#f5b70f'); g.addColorStop(.75, '#ffcd2e'); g.addColorStop(1, '#ffd84d'); }
+    else if (k === 'dark') { g = x.createLinearGradient(a, 0, b, 0); g.addColorStop(0, '#050505'); g.addColorStop(1, '#2b2a28'); }
+    else g = '#020202';
+    x.save();
+    if (k !== 'black') { x.shadowColor = 'rgba(0,0,0,.65)'; x.shadowBlur = 60; x.shadowOffsetX = -18; }
+    x.fillStyle = g; x.fillRect(a, -10, k === 'black' && i === 0 ? w : w + 1, H + 20); x.restore();
+  }
+  // words
+  x.font = '300 66px V'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
+  STR.forEach(([a, b, k, wi]) => {
+    if (wi < 0) return;
+    const appear = eo(lin(t, 2.9 + (3 - wi) * .04 + 0, 3.5 + (3 - wi) * .04));
+    x.save(); x.translate(STX[wi], 960); x.rotate(-Math.PI / 2);
+    x.globalAlpha = appear;
+    x.fillStyle = k === 'yellow' ? '#120c04' : '#f4f1ea';
+    x.fillText(TXT.stripes[wi], 0, 0); x.restore();
+  });
+  x.restore();
+  // ball wipe: enters from the right at 4.75, travels left, everything to its right goes black
+  if (t > 4.72) {
+    const k = lin(t, 4.72, 5.08), bx = mix(W + 120, STX[3] + off + 75, eo(k) * .7 + k * .3);
+    const dim = x.createLinearGradient(bx - 10, 0, bx + 200, 0); dim.addColorStop(0, 'rgba(2,2,2,0)'); dim.addColorStop(1, 'rgba(2,2,2,1)');
+    x.fillStyle = dim; x.fillRect(bx - 10, 0, W - bx + 20, H);
+    x.save(); x.globalCompositeOperation = 'lighter';
+    const tl = 520 * (1 - k * .8);
+    const g = x.createLinearGradient(bx, 0, bx + tl, 0); g.addColorStop(0, 'rgba(255,190,30,.75)'); g.addColorStop(1, 'rgba(255,170,0,0)');
+    x.fillStyle = g; x.beginPath(); x.ellipse(bx + tl / 2, 960, tl / 2, 10, 0, 0, 7); x.fill(); x.restore();
+    glowBall(x, bx, 960, 15);
+    S.ballEnd = [bx, 960];
+  }
+}
+
+// ===== ACT 3: yellow logo card =====
+const PATH = [[-420, 1800], [40, 1690], [430, 1350], [505, 1025]];
+const CS = 1.1;
+function bez(u) {
+  const [a, b, c, d] = PATH, m = 1 - u;
+  const p = i => m * m * m * a[i] + 3 * m * m * u * b[i] + 3 * m * u * u * c[i] + u * u * u * d[i];
+  const q = i => 3 * m * m * (b[i] - a[i]) + 6 * m * u * (c[i] - b[i]) + 3 * u * u * (d[i] - c[i]);
+  return [p(0), p(1), Math.atan2(q(1), q(0))];
+}
+function act3(x, t) {
+  const T0 = 5.1;
+  const zoom = 1 + .045 * eio(lin(t, 6.3, 11.07));
+  x.save(); x.translate(520, 960); x.scale(zoom, zoom); x.translate(-520, -960);
+  // ground
+  let g = x.createRadialGradient(380, 700, 50, 540, 960, 1400);
+  g.addColorStop(0, '#ffd23a'); g.addColorStop(.5, '#f6b919'); g.addColorStop(1, '#d48e00');
+  x.fillStyle = g; x.fillRect(-100, -100, W + 200, H + 200);
+  // car progress
+  const u = eo(lin(t, T0, 6.55)) * .9 + lin(t, T0, 6.55) * .1;
+  // tyre marks (rear wheels), drawn along the path up to u
+  x.save(); x.lineCap = 'round'; x.filter = 'blur(2px)';
+  for (const [s, al] of [[-1, .26], [1, .2]]) for (const off of [0, 30]) {
+    x.beginPath(); let first = true;
+    for (let v = 0; v <= u - .015; v += .01) {
+      const [px, py, a] = bez(v), o = s * (135 + off) * mix(1, .7, v);
+      const qx = px - Math.sin(a) * o - Math.cos(a) * 200 * v, qy = py + Math.cos(a) * o - Math.sin(a) * 200 * v;
+      first ? x.moveTo(qx, qy) : x.lineTo(qx, qy); first = false;
+    }
+    x.strokeStyle = `rgba(110,64,0,${al})`; x.lineWidth = off ? 18 : 30; x.stroke();
+  }
+  x.restore();
+  // title
+  const tp = eo(lin(t, 5.35, 6.5));
+  x.save(); x.translate(0, mix(-620, 0, tp));
+  drawTitle(x, t);
+  x.restore();
+  // car
+  const [px, py, ang] = bez(u);
+  const body = mix(ang + Math.PI, .37, eo(lin(t, T0, 6.75)));   // oversteer drift into final pose
+  x.save(); x.translate(px + 30, py + 40); x.rotate(body); x.scale(CS, CS); x.drawImage(S.carSh, -400, -250); x.restore();
+  x.save(); x.translate(px, py); x.rotate(body); x.scale(CS, CS); x.drawImage(S.car, -357, -200);
+  // headlight glow
+  x.globalCompositeOperation = 'lighter';
+  for (const s of [-1, 1]) {
+    const hx = 110 - 357, hy = s * 89;
+    const hg = x.createRadialGradient(hx, hy, 0, hx, hy, 90); hg.addColorStop(0, 'rgba(255,252,235,.6)'); hg.addColorStop(.2, 'rgba(255,235,170,.14)'); hg.addColorStop(1, 'rgba(255,220,120,0)');
+    x.fillStyle = hg; x.fillRect(hx - 150, hy - 150, 300, 300);
+  }
+  x.restore();
+  // roles
+  x.font = '400 40px V'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
+  TXT.roles.forEach((r, i) => {
+    const k = eo(lin(t, 6.45 + i * .12, 7.25 + i * .12));
+    x.save(); x.globalAlpha = k; x.filter = `blur(${(1 - k) * 10}px)`; x.fillStyle = INK;
+    x.fillText(r, 520, 1314 + i * 54 + (1 - k) * 24); x.restore();
+  });
+  // vignette
+  g = x.createRadialGradient(520, 900, 500, 520, 960, 1250); g.addColorStop(0, 'rgba(120,60,0,0)'); g.addColorStop(1, 'rgba(110,55,0,.35)');
+  x.fillStyle = g; x.fillRect(-100, -100, W + 200, H + 200);
+  x.restore();
+}
+function drawTitle(x, t) {
+  x.save(); x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  x.font = '400 330px L';
+  const w = x.measureText(TXT.name).width, sx = 660 / w;
+  x.translate(520, 800); x.scale(sx, 1.75);
+  const g = x.createLinearGradient(0, -300, 0, 0); g.addColorStop(0, '#3a2808'); g.addColorStop(1, '#1d1306');
+  x.fillStyle = g; x.fillText(TXT.name, 0, 0);
+  x.restore();
+  // script word, written on right -> left
+  const k = lin(t, 6.15, 6.95);
+  if (k > 0) {
+    x.save(); x.translate(262, 420); x.rotate(-.12);
+    x.font = '700 92px N'; x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    const ww = x.measureText(TXT.script).width + 40;
+    x.beginPath(); x.rect(ww / 2 - ww * eio(k) - 10, -160, ww * eio(k) + 30, 320); x.clip();
+    x.fillStyle = INK; x.fillText(TXT.script, 0, 0); x.restore();
+  }
+}
+
+// ===== frame =====
+function scene(x, t) {
+  x.save();
+  if (t < 2.62) act1(x, t);
+  else if (t < 5.08) act2(x, t);
+  else {
+    // circle reveal from the ball
+    const k = lin(t, 5.08, 5.3), r = 20 + 2300 * ei(k) * .2 + 2300 * k * k * .8;
+    act2(x, 5.079);
+    x.save(); x.beginPath(); x.arc(S.ballEnd ? S.ballEnd[0] : 380, 960, r, 0, 7); x.clip(); act3(x, t); x.restore();
+    if (k < 1) glowBall(x, S.ballEnd ? S.ballEnd[0] : 380, 960, 15 + r * .05, 1 - k);
+  }
+  x.restore();
+}
+const acc = mk(W, H), A = acc.getContext('2d'), tmp = mk(W, H), T = tmp.getContext('2d');
+window.render = function (t) {
+  A.clearRect(0, 0, W, H);
+  for (let i = 0; i < SUB; i++) {
+    const ts = t - SHUTTER / 2 + SHUTTER * (i + .5) / SUB;
+    T.setTransform(1, 0, 0, 1, 0, 0); T.clearRect(0, 0, W, H); scene(T, Math.max(0, ts));
+    A.globalAlpha = 1 / (i + 1); A.drawImage(tmp, 0, 0);
+  }
+  C.globalAlpha = 1; C.drawImage(acc, 0, 0);
+};
+</script></body></html>

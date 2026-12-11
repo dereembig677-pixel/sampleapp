@@ -105,3 +105,29 @@ The combined rules are in `joseph-editing-style/SKILL.md` section 9. Headline fi
 | 19 | `19-joseph-claude-replicates-my-style.mp4` | [breakdown](../joseph-editing-style/breakdowns/16-claude-replicates-my-style.md) |
 | 20 | `20-joseph-282k-secret-program-offer.mp4` | [breakdown](../joseph-editing-style/breakdowns/17-282k-secret-program-offer.md) |
 | 21 | `21-joseph-purple-set-guarantee-plan.mp4` | [breakdown](../joseph-editing-style/breakdowns/18-purple-set-guarantee-plan.md) |
+
+## 22-yellow-glow-ball-stripes-car-logo-intro.mp4 (11.1 s, 720×1280, English, music + SFX, no voice)
+A personal-brand logo intro for a motion designer/editor. Yellow + black only, three acts.
+- **Format/layout:** 9:16, three full-frame scenes; no talking head, no captions.
+- **Act 1 (0–2.7 s), dark:** near-black ground, warm yellow glow bleeding from one top corner. One thin light
+  sans line, ~46 px at 1080 w, vertically centred: "Every journey starts somewhere." It is *written on by a
+  glowing yellow ball* that leads the reveal (soft-edged mask, typing ticks). The ball rests, then sweeps
+  back over the line and swaps it for "Mine starts with an *idea*" (key word italic + yellow), then
+  shoots off frame with a motion-blur streak. Slow camera drift throughout.
+- **Act 2 (2.7–5.1 s), stripes:** a panel of full-height vertical stripes (yellow / dark gradient / yellow /
+  black) slides in with expo ease-out; each holds one word rotated 90°: "Yours | ends | with a | story".
+  Yellow stripes carry dark text, dark stripes white text, soft drop shadows between stripes. The ball
+  returns and crosses the panel, wiping the stripes to black and leaving only "story".
+- **Act 3 (5.1–11 s), logo card:** saturated yellow ground with vignette; a photoreal top-down yellow sports
+  car drifts in (heavy motion blur), leaving curved tyre marks; huge condensed dark title ("Aslani") drops
+  from the top behind the car, script word ("Edits") draws on above it, three small role lines
+  (Motion Graphics Designer / Cinematic Video Editor / Visual Storyteller) fade in under the car.
+  Holds ~4 s with a slow push-in.
+- **Motion:** expo ease-out everywhere, real motion blur on the ball, panel and car; the glowing ball is the
+  single connective motif that links all three acts (it writes, wipes, and becomes the transition).
+- **Sound:** dark pad + typing ticks, riser into a whoosh as the stripes land, whoosh/impact at the car cut,
+  then a steady beat under the logo hold. About -14.7 LUFS.
+- **Weak points:** text in act 2 sits partly under the Shorts action buttons; act 1 text is very small for
+  mobile; the 4 s static logo hold at the end is long for a reel.
+- **Persian rebuild (Dec 2026):** `output/persian-yellow-intro.mp4`, mirrored for RTL (ball writes right to
+  left, stripes enter from the left), vertical Persian words rotated so they read top to bottom.
