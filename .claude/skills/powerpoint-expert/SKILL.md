@@ -84,3 +84,23 @@ Reference: `video-references/references/22-pptx-morph-gallery-zoom-story.mp4`. W
   glow on the wall, museum labels between exhibits, glass cards (white 8% transparent) on the paintings.
 - Fonts per the user's standing preference: Peyda (Black for titles, regular/bold body), Morabba Medium for
   quotes/subtitles.
+
+### 7b. Cinematic upgrade (v2, `presentations/perspective-cinema/`)
+The user rejected v1 of the story deck because it "still looked like normal slides" and the visuals were weak. What fixed it:
+- **Text sits on the scene**, not on cards: use a full-bleed 3D render plus a right-side gradient scrim PNG (dark `#1B1030` at α .82 or light `#F7F1FA` at α .88). Put a kicker, a Peyda Black title and numbered badges on top.
+- **Nested portals.** Place the next scene *inside* the current one, then zoom through it:
+  - At the street's vanishing point, use a tiny framed painting at s = 0.1.
+  - In Alberti's window, render the room, project the window rect (`rects.json`) and lay the next scene into it.
+  - Use `nestT(parent, lx, ly, s)`, and give an object its full-size text only when the effective scale is above 0.85.
+- **Varied camera moves:**
+  - Zoom in or out.
+  - Pan along the wall.
+  - Tilt up to a painting hung above another (three-point perspective).
+  - Pull back to show three frames side by side.
+- **Wall lettering** (big type straight on the wall) for concept and summary slides instead of boxed cards.
+- **Cinematic render settings** (three.js headless):
+  - Exposure 0.88, sun 2.2, hemi 0.45, bloom ×0.6 with threshold 0.93.
+  - Lit windows (emissive), dusk or golden-hour sky, fog kept far away, vignette.
+  - The first pass was washed out, so keep the ground darker (around `#cbb8dc`).
+- **Size:** save the art renders as JPEG (`ffmpeg -q:v 2`) and keep PNG only for transparent props. This took the deck from 39 MB to 2.4 MB.
+- **Preview MP4:** build a frames pptx (14 linear in-betweens), then soffice → PDF, then `pdftoppm`, then ffmpeg concat. Hold key frames 2.4 s and play in-betweens at 1/15 s.
