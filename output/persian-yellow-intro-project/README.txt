@@ -1,7 +1,7 @@
 Persian rebuild of reference 22 (yellow glow-ball / stripes / car logo intro). 1080x1920, 60 fps, 11.07 s.
 Layout and timing measured against the reference frame by frame (title box, car pose, roles, cut at 5.1 s).
-Edit text in gfx.html -> const TXT. Title font -> const TITLE_FONT (fitted into the reference box automatically).
-Car: drop a cut-out PNG at assets/car.png (top-down, nose pointing LEFT, transparent background) and it replaces the drawn car.
+Edit text in gfx.html -> const TXT. Fonts: Peyda Light/Regular/Bold + Morabba Black (licensed, put the .ttf files in fonts/, not committed) + Noto Nastaliq (OFL).
+Car: assets/car.png (cut out from the user-generated assets/car-source.jpg with prep_assets.py, hood crest painted out). Tyre marks: assets/marks.png from assets/marks-source.png.
 Render:  for w in 0 1 2 3 4 5; do node render.js <frames_dir> 60 665 - $w 6 & done; wait
 Audio:   the reference video's own soundtrack (song + SFX), timeline matches it 1:1.
          ffmpeg -i <reference.mp4> -vn -c:a pcm_s16le refaudio.wav

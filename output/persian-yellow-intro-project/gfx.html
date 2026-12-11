@@ -4,12 +4,12 @@
 <script>
 // ===== editable text =====
 const TXT = {
-  l1: 'هر سفری از جایی شروع می‌شود.',
-  l2: ['سفرِ من با یک ', 'ایده', ' شروع شد.'],      // middle segment = yellow accent
-  stripes: ['سفرِ تو', 'ختم می‌شود', 'به یک', 'داستان'], // reading order (right to left)
+  l1: 'هر سفری، از جایی آغاز می‌شود.',
+  l2: ['سفرِ من، با یک ', 'ایده', ' آغاز شد.'],          // middle segment = yellow accent
+  stripes: ['و سفرِ تو', 'ختم می‌شود', 'به یک', 'داستان'], // reading order (right to left)
   name: 'اصلانی',
   script: 'ادیت',
-  roles: ['طراح موشن‌گرافیک', 'تدوینگر سینمایی', 'قصه‌گوی بصری'],
+  roles: ['طراح موشن‌گرافیک', 'تدوینگر سینمایی', 'روایتگر تصویری'],
 };
 const W = 1080, H = 1920, FPS = 60, SUB = 6, SHUTTER = 1 / 60;   // 60 fps, 360° shutter at 60 = 180° at 30 (reference-like blur)
 const Y = '#FFC61A', INK = '#24180a';
@@ -23,15 +23,16 @@ const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 const mix = (a, b, k) => a + (b - a) * k;
 
 // ===== fonts =====
-const F = [['V', 'vazirmatn-arabic-300-normal.woff2', 300], ['V', 'vazirmatn-arabic-400-normal.woff2', 400],
-  ['V', 'vazirmatn-arabic-700-normal.woff2', 700], ['V', 'vazirmatn-arabic-900-normal.woff2', 900],
-  ['L', 'lalezar-arabic-400-normal.woff2', 400], ['N', 'noto-nastaliq-urdu-arabic-700-normal.woff2', 700]];
+const F = [['PL', 'Peyda-Light.ttf', 400], ['PX', 'Peyda-ExtraLight.ttf', 400], ['PR', 'Peyda-Regular.ttf', 400],
+  ['PB', 'Peyda-Bold.ttf', 400], ['MB', 'Morabba-Black.ttf', 400], ['V', 'vazirmatn-arabic-300-normal.woff2', 300],
+  ['N', 'noto-nastaliq-urdu-arabic-700-normal.woff2', 700]];
 window.ready = Promise.all(F.map(([n, f, w]) => new FontFace(n, `url(fonts/${f})`, { weight: String(w) }).load()
   .then(ff => document.fonts.add(ff)))).then(build).then(() => new Promise(res => {
   const im = new Image(); im.onload = () => {          // use the photo car when assets/car.png exists
     const k = 700 / im.width, c = mk(720, Math.ceil(im.height * k) + 40);
-    c.getContext('2d').drawImage(im, 10, 20, 700, im.height * k); S.car = c; S.carSh = buildCarShadow(c); S.carPhoto = true; res(); };
-  im.onerror = () => res(); im.src = 'assets/car.png'; }));
+    c.getContext('2d').drawImage(im, 10, 20, 700, im.height * k); S.k = k; S.car = c; S.carSh = buildCarShadow(c); S.carPhoto = true; res(); };
+  im.onerror = () => res(); im.src = 'assets/car.png'; })).then(() => new Promise(res => {
+  const im = new Image(); im.onload = () => { S.marks = im; res(); }; im.onerror = () => res(); im.src = 'assets/marks.png'; }));
 
 let S = {};
 function textSprite(segs, size, pad = 40) {   // segs: [{t, font, color}] drawn RTL
@@ -122,14 +123,14 @@ function buildCar() {
 }
 function buildCarShadow(car) {
   const c = mk(820, 500), x = c.getContext('2d');
-  x.filter = 'blur(22px)'; x.globalAlpha = .55; x.drawImage(car, 50, 50); x.globalCompositeOperation = 'source-in';
+  x.filter = 'blur(20px)'; x.globalAlpha = .75; x.drawImage(car, 50, 50); x.globalCompositeOperation = 'source-in';
   x.fillStyle = '#5a3500'; x.fillRect(0, 0, 820, 500); return c;
 }
 
 function build() {
-  const thin = '300 54px V';
+  const thin = '54px PL';
   S.l1 = textSprite([{ t: TXT.l1, font: thin, color: '#f3efe6' }], 54);
-  S.l2 = textSprite([{ t: TXT.l2[0], font: thin, color: '#f3efe6' }, { t: TXT.l2[1], font: '700 58px V', color: Y },
+  S.l2 = textSprite([{ t: TXT.l2[0], font: thin, color: '#f3efe6' }, { t: TXT.l2[1], font: '58px PB', color: Y },
     { t: TXT.l2[2], font: thin, color: '#f3efe6' }], 58);
   S.car = buildCar(); S.carSh = buildCarShadow(S.car); S.carPhoto = false;
 }
@@ -165,6 +166,7 @@ function revealed(x, spr, sx, sy, x0, x1, soft = 50) {
 const CX = 540, CY = 960;
 function act1(x, t) {
   x.fillStyle = '#060504'; x.fillRect(0, 0, W, H);
+  const z1 = 1 + .06 * eio(lin(t, 0, 2.9)); x.save(); x.translate(540, 960); x.scale(z1, z1); x.translate(-540, -960);
   cornerGlow(x, mix(.35, 1, eo(lin(t, 0, 1.2))));
   const drift = 60 * eio(lin(t, .6, 2.9));
   const l1 = S.l1, l2 = S.l2;
@@ -184,6 +186,7 @@ function act1(x, t) {
     streak(x, ballX, CY, 650 * lin(t, 2.15, 2.6), -1, 12);
   }
   if (t > .15) glowBall(x, ballX, CY, ballR, eo(lin(t, .15, .3)));
+  x.restore();
 }
 function streak(x, bx, y, len, dir, h) {   // dir -1: trail to the left of the ball, +1: to the right
   if (len <= 0) return;
@@ -200,7 +203,8 @@ function act2(x, t) {
   const ent = eo(lin(t, 2.7, 3.2));
   const off = mix(-1250, 0, ent) + 28 * eio(lin(t, 3.2, 4.7));
   if (ent < 1) act1(x, Math.min(t, 2.9));
-  const fade = lin(t, 4.62, 4.98);             // stripes + first words go to black while the ball crosses
+  const fade = lin(t, 4.62, 4.98);
+  const z2 = 1 + .035 * eio(lin(t, 3.0, 5.1)); x.save(); x.translate(540, 960); x.scale(z2, z2); x.translate(-540, -960);             // stripes + first words go to black while the ball crosses
   x.save(); x.translate(off, 0);
   if (ent < 1) { x.fillStyle = '#020202'; x.fillRect(-1400, -10, 1400, H + 20); }   // panel tail
   for (let i = STR.length - 1; i >= 0; i--) {
@@ -216,7 +220,7 @@ function act2(x, t) {
     x.globalAlpha = 1 - eio(fade) * (k === 'black' ? 0 : 1);
     x.fillStyle = g; x.fillRect(k === 'black' ? a : na, -10, (k === 'black' ? w : nw) + 1, H + 20); x.restore();
   }
-  x.font = '300 82px V'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
+  x.font = '84px PL'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
   STR.forEach(([a, b, k, wi]) => {
     x.save(); x.translate(STX[wi], 960); x.rotate(-Math.PI / 2);
     x.globalAlpha = wi === 3 ? 1 : 1 - eio(fade);
@@ -229,6 +233,7 @@ function act2(x, t) {
     streak(x, bx, 960, 380 + 300 * k, 1, 13 + 6 * k);
     glowBall(x, bx, 960, 20 + 10 * k);
   }
+  x.restore();
 }
 
 // ===== ACT 3: yellow logo card =====
@@ -247,22 +252,34 @@ function act3(x, t) {
   let g = x.createRadialGradient(300, 500, 50, 540, 960, 1400);
   g.addColorStop(0, '#ffd23c'); g.addColorStop(.5, '#f4b51a'); g.addColorStop(1, '#d08a00');
   x.fillStyle = g; x.fillRect(-100, -100, W + 200, H + 200);
-  // tyre marks: three wide arcs, revealed as the car passes
-  const rv = eo(lin(t, T3, 5.6));
-  x.save(); x.lineCap = 'round'; x.filter = 'blur(1.5px)';
-  x.beginPath(); x.rect(-100, -100, (W + 200) * rv, H + 200); x.clip();
-  MARKS.forEach(([a, b, c], i) => {
-    x.beginPath(); x.moveTo(...a); x.quadraticCurveTo(...b, ...c);
-    x.strokeStyle = `rgba(140,86,0,${.3 - i * .04})`; x.lineWidth = 34 - i * 2; x.stroke();
-  });
-  x.restore();
+  // tyre marks (photo layer), revealed from the bottom-left as the car drifts in; faded out above the car
+  const rv = eo(lin(t, T3, 5.75));
+  if (S.marks) {
+    if (!S.marksM) {               // pre-mask once: keep the lower arcs only
+      const c = mk(W, H), m = c.getContext('2d'); m.drawImage(S.marks, 0, 0, W, H);
+      m.globalCompositeOperation = 'destination-in';
+      const g2 = m.createLinearGradient(0, 820, 0, 1040); g2.addColorStop(0, 'rgba(0,0,0,0)'); g2.addColorStop(1, '#000');
+      m.fillStyle = g2; m.fillRect(0, 0, W, H); S.marksM = c;
+    }
+    x.save(); x.beginPath(); x.arc(-200, 2100, 2600 * rv + 1, 0, 7); x.clip();
+    x.globalAlpha = .5; x.drawImage(S.marksM, 0, 0); x.restore();
+  }
   // title slides down behind the car (long ease, reference timing)
   const ty = -800 * Math.exp(-Math.max(0, t - T3) * 1.25);
   x.save(); x.translate(0, ty); drawTitle(x, t); x.restore();
   // car
   const [px, py, body] = carAt(t);
-  x.save(); x.translate(px + 30, py + 42); x.rotate(body); x.scale(CS, CS); x.drawImage(S.carSh, -400, -S.carSh.height / 2); x.restore();
-  x.save(); x.translate(px, py); x.rotate(body); x.scale(CS, CS); x.drawImage(S.car, -360, -S.car.height / 2);
+  const cs = S.carPhoto ? 1.0 : CS;
+  x.save(); x.translate(px + 26, py + 38); x.rotate(body); x.scale(cs, cs); x.drawImage(S.carSh, -400, -S.carSh.height / 2); x.restore();
+  x.save(); x.translate(px, py); x.rotate(body); x.scale(cs, cs); x.drawImage(S.car, -360, -S.car.height / 2);
+  if (S.carPhoto) {                 // headlight glare
+    x.globalCompositeOperation = 'lighter';
+    for (const hy of [78, S.car.height - 78]) {
+      const hx = 80 - 360, yy = hy - S.car.height / 2, hg = x.createRadialGradient(hx, yy, 0, hx, yy, 85);
+      hg.addColorStop(0, 'rgba(255,253,240,.75)'); hg.addColorStop(.18, 'rgba(255,240,190,.25)'); hg.addColorStop(1, 'rgba(255,220,120,0)');
+      x.fillStyle = hg; x.fillRect(hx - 85, yy - 85, 170, 170);
+    }
+  }
   if (!S.carPhoto) {
     x.globalCompositeOperation = 'lighter';
     for (const s of [-1, 1]) {
@@ -273,7 +290,7 @@ function act3(x, t) {
   }
   x.restore();
   // role lines
-  x.font = '400 40px V'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
+  x.font = '41px PR'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
   TXT.roles.forEach((r, i) => {
     const k = eo(lin(t, 6.0 + i * .1, 6.9 + i * .1));
     x.save(); x.globalAlpha = k; x.filter = `blur(${(1 - k) * 10}px)`; x.fillStyle = INK;
@@ -307,7 +324,7 @@ function drawTitle(x, t) {
     x.fillStyle = INK; x.fillText(TXT.script, 0, 0); x.restore();
   }
 }
-const TITLE_FONT = '900 300px V';
+const TITLE_FONT = '300px MB';
 
 // ===== frame =====
 function scene(x, t) {
