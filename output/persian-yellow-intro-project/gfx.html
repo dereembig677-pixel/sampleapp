@@ -10,6 +10,7 @@ const TXT = {
   name: 'Pako',
   script: '.frames',
   roles: ['طراح موشن‌گرافیک', 'تدوینگر سینمایی', 'روایتگر تصویری'],
+  cta: 'برای سفارش پروژه دایرکت بده',
 };
 const W = 1080, H = 1920, FPS = 60, SUB = 6, SHUTTER = 1 / 60;   // 60 fps, 360° shutter at 60 = 180° at 30 (reference-like blur)
 const Y = '#FFC61A', INK = '#24180a';
@@ -301,7 +302,7 @@ function drawTracks(x, t, cs) {
   x.restore();
 }
 function act3(x, t) {
-  const zoom = (1 + .17 * Math.exp(-Math.max(0, t - T3) * 1.7)) * (1 + .05 * eio(lin(t, 6.8, 11.07)));
+  const zoom = (1 + .17 * Math.exp(-Math.max(0, t - T3) * 1.7)) * (1 + .035 * eio(lin(t, 6.8, 11.07)));
   x.save(); x.translate(545, 860); x.scale(zoom, zoom); x.translate(-545, -860);
   let g = x.createRadialGradient(300, 500, 50, 540, 960, 1400);
   g.addColorStop(0, '#ffd23c'); g.addColorStop(.5, '#f4b51a'); g.addColorStop(1, '#d08a00');
@@ -315,7 +316,7 @@ function act3(x, t) {
   TXT.roles.forEach((r, i) => {
     const k = eo(lin(t, 6.05 + i * .14, 7.0 + i * .14)); if (k <= 0) return;
     x.save(); x.globalAlpha = Math.min(1, k * 2.2); x.filter = `blur(${(1 - k) * 6}px)`; x.fillStyle = INK;
-    x.fillText(r, 545, mix(985, 1192 + i * 54, k)); x.restore();
+    x.fillText(r, 545, mix(985, 1180 + i * 50, k)); x.restore();
   });
   const [px, py, body] = carWorld(t);
   x.save(); x.translate(px + 26, py + 38); x.rotate(body); x.scale(cs, cs); x.drawImage(S.carSh, -400, -S.carSh.height / 2); x.restore();
@@ -332,6 +333,36 @@ function act3(x, t) {
   x.restore();                                     // ---- end world space
   g = x.createRadialGradient(540, 860, 500, 540, 960, 1250); g.addColorStop(0, 'rgba(120,60,0,0)'); g.addColorStop(1, 'rgba(110,55,0,.35)');
   x.fillStyle = g; x.fillRect(-100, -100, W + 200, H + 200);
+  x.restore();
+  drawCTA(x, t);
+}
+// call to action: dark pill, yellow text, paper-plane (Direct) icon; screen space, inside the safe zone
+function drawCTA(x, t) {
+  const k = eo(lin(t, 8.3, 9.0)); if (k <= 0) return;
+  x.save();
+  x.font = '40px PB'; x.direction = 'rtl'; x.textBaseline = 'middle'; x.textAlign = 'right';
+  const tw = x.measureText(TXT.cta).width, ic = 40, gap = 18, padX = 38, h = 76;
+  const w = tw + ic + gap + padX * 2, cx = 500, cy = 1382 + (1 - k) * 34;
+  x.globalAlpha = Math.min(1, k * 1.8); if (k < .999) x.filter = `blur(${(1 - k) * 8}px)`;
+  x.translate(cx, cy); const sc = .94 + .06 * k; x.scale(sc, sc);
+  x.shadowColor = 'rgba(80,40,0,.35)'; x.shadowBlur = 30; x.shadowOffsetY = 10;
+  x.fillStyle = '#1e1408'; x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, h / 2); x.fill();
+  x.shadowColor = 'transparent';
+  // light sweep across the pill once
+  const sk = lin(t, 9.3, 10.1);
+  if (sk > 0 && sk < 1) {
+    x.save(); x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, h / 2); x.clip();
+    const sx = mix(-w / 2 - 150, w / 2 + 150, eio(sk)), g = x.createLinearGradient(sx - 90, 0, sx + 90, 0);
+    g.addColorStop(0, 'rgba(255,214,90,0)'); g.addColorStop(.5, 'rgba(255,214,90,.22)'); g.addColorStop(1, 'rgba(255,214,90,0)');
+    x.fillStyle = g; x.fillRect(-w / 2, -h / 2, w, h); x.restore();
+  }
+  x.fillStyle = Y; x.fillText(TXT.cta, w / 2 - padX, 2);
+  // paper-plane icon at the end of the reading path (left)
+  x.save(); x.translate(-w / 2 + padX + ic / 2, 0); x.rotate(-.35);
+  x.strokeStyle = Y; x.lineWidth = 3.2; x.lineJoin = 'round';
+  x.beginPath(); x.moveTo(-17, -13); x.lineTo(19, 0); x.lineTo(-17, 13); x.lineTo(-10, 0); x.closePath(); x.stroke();
+  x.beginPath(); x.moveTo(-10, 0); x.lineTo(19, 0); x.stroke();
+  x.restore();
   x.restore();
 }
 // tall condensed title, fitted to the reference height (y 400–800), centred on x 545
