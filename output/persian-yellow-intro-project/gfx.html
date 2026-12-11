@@ -249,18 +249,17 @@ function act2(x, t) {
     x.restore();
   }
   x.font = '84px PL'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
-  STR.forEach(([a, b, k, wi]) => {
-    const wk = lin(t, ARR[wi] + .22, ARR[wi] + .62); if (wk <= 0) return;
+  STR.forEach(([a, b, k, wi]) => {          // words are printed on their stripe and travel in with it
     const off = mix(-1300, 0, eo(lin(t, ARR[wi], ARR[wi] + .55)));
+    if (off <= -1300 + 1) return;
     x.save(); x.translate(STX[wi] + off, 960); x.rotate(-Math.PI / 2);
-    const tw = x.measureText(TXT.stripes[wi]).width + 30, e = eo(wk);
-    x.beginPath(); x.rect(tw / 2 - tw * e - 30, -80, tw * e + 60, 160); x.clip();   // written in reading direction
-    x.globalAlpha = Math.min(1, e * 1.6);
-    if (e < .999) x.filter = `blur(${(1 - e) * 9}px)`;
     x.fillStyle = k === 'yellow' ? '#120c04' : '#f4f1ea';
     x.fillText(TXT.stripes[wi], 0, 0); x.restore();
   });
   x.restore();
+  { const g = x.createLinearGradient(0, -200, 0, H + 200);
+    g.addColorStop(0, 'rgba(0,0,0,.45)'); g.addColorStop(.3, 'rgba(0,0,0,0)'); g.addColorStop(.7, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.5)');
+    x.fillStyle = g; x.fillRect(-600, -400, W + 1200, H + 800); }
   if (t > 4.55) {       // the ball races in from the right and erases everything behind it to clean black
     const g = x.createLinearGradient(bx + 6, 0, bx + 46, 0); g.addColorStop(0, 'rgba(2,2,2,0)'); g.addColorStop(1, '#020202');
     x.fillStyle = g; x.fillRect(bx + 6, -400, 41, H + 800);
