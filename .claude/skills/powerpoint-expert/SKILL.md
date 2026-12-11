@@ -30,7 +30,10 @@ Cover (dark) → what/why → sections (with sections in the file) → applicati
 - Persian digits (۱۲۳) in text; correct ZWNJ (نیم‌فاصله): «می‌شود»، «نقطه‌ی»، «سه‌نقطه‌ای».
 - Never add letter-spacing to Persian. Line spacing ~1.25× on slides (more for long paragraphs).
 - English source lists: separate text box with `lang: "en-US"`, left-aligned.
-- Fonts: default **Vazirmatn** (free, Google Fonts / `npm i vazirmatn`); install it locally for rendering QA
+- **User's fonts (standing preference): headings in Morabba (Bold; cover in "Morabba Black"), body in Peyda.**
+  The user uploads the .ttf files; install them to `~/.fonts` + `fc-cache -f` for QA. Do not commit the font
+  files (commercial licences). PowerPoint family names: "Morabba", "Morabba Black", "Peyda", "Peyda Med".
+- Fallback fonts: **Vazirmatn** (free, Google Fonts / `npm i vazirmatn`); install it locally for rendering QA
   (`cp node_modules/vazirmatn/fonts/ttf/Vazirmatn-{Regular,Bold}.ttf ~/.fonts && fc-cache -f`).
   Tell the user to install it on the presenting machine, or swap the theme fonts (one place) for
   Peyda / IRANSans / Tahoma. Ask the user about fonts at the end, not the start.
@@ -48,3 +51,15 @@ Cover (dark) → what/why → sections (with sections in the file) → applicati
 ## 5. QA before delivery
 `validate.py` → render to PDF/JPG → look at every slide (overflow, overlaps, number circles colliding with
 wrapped titles, icons overlapping text) → fix in the generator → re-render → run the graphic-design checklist.
+
+## 6. "3D" decks (real 3D renders)
+Worked example: `presentations/perspective-3d/` (18 slides).
+- Build the scenes in three.js (`scenes.js`: rounded boxes, soft shadows, RoomEnvironment light, fog for depth),
+  bundle with esbuild and render to PNG in headless Chromium (`render.js`, flags
+  `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`). ~1.5 s per 1200×1000 image.
+- Render each scene in the deck palette, on the slide's light/dark background colour, so images sit seamlessly.
+- Use them as full-bleed half-slide images (`sizing: cover`) and as framed figures; keep cameras level when
+  the slide explains the horizon (horizon = image centre, so native overlay lines line up exactly).
+- Add depth to native shapes with soft outer shadows on cards (opacity ~0.16, blur 14, offset 4).
+- Bullets in RTL text render on the wrong side in LibreOffice previews; use plain lines or numbered badges.
+- Leave a presenter name / class line on the cover for the user to fill in.
