@@ -6,7 +6,7 @@ const {chromium}=require('playwright');const fs=require('fs');const path=require
   for(const L of ['front','back','glass'])fs.mkdirSync(`${out}/${L}`,{recursive:true});
   const b=await chromium.launch({args:['--allow-file-access-from-files']});const p=await b.newPage({viewport:{width:1920,height:1080}});
   p.on('pageerror',e=>console.log('ERR',e.message));
-  await p.goto('file://'+path.resolve(__dirname,'gfx.html'));await p.evaluate(()=>window.ready);
+  await p.goto('file://'+path.resolve(__dirname,process.env.PAGE||'gfx.html'));await p.evaluate(()=>window.ready);
   let n=0;
   for(const [f,L] of list){const fn=`${out}/${L}/${String(f).padStart(5,'0')}.png`;if(fs.existsSync(fn))continue;
     const d=await p.evaluate(([t,L])=>{render(t,L);return document.getElementById('c').toDataURL('image/png')},[f/30,L]);

@@ -58,6 +58,20 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
     - **multi-colour TV glitch** only at real section changes;
     - smooth zoom-blur elsewhere.
   - SFX **soft and carefully chosen**: smooth whooshes and pops, no beeps, error tones or hard hits.
+- **Long-form v3 (Dec 2026) - SUPERSEDES the long-form v1 feedback above for these driving tutorials:**
+  the user said "completely forget" the earlier edit and gave **reference 22** as the style to follow,
+  "especially the first 30 seconds".
+  - **No colour grade, no relight, no light/colour adjustment.** Keep the footage as shot.
+  - Hook = ref 22 opening: pink duotone blurred push-in, giant kashida-stretched greeting words *behind* the
+    rotoscoped speaker (white / white / red, magenta glow), then a zoom-blur flash into the normal shot.
+  - Sparse **white bold phrase subtitles with a soft dark shadow**, bottom, slide in with motion blur (no box,
+    no glass). Big chest keywords on emphasis. Red is allowed here because the reference uses it.
+  - **Punch-in zoom cuts** (wide ↔ close) on the continuous talking-head take are wanted in the intro.
+  - Viewer comments = **dark-theme YouTube comment cards** over a heavily blurred speaker (diagonal cascade, then
+    single large cards), white flash back to the speaker. Warm orange light-leak flashes on some cuts.
+  - Body: sparse white captions on the POV, rounded floating PiP card over a blurred frame for close details,
+    a "please stand by" TV card at the POV→talking-head switch, dark YouTube video sheet + subscribe button outro.
+  - Continuous soft music bed under everything + short soft SFX.
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital
@@ -133,3 +147,27 @@ The combined rules are in `joseph-editing-style/SKILL.md` section 9. Headline fi
 | 19 | `19-joseph-claude-replicates-my-style.mp4` | [breakdown](../joseph-editing-style/breakdowns/16-claude-replicates-my-style.md) |
 | 20 | `20-joseph-282k-secret-program-offer.mp4` | [breakdown](../joseph-editing-style/breakdowns/17-282k-secret-program-offer.md) |
 | 21 | `21-joseph-purple-set-guarantee-plan.mp4` | [breakdown](../joseph-editing-style/breakdowns/18-purple-set-guarantee-plan.md) |
+
+## 22-persian-driving-longform-pink-hook-comments.mp4 (16:9 long-form, Persian) - long-form tutorial style
+Screen recording of a Premiere Pro program monitor (cropped to the monitor, 500×280 upscaled) playing the same
+instructor's next episode (roundabouts). Also `22-...premiere-timeline.jpg` (the timeline: V1 footage, V2–V5 graphics,
+SFX + music tracks). Sheet = first 30 s.
+- **Format:** 16:9, talking head in the car (driver seat, camera on the dash) + POV + drone B-roll.
+- **First 30 s (the part the user cares about most):**
+  - 0–1.3 black → pink/magenta **duotone**, blurred, slow push-in on the car interior.
+  - Three giant words appear staggered (~0.1–0.3 s apart), stretched with **kashida (ـــ)** to near full width,
+    placed **behind the cut-out speaker** (roto): "دوستــــای" white + magenta glow, "چطــــور" white, "کلــــیپی" red.
+  - ~2.2 s: zoom-blur/bright flash into the normal (ungraded) shot. First subtitle slides in with motion blur.
+  - **Punch-in cuts** wide ↔ close every ~4 s on one take; chest keywords on emphasis words.
+  - When the speaker mentions comments: **four dark YouTube comment cards cascade diagonally** over a heavily blurred
+    frame (pop SFX each), then **single big comment cards** (with ⋮ menu) scale in on a dark blur, **white flash** back.
+  - Warm orange **light leaks** on a couple of cuts (~13 s, ~27 s).
+- **Typography:** bold Persian sans (Peyda-like), white, soft dark drop shadow, bottom-centre, 2–4 word phrases, no box.
+- **Body:** POV with sparse white captions only on key phrases; drone B-roll; rounded **PiP card** floating over a
+  blurred copy of the frame for details (speedometer etc.); vintage "PLEASE STAND BY" TV card on the scene switch.
+- **Outro:** dark YouTube watch-page sheet (title, channel, subscribe), comments page, red subscribe button tap.
+- **Sound:** continuous music bed low under the voice; whooshes on transitions, pops on cards, soft hits on keywords.
+- **No colour grade**; footage looks as shot.
+- **Weak points:** the hook roto has rough edges; a lot of dead air in the POV body with no graphics; light leaks are
+  a bit generic. Keep roto clean and do not overuse leaks.
+

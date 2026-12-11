@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:PB;src:url(fonts/Peyda-Black.ttf)}
+@font-face{font-family:PS;src:url(fonts/Peyda-SemiBold.ttf)}
+@font-face{font-family:PM;src:url(fonts/Peyda-Medium.ttf)}
+html,body{margin:0;background:transparent}canvas{display:block}
+</style></head><body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// v3 graphics, modelled on reference 22 (pink roto hook, white subtitles, chest keywords,
+// dark YouTube comment cards, stand-by card, YouTube sheet + subscribe). Layers: 'front', 'back' (behind the roto subject).
+const W=1920,H=1080,c=document.getElementById('c'),x=c.getContext('2d');
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,p)=>a+(b-a)*p;
+const expoOut=p=>p>=1?1:1-Math.pow(2,-10*p),cubicIn=p=>p*p*p,inOut=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+const ease=(t,a,b,f=expoOut)=>f(clamp((t-a)/(b-a)));
+function font(f,s,al='center'){x.font=`${s}px ${f}`;x.direction='rtl';x.textAlign=al;x.textBaseline='middle'}
+function rnd(seed){let s=seed*9301+49297;return()=>{s=(s*9301+49297)%233280;return s/233280}}
+
+// ---------- white text with soft dark shadow (reference subtitle look) ----------
+function softText(str,px,py,size){
+  x.lineJoin='round';x.shadowColor='rgba(0,0,0,.75)';x.shadowBlur=size*0.22;x.shadowOffsetY=size*0.04;
+  x.lineWidth=size*0.07;x.strokeStyle='rgba(0,0,0,.35)';x.strokeText(str,px,py);
+  x.fillStyle='#fff';x.fillText(str,px,py);x.shadowBlur=0;x.shadowOffsetY=0;
+}
+// ---------- HOOK: three giant stretched words behind the speaker, pink / white / red glow ----------
+function stretch(str,size,target){const p=str.split(/ـ+/);if(p.length<2)return str;font('PB',size);let n=2,s;
+  do{s=p[0]+'ـ'.repeat(n)+p[1];n++}while(x.measureText(s).width<target&&n<80);return s}
+function drawHook(q,t){
+  const size=200,ys=[200,410,620];
+  q.lines.forEach(([str,col,t0],i)=>{const p=ease(t,t0,t0+0.22);if(p<=0)return;
+    const s=stretch(str,size,1640);x.save();x.globalAlpha=clamp((t-t0)/0.08);x.translate(960,ys[i]);const sc=lerp(1.25,1,p);x.scale(sc,sc);
+    if(p<1)x.filter=`blur(${((1-p)*14).toFixed(1)}px)`;font('PB',size);
+    const glow=col==='p'?'#FF3CD6':col==='r'?'#FF1F3D':'rgba(255,255,255,.85)';
+    const fill=col==='r'?'#FF2440':'#FFFFFF';
+    x.shadowColor=glow;x.shadowBlur=46;x.fillStyle=fill;x.fillText(s,0,0);x.shadowBlur=18;x.fillText(s,0,0);
+    if(col==='p'){x.shadowBlur=0;const g=x.createLinearGradient(0,-size/2,0,size/2);g.addColorStop(0,'#FFFFFF');g.addColorStop(1,'#FFC4F3');x.fillStyle=g;x.fillText(s,0,0)}
+    x.restore()});
+}
+// ---------- SUBTITLE: slides in from the left with horizontal motion blur ----------
+function drawSub(q,t){
+  const d=q.dur,p=ease(t,0,0.3),o=1-ease(t,d-0.12,d,cubicIn);const size=q.size||66,y=q.y||962;
+  font('PB',size);const dx=lerp(-80,0,p),v=Math.abs(lerp(-80,0,ease(t-1/30,0,0.3))-dx);
+  const n=v>4?6:1;
+  for(let k=0;k<n;k++){x.save();x.globalAlpha=o*clamp(t/0.1)*(n>1?1/(k+1):1);softText(q.text,960+dx-k*v*0.5,y,size);x.restore()}
+}
+// ---------- KEYWORD on the chest: pops in (scale + blur) ----------
+function drawKey(q,t){
+  const d=q.dur,p=ease(t,0,0.25),o=1-ease(t,d-0.12,d,cubicIn);
+  x.save();x.globalAlpha=o*clamp(t/0.06);x.translate(1000,880);const s=lerp(1.4,1,p);x.scale(s,s);if(p<1)x.filter=`blur(${((1-p)*10).toFixed(1)}px)`;
+  font('PB',104);softText(q.text,0,0,104);x.restore();
+}
+// ---------- dark YouTube comment card (RTL) ----------
+function thumb(cx,cy,s,down){x.save();x.translate(cx,cy);if(down)x.scale(1,-1);x.strokeStyle='#F1F1F1';x.lineWidth=2.4;x.lineJoin='round';
+  x.beginPath();x.rect(-s*0.5,-s*0.05,s*0.22,s*0.55);x.stroke();
+  x.beginPath();x.moveTo(-s*0.2,-s*0.05);x.lineTo(-s*0.02,-s*0.52);x.quadraticCurveTo(s*0.12,-s*0.58,s*0.12,-s*0.38);x.lineTo(s*0.06,-s*0.12);
+  x.lineTo(s*0.42,-s*0.12);x.quadraticCurveTo(s*0.52,-s*0.1,s*0.48,s*0.02);x.lineTo(s*0.36,s*0.42);x.quadraticCurveTo(s*0.33,s*0.5,s*0.24,s*0.5);x.lineTo(-s*0.2,s*0.5);x.closePath();x.stroke();x.restore()}
+function avatar(cx,cy,r,col,ch){x.fillStyle=col;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();
+  x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.arc(cx,cy-r*0.18,r*0.36,0,7);x.fill();x.beginPath();x.ellipse(cx,cy+r*0.62,r*0.62,r*0.42,0,Math.PI,0);x.fill()}
+function commentCard(L,T,Wd,s,c,menu){ // c=[handle,time,lines[],likes,colour]
+  const lh=46*s,Hd=(150+c[2].length*46)*s;
+  x.save();x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=30*s;x.shadowOffsetY=10*s;x.fillStyle='rgba(18,18,18,.94)';x.beginPath();x.roundRect(L,T,Wd,Hd,22*s);x.fill();x.restore();
+  x.strokeStyle='rgba(255,255,255,.08)';x.lineWidth=1.5;x.beginPath();x.roundRect(L,T,Wd,Hd,22*s);x.stroke();
+  const R=L+Wd-36*s;avatar(R-30*s,T+56*s,30*s,c[4]);
+  x.font=`${28*s}px PS`;x.direction='ltr';x.textAlign='right';x.textBaseline='middle';x.fillStyle='#F1F1F1';x.fillText(c[0],R-76*s,T+44*s);
+  const hw=x.measureText(c[0]).width;font('PM',25*s,'right');x.fillStyle='#AAAAAA';x.fillText(c[1]+' •',R-76*s-hw-10*s,T+45*s);
+  font('PS',33*s,'right');x.fillStyle='#F1F1F1';c[2].forEach((ln,i)=>x.fillText(ln,R-76*s,T+(92+i*46)*s));
+  const ay=T+Hd-36*s;thumb(R-92*s,ay,26*s,false);font('PM',24*s,'right');x.fillStyle='#AAAAAA';x.fillText(c[3],R-118*s,ay+2*s);
+  const lw=x.measureText(c[3]).width;thumb(R-150*s-lw,ay+4*s,26*s,true);font('PS',24*s,'right');x.fillStyle='#F1F1F1';x.fillText('پاسخ',R-194*s-lw,ay+2*s);
+  if(menu){x.fillStyle='#F1F1F1';for(let k=0;k<3;k++){x.beginPath();x.arc(L+34*s,T+36*s+k*11*s,3.4*s,0,7);x.fill()}}
+}
+const CASCADE=[
+  [127,80,980,['@mohammad_hz','۲ روز پیش',['تو ترافیک سنگین ماشینم همش خاموش میشه،','چیکار کنم؟'],'۶۳۰','#7C8B99']],
+  [580,330,890,['@reza.m78','۱ هفته پیش',['دنده یک بعد دو؟ کلاچ رو کی بگیریم؟'],'۸۵۶','#6E9E86']],
+  [300,545,840,['@ali_driver','۳ روز پیش',['دور میدون دقیقاً باید چیکار کنیم؟'],'۴۱۲','#5B7DB1']],
+  [665,745,1000,['@sara.karimi','۴ روز پیش',['سربالایی تو ترافیک ماشینم عقب میره!'],'۲۹۴','#A0729E']],
+];
+function drawCascade(q,t){
+  const d=q.dur,o=1-ease(t,d-0.15,d,cubicIn);
+  CASCADE.forEach(([L,T,Wd,cm],i)=>{const t0=0.12+i*0.32,p=ease(t,t0,t0+0.4);if(p<=0)return;
+    x.save();x.globalAlpha=o*clamp((t-t0)/0.1);const cx=L+Wd/2,cy=T+80;x.translate(cx,cy+lerp(50,0,p));const s=lerp(0.9,1,p);x.scale(s,s);x.translate(-cx,-cy);
+    if(p<1)x.filter=`blur(${((1-p)*8).toFixed(1)}px)`;commentCard(L,T,Wd,1,cm,false);x.restore()});
+}
+function drawSingle(q,t){
+  const d=q.dur,o=1-ease(t,d-0.15,d,cubicIn);let cur=0;q.items.forEach((it,i)=>{if(t>=it[0])cur=i});
+  const it=q.items[cur],lt=t-it[0],p=ease(lt,0,0.3);const s=1.45;const Wd=1000*s/1.45*1.45;
+  const cm=[it[1],it[2],it[3],it[4],it[5]];const Hd=(150+cm[2].length*46)*s;const L=(W-1480)/2,T=540-Hd/2;
+  x.save();x.globalAlpha=o*clamp(lt/0.08);x.translate(960,540);const sc=lerp(0.62,1,p);x.scale(sc,sc);x.translate(-960,-540);
+  if(p<1)x.filter=`blur(${((1-p)*10).toFixed(1)}px)`;commentCard(L,T,1480,s,cm,true);x.restore();
+}
+function drawFlash(q,t){const a=1-t/q.dur;x.fillStyle=`rgba(255,255,255,${clamp(a)})`;x.fillRect(0,0,W,H)}
+function drawPipLabel(q,t){drawSub({text:q.text,dur:q.dur,size:58,y:930},t-0.15)}
+// ---------- STAND-BY TV card (original design) ----------
+function drawStandby(q,t){
+  const r=rnd(Math.floor(t*30)+5);
+  const g=x.createRadialGradient(960,520,80,960,540,1100);g.addColorStop(0,'#3d4a3a');g.addColorStop(.6,'#1f2a22');g.addColorStop(1,'#0b0f0c');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.strokeStyle='rgba(230,225,190,.55)';x.lineWidth=6;[300,250].forEach(R=>{x.beginPath();x.arc(960,520,R,0,7);x.stroke()});
+  x.lineWidth=3;for(let k=0;k<12;k++){const a=k/12*Math.PI*2;x.beginPath();x.moveTo(960+Math.cos(a)*250,520+Math.sin(a)*250);x.lineTo(960+Math.cos(a)*300,520+Math.sin(a)*300);x.stroke()}
+  x.fillStyle='rgba(230,225,190,.9)';x.fillRect(560,470,800,110);
+  font('PB',78);x.fillStyle='#1f2a22';x.fillText('لطفاً منتظر بمانید',960,522);
+  for(let k=0;k<H;k+=4){x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,k,W,2)}
+  for(let k=0;k<900;k++){x.fillStyle=`rgba(255,255,255,${r()*0.12})`;x.fillRect(r()*W,r()*H,2,2)}
+  const fl=0.9+0.1*Math.sin(t*90);x.fillStyle=`rgba(0,0,0,${1-fl})`;x.fillRect(0,0,W,H);
+  if(t<0.08||t>q.dur-0.08){x.fillStyle='#fff';x.globalAlpha=0.5;x.fillRect(0,530,W,16);x.globalAlpha=1}
+}
+// ---------- YouTube video-page sheet (dark theme) ----------
+function pillBtn(Rx,cy,label,icon){font('PS',28,'right');const w=x.measureText(label).width+(icon?92:52);x.fillStyle='#272727';x.beginPath();x.roundRect(Rx-w,cy-30,w,60,30);x.fill();
+  x.fillStyle='#F1F1F1';x.fillText(label,Rx-26,cy+2);if(icon)thumb(Rx-w+38,cy+1,26,false);return w}
+function drawSheet(q,t){
+  const d=q.dur,p=ease(t,0,0.5)*(1-ease(t,d-0.4,d,inOut));const top=lerp(H,560,p);
+  x.save();x.fillStyle='#0F0F0F';x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=40;x.beginPath();x.roundRect(0,top,W,H-top+40,[28,28,0,0]);x.fill();x.restore();
+  const R=1820;font('PB',46,'right');x.fillStyle='#F1F1F1';x.fillText(q.title,R,top+70);
+  font('PM',28,'right');x.fillStyle='#AAAAAA';x.fillText('به‌زودی در همین کانال   ...بیشتر',R,top+126);
+  avatar(R-34,top+206,34,'#C98B5B');font('PS',32,'right');x.fillStyle='#F1F1F1';x.fillText('آموزش رانندگی',R-88,top+206);
+  const nw=x.measureText('آموزش رانندگی').width;font('PS',28);const sw=x.measureText('سابسکرایب').width+56;
+  x.fillStyle='#F1F1F1';x.beginPath();x.roundRect(R-88-nw-30-sw,top+176,sw,60,30);x.fill();x.fillStyle='#0F0F0F';x.fillText('سابسکرایب',R-88-nw-30-sw/2,top+208);
+  let rx=R;[['۴٫۲ هزار',1],['اشتراک‌گذاری',0],['دانلود',0],['ذخیره',0]].forEach(([l,ic])=>{rx-=pillBtn(rx,top+300,l,ic)+18});
+}
+// ---------- SUBSCRIBE button: pops in, gets tapped, turns "subscribed" ----------
+function bell(cx,cy,s,col){x.fillStyle=col;x.beginPath();x.moveTo(cx-s*0.45,cy+s*0.3);x.quadraticCurveTo(cx-s*0.4,cy-s*0.5,cx,cy-s*0.52);x.quadraticCurveTo(cx+s*0.4,cy-s*0.5,cx+s*0.45,cy+s*0.3);x.closePath();x.fill();x.beginPath();x.arc(cx,cy+s*0.42,s*0.12,0,7);x.fill()}
+function drawSubscribe(q,t){
+  const p=ease(t,0,0.35),tap=0.9,done=t>tap+0.05;const o=1-ease(t,q.dur-0.3,q.dur,cubicIn);
+  x.save();x.globalAlpha=o*clamp(t/0.08);x.translate(960,900);const pr=t>tap&&t<tap+0.18?0.93:1;const s=lerp(0.6,1,p)*pr;x.scale(s,s);if(p<1)x.filter=`blur(${((1-p)*8).toFixed(1)}px)`;
+  const label=done?'سابسکرایب شده':'سابسکرایب';font('PS',40);const w=x.measureText(label).width+150;
+  x.fillStyle=done?'#272727':'#FF0033';x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=24;x.beginPath();x.roundRect(-w/2,-42,w,84,42);x.fill();x.shadowBlur=0;
+  x.fillStyle='#fff';x.fillText(label,-w/2+(w-70)/2+70,2);bell(-w/2+56,0,36,'#fff');x.restore();
+  if(t>tap-0.35&&t<tap+0.6){const hp=ease(t,tap-0.35,tap);x.save();x.globalAlpha=o*(1-ease(t,tap+0.3,tap+0.6));x.fillStyle='rgba(255,255,255,.95)';x.strokeStyle='rgba(0,0,0,.5)';x.lineWidth=3;
+    x.beginPath();x.arc(lerp(1180,1010,hp),lerp(1000,912,hp),18,0,7);x.fill();x.stroke();
+    if(t>tap){const rp=ease(t,tap,tap+0.5);x.strokeStyle=`rgba(255,255,255,${1-rp})`;x.lineWidth=4;x.beginPath();x.arc(1010,912,18+rp*60,0,7);x.stroke()}x.restore()}
+}
+const DRAW={hook:drawHook,sub:drawSub,key:drawKey,cascade:drawCascade,single:drawSingle,flash:drawFlash,piplabel:drawPipLabel,standby:drawStandby,ytsheet:drawSheet,subscribe:drawSubscribe};
+window.render=function(t,layer='front'){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);
+  for(const q of window.CUES){const lt=t-q.t;if(lt<0||lt>q.dur)continue;if((q.layer||'front')!==layer)continue;const f=DRAW[q.type];if(f){x.save();f(q,lt);x.restore()}}};
+window.ready=(async()=>{await Promise.all(['PB','PS','PM'].map(f=>document.fonts.load(`40px ${f}`,'سلام abc')));
+  window.CUES=await (await fetch('cues3.json')).json();return true})();
+</script></body></html>
