@@ -6,7 +6,7 @@
 const TXT = {
   l1: 'هر سفری، از جایی آغاز می‌شود.',
   l2: ['سفرِ من، با یک ', 'ایده', ' آغاز شد.'],          // middle segment = yellow accent
-  stripes: ['و سفرِ تو', 'ختم می‌شود', 'به یک', 'داستان'], // reading order (right to left)
+  stripes: ['یک داستان', 'با', 'یک پایان', 'برای تو'], // reading order (right to left)
   name: 'اصلانی',
   script: 'ادیت',
   roles: ['طراح موشن‌گرافیک', 'تدوینگر سینمایی', 'روایتگر تصویری'],
@@ -31,8 +31,7 @@ window.ready = Promise.all(F.map(([n, f, w]) => new FontFace(n, `url(fonts/${f})
   const im = new Image(); im.onload = () => {          // use the photo car when assets/car.png exists
     const k = 700 / im.width, c = mk(720, Math.ceil(im.height * k) + 40);
     c.getContext('2d').drawImage(im, 10, 20, 700, im.height * k); S.k = k; S.car = c; S.carSh = buildCarShadow(c); S.carPhoto = true; res(); };
-  im.onerror = () => res(); im.src = 'assets/car.png'; })).then(() => new Promise(res => {
-  const im = new Image(); im.onload = () => { S.marks = im; res(); }; im.onerror = () => res(); im.src = 'assets/marks.png'; }));
+  im.onerror = () => res(); im.src = 'assets/car.png'; }));
 
 let S = {};
 function textSprite(segs, size, pad = 40) {   // segs: [{t, font, color}] drawn RTL
@@ -132,10 +131,22 @@ function build() {
   S.l1 = textSprite([{ t: TXT.l1, font: thin, color: '#f3efe6' }], 54);
   S.l2 = textSprite([{ t: TXT.l2[0], font: thin, color: '#f3efe6' }, { t: TXT.l2[1], font: '58px PB', color: Y },
     { t: TXT.l2[2], font: thin, color: '#f3efe6' }], 58);
+  S.l1y = tinted(S.l1, 9, 'rgb(255,196,40)'); S.l1b = tinted(S.l1, 5, '#f3efe6');
   S.car = buildCar(); S.carSh = buildCarShadow(S.car); S.carPhoto = false;
 }
 
 // ===== helpers =====
+function tinted(spr, blur, color) {
+  const c = mk(spr.width, spr.height), x = c.getContext('2d');
+  x.filter = `blur(${blur}px)`; x.drawImage(spr, 0, 0); x.filter = 'none';
+  x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height); return c;
+}
+function softGlow(x, cx, cy, r, a) {       // glow with no hard core (the ball while it is inside the text)
+  x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = a;
+  const g = x.createRadialGradient(cx, cy, 0, cx, cy, r);
+  g.addColorStop(0, 'rgba(255,200,40,.7)'); g.addColorStop(.3, 'rgba(255,170,10,.28)'); g.addColorStop(1, 'rgba(255,140,0,0)');
+  x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); x.restore();
+}
 function glowBall(x, cx, cy, r, a = 1) {
   x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = a;
   let g = x.createRadialGradient(cx, cy, 0, cx, cy, r * 9);
@@ -173,19 +184,31 @@ function act1(x, t) {
   const r1 = CX + l1.tw / 2 + drift, L1 = CX - l1.tw / 2 + drift;
   const r2 = CX + l2.tw / 2 + drift, L2 = CX - l2.tw / 2 + drift;
   const s1x = r1 + l1.pad - l1.width, s2x = r2 + l2.pad - l2.width;
-  const wp = eo(lin(t, .2, 1.15)) * .3 + lin(t, .2, 1.15) * .7;     // write-on 0.2..1.15
-  let ballX = mix(r1 + 10, L1 - 30, wp);
-  let ballR = 12 + 12 * eio(lin(t, 1.15, 2.05));                     // grows before the sweep
+  // write-on 0.2..1.15: the light travels INSIDE the line; text resolves from blur, yellow-hot at the front
+  const wp = eo(lin(t, .2, 1.2)) * .3 + lin(t, .2, 1.2) * .7;
+  const F = mix(r1 + 20, L1 - 20, wp);
+  // the ball comes out of the end of the line once it is complete, then grows before the sweep
+  const out = eo(lin(t, 1.15, 1.55));
+  let ballX = mix(L1 + 14, L1 - 34, out);
+  let ballR = 14 * out + 10 * eio(lin(t, 1.5, 2.05));
   if (t < 2.08) {
-    revealed(x, l1, s1x, CY, ballX + 8, r1 + 60, 26);
+    revealed(x, l1, s1x, CY, F + 70, r1 + 60, 70);                       // sharp, behind the front
+    if (wp < 1) {
+      revealed(x, S.l1b, s1x, CY, F + 10, F + 130, 50);                   // soft blur band
+      x.save(); x.globalCompositeOperation = 'lighter';
+      revealed(x, S.l1y, s1x, CY, F - 10, F + 60, 35);                    // yellow-hot front
+      x.restore();
+      softGlow(x, F + 6, CY, 120, eo(lin(t, .15, .3)) * (1 - out));      // light inside the letters
+    }
+    if (out > 0) glowBall(x, ballX, CY, Math.max(.1, ballR), Math.min(1, out * 2));
   } else {
-    const k = lin(t, 2.08, 2.72), e = ei(k) * .5 + k * k * .5;       // sweep back, new line behind it
-    ballX = mix(L1 - 30, W + 300, e);
+    const k = lin(t, 2.08, 2.72), e = ei(k) * .5 + k * k * .5;           // sweep back, new line behind it
+    ballX = mix(L1 - 34, W + 300, e);
     revealed(x, l2, s2x, CY, L2 - 80, ballX - 16, 20);
     revealed(x, l1, s1x, CY, ballX + 16, r1 + 80, 20);
     streak(x, ballX, CY, 650 * lin(t, 2.15, 2.6), -1, 12);
+    glowBall(x, ballX, CY, ballR);
   }
-  if (t > .15) glowBall(x, ballX, CY, ballR, eo(lin(t, .15, .3)));
   x.restore();
 }
 function streak(x, bx, y, len, dir, h) {   // dir -1: trail to the left of the ball, +1: to the right
@@ -199,31 +222,40 @@ function streak(x, bx, y, len, dir, h) {   // dir -1: trail to the left of the b
 const STR = [ // [x0, x1, kind, wordIndex]
   [0, 378, 'black', 3], [378, 594, 'yellow', 2], [594, 842, 'dark', 1], [842, 1080, 'yellow', 0]];
 const STX = [950, 722, 508, 250];  // by word index (reading order)
+const ARR = [2.68, 2.76, 2.84, 2.92];   // arrival start per word index (rightmost colour first)
 function act2(x, t) {
-  const ent = eo(lin(t, 2.7, 3.2));
-  const off = mix(-1250, 0, ent) + 28 * eio(lin(t, 3.2, 4.7));
-  if (ent < 1) act1(x, Math.min(t, 2.9));
-  const fade = lin(t, 4.62, 4.98);
-  const z2 = 1 + .035 * eio(lin(t, 3.0, 5.1)); x.save(); x.translate(540, 960); x.scale(z2, z2); x.translate(-540, -960);             // stripes + first words go to black while the ball crosses
-  x.save(); x.translate(off, 0);
-  if (ent < 1) { x.fillStyle = '#020202'; x.fillRect(-1400, -10, 1400, H + 20); }   // panel tail
+  if (t < 3.5) act1(x, Math.min(t, 2.9));
+  if (t < 3.5) { x.fillStyle = `rgba(2,2,2,${eio(lin(t, 2.66, 2.86))})`; x.fillRect(0, 0, W, H); }
+  const fade = lin(t, 4.62, 4.98);             // stripes + first words go to black while the ball crosses
+  const z2 = 1 + .035 * eio(lin(t, 3.0, 5.1)); x.save(); x.translate(540, 960); x.scale(z2, z2); x.translate(-540, -960);
+  const drift = 28 * eio(lin(t, 3.3, 4.7));
+  x.save(); x.translate(drift, 0);
   for (let i = STR.length - 1; i >= 0; i--) {
-    const [a, b, k] = STR[i], w = b - a;
+    const [a, b, k, wi] = STR[i], w = b - a;
+    const off = mix(-1300, 0, eo(lin(t, ARR[wi], ARR[wi] + .55)));
+    if (off <= -1300 + 1) continue;
     let g;
+    x.save(); x.translate(off, 0);
     if (k === 'yellow') { g = x.createLinearGradient(a, 0, b, 0); g.addColorStop(0, '#b37800'); g.addColorStop(.18, '#f3b30c'); g.addColorStop(.75, '#ffcb2a'); g.addColorStop(1, '#ffd84a'); }
     else if (k === 'dark') { g = x.createLinearGradient(a, 0, b, 0); g.addColorStop(0, '#050505'); g.addColorStop(1, '#2d2c2a'); }
     else g = '#020202';
-    x.save();
     if (k !== 'black') { x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 70; x.shadowOffsetX = -20; }
-    // stripes narrow towards their centre as they fade (as in the reference)
     const nw = w * (1 - .8 * eio(fade)), na = a + (w - nw) / 2;
     x.globalAlpha = 1 - eio(fade) * (k === 'black' ? 0 : 1);
-    x.fillStyle = g; x.fillRect(k === 'black' ? a : na, -10, (k === 'black' ? w : nw) + 1, H + 20); x.restore();
+    // the black stripe extends left to cover what is behind it
+    if (k === 'black') x.fillRect(a - 1400, -10, w + 1400 + 1, H + 20);
+    x.fillStyle = g; x.fillRect(k === 'black' ? a - 1400 : na, -10, (k === 'black' ? w + 1400 : nw) + 1, H + 20);
+    x.restore();
   }
   x.font = '84px PL'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
   STR.forEach(([a, b, k, wi]) => {
-    x.save(); x.translate(STX[wi], 960); x.rotate(-Math.PI / 2);
-    x.globalAlpha = wi === 3 ? 1 : 1 - eio(fade);
+    const wk = lin(t, ARR[wi] + .22, ARR[wi] + .62); if (wk <= 0) return;
+    const off = mix(-1300, 0, eo(lin(t, ARR[wi], ARR[wi] + .55)));
+    x.save(); x.translate(STX[wi] + off, 960); x.rotate(-Math.PI / 2);
+    const tw = x.measureText(TXT.stripes[wi]).width + 30, e = eo(wk);
+    x.beginPath(); x.rect(tw / 2 - tw * e - 30, -80, tw * e + 60, 160); x.clip();   // written in reading direction
+    x.globalAlpha = (wi === 3 ? 1 : 1 - eio(fade)) * Math.min(1, e * 1.6);
+    x.filter = `blur(${(1 - e) * 9}px)`;
     x.fillStyle = k === 'yellow' ? '#120c04' : '#f4f1ea';
     x.fillText(TXT.stripes[wi], 0, 0); x.restore();
   });
@@ -245,31 +277,44 @@ function carAt(t) {
   const b = CAR_B + 1.05 * Math.exp(-d * 2.3);
   return [x, y, b];
 }
-const MARKS = [[[-60, 1440], [250, 1170], [470, 1080]], [[-60, 1560], [300, 1250], [560, 1150]], [[-60, 1690], [360, 1340], [650, 1230]]];
+const cam = t => 800 * Math.exp(-Math.max(0, t - T3) * 1.25);   // camera tilt: world y shown at screen y + cam
+function carWorld(t) { const [x, y, b] = carAt(t); return [x, y + cam(t), b]; }
+// wheel contact points in car space (photo car, scale 1; nose to -x)
+const WHEELS = [[187, -150, .34], [187, 150, .34], [-185, -146, .2], [-185, 146, .2]];
+function drawTracks(x, t, cs) {
+  const pts = WHEELS.map(() => []);
+  for (let tt = T3; tt <= t + 1e-6; tt += 1 / 240) {
+    const [px, py, b] = carWorld(tt), c = Math.cos(b), s_ = Math.sin(b);
+    WHEELS.forEach(([lx, ly], i) => pts[i].push([px + (lx * c - ly * s_) * cs, py + (lx * s_ + ly * c) * cs]));
+  }
+  x.save(); x.lineCap = 'butt'; x.lineJoin = 'round';
+  WHEELS.forEach(([, , al], i) => {
+    const P = pts[i]; if (P.length < 2) return;
+    x.beginPath(); x.moveTo(...P[0]); for (const q of P) x.lineTo(...q);
+    x.filter = 'blur(2px)'; x.strokeStyle = `rgba(96,58,0,${al * 1.15})`; x.lineWidth = 28; x.stroke();
+    x.filter = 'none'; x.setLineDash([5, 7]); x.strokeStyle = `rgba(70,40,0,${al * .55})`; x.lineWidth = 20; x.stroke();  // tread
+    x.setLineDash([]); x.strokeStyle = `rgba(255,220,120,${al * .25})`; x.lineWidth = 3; x.stroke();                // groove
+  });
+  x.restore();
+}
 function act3(x, t) {
   const zoom = 1 + .04 * eio(lin(t, 6.5, 11.07));
   x.save(); x.translate(545, 760); x.scale(zoom, zoom); x.translate(-545, -760);
   let g = x.createRadialGradient(300, 500, 50, 540, 960, 1400);
   g.addColorStop(0, '#ffd23c'); g.addColorStop(.5, '#f4b51a'); g.addColorStop(1, '#d08a00');
   x.fillStyle = g; x.fillRect(-100, -100, W + 200, H + 200);
-  // tyre marks (photo layer), revealed from the bottom-left as the car drifts in; faded out above the car
-  const rv = eo(lin(t, T3, 5.75));
-  if (S.marks) {
-    if (!S.marksM) {               // pre-mask once: keep the lower arcs only
-      const c = mk(W, H), m = c.getContext('2d'); m.drawImage(S.marks, 0, 0, W, H);
-      m.globalCompositeOperation = 'destination-in';
-      const g2 = m.createLinearGradient(0, 820, 0, 1040); g2.addColorStop(0, 'rgba(0,0,0,0)'); g2.addColorStop(1, '#000');
-      m.fillStyle = g2; m.fillRect(0, 0, W, H); S.marksM = c;
-    }
-    x.save(); x.beginPath(); x.arc(-200, 2100, 2600 * rv + 1, 0, 7); x.clip();
-    x.globalAlpha = .5; x.drawImage(S.marksM, 0, 0); x.restore();
-  }
-  // title slides down behind the car (long ease, reference timing)
-  const ty = -800 * Math.exp(-Math.max(0, t - T3) * 1.25);
-  x.save(); x.translate(0, ty); drawTitle(x, t); x.restore();
-  // car
-  const [px, py, body] = carAt(t);
   const cs = S.carPhoto ? 1.0 : CS;
+  x.save(); x.translate(0, -cam(t));              // ---- world space (camera tilts up to it)
+  drawTitle(x, t);                                 // on set from the first frame
+  drawTracks(x, t, cs);
+  // role lines slide out from under the car
+  x.font = '41px PR'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
+  TXT.roles.forEach((r, i) => {
+    const k = eo(lin(t, 6.05 + i * .14, 7.0 + i * .14)); if (k <= 0) return;
+    x.save(); x.globalAlpha = Math.min(1, k * 2.2); x.filter = `blur(${(1 - k) * 6}px)`; x.fillStyle = INK;
+    x.fillText(r, 545, mix(985, 1192 + i * 54, k)); x.restore();
+  });
+  const [px, py, body] = carWorld(t);
   x.save(); x.translate(px + 26, py + 38); x.rotate(body); x.scale(cs, cs); x.drawImage(S.carSh, -400, -S.carSh.height / 2); x.restore();
   x.save(); x.translate(px, py); x.rotate(body); x.scale(cs, cs); x.drawImage(S.car, -360, -S.car.height / 2);
   if (S.carPhoto) {                 // headlight glare
@@ -280,22 +325,8 @@ function act3(x, t) {
       x.fillStyle = hg; x.fillRect(hx - 85, yy - 85, 170, 170);
     }
   }
-  if (!S.carPhoto) {
-    x.globalCompositeOperation = 'lighter';
-    for (const s of [-1, 1]) {
-      const hx = 110 - 357, hy = s * 89, hg = x.createRadialGradient(hx, hy, 0, hx, hy, 90);
-      hg.addColorStop(0, 'rgba(255,252,235,.6)'); hg.addColorStop(.2, 'rgba(255,235,170,.14)'); hg.addColorStop(1, 'rgba(255,220,120,0)');
-      x.fillStyle = hg; x.fillRect(hx - 90, hy - 90, 180, 180);
-    }
-  }
   x.restore();
-  // role lines
-  x.font = '41px PR'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
-  TXT.roles.forEach((r, i) => {
-    const k = eo(lin(t, 6.0 + i * .1, 6.9 + i * .1));
-    x.save(); x.globalAlpha = k; x.filter = `blur(${(1 - k) * 10}px)`; x.fillStyle = INK;
-    x.fillText(r, 545, 1192 + i * 54 + (1 - k) * 20); x.restore();
-  });
+  x.restore();                                     // ---- end world space
   g = x.createRadialGradient(540, 860, 500, 540, 960, 1250); g.addColorStop(0, 'rgba(120,60,0,0)'); g.addColorStop(1, 'rgba(110,55,0,.35)');
   x.fillStyle = g; x.fillRect(-100, -100, W + 200, H + 200);
   x.restore();
@@ -315,14 +346,9 @@ function drawTitle(x, t) {
   if (!S.title) S.title = titleSprite();
   const [bx, by, bw, bh] = S.title.bb;
   x.drawImage(S.title, bx, by, bw, bh, TBOX.x0, TBOX.y0, TBOX.x1 - TBOX.x0, TBOX.y1 - TBOX.y0);
-  const k = lin(t, 5.5, 6.15);      // script word written on, right to left, above the title's left end
-  if (k > 0) {
-    x.save(); x.translate(330, 392); x.rotate(-.1);
-    x.font = '700 84px N'; x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    const ww = x.measureText(TXT.script).width + 40;
-    x.beginPath(); x.rect(ww / 2 - ww * eio(k) - 10, -160, ww * eio(k) + 30, 320); x.clip();
-    x.fillStyle = INK; x.fillText(TXT.script, 0, 0); x.restore();
-  }
+  x.save(); x.translate(330, 392); x.rotate(-.1);
+  x.font = '700 84px N'; x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = INK; x.fillText(TXT.script, 0, 0); x.restore();
 }
 const TITLE_FONT = '300px MB';
 
