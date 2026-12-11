@@ -111,7 +111,12 @@ for m in META['music']:
     a = load(f"{MUSD}/{m['track']}.mp3", 2)
     o0 = int(m['start'] * SR); n = int((m['end'] - m['start']) * SR); off = int(m['off'] * SR)
     seg = a[off:off + n]
-    if len(seg) < n: seg = np.concatenate([seg, a[:n - len(seg)]])
+    if len(seg) < n:  # loop the track with 2 s equal-power crossfades
+        xf = int(2 * SR); out = seg.copy()
+        while len(out) < n:
+            r = np.linspace(0, 1, xf)[:, None]
+            out = np.concatenate([out[:-xf], out[-xf:] * np.cos(r * np.pi / 2) + a[:xf] * np.sin(r * np.pi / 2), a[xf:]])
+        seg = out[:n]
     fi, fo = int(m['fi'] * SR), int(m['fo'] * SR)
     env = np.ones(n, np.float32); env[:fi] = np.linspace(0, 1, fi); env[-fo:] = np.linspace(1, 0, fo)
     seg = seg / (np.sqrt((seg ** 2).mean()) + 1e-9) * VRMS  # RMS-match the voice, then gain = dB under voice
