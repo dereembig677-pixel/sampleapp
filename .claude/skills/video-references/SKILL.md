@@ -30,6 +30,9 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- **PowerPoint decks must flow like a video/story** (from reference 22): one continuous world, every slide is a
+  camera position in it, layers connected through Morph transitions (zoom into a frame, pan along a wall,
+  pull back out). Use plenty of graphic elements, not plain text slides.
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital
@@ -74,6 +77,27 @@ ONLY Claude" (cropped out of the 16:9 video, 15:49–16:42). Also saved: the who
 - Weak points: springy overshoot and green/blue text clash with this user's white+yellow / no-bounce
   preferences; text sometimes small for phone viewing; very dense SFX can feel busy; ends abruptly
   with no CTA.
+
+## 22-pptx-morph-gallery-zoom-story.mp4 (16.7 s, 720×1280, Persian) - PowerPoint "zoom-through" story deck
+A phone filming a monitor: "POV: حرفه‌ای‌ترین پاورپوینتی که تا حالا دیدی" — a Van Gogh deck played in PowerPoint.
+- **Format:** vertical phone video of a 16:9 slideshow on a curved monitor (blue ambient light), caption at
+  the bottom in white Persian text, "POV:" on its own line above.
+- **Story/structure:** one continuous world. Starts in the editor with a gold-framed portrait on a white wall →
+  camera zooms *into* the frame; the painting becomes the title slide («ونسان ونگوک», dates, ornament line) →
+  pans sideways, the gold frame edge sliding past, into the next painting («رقص قلمو», subtitle) → zooms through
+  a painted window into the bedroom painting (text block «جهانی در خلوت» top-left) → pulls back out to reveal
+  that painting framed on a museum wall with two more paintings, brass stanchions and red velvet ropes →
+  pans along the wall to «Café Terrace at Night» with a caption block beside it → fade to black.
+- **Technique:** Morph transitions (~1.5–2 s, smooth ease) between slides whose objects share names, so
+  frames/paintings move and scale like a camera move. Each painting is a separate high-res image layered
+  inside a 3D-looking ornate frame; the wall, frames and labels scale together.
+- **Layout & type:** text sits *inside* the scenes (on sky areas or the wall), Persian display font, white or
+  dark text depending on the background, short title + one-line subtitle; museum-label style caption blocks.
+- **Graphics:** rich illustrated (painterly) backgrounds, ornate gold frames, stanchions/ropes, warm gallery
+  lighting — every slide is a picture, no plain bullet slides.
+- **Sound:** soft background music (not essential).
+- **Weak points:** text is small and sometimes low-contrast on busy painted skies; the phone-on-monitor
+  filming adds glare. When reproducing: keep text on calm areas or on cards.
 
 ## 04–21 - Joseph's 18 reference reels (Joseph editing style)
 720×1280, 30 fps, 43–122 s each, English talking-head promos and explainers by the creator of reference 03.

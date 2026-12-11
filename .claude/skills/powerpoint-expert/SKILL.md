@@ -63,3 +63,24 @@ Worked example: `presentations/perspective-3d/` (18 slides).
 - Add depth to native shapes with soft outer shadows on cards (opacity ~0.16, blur 14, offset 4).
 - Bullets in RTL text render on the wrong side in LibreOffice previews; use plain lines or numbered badges.
 - Leave a presenter name / class line on the cover for the user to fill in.
+
+## 7. Story decks that flow like a video (Morph "camera over one world") — the user's preferred style
+Reference: `video-references/references/22-pptx-morph-gallery-zoom-story.mp4`. Worked example:
+`presentations/perspective-story/` (`story.js` world + cameras, `post.py` Morph + media dedupe).
+- Build ONE world (e.g. a gallery wall): every object gets a fixed world rect and a unique name `!!id`.
+  Each slide is a camera `{cx, cy, z}`; slide rect = (world − c) · z + slide centre; font sizes, line widths,
+  radii and shadows scale by z. Exhibits (framed paintings, wall panels) sit side by side, pitch ~18".
+- Story moves: wide establishing shot (cover) → zoom into a framed painting (painting = full slide) →
+  pan along the wall to the next exhibit (frame edge slides past) → … → pull back out at the end.
+- On each slide include every object visible in the previous, current or next camera (off-slide is fine),
+  so Morph moves it instead of fading. Mark close-up content (cards, text) as near-only: it is left out of
+  wide shots and fades in as the camera arrives.
+- Never make a shape wider than ~150": split long strips (wainscot/floor) into ~12" segments.
+- `post.py deck.pptx 1600` adds `<p159:morph option="byObject"/>` (fade fallback) to every slide and
+  de-duplicates the repeated media (16 MB → 4 MB). validate.py passes.
+- LibreOffice cannot play Morph: make an MP4 preview by building a second deck of interpolated cameras
+  (per-object linear lerp, ease-in-out, ~14 frames per move), PDF → pdftoppm → ffmpeg concat. Send it with the deck.
+- Graphic richness: 3D-rendered frames, lamps, stanchions and floating shapes (transparent PNG, trimmed),
+  glow on the wall, museum labels between exhibits, glass cards (white 8% transparent) on the paintings.
+- Fonts per the user's standing preference: Peyda (Black for titles, regular/bold body), Morabba Medium for
+  quotes/subtitles.
