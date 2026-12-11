@@ -30,6 +30,16 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- **"Rebuild this reference"** means match it closely (layout, timing, camera, motion), then polish; the
+  general "take inspiration, don't copy" rule above is for style references used on other edits.
+- The user's brand name for intros/logo cards: **Pako.frames** (English, tall condensed name + script
+  ".frames" like the reference's "Edits"). Role lines stay in Persian.
+- Fonts the user owns (upload them each session, never commit): **Peyda** Black/Bold/Medium/Regular/
+  Light/ExtraLight and **Morabba** Black/Heavy/ExtraBold/Bold/Medium/Light.
+- The user supplies photoreal assets from image prompts: give clear prompts (angle, direction,
+  background hex, no text/logo) and remove any real brand marks from what comes back.
+- Wants 60 fps renders, real motion blur, and camera that zooms in and out; texts on cards travel with
+  their card from the start; texts can emerge from under objects.
 - Keep every frame crisp: no muddy alpha cross-fades or translucent wipes on bright colours (read as blurry);
   wipes erase to solid colour with a sharp soft edge. Dense motion-blur sampling on fast moves (no stepped ghosts),
   never blur across a hard cut. Camera should breathe: zoom-outs on reveals, slow push-ins on holds, punch-ins into cuts.
@@ -132,5 +142,13 @@ A personal-brand logo intro for a motion designer/editor. Yellow + black only, t
   then a steady beat under the logo hold. About -14.7 LUFS.
 - **Weak points:** text in act 2 sits partly under the Shorts action buttons; act 1 text is very small for
   mobile; the 4 s static logo hold at the end is long for a reel.
-- **Persian rebuild (Dec 2026):** `output/persian-yellow-intro-60fps.mp4`, mirrored for RTL (ball writes right to
-  left, stripes enter from the left), vertical Persian words rotated so they read top to bottom.
+- **Persian rebuild (Dec 2026):** `output/persian-yellow-intro-60fps.mp4` (60 fps, reference audio), project
+  `output/persian-yellow-intro-project/`. Final decisions after 7 rounds of feedback:
+  - Act 1: ball writes right to left (RTL), the light travels *inside* the text while it resolves from blur;
+    the ball pops out only when the line is complete, then sweeps back for line 2.
+  - Act 2: reference stripe layout (yellow, dark, yellow, black from the left), words «یک داستان | با |
+    یک پایان | برای تو» ordered **from the left**, printed on the stripes from the start, stripes enter from
+    the right one by one; the ball wipes from the left to solid black, leaving the last word; punch-in to cut.
+  - Act 3: user-generated car photo (crest removed), tyre tracks generated from the car's motion, title
+    "Pako" + script ".frames" on set from the start and revealed by a camera tilt + zoom-out, role lines
+    slide out from under the car, light sweep on the title, slow push-in to the end, fine grain.

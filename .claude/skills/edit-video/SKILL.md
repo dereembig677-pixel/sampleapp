@@ -46,9 +46,26 @@ faster-whisper, PyTorch). For Persian subtitle alignment also `pip install trans
    Never Gemini / Nano Banana. Credit sources in `CREDITS.txt`.
 5. **Build**: graphics in an HTML canvas page with a deterministic `render(t)`, rendered with Playwright to
    transparent PNGs; composite in Python/OpenCV (zooms, B-roll, VFX, matte); render in parallel workers.
+   For code-drawn motion graphics read `references/canvas-motion-pipeline.md` first (accumulated motion
+   blur with dense sampling on fast moves and none across cuts, world + camera, Persian text in canvas,
+   pixel-bound title fitting, generated tyre tracks, grain, asset prep).
 6. **Sound**: speech dominant and clean (limit clipping), light ducked music, sparse SFX on real moments;
    loudness -14 LUFS, true peak ≤ -1 dB.
 7. **QC before delivering**: the graphic-design-principles checklist, full contact sheets, black/freeze detection, subtitle sync, Persian RTL/ZWNJ/
    digits, safe zone, audio balance. Fix and re-render.
 8. **Deliver**: 1080×1920 H.264 + AAC, < 100 MB if it goes into git; save the render project in
    `output/<name>-project/` (never commit licensed fonts); commit, push, send the file.
+
+## 3. Rebuilding a reference motion graphic ("make it like this video")
+The user wants it **as close to the reference as possible**, then improved; not a loose interpretation.
+1. Save the reference (CLAUDE.md steps), contact sheet at 10 fps, write the beat map with times.
+2. Before the first delivery, compare **side by side at the same timestamps** and match by measurement:
+   object positions/angles/sizes as fractions of the frame, title box, text lines, when each move starts
+   and settles, cut points, camera moves. Only adapt what the language forces (Persian RTL write-on).
+3. Ask early, in one message: the exact licensed font weights needed (the user owns Peyda and Morabba)
+   and ready-to-paste **image prompts** for anything photoreal (the user generates them). Meanwhile build
+   with placeholders so the next round only swaps assets.
+4. Write the on-screen copy as fluent, personal Persian (a small story across the beats), not a literal
+   translation; keep the reference's rhythm (short lines, one accent word).
+5. Expect several feedback rounds; after each, re-render the whole piece and send it with a short list
+   of what changed. Add every new preference to `video-references`.

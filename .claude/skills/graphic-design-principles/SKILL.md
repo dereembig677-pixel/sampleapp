@@ -124,4 +124,12 @@ Typography sets most of a design's personality.
   serve the story.
 - **Contrast & legibility:** text over busy footage gets a dark pill or shadow; verify ≥ 4.5:1 for small text.
 - **Persian:** RTL reading path (top-right first, CTA at the end of the path), correct ZWNJ, no letter-spacing.
+- **Crispness:** every frame must read sharp. No translucent fades of saturated shapes/text during fast
+  moves (they read as blur); wipe to solid colour instead. Motion blur only along real motion.
+- **Layering tells the story:** text emerging from under an object (draw it below that layer) feels
+  physical; labels on a card move with the card from the first frame.
+- **Camera as hierarchy:** reveal the focal element with the camera (tilt/zoom-out) rather than popping it
+  in; hold shots get a slow push-in.
+- **Latin display type with Persian:** a tall condensed Latin name (e.g. League Gothic) + a script accent
+  pairs well with Peyda for Persian supporting lines.
 - Run the checklist in section 7 as part of video QC before delivering.
