@@ -18,7 +18,7 @@ for arg in sys.argv[2:]:
     cfg[n]={"dir":d,"fps":25,"frames":len(os.listdir(d)),"at":None}
 # start each recording clip when its screen first appears on the phone (times from keys.json)
 k=json.load(open("keys.json")); K,S=k["K"],k["S"]
-starts={"splash":S["B"],"home":[K["bTitle"]+0.6,S["D"],S["I"]],"buy":S["F"],"sell":K["spin"]+0.33}
+starts={"splash":S["B"],"home":[K["bTitle"]+0.6,S["D"],S["I"]+0.4],"buy":S["F"],"sell":K["spin"]+0.33}
 for n in cfg: cfg[n]["at"]=starts.get(n,0)
 full={n:cfg.get(n) for n in ["splash","home","buy","sell"]}
 open("screens.js","w").write("window.SCREENS="+json.dumps(full)+";")

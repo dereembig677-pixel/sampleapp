@@ -162,7 +162,8 @@ function pop(e,t,a,b,base=''){ // chip pop scale+blur
   const p= t<a?0: expo((t-a)/0.45); const o = t>b? 1-eio((t-b)/0.3):1; const v=p*o;
   e.style.opacity=clamp(v*1.3); e.style.transform=`${base} scale(${lerp(.55,1,p)*lerp(.85,1,o)})`; e.style.filter=v<0.98?`blur(${(1-v)*8}px)`:'none'; show(e,v>0.001);
 }
-function whipAmt(t){ // returns {out:p,in:p} around nearest boundary
+function whipAmt(t){ // in-page whips disabled: transitions are done in post (post_transitions.py)
+  if(!window.INPAGE_WHIPS) return {o:0,i:0};
   for(const b of WHIPS){ if(t>=b-0.18&&t<b) return {o:(t-(b-0.18))/0.18,i:0,b}; if(t>=b&&t<b+0.36) return {o:0,i:1-(t-b)/0.36,b}; }
   return {o:0,i:0};
 }
@@ -273,7 +274,7 @@ function screenAt(t){
   if(t<S.D) { const p=eio(prog(t,K.bTitle+0.6,0.45)); return p<1?['splash','home',p]:['home',null,0]; }
   if(t<S.F) return ['home',null,0];
   if(t<K.spin+0.33) return ['buy',null,0];
-  if(t<S.H) return ['sell',null,0];
+  if(t<S.I+0.4) return ['sell',null,0];
   return ['home',null,0];
 }
 function renderPhone(t){
@@ -290,8 +291,8 @@ function renderPhone(t){
     if(t<K.spin){ x=1320; ry=trk(t,[[a,200],[a+0.75,-16,eo]]); sc=trk(t,[[a,.7],[a+0.7,1,eo]]); y=trk(t,[[a,640],[a+0.7,540,eo]]); }
     else { const p=eio(prog(t,K.spin,0.7)); x=lerp(1320,600,p); ry=lerp(-16,376,p); sc=1-0.12*Math.sin(Math.PI*p); fr=0.5*Math.sin(Math.PI*p); }
   } else { // I: centre, glow, burst
-    const a=S.I; sc=trk(t,[[a,.62],[a+0.6,1,eo]]); ry=trk(t,[[a,-40],[a+0.65,0,eo]]); y=trk(t,[[a,600],[a+0.6,540,eo]]);
-    glow=Math.max(0,Math.sin(Math.PI*prog(t,a+0.55,0.9)))+0.25*prog(t,a+1.4,0.4);
+    const a=S.I; const p=eio(prog(t,a,0.8)); x=lerp(600,960,p); ry=lerp(16,360,p); sc=1-0.12*Math.sin(Math.PI*p); fr=0.5*Math.sin(Math.PI*p);
+    glow=Math.max(0,Math.sin(Math.PI*prog(t,a+0.85,0.9)))+0.25*prog(t,a+1.7,0.4);
   }
   phone.style.transform=`translate3d(${x}px,${y+fl}px,0) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz+flr}deg) scale(${sc})`;
   // RGB fringe on fast moves
