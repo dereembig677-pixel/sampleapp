@@ -1,0 +1,237 @@
+<!doctype html><html><head><meta charset="utf8"><style>
+@font-face{font-family:MBlack;src:url('file:///root/.fonts/morabba/Morabba-Black.ttf')}
+@font-face{font-family:MHeavy;src:url('file:///root/.fonts/morabba/Morabba-Heavy.ttf')}
+@font-face{font-family:MBold;src:url('file:///root/.fonts/morabba/Morabba-Bold.ttf')}
+@font-face{font-family:MMedium;src:url('file:///root/.fonts/morabba/Morabba-Medium.ttf')}
+/* palette: 80% harmony with the footage (website orange, warm cream, charcoal suit, gold)
+            20% contrast (deep blue = orange's complement) */
+:root{--or:#EE7A3C;--or2:#D9572A;--gold:#E3A24F;--cream:#FFF7F1;--char:#1F1A17;--blue:#2F62B5;--blue2:#4C86E0}
+html,body{margin:0;width:1920px;height:1080px;background:transparent;overflow:hidden}
+.L{position:absolute;inset:0}
+.abs{position:absolute;direction:rtl;white-space:nowrap;display:none}
+#sub{left:960px;top:848px;transform:translate(-50%,-50%);font-family:MMedium;font-size:40px;color:#fff;
+  background:rgba(0,0,0,.55);border-radius:10px;padding:2px 16px 8px;line-height:1.25}
+.card{background:linear-gradient(180deg,#fff 0%,#f4f1ee 100%);border-radius:34px;padding:34px 46px 26px;position:relative;
+  box-shadow:0 0 0 2px #fff inset,0 0 0 6px rgba(238,122,60,.18),0 14px 34px rgba(0,0,0,.25);text-align:center}
+.badge{position:absolute;left:50%;top:-30px;width:60px;height:60px;margin-left:-30px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#FFB07E,#EE7A3C 55%,#C9581F);box-shadow:0 0 0 5px #fff,0 6px 14px rgba(238,122,60,.45)}
+.badge svg{width:60px;height:60px}
+.glow{font-family:MBlack;color:#FFF7F1;filter:drop-shadow(0 0 1px #E8743A) drop-shadow(0 0 7px rgba(238,122,60,.75)) drop-shadow(0 3px 5px rgba(0,0,0,.4))}
+.bar{display:inline-block;position:relative;font-family:MBold;color:#fff;padding:4px 26px 12px;border-radius:8px}
+.big{font-family:MBlack;font-size:470px;line-height:1;color:rgba(255,255,255,.10);-webkit-text-stroke:5px #EE7A3C;
+  filter:drop-shadow(0 0 8px rgba(238,122,60,.6))}
+.pill{font-family:MBlack;color:#fff;border-radius:40px;padding:6px 26px 12px;font-size:40px;box-shadow:0 8px 20px rgba(0,0,0,.22)}
+.pblue{background:linear-gradient(180deg,#4C86E0,#2F62B5)} .por{background:linear-gradient(180deg,#F59A62,#E06A2E)}
+.nm{background:#fff;border-radius:40px;padding:6px 14px 10px 20px;font-family:MBold;font-size:26px;color:#1F1A17;
+  box-shadow:0 6px 16px rgba(0,0,0,.2),0 0 0 2px rgba(238,122,60,.28);display:none;align-items:center;gap:10px}
+.md{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFD38A,#E3A24F 60%,#B87822);flex:none;
+  display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff}
+.ck{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFB07E,#EE7A3C 60%,#C9581F);flex:none;
+  display:inline-flex;align-items:center;justify-content:center}
+.item{background:#fff;border-radius:40px;padding:8px 14px 12px 28px;font-family:MBold;font-size:38px;color:#1F1A17;
+  box-shadow:0 8px 20px rgba(0,0,0,.2);align-items:center;gap:14px}
+/* glossy app-icon tile (like the channel's «پایه9» tiles): black wavy top, gradient body, glossy glow */
+.tile{position:absolute;left:0;top:0;width:240px;height:240px;border-radius:64px;overflow:hidden;display:none;
+  box-shadow:0 18px 38px rgba(0,0,0,.30),inset 0 0 0 2px rgba(255,255,255,.22)}
+.tile .tb,.tile .gl,.tile svg.wv{position:absolute;inset:0}
+.tile .gl{background:radial-gradient(ellipse 70% 45% at 50% 108%,rgba(255,255,255,.6),transparent 70%),
+  linear-gradient(180deg,rgba(255,255,255,.18),transparent 30%)}
+.tile .ic{position:absolute;left:50%;top:57%;width:118px;height:118px;transform:translate(-50%,-50%);filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+.lab{font-family:MBlack;font-size:52px;color:#1F1A17;background:#fff;border-radius:22px;padding:4px 28px 12px;box-shadow:0 10px 24px rgba(0,0,0,.22)}
+.mlab{font-family:MBold;font-size:34px;color:#1F1A17}
+.mg{position:absolute;inset:0;display:none;overflow:hidden;
+  background:repeating-linear-gradient(0deg,rgba(31,26,23,.035) 0 1px,transparent 1px 64px),
+             repeating-linear-gradient(90deg,rgba(31,26,23,.035) 0 1px,transparent 1px 64px),
+             linear-gradient(160deg,#FBF6F1,#EEF1F5)}
+.blob{position:absolute;width:900px;height:900px;border-radius:50%;filter:blur(60px)}
+.lnk{background:#fff;border-radius:36px;padding:22px 34px 22px 26px;display:flex;align-items:center;gap:26px;
+  box-shadow:0 14px 34px rgba(0,0,0,.16),0 0 0 2px #fff inset}
+.lnk .tx{display:flex;flex-direction:column;align-items:flex-start}
+.lnk .s1{font-family:MBold;font-size:28px;color:#8a817b}
+.lnk .s2{font-family:MBlack;font-size:50px;color:#1F1A17;direction:ltr;line-height:1.1}
+</style></head><body>
+<div id="back" class="L">
+  <div id="num" class="abs big" style="left:1035px;top:330px;direction:ltr">۶۱</div>
+  <svg id="hex" style="position:absolute;left:0;top:0" width="1920" height="1080">
+    <defs><filter id="g" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <g id="hexg" filter="url(#g)" style="display:none">
+      <polygon id="hp" pathLength="1" fill="rgba(238,122,60,.05)" stroke="#F08A4B" stroke-width="5" stroke-linejoin="round"/>
+      <polygon id="hp2" pathLength="1" fill="none" stroke="#FFE7D6" stroke-width="1.6" stroke-linejoin="round"/>
+    </g>
+  </svg>
+</div>
+<div id="front" class="L">
+  <div id="mg" class="mg"><div id="b1" class="blob" style="background:rgba(238,122,60,.20)"></div>
+    <div id="b2" class="blob" style="background:rgba(47,98,181,.13)"></div></div>
+  <!-- 0-12 s -->
+  <div id="name" class="abs" style="left:520px;top:380px"><div class="card">
+    <div class="badge"><svg viewBox="0 0 60 60"><g fill="none" stroke="#fff" stroke-width="3"><ellipse cx="30" cy="30" rx="19" ry="7.5"/>
+      <ellipse cx="30" cy="30" rx="19" ry="7.5" transform="rotate(60 30 30)"/><ellipse cx="30" cy="30" rx="19" ry="7.5" transform="rotate(-60 30 30)"/></g>
+      <circle cx="30" cy="30" r="4" fill="#fff"/></svg></div>
+    <div id="nm1" style="font-family:MMedium;font-size:30px;color:#8a817b">مدرس فیزیک</div>
+    <div id="nm2" style="font-family:MBlack;font-size:76px;color:#1F1A17;line-height:1.15">فرزام عابدینی</div></div></div>
+  <div id="rkbg" class="abs" style="left:1490px;top:365px;width:620px;height:330px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.92),rgba(255,255,255,.75) 55%,rgba(255,255,255,0))"></div>
+  <div id="rk1" class="abs glow" style="left:1490px;top:300px;font-size:112px">رتبه <span style="direction:ltr;display:inline-block">۶۱</span></div>
+  <div id="rk2" class="abs" style="left:1490px;top:420px"><div class="bar" id="rkbar" style="font-size:52px">کنکور ۹۹ تجربی</div></div>
+  <div id="t1" class="abs glow" style="left:1035px;top:585px;font-size:66px">مدرس و معلم</div>
+  <div id="t2" class="abs glow" style="left:1035px;top:708px;font-size:128px">فیزیک</div>
+  <div id="mdb" class="abs" style="left:520px;top:420px"><div class="bar" id="mdbar" style="font-size:58px">دانشجوی سال آخر پزشکی</div></div>
+  <!-- top ranks -->
+  <div id="hL" class="abs pill pblue" style="left:330px;top:175px"><bdi>۱۰</bdi> رتبه تک‌رقمی</div>
+  <div id="hR" class="abs pill pblue" style="left:1675px;top:175px"><bdi dir="ltr">+۳۰</bdi> رتبه دورقمی</div>
+  <div id="c3" class="abs" style="left:1035px;top:640px"><div class="bar" id="c3bar" style="font-size:56px">چندصد رتبه سه‌رقمی</div></div>
+  <div id="names"></div>
+  <!-- free section -->
+  <div id="free" class="abs" style="left:520px;top:400px"><div class="card">
+    <div class="badge"><svg viewBox="0 0 60 60"><path d="M24 19 L42 30 L24 41Z" fill="#fff"/></svg></div>
+    <div id="fr1" style="font-family:MMedium;font-size:30px;color:#8a817b">از امسال</div>
+    <div id="fr2" style="font-family:MBlack;font-size:80px;color:#1F1A17;line-height:1.15">آموزش <span style="color:#E06A2E">رایگان</span></div></div></div>
+  <div id="kf" class="abs glow" style="left:1035px;top:640px;font-size:70px">کل فیزیک دبیرستان</div>
+  <div id="zs" class="abs" style="left:1035px;top:740px"><div class="bar" id="zsbar" style="font-size:56px">صفر تا صد</div></div>
+  <div id="clk" class="abs item" style="left:1500px;top:330px;display:none">
+    <span class="ck"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="2.6"><circle cx="13" cy="13" r="10"/><path d="M13 7v6l4 3"/></svg></span>
+    ویدیوهای <bdi>۱۵</bdi> تا <bdi>۲۰</bdi> دقیقه‌ای</div>
+  <div id="exams"></div>
+  <div id="ifw" class="abs glow" style="left:1035px;top:690px;font-size:78px">من اگر جای شما بودم</div>
+  <div id="how" class="abs pill pblue" style="left:480px;top:250px">چجوری؟</div>
+  <div id="checks"></div>
+  <!-- MG / telegram -->
+  <div id="mt" class="abs" style="left:960px;top:185px;font-family:MBlack;font-size:66px;color:#1F1A17">به کانال تلگرام بپیوندید</div>
+  <div id="fp" class="abs pill por" style="left:960px;top:272px;font-size:34px">همه‌ی محتواها کاملاً رایگان</div>
+  <div id="tg" class="abs lnk" style="left:1300px;top:742px"></div>
+  <div id="web" class="abs lnk" style="left:620px;top:742px"></div>
+  <div id="tiles"></div>
+  <div id="sub" class="abs"></div>
+</div>
+<script src="subs.js"></script>
+<script>
+const cl=x=>Math.min(1,Math.max(0,x)), eo=x=>{x=cl(x);return x>=1?1:1-Math.pow(2,-10*x)}, eio=x=>{x=cl(x);return x*x*(3-2*x)};
+const lerp=(a,b,k)=>a+(b-a)*k, $=id=>document.getElementById(id);
+const ICON={
+ book:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M5 11c6-2.5 13-2 19 2.5c6-4.5 13-5 19-2.5v26c-6-2.5-13-2-19 2.5c-6-4.5-13-5-19-2.5z"/><path d="M24 13.5v26"/><path d="M11 18c3-.8 6-.6 8.5.5M11 24c3-.8 6-.6 8.5.5M28.5 18.5c2.5-1.1 5.5-1.3 8.5-.5M28.5 24.5c2.5-1.1 5.5-1.3 8.5-.5"/></svg>',
+ atom:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.8"><ellipse cx="24" cy="24" rx="19" ry="7.5"/><ellipse cx="24" cy="24" rx="19" ry="7.5" transform="rotate(60 24 24)"/><ellipse cx="24" cy="24" rx="19" ry="7.5" transform="rotate(-60 24 24)"/><circle cx="24" cy="24" r="3.6" fill="#fff" stroke="none"/></svg>',
+ exam:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="8" width="28" height="34" rx="4"/><path d="M18 5h12v6H18z"/><path d="M17 35v-6M24 35v-12M31 35v-9"/></svg>',
+ mic:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><rect x="17" y="5" width="14" height="24" rx="7"/><path d="M11 22a13 13 0 0 0 26 0M24 35v7M17 42h14"/></svg>',
+ tg:'<svg viewBox="4.5 5 15 15"><path fill="#fff" d="M16.906 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>',
+ globe:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.8"><circle cx="24" cy="24" r="17"/><ellipse cx="24" cy="24" rx="7.5" ry="17"/><path d="M7 24h34M10 15h28M10 33h28"/></svg>'};
+let TN=0;
+function tileHTML(id,g1,g2,icon,size){TN++;return `<div class="tile" id="${id}" style="${size?`width:${size}px;height:${size}px;border-radius:${size*.27}px;position:relative;display:block`:''}">
+ <div class="tb" style="background:linear-gradient(165deg,${g1},${g2})"></div>
+ <svg class="wv" viewBox="0 0 240 240" preserveAspectRatio="none"><defs><linearGradient id="w${TN}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050505"/><stop offset="1" stop-color="#1a1414"/></linearGradient></defs>
+ <path d="M0 0H240V62C212 86 186 52 156 70C126 88 104 54 74 72C46 88 22 64 0 74Z" fill="url(#w${TN})"/></svg>
+ <div class="gl"></div><div class="ic" style="${size?`width:${size*.49}px;height:${size*.49}px`:''}">${ICON[icon]}</div></div>`}
+// ---------- keyword tiles: pop in big when said -> shrink to the top-left corner -> fly into the outro
+const MGIN=104.45, MGOUT=119.3;
+const KW=[
+ {id:'k0',lab:'درست بیاموزیم',icon:'book',g:['#F59A62','#D9572A'],a:42.79,f:46.3,x:520,y:370},
+ {id:'k1',lab:'فیزیک در عمل',icon:'atom',g:['#F4C070','#D98A2B'],a:48.84,f:52.6,x:1520,y:370},
+ {id:'k2',lab:'تحلیل آزمون‌ها',icon:'exam',g:['#5A93E6','#2449A0'],a:59.30,f:65.6,x:520,y:370},
+ {id:'k3',lab:'پادکست‌های مشاوره‌ای',icon:'mic',g:['#F2806A','#C94A36'],a:76.10,f:80.2,x:1520,y:370}];
+const CORNER=i=>[66+i*98,66,82], MGPOS=i=>[[1410,1110,810,510][i],420,165];
+let h='';for(const k of KW){h+=tileHTML(k.id,k.g[0],k.g[1],k.icon);h+=`<div class="abs lab" id="${k.id}L">${k.lab}</div><div class="abs mlab" id="${k.id}M">${k.lab}</div>`}
+$('tiles').innerHTML=h;
+$('tg').innerHTML=tileHTML('tgt','#45B8EC','#1E88C8','tg',112)+'<div class="tx"><div class="s1">کانال تلگرام</div><div class="s2">@physics_farzam</div></div>';
+$('web').innerHTML=tileHTML('wbt','#F59A62','#D9572A','globe',112)+'<div class="tx"><div class="s1">وب‌سایت</div><div class="s2">Abedinifarzam.com</div></div>';
+// names of top ranks (pop-up chips, two grids beside the speaker, RTL order)
+const NAMES=['نوید کردلو','احسان نعیمی‌خواه','علیرضا علی‌قلی‌پور','آرتا قلعه‌باغی','شایان احمدپوری','علی امیرآبادی‌زاده','محمدنیما مهربانی','علی‌اصغر نجانی','امیرمحمد فاتحی','عرفان خواهش‌نیک','زهرا سالاری','محمد فرجی','علی حاتمی','آرشام آتار','الیاس جعفریان','معید ایری','پرهام باقری','آرمیا توکلی','محمدصالح جعفری','فاطمه‌زهرا جوادپور','محمدامین حکیمی'];
+const STAR='<svg width="18" height="18" viewBox="0 0 24 24"><path fill="#fff" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
+const NPOS=[];for(let i=0;i<11;i++)NPOS.push([[455,195][i%2],270+88*Math.floor(i/2),14.25+0.1*i]);
+for(let i=0;i<10;i++)NPOS.push([[1785,1535][i%2],270+88*Math.floor(i/2),15.72+0.1*i]);
+$('names').innerHTML=NAMES.map((n,i)=>`<div class="abs nm" id="n${i}"><span class="md">${STAR}</span>${n}</div>`).join('');
+NAMES.forEach((n,i)=>{const e=$('n'+i);e.style.left=NPOS[i][0]+'px';e.style.top=NPOS[i][1]+'px'});
+const CHK='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const EX=[['قلم‌چی',59.96],['ماز',60.81],['خیلی سبز',61.33]];
+$('exams').innerHTML=EX.map((e,i)=>`<div class="abs item" id="e${i}" style="left:1500px;top:${290+95*i}px"><span class="ck">${CHK}</span>${e[0]}</div>`).join('');
+const CH=[['درس می‌خوندم',88.71],['تست می‌زدم',90.21],['مرور می‌کردم',91.63],['آزمون می‌دادم',93.17]];
+$('checks').innerHTML=CH.map((e,i)=>`<div class="abs item" id="h${i}" style="left:480px;top:${345+92*i}px"><span class="ck">${CHK}</span>${e[0]}</div>`).join('');
+(function(){const cx=1035,cy=330,r=255;let p=[];for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-90);p.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1))}
+ $('hp').setAttribute('points',p.join(' '));$('hp2').setAttribute('points',p.join(' '));})();
+// ---------- animation helpers (soft expo ease-out, blur-to-sharp, no bounce)
+function pop(el,t,a,b,{s0=.86,blur=10,dy=18,disp='block',pulse=null}={}){
+  const k=eo((t-a)/.40), x=eio((t-b)/.25), on=t>=a&&t<b+.25;
+  el.style.display=on?disp:'none'; if(!on)return 0;
+  let sc=(s0+(1-s0)*k)*(1-.06*x); if(pulse) for(const p of pulse) sc*=1+.06*Math.sin(Math.PI*cl((t-p)/.5));
+  el.style.opacity=Math.min(1,(t-a)/.18)*(1-x);
+  el.style.filter=`blur(${(blur*(1-k)+6*x).toFixed(2)}px)`;
+  el.style.transform=`translate(-50%,-50%) translateY(${(dy*(1-k)).toFixed(1)}px) scale(${sc.toFixed(4)})`; return k;}
+function type(el,t,a,d){const k=eio((t-a)/d);el.style.clipPath=`inset(-40px 0 -40px ${(100-100*k).toFixed(2)}%)`}
+function show(el,t,a,b){const on=t>=a&&t<b+.25;el.style.display=on?'block':'none';if(on){el.style.transform='translate(-50%,-50%)';el.style.opacity=1-eio((t-b)/.25)}return on}
+function bar(el,t,a,d,c1,c2){const k=eo((t-a)/d), c=eio((t-a-d*.75)/.25), m=(u,v)=>Math.round(255+(u-255)*c);
+  el.style.clipPath=`inset(-20px 0 -20px ${(100-100*k).toFixed(2)}%)`;
+  el.style.background=`linear-gradient(90deg,rgb(${m(c1[0])},${m(c1[1])},${m(c1[2])}),rgb(${m(c2[0])},${m(c2[1])},${m(c2[2])}))`;
+  el.style.color=c<.5?'transparent':'#fff'; el.style.boxShadow=`0 8px 20px rgba(0,0,0,${.22*c})`;}
+const ORC=[[224,106,46],[245,154,98]], BLC=[[47,98,181],[76,134,224]];
+function glowIn(el,t,a,b){const on=t>=a&&t<b+.25; el.style.display=on?'block':'none'; if(!on)return;
+  const k=eo((t-a)/.45), x=eio((t-b)/.25); el.style.opacity=Math.min(1,(t-a)/.2)*(1-x);
+  el.style.transform=`translate(-50%,-50%) scale(${(1.12-.12*k)*(1-.05*x)})`;}
+function placeTile(el,x,y,s,o,blur){el.style.display=o>0.003?'block':'none';
+  el.style.transform=`translate(${(x-120).toFixed(2)}px,${(y-120).toFixed(2)}px) scale(${(s/240).toFixed(4)})`;
+  el.style.opacity=o; el.style.filter=blur>.3?`blur(${blur.toFixed(2)}px)`:'none';}
+function tiles(t){
+  const mgo=(t<MGOUT?1:1-eio((t-MGOUT)/.6));
+  KW.forEach((k,i)=>{const el=$(k.id),L=$(k.id+'L'),M=$(k.id+'M');const [cx,cy,cs]=CORNER(i),[mx,my,ms]=MGPOS(i);
+    const M0=MGIN+.35+.14*i;
+    if(t<k.a||t>MGOUT+.6){el.style.display='none'}
+    else if(t<k.f){const p=eo((t-k.a)/.45);placeTile(el,k.x,k.y-4*Math.sin((t-k.a)*1.4),240*(.55+.45*p),Math.min(1,(t-k.a)/.15),8*(1-p))}
+    else if(t<k.f+.7){const q=eio((t-k.f)/.7);placeTile(el,lerp(k.x,cx,q),lerp(k.y,cy,q),lerp(240,cs,q),1,0)}
+    else if(t<M0){placeTile(el,cx,cy,cs,1,0)}
+    else if(t<M0+.8){const q=eio((t-M0)/.8);placeTile(el,lerp(cx,mx,q),lerp(cy,my,q),lerp(cs,ms,q),1,0)}
+    else placeTile(el,mx,my,ms,mgo,0);
+    // big label under the tile while it is big
+    const la=k.a+.12; if(t>=la&&t<k.f+.2){L.style.display='block';const p=eo((t-la)/.4),x=eio((t-k.f)/.2);
+      L.style.left=k.x+'px';L.style.top=(k.y+178)+'px';L.style.opacity=Math.min(1,(t-la)/.2)*(1-x);
+      L.style.filter=`blur(${(6*(1-p)).toFixed(2)}px)`;L.style.transform=`translate(-50%,-50%) translateY(${(14*(1-p)).toFixed(1)}px) scale(${(.9+.1*p)*(1-.1*x)})`}
+    else L.style.display='none';
+    const ma=M0+.55; if(t>=ma&&t<MGOUT+.6){M.style.display='block';const p=eo((t-ma)/.4);M.style.left=mx+'px';M.style.top=(my+122)+'px';
+      M.style.opacity=Math.min(1,(t-ma)/.25)*mgo;M.style.transform=`translate(-50%,-50%) translateY(${(10*(1-p)).toFixed(1)}px)`}
+    else M.style.display='none';});}
+window.render=function(t,layer){
+  $('back').style.display=layer==='back'?'block':'none'; $('front').style.display=layer==='front'?'block':'none';
+  if(layer==='back'){let any=false;
+    const n=$('num'); const on=t>=6.33&&t<8.62; n.style.display=on?'block':'none';
+    if(on){any=true;const k=eo((t-6.33)/.6),x=eio((t-8.37)/.25); n.style.opacity=Math.min(1,(t-6.33)/.25)*(1-x);
+      n.style.transform=`translate(-50%,-50%) scale(${(1.18-.18*k+.03*cl((t-6.33)/2.2))*(1-.04*x)})`;}
+    const g=$('hexg'); const hon=t>=8.64&&t<11.05; g.style.display=hon?'inline':'none';
+    if(hon){any=true;const k=eio((t-8.64)/.7), x=eio((t-10.8)/.25);
+      for(const id of ['hp','hp2']){$(id).style.strokeDasharray='1';$(id).style.strokeDashoffset=(1-k).toFixed(4);}
+      g.style.opacity=1-x; g.setAttribute('transform',`rotate(${((t-8.64)*2.2).toFixed(2)} 1035 330)`);}
+    return any;}
+  // outro motion-graphic background (footage fades out under it)
+  const mg=$('mg'); const mo=t<MGOUT?eio((t-MGIN)/.6):1-eio((t-MGOUT)/.6);
+  mg.style.display=mo>0?'block':'none'; mg.style.opacity=mo;
+  $('b1').style.transform=`translate(${-250+60*Math.sin(t*.35)}px,${-300+40*Math.cos(t*.3)}px)`;
+  $('b2').style.transform=`translate(${1250+70*Math.cos(t*.3)}px,${500+50*Math.sin(t*.4)}px)`;
+  // subtitles
+  const s=$('sub'); let cur=null; for(const c of S) if(t>=c[0]&&t<c[1]) cur=c;
+  if(cur){s.style.display='block'; if(s.textContent!==cur[2]) s.textContent=cur[2];
+    const k=eo((t-cur[0])/.18); s.style.opacity=Math.min(1,(t-cur[0])/.1); s.style.transform=`translate(-50%,-50%) translateY(${(6*(1-k)).toFixed(1)}px)`;}
+  else s.style.display='none';
+  // 0-12 s
+  pop($('name'),t,4.21,5.98); type($('nm2'),t,4.40,.75); type($('nm1'),t,4.30,.4);
+  const bg=$('rkbg'); if(show(bg,t,6.0,8.45)) bg.style.opacity=eo((t-6.0)/.4)*(1-eio((t-8.45)/.25));
+  glowIn($('rk1'),t,6.09,8.45); type($('rk1'),t,6.09,.55);
+  if(show($('rk2'),t,6.67,8.45)) bar($('rkbar'),t,6.67,.55,...BLC);
+  glowIn($('t1'),t,9.34,11.0); type($('t1'),t,9.34,.6);
+  glowIn($('t2'),t,10.56,11.0); type($('t2'),t,10.56,.35);
+  if(show($('mdb'),t,11.14,12.3)) bar($('mdbar'),t,11.14,.7,...ORC);
+  // top ranks
+  pop($('hL'),t,14.11,18.25); pop($('hR'),t,15.57,18.25);
+  if(show($('c3'),t,16.91,18.25)) bar($('c3bar'),t,16.91,.6,...ORC);
+  NAMES.forEach((n,i)=>pop($('n'+i),t,NPOS[i][2],18.2+.015*i,{s0:.5,blur:8,dy:12,disp:'flex'}));
+  // free section
+  pop($('free'),t,22.85,25.25); type($('fr2'),t,22.95,.6); type($('fr1'),t,22.85,.3);
+  glowIn($('kf'),t,34.27,37.95); type($('kf'),t,34.27,.6);
+  if(show($('zs'),t,36.82,37.95)) bar($('zsbar'),t,36.82,.45,...BLC);
+  pop($('clk'),t,41.21,46.1,{disp:'flex'});
+  EX.forEach((e,i)=>pop($('e'+i),t,e[1],65.3+.05*i,{disp:'flex',s0:.6}));
+  glowIn($('ifw'),t,77.30,80.3); type($('ifw'),t,77.30,.7);
+  pop($('how'),t,87.65,94.3); CH.forEach((e,i)=>pop($('h'+i),t,e[1],94.3+.05*i,{disp:'flex',s0:.6}));
+  // outro
+  const fade=t<MGOUT?1:1-eio((t-MGOUT)/.6);
+  for(const [id,a,pl] of [['mt',104.95,null],['fp',116.16,null],['tg',105.25,[109.73]],['web',105.65,[113.33]]]){
+    const el=$(id); pop(el,t,a,MGOUT+.35,{disp:id==='tg'||id==='web'?'flex':'block',pulse:pl}); if(t>=MGOUT) el.style.opacity=fade;}
+  tiles(t);
+  return true;
+};
+</script></body></html>
