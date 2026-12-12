@@ -161,3 +161,35 @@ white coat and camera. All the energy comes from the graphics, a new one every 1
   backing); some secondary text is very small for phones; the orange CTA breaks the palette; text sits low
   on the chest in wide shots and sometimes crosses the hands. For this user, keep text white + yellow unless
   they ask for this cyan look, and keep everything in the Shorts safe zone.
+
+## 23-arabic-warm-studio-orange-neon-pills.mp4 - NOT Joseph style (17.3 s, 720×1280, 30 fps, Arabic/Levantine)
+Same brand family as 22 ("epopee.ae"), but warm: dark brown studio with warm practicals, speaker in black on a
+cream armchair. The user chose this one over 22 ("forget that style, apply this one"). Accent = **orange**
+(gradient `#F4A06A` → `#E8743A`), white text, warm glow. Measured -14.5 LUFS. Cuts alternate wide ↔ medium
+(4.9, 7.5, 10.5, 13.4, 15.5 s); graphics change every 1.5–3 s.
+
+**Graphics vocabulary (what comes and goes)**
+- **Counter + radial dial** (0–1.6 s): big number counts up "2 → 20" (bold, orange-white gradient, glow) with
+  small stacked words beside it («بعد / سنة»); an orange segmented ring/dial spins in behind it, then shrinks away.
+- **White pill + orange badge**: white rounded pill with a heavy dark keyword («الطـــب», kashida), an orange
+  circle with a white "+" on its top edge. Pops in with blur→sharp on the speaker's chest; holds 3–4 s.
+- **Photo collage behind the speaker** (1.6–4.7 s): a grid of B-roll stills fades in on the wall behind her
+  (she is matted in front), slightly blurred and warm-graded.
+- **Vertical edge words**: words rotated 90° running along the frame edges («معلومات» up the right edge at the
+  bottom, «مدرسة» down the top-left), inside tall frosted-glass rounded rectangles that slide in from the edge.
+- **Invert flash transition**: 2 frames of a colour-negative (blue-white) image on the cut (4.87–4.93 s).
+- **Thin title with kashida + bracket**: very thin, very wide white Arabic («طريقـــة») beside the head with
+  a soft white glow; small bold lines above/below («بالتفكير», «بالتشخيص») and a glowing thin bracket "(".
+- **Orange glow headline**: bold orange word with warm glow («مواقـــف») on the chest, small white line under it.
+- **Orange semicircle**: a big orange half-disc rises from the bottom edge carrying a white line icon (book);
+  white bold text runs **along its curved rim** («ما بتنعطا بالكتب») and slides along the arc.
+- **Two-line white subtitle pill**: bold dark top line + small grey second line typed in, on the chest; thin
+  white circle outlines (rings) drift in the top-right and bottom-left corners.
+- **Orange speech-bubble tag** with a tail: grows from a small bar, then shows the Instagram icon + handle.
+- **Neon wall text** at the end: words light up on the back wall like neon signs, letter by letter
+  («خبرتـــك» white neon, «لاسم» orange neon, thin outline with strong glow), small white lines around them.
+
+**Motion**: blur→sharp + small scale-up pops, typewriter for small lines, letter-by-letter neon, no bounce.
+Sound: soft whooshes and UI pops on each graphic; music bed (the user asked for none in their own edits).
+**Weak points**: orange on light skin/cream chair can lose contrast; very small second lines; the rim text
+sits in the bottom UI zone of Shorts. For this user keep text in the safe zone.
