@@ -14,7 +14,10 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 **Take inspiration, don't copy** — the user explicitly asked for this.
 
 ## The user's standing preferences (learned from feedback)
-- **Text colours: white and yellow only** (yellow `#FFD60A`). No neon, no red/green/cyan text.
+- **Text colours: white is the primary colour; the second (accent) colour is taken from the video itself**
+  (sample a tone in the footage and use it at full brightness - e.g. the accounting reel: wood/skin hue 22° ->
+  orange `#F2803C`, light `#FFA463`). This replaced the older "white + yellow only" rule (Dec 2026).
+  Still no neon-green/red/cyan text.
   **Exception - Joseph editing style:** text is **white + blue** (blue highlights), not yellow.
 - **Respect the YouTube Shorts safe zone** (1080×1920): keep all text inside x 60–900, y 250–1420
   (clear of the header, right-hand action buttons, and the title/description area at the bottom).
@@ -30,6 +33,9 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- B-roll can be shown as **small illustrated icons on the same screen** (icon badges next to the words) instead of cutaways.
+- Always clean the voice: highpass 70 Hz + RNNoise (`arnndn`, model bd.rnnn from github.com/richardpl/arnndn-models, mix 0.85).
+- Long static shots get slight zoom punch-ins (~1.1x on sentence breaks, anchored on the head) + a slow 2-3 % push.
 - **Nothing may cover the speaker's head or face** (no numbers, dials, rings, words or cards on the head,
   and nothing on the chin/neck - keep ~60 px clear below the chin). It looks amateurish. Place graphics on
   the wall beside/above the head or on the chest/legs, and check it per shot with the person matte

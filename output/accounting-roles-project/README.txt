@@ -16,3 +16,10 @@ v2 (accounting-roles-reel-v2.mp4) - re-edited in the style of reference 23 at th
 v3 (accounting-roles-reel-v3.mp4) - user corrections: nothing over the speaker's head. Graphics re-placed from per-shot
 head boxes (work/heads.json, from the matte) and verified with headcheck.py (0 hits). Also removed the raw's orange light
 leak (4.9 s) and cyan glow jump cut (18.4 s), replaced by the 2-frame negative flash.
+
+v4 (accounting-roles-reel-v4.mp4, 58.5 s) - user corrections:
+  slight zoom (zoom.py: 1.10x punch-ins on sentence breaks + 2.5 % slow push, anchored on the head), summary slide
+  (3 s, inserted at 51.03 s; slide.py), B-roll as small icon badges (gfx3.html drawIcon/iconBadge), yellow -> orange
+  #F2803C sampled from the footage (white primary), voice denoised (highpass 70 Hz + arnndn bd.rnnn mix 0.85; model from
+  github.com/richardpl/arnndn-models, not committed). Render: render3.js (slide frames 3000+ -> files 9000+),
+  composite3.py, mix3.py, headcheck3.py (0 hits).
