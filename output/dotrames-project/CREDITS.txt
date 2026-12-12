@@ -1,0 +1,7 @@
+Dotrames promo – asset credits
+Music: "Infinity" by Arulo – Mixkit #440 (Mixkit Free Music licence, commercial use OK, no attribution required) – https://mixkit.co/free-stock-music/
+SFX: Mixkit Free SFX licence (whoosh-1/2/3, whoosh-cine, send-swoosh, pop-1/2/3, tick-1, riser-1, impact-1,
+     tech-glitch-1, tech-ui-confirm, tech-notification-2) – https://mixkit.co/free-sound-effects/
+Fonts: Morabba, Doran – supplied by the client (licensed, not committed to git).
+Footage: client raw video "rough 1 maghsudi 1405.09.19.mp4".
+All graphics (3D phone, ingots, chart, chips, end card) drawn in code.
