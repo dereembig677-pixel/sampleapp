@@ -10,3 +10,5 @@ Icons: Simple Icons (CC0) - telegram, instagram, aparat, youtube; globe drawn by
 Fonts: Morabba (user-licensed, NOT committed), Bebas Neue (OFL).
 Music: "Melodic Mind" - VELDA (Epidemic Sound, from the user's Drive library).
 SFX: from the user's Drive SFX library (whooshes, pops, hit, shine, riser, click, text animation).
+Music v4: ES_Labyrinth - Lennon Hutton (Epidemic Sound, from the user's Background tracks folder)
+Logos (Ghalamchi, Maz, Kheili Sabz, Telegram, Instagram, Aparat, YouTube): from the user's Google Drive 'لوگو' folder

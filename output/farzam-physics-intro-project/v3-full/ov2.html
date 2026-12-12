@@ -38,6 +38,12 @@ html,body{margin:0;width:1920px;height:1080px;background:transparent;overflow:hi
   linear-gradient(180deg,rgba(255,255,255,.18),transparent 30%)}
 .tile .ic{position:absolute;left:50%;top:57%;width:118px;height:118px;transform:translate(-50%,-50%);filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
 .lab{font-family:MBlack;font-size:52px;color:#1F1A17;background:#fff;border-radius:22px;padding:4px 28px 12px;box-shadow:0 10px 24px rgba(0,0,0,.22)}
+.lgc{width:170px;height:170px;border-radius:38px;background:linear-gradient(180deg,#fff,#f4f1ee);display:none;
+  box-shadow:0 0 0 2px #fff inset,0 12px 28px rgba(0,0,0,.25),0 0 0 6px rgba(238,122,60,.16)}
+.lgc img{position:absolute;left:50%;top:50%;max-width:128px;max-height:128px;transform:translate(-50%,-50%)}
+.soc{display:none;text-align:center}
+.soc img{width:100px;height:100px;object-fit:contain;filter:drop-shadow(0 12px 18px rgba(0,0,0,.22))}
+.soc div{font-family:MBold;font-size:26px;color:#1F1A17;margin-top:6px}
 .mlab{font-family:MBold;font-size:34px;color:#1F1A17}
 .mg{position:absolute;inset:0;display:none;overflow:hidden;
   background:repeating-linear-gradient(0deg,rgba(31,26,23,.035) 0 1px,transparent 1px 64px),
@@ -51,7 +57,7 @@ html,body{margin:0;width:1920px;height:1080px;background:transparent;overflow:hi
 .lnk .s2{font-family:MBlack;font-size:50px;color:#1F1A17;direction:ltr;line-height:1.1}
 </style></head><body>
 <div id="back" class="L">
-  <div id="num" class="abs big" style="left:1035px;top:330px;direction:ltr">۶۱</div>
+  <div id="num" class="abs big" style="left:1035px;top:330px;direction:ltr">۴۱</div>
   <svg id="hex" style="position:absolute;left:0;top:0" width="1920" height="1080">
     <defs><filter id="g" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5" result="b"/>
       <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
@@ -72,7 +78,7 @@ html,body{margin:0;width:1920px;height:1080px;background:transparent;overflow:hi
     <div id="nm1" style="font-family:MMedium;font-size:30px;color:#8a817b">مدرس فیزیک</div>
     <div id="nm2" style="font-family:MBlack;font-size:76px;color:#1F1A17;line-height:1.15">فرزام عابدینی</div></div></div>
   <div id="rkbg" class="abs" style="left:1490px;top:365px;width:620px;height:330px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.92),rgba(255,255,255,.75) 55%,rgba(255,255,255,0))"></div>
-  <div id="rk1" class="abs glow" style="left:1490px;top:300px;font-size:112px">رتبه <span style="direction:ltr;display:inline-block">۶۱</span></div>
+  <div id="rk1" class="abs glow" style="left:1490px;top:300px;font-size:112px">رتبه <span style="direction:ltr;display:inline-block">۴۱</span></div>
   <div id="rk2" class="abs" style="left:1490px;top:420px"><div class="bar" id="rkbar" style="font-size:52px">کنکور ۹۹ تجربی</div></div>
   <div id="t1" class="abs glow" style="left:1035px;top:585px;font-size:66px">مدرس و معلم</div>
   <div id="t2" class="abs glow" style="left:1035px;top:708px;font-size:128px">فیزیک</div>
@@ -99,8 +105,11 @@ html,body{margin:0;width:1920px;height:1080px;background:transparent;overflow:hi
   <!-- MG / telegram -->
   <div id="mt" class="abs" style="left:960px;top:185px;font-family:MBlack;font-size:66px;color:#1F1A17">به کانال تلگرام بپیوندید</div>
   <div id="fp" class="abs pill por" style="left:960px;top:272px;font-size:34px">همه‌ی محتواها کاملاً رایگان</div>
-  <div id="tg" class="abs lnk" style="left:1300px;top:742px"></div>
-  <div id="web" class="abs lnk" style="left:620px;top:742px"></div>
+  <div id="tg" class="abs lnk" style="left:1300px;top:715px"></div>
+  <div id="web" class="abs lnk" style="left:620px;top:715px"></div>
+  <div id="ig" class="abs soc" style="left:1140px;top:885px"><img src="file:///tmp/claude-0/s/548603896006/scratchpad/job3/logos/instagram.png"><div>اینستاگرام</div></div>
+  <div id="ap" class="abs soc" style="left:960px;top:885px"><img src="file:///tmp/claude-0/s/548603896006/scratchpad/job3/logos/aparat.png"><div>آپارات</div></div>
+  <div id="yt" class="abs soc" style="left:780px;top:885px"><img src="file:///tmp/claude-0/s/548603896006/scratchpad/job3/logos/youtube.png"><div>یوتیوب</div></div>
   <div id="tiles"></div>
   <div id="sub" class="abs"></div>
 </div>
@@ -131,7 +140,7 @@ const KW=[
 const CORNER=i=>[66+i*98,66,82], MGPOS=i=>[[1410,1110,810,510][i],420,165];
 let h='';for(const k of KW){h+=tileHTML(k.id,k.g[0],k.g[1],k.icon);h+=`<div class="abs lab" id="${k.id}L">${k.lab}</div><div class="abs mlab" id="${k.id}M">${k.lab}</div>`}
 $('tiles').innerHTML=h;
-$('tg').innerHTML=tileHTML('tgt','#45B8EC','#1E88C8','tg',112)+'<div class="tx"><div class="s1">کانال تلگرام</div><div class="s2">@physics_farzam</div></div>';
+$('tg').innerHTML=`<img src="file:///tmp/claude-0/s/548603896006/scratchpad/job3/logos/telegram.png" style="width:112px;height:112px;filter:drop-shadow(0 8px 12px rgba(0,0,0,.2))">`+'<div class="tx"><div class="s1">کانال تلگرام</div><div class="s2">@physics_farzam</div></div>';
 $('web').innerHTML=tileHTML('wbt','#F59A62','#D9572A','globe',112)+'<div class="tx"><div class="s1">وب‌سایت</div><div class="s2">Abedinifarzam.com</div></div>';
 // names of top ranks (pop-up chips, two grids beside the speaker, RTL order)
 const NAMES=['نوید کردلو','احسان نعیمی‌خواه','علیرضا علی‌قلی‌پور','آرتا قلعه‌باغی','شایان احمدپوری','علی امیرآبادی‌زاده','محمدنیما مهربانی','علی‌اصغر نجانی','امیرمحمد فاتحی','عرفان خواهش‌نیک','زهرا سالاری','محمد فرجی','علی حاتمی','آرشام آتار','الیاس جعفریان','معید ایری','پرهام باقری','آرمیا توکلی','محمدصالح جعفری','فاطمه‌زهرا جوادپور','محمدامین حکیمی'];
@@ -142,7 +151,8 @@ $('names').innerHTML=NAMES.map((n,i)=>`<div class="abs nm" id="n${i}"><span clas
 NAMES.forEach((n,i)=>{const e=$('n'+i);e.style.left=NPOS[i][0]+'px';e.style.top=NPOS[i][1]+'px'});
 const CHK='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const EX=[['قلم‌چی',59.96],['ماز',60.81],['خیلی سبز',61.33]];
-$('exams').innerHTML=EX.map((e,i)=>`<div class="abs item" id="e${i}" style="left:1500px;top:${290+95*i}px"><span class="ck">${CHK}</span>${e[0]}</div>`).join('');
+const EXL=['ghalamchi','maz','kheilisabz'];
+$('exams').innerHTML=EX.map((e,i)=>`<div class="abs lgc" id="e${i}" style="left:${[1765,1575,1385][i]}px;top:330px"><img src="file:///tmp/claude-0/s/548603896006/scratchpad/job3/logos/${EXL[i]}.png"></div>`).join('');
 const CH=[['درس می‌خوندم',88.71],['تست می‌زدم',90.21],['مرور می‌کردم',91.63],['آزمون می‌دادم',93.17]];
 $('checks').innerHTML=CH.map((e,i)=>`<div class="abs item" id="h${i}" style="left:480px;top:${345+92*i}px"><span class="ck">${CHK}</span>${e[0]}</div>`).join('');
 (function(){const cx=1035,cy=330,r=255;let p=[];for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-90);p.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1))}
@@ -204,6 +214,7 @@ window.render=function(t,layer){
   $('b2').style.transform=`translate(${1250+70*Math.cos(t*.3)}px,${500+50*Math.sin(t*.4)}px)`;
   // subtitles
   const s=$('sub'); let cur=null; for(const c of S) if(t>=c[0]&&t<c[1]) cur=c;
+  s.style.top=(848+172*mo).toFixed(1)+'px';
   if(cur){s.style.display='block'; if(s.textContent!==cur[2]) s.textContent=cur[2];
     const k=eo((t-cur[0])/.18); s.style.opacity=Math.min(1,(t-cur[0])/.1); s.style.transform=`translate(-50%,-50%) translateY(${(6*(1-k)).toFixed(1)}px)`;}
   else s.style.display='none';
@@ -224,13 +235,14 @@ window.render=function(t,layer){
   glowIn($('kf'),t,34.27,37.95); type($('kf'),t,34.27,.6);
   if(show($('zs'),t,36.82,37.95)) bar($('zsbar'),t,36.82,.45,...BLC);
   pop($('clk'),t,41.21,46.1,{disp:'flex'});
-  EX.forEach((e,i)=>pop($('e'+i),t,e[1],65.3+.05*i,{disp:'flex',s0:.6}));
+  EX.forEach((e,i)=>pop($('e'+i),t,e[1],65.3+.05*i,{s0:.55,dy:24}));
   glowIn($('ifw'),t,77.30,80.3); type($('ifw'),t,77.30,.7);
   pop($('how'),t,87.65,94.3); CH.forEach((e,i)=>pop($('h'+i),t,e[1],94.3+.05*i,{disp:'flex',s0:.6}));
   // outro
   const fade=t<MGOUT?1:1-eio((t-MGOUT)/.6);
   for(const [id,a,pl] of [['mt',104.95,null],['fp',116.16,null],['tg',105.25,[109.73]],['web',105.65,[113.33]]]){
     const el=$(id); pop(el,t,a,MGOUT+.35,{disp:id==='tg'||id==='web'?'flex':'block',pulse:pl}); if(t>=MGOUT) el.style.opacity=fade;}
+  for (const [id,a] of [['ig',110.57],['ap',111.71],['yt',112.45]]){const el=$(id);pop(el,t,a,MGOUT+.35,{s0:.5,dy:24});if(t>=MGOUT) el.style.opacity=fade;}
   tiles(t);
   return true;
 };
