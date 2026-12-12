@@ -37,6 +37,12 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
   on a small dark translucent rounded box (rgba(0,0,0,.55), radius ≈10), bottom centre (y ≈ 848 of 1080),
   whole phrase at once with a 0.1 s fade/6 px rise. Text colour for graphics: take it from the video's
   own palette (Farzam video: website orange #EE7A3C).
+- **Graphics palette = 80% harmony / 20% contrast with the footage** so it doesn't tire the eye: most
+  graphics in the video's own colours (Farzam: orange #EE7A3C, gold #E3A24F, cream, charcoal), about a fifth
+  in a complementary contrast colour (deep blue #2F62B5 / #4C86E0), with soft glows (not neon).
+- Keyword icons: glossy app-icon tiles (black wavy top, gradient body) pop in when the word is said, then
+  shrink into a corner tray; at the call-to-action the footage fades into a motion-graphic page that
+  gathers them with Telegram/website cards. Names lists (e.g. top-ranked students) as pop-up chips.
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital
