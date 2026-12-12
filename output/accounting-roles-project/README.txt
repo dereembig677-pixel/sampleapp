@@ -7,3 +7,8 @@ Pipeline (from output/work/, with base.mov = raw scaled to 1080x1920 30 fps):
   node render.js gfx 30 0 1665 i 4     graphics -> gfx/{front,back,mask}  (mask = frosted-glass blur)
   composite.py . gfx seg.mp4 a b       grade + glass blur + matte + overlays
   mix.py                               voice + 31 SFX cues, -14 LUFS
+
+v2 (accounting-roles-reel-v2.mp4) - re-edited in the style of reference 23 at the user's request (ref 22 style dropped):
+  gfx2.html (render with: GFX=gfx2.html node render2.js gfx2 30 0 1665 i 4), composite2.py (adds 2-frame cool negative
+  flash on cuts 4.93 / 35.6 / 45.3 and hides the raw's baked-in dissolve at 35.5 s), mix2.py (42 SFX cues, no music).
+  Extra matte frames for the neon / thin titles behind the head: work/matte2.py.
