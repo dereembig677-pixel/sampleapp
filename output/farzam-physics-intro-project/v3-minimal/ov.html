@@ -1,0 +1,117 @@
+<!doctype html><html><head><meta charset="utf8"><style>
+@font-face{font-family:MBlack;src:url('file:///root/.fonts/morabba/Morabba-Black.ttf')}
+@font-face{font-family:MHeavy;src:url('file:///root/.fonts/morabba/Morabba-Heavy.ttf')}
+@font-face{font-family:MBold;src:url('file:///root/.fonts/morabba/Morabba-Bold.ttf')}
+@font-face{font-family:MMedium;src:url('file:///root/.fonts/morabba/Morabba-Medium.ttf')}
+@font-face{font-family:MReg;src:url('file:///root/.fonts/morabba/Morabba-Regular.ttf')}
+html,body{margin:0;width:1920px;height:1080px;background:transparent;overflow:hidden}
+.L{position:absolute;inset:0}
+.abs{position:absolute;direction:rtl;white-space:nowrap}
+/* minimal subtitle (user's screenshot): small white text on a small dark translucent rounded box */
+#sub{left:960px;top:848px;transform:translate(-50%,-50%);font-family:MMedium;font-size:40px;color:#fff;
+  background:rgba(0,0,0,.55);border-radius:10px;padding:2px 16px 8px;line-height:1.25}
+/* glossy white card (ref 23 search card) */
+.card{background:linear-gradient(180deg,#ffffff 0%,#f3f1ef 100%);border-radius:34px;padding:34px 46px 26px;
+  box-shadow:0 0 0 2px #fff inset,0 0 0 7px rgba(238,122,60,.22),0 0 34px rgba(238,122,60,.45),0 18px 40px rgba(0,0,0,.28);text-align:center}
+.badge{position:absolute;left:50%;top:-30px;width:60px;height:60px;margin-left:-30px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#FFB07E,#EE7A3C 55%,#C9581F);box-shadow:0 0 0 5px #fff,0 6px 16px rgba(238,122,60,.6)}
+.glow{font-family:MBlack;color:#FFF2E8;filter:drop-shadow(0 0 1.5px #EE7A3C) drop-shadow(0 0 9px rgba(238,122,60,.95)) drop-shadow(0 0 24px rgba(238,122,60,.55)) drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+.bar{display:inline-block;position:relative;font-family:MBold;color:#fff;padding:4px 26px 12px;border-radius:6px}
+.big{font-family:MBlack;font-size:470px;line-height:1;color:rgba(255,255,255,.10);-webkit-text-stroke:5px #EE7A3C;
+  filter:drop-shadow(0 0 10px rgba(238,122,60,.85)) drop-shadow(0 0 30px rgba(238,122,60,.4))}
+</style></head><body>
+<!-- BACK layer: sits behind the speaker (matte cut) -->
+<div id="back" class="L">
+  <div id="num" class="abs big" style="left:1035px;top:330px;direction:ltr">۶۱</div>
+  <svg id="hex" style="position:absolute;left:0;top:0" width="1920" height="1080">
+    <defs><filter id="g" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <g id="hexg" filter="url(#g)">
+      <polygon id="hp" pathLength="1" fill="rgba(238,122,60,.06)" stroke="#FF9A5C" stroke-width="6" stroke-linejoin="round"/>
+      <polygon id="hp2" pathLength="1" fill="none" stroke="#FFE1CC" stroke-width="2" stroke-linejoin="round"/>
+    </g>
+  </svg>
+</div>
+<!-- FRONT layer -->
+<div id="front" class="L">
+  <!-- name card -->
+  <div id="name" class="abs" style="left:520px;top:380px">
+    <div class="card" style="position:relative">
+      <div class="badge"><svg viewBox="0 0 60 60" width="60" height="60"><g fill="none" stroke="#fff" stroke-width="3">
+        <ellipse cx="30" cy="30" rx="19" ry="7.5"/><ellipse cx="30" cy="30" rx="19" ry="7.5" transform="rotate(60 30 30)"/>
+        <ellipse cx="30" cy="30" rx="19" ry="7.5" transform="rotate(-60 30 30)"/></g><circle cx="30" cy="30" r="4" fill="#fff"/></svg></div>
+      <div id="nm1" style="font-family:MMedium;font-size:30px;color:#8a817b">مدرس فیزیک</div>
+      <div id="nm2" style="font-family:MBlack;font-size:76px;color:#1f1a17;line-height:1.15">فرزام عابدینی</div>
+    </div>
+  </div>
+  <!-- rank -->
+  <div id="rkbg" class="abs" style="left:1490px;top:365px;width:620px;height:330px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.92),rgba(255,255,255,.75) 55%,rgba(255,255,255,0))"></div>
+  <div id="rk1" class="abs glow" style="left:1490px;top:300px;font-size:112px">رتبه <span style="direction:ltr;display:inline-block">۶۱</span></div>
+  <div id="rk2" class="abs" style="left:1490px;top:420px"><div class="bar" id="rkbar" style="font-size:52px">کنکور ۹۹ تجربی</div></div>
+  <!-- teacher -->
+  <div id="t1" class="abs glow" style="left:1035px;top:585px;font-size:66px">مدرس و معلم</div>
+  <div id="t2" class="abs glow" style="left:1035px;top:708px;font-size:128px">فیزیک</div>
+  <!-- med -->
+  <div id="md" class="abs" style="left:520px;top:420px"><div class="bar" id="mdbar" style="font-size:58px">دانشجوی سال آخر پزشکی</div></div>
+  <div id="sub" class="abs"></div>
+</div>
+<script>
+const S=[[0.22,1.56,'درود بر شما عزیزان'],[1.60,2.86,'امیدوارم هر کجا که هستید'],[2.87,4.16,'سالم و تندرست باشید'],
+ [4.19,6.04,'بنده فرزام عابدینی هستم'],[6.07,7.42,'رتبه ۶۱ کنکور'],[7.44,8.60,'سال ۹۹ تجربی'],
+ [8.64,10.20,'و مدرس و معلم'],[10.20,11.04,'درس فیزیک'],[11.05,12.40,'و دانشجوی سال آخر پزشکی']];
+const cl=x=>Math.min(1,Math.max(0,x)), eo=x=>{x=cl(x);return x>=1?1:1-Math.pow(2,-10*x)}, eio=x=>{x=cl(x);return x*x*(3-2*x)};
+const $=id=>document.getElementById(id);
+// hexagon around his head
+(function(){const cx=1035,cy=330,r=255;let p=[];for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-90);p.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1))}
+ $('hp').setAttribute('points',p.join(' '));$('hp2').setAttribute('points',p.join(' '));})();
+function inout(t,a,b,di=.35,do_=.25){return Math.min(eo((t-a)/di),1-eio((t-b)/do_))}
+// element entrance: fade + scale + blur (ref: soft, premium, no bounce)
+function pop(el,t,a,b,{s0=.86,blur=10,dy=18,anchor='-50%,-50%'}={}){
+  const k=eo((t-a)/.40), x=eio((t-b)/.25), on=t>=a&&t<b+.25;
+  el.style.display=on?'block':'none'; if(!on)return 0;
+  const sc=(s0+(1-s0)*k)*(1-.06*x), o=Math.min(1,(t-a)/.18)*(1-x);
+  el.style.opacity=o; el.style.filter=(el.classList.contains('glow')?'':'')+`blur(${(blur*(1-k)+6*x).toFixed(2)}px)`;
+  el.style.transform=`translate(${anchor}) translateY(${(dy*(1-k)).toFixed(1)}px) scale(${sc.toFixed(4)})`; return k;}
+// RTL typewriter reveal (right -> left), like the ref's text writing on
+function type(el,t,a,d){const k=eio((t-a)/d);el.style.clipPath=`inset(-40px 0 -40px ${(100-100*k).toFixed(2)}%)`}
+// highlight bar: white box wipes in from the right, then turns orange; text types on
+function bar(el,t,a,d){const k=eo((t-a)/d), c=eio((t-a-d*.75)/.25);
+  el.style.clipPath=`inset(-20px 0 -20px ${(100-100*k).toFixed(2)}%)`;
+  el.style.background=`linear-gradient(90deg, rgb(${255-17*c},${255-133*c},${255-195*c}), rgb(${255-0*c},${255-101*c},${255-163*c}))`;
+  el.style.color=c<.5?'transparent':'#fff'; el.style.boxShadow=`0 0 ${24*c}px rgba(238,122,60,${.55*c}), 0 8px 22px rgba(0,0,0,${.25*c})`;}
+function glowIn(el,t,a,b){const on=t>=a&&t<b+.25; el.style.display=on?'block':'none'; if(!on)return;
+  const k=eo((t-a)/.45), x=eio((t-b)/.25); el.style.opacity=Math.min(1,(t-a)/.2)*(1-x);
+  el.style.transform=`translate(-50%,-50%) scale(${(1.12-.12*k)*(1-.05*x)})`;}
+window.render=function(t,layer){
+  $('back').style.display=layer==='back'?'block':'none'; $('front').style.display=layer==='front'?'block':'none';
+  if(layer==='back'){
+    // big outline number behind his head
+    const n=$('num'); const on=t>=6.33&&t<8.62; n.style.display=on?'block':'none';
+    if(on){const k=eo((t-6.33)/.6),x=eio((t-8.37)/.25); n.style.opacity=Math.min(1,(t-6.33)/.25)*(1-x);
+      n.style.transform=`translate(-50%,-50%) scale(${(1.18-.18*k+.03*cl((t-6.33)/2.2))*(1-.04*x)})`;}
+    // hexagon draws on around the head
+    const g=$('hexg'); const hon=t>=8.64&&t<11.05; g.style.display=hon?'inline':'none';
+    if(hon){const k=eio((t-8.64)/.7), x=eio((t-10.8)/.25);
+      for(const id of ['hp','hp2']){$(id).style.strokeDasharray='1';$(id).style.strokeDashoffset=(1-k).toFixed(4);}
+      g.style.opacity=1-x; const r=(t-8.64)*2.2; g.setAttribute('transform',`rotate(${r.toFixed(2)} 1035 330)`);}
+    return;}
+  // subtitles
+  const s=$('sub'); let cur=null; for(const c of S) if(t>=c[0]&&t<c[1]) cur=c;
+  if(cur){s.style.display='block'; if(s.textContent!==cur[2]) s.textContent=cur[2];
+    const k=eo((t-cur[0])/.18); s.style.opacity=Math.min(1,(t-cur[0])/.1); s.style.transform=`translate(-50%,-50%) translateY(${(6*(1-k)).toFixed(1)}px)`;}
+  else s.style.display='none';
+  // name card
+  pop($('name'),t,4.21,5.98); type($('nm2'),t,4.40,.75); type($('nm1'),t,4.30,.4);
+  // rank
+  glowIn($('rk1'),t,6.09,8.45); type($('rk1'),t,6.09,.55);
+  const r2=$('rk2'); r2.style.display=(t>=6.67&&t<8.70)?'block':'none'; r2.style.transform='translate(-50%,-50%)';
+  if(t>=6.67){bar($('rkbar'),t,6.67,.55); r2.style.opacity=1-eio((t-8.45)/.25);}
+  const bg=$('rkbg'); const bon=t>=6.0&&t<8.7; bg.style.display=bon?'block':'none'; bg.style.transform='translate(-50%,-50%)'; bg.style.opacity=eo((t-6.0)/.4)*(1-eio((t-8.45)/.25));
+  // teacher
+  glowIn($('t1'),t,9.34,11.0); type($('t1'),t,9.34,.6);
+  glowIn($('t2'),t,10.56,11.0); type($('t2'),t,10.56,.35);
+  // med
+  const md=$('md'); md.style.display=(t>=11.14)?'block':'none'; md.style.transform='translate(-50%,-50%)';
+  if(t>=11.14){bar($('mdbar'),t,11.14,.7); md.style.opacity=1-eio((t-12.15)/.25);}
+};
+</script></body></html>

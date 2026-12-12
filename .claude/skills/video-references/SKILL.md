@@ -30,6 +30,13 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- **16:9 YouTube videos stay 16:9** (keep the source size; don't reframe to vertical unless asked).
+- **Natural footage:** no colour grading, no light/contrast/"clarity"/sharpen adjustments, no tinted
+  background glows unless the user asks. Edit minimally.
+- **Minimal subtitles (ref 23 photo):** every spoken phrase, small (≈40 px at 1080p), white Morabba Medium,
+  on a small dark translucent rounded box (rgba(0,0,0,.55), radius ≈10), bottom centre (y ≈ 848 of 1080),
+  whole phrase at once with a 0.1 s fade/6 px rise. Text colour for graphics: take it from the video's
+  own palette (Farzam video: website orange #EE7A3C).
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital
@@ -144,3 +151,21 @@ style to this one. (Ignore the small top-right Instagram icon + handle: download
 - **Weak points:** low-res copy; title blocks with many sizes get busy and sit close to the top safe-zone
   edge; the 3D trophy/logo prop on the counter is distracting; purple glow conflicts with this user's
   white+yellow preference unless the set itself is purple.
+
+## 23-arabic-cyan-glow-hexagon-search-card-minimal.mp4 (22.5 s, 720×1280, Arabic) - MINIMAL style
+Studio talking head (white suit, cyan seamless, desk with stethoscope/camera); colours of all graphics are
+taken from the set (cyan + white). Cuts at 4.9, 6.7, 9.0, 11.5, 13.5, 15.5, 21.6 s (alternating wide/medium).
+The user's preferred example of a calm, minimal edit. `...subtitle-example.png` is the user's screenshot of
+the subtitle look they want (16:9 Farzam channel video, glossy app-icon tiles «پایه9»/«تاپایه12»).
+- **Glow text:** heavy Arabic sans, pale fill + cyan outer glow, appears by an RTL write-on / soft fade,
+  key word large with a smaller line under it.
+- **Line hexagon** drawn around the head (behind the speaker), thin glowing stroke, slow drift.
+- **Glossy white search card / pill** (Google-style search box, rounded 30 px, soft glow) with a round
+  badge ("?") overlapping its top edge; text types in.
+- **Highlight bar:** a white box wipes in right-to-left, then turns into a cyan gradient bar with white text.
+- **Giant outlined number** ("100") behind the speaker (rotoscoped), glass-like fill; glow word in front.
+- Frosted-glass arch panel with text inside; frosted circle/curve shapes as transitions (wipe across cut).
+- Lower-right brand strip ("ÉPOPÉE" + light Arabic line), ghost outlined word ("personal brand") behind
+  the head; ends with an orange Instagram handle pill.
+- Motion: soft expo ease-out, blur-to-sharp, no bounce; one graphic per sentence, the rest is clean footage.
+- Weak points: some graphics sit over the face area; glow text gets busy over bright backgrounds.
