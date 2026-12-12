@@ -1,0 +1,6 @@
+output/raw/
+output/work/
+output/fonts/
+output/sfx/
+*.otf
+*.ttf

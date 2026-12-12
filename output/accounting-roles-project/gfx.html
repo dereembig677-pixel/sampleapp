@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:PeydaBlack;src:url(../fonts/Peyda-Black.ttf)}
+@font-face{font-family:PeydaBold;src:url(../fonts/Peyda-Bold.ttf)}
+@font-face{font-family:MorabbaLight;src:url(../fonts/Morabba-Light.otf)}
+@font-face{font-family:MorabbaReg;src:url(../fonts/Morabba-Regular.otf)}
+@font-face{font-family:MorabbaUL;src:url(../fonts/Morabba-UltraLight.otf)}
+html,body{margin:0;background:transparent}
+</style>
+<script src="words.js"></script>
+</head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Style: reference 22 (glass + glow + typewriter + highlight bar + curved panel), white + yellow palette.
+const W=1080,H=1920,Y='#FFD60A',YG='rgba(255,214,10,0.55)',DARK='#15181a';
+const c=document.getElementById('c'),x=c.getContext('2d',{willReadFrequently:true});
+let MODE='front';
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), lin=(t,a,b)=>clamp((t-a)/(b-a));
+const eo=p=>p>=1?1:1-Math.pow(2,-10*p), ei=p=>p<=0?0:Math.pow(2,10*p-10), eio=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+const clean=s=>s.replace(/،/g,'');
+const WD=i=>WORDS[i];
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+// block visibility envelope: in (blur-in 0.35s) / out (0.22s)
+function env(t,a,b,inD=.35,outD=.22){return eo(lin(t,a,a+inD))*(1-ei(lin(t,b-outD,b)))}
+function font(f,s){x.font=`${s}px ${f}`}
+function setStyle(){x.direction='rtl';x.textBaseline='middle'}
+
+// ---------- text primitives (front only) ----------
+function txt(s,X,Y0,f,size,col,o={}){
+  if(MODE!=='front')return; const a=o.a??1; if(a<=0.003)return;
+  x.save();setStyle();font(f,size);x.textAlign=o.align||'center';x.globalAlpha=a;
+  if(o.blur>0.3)x.filter=`blur(${o.blur}px)`;
+  if(o.shadow!==false){x.shadowColor='rgba(0,0,0,0.55)';x.shadowBlur=26;x.shadowOffsetY=5;x.fillStyle=col;x.fillText(s,X,Y0)}
+  if(o.glow){x.shadowColor=o.glow;x.shadowBlur=34;x.shadowOffsetY=0;x.fillStyle=col;x.fillText(s,X,Y0)}
+  x.shadowColor='transparent';x.fillStyle=col;x.fillText(s,X,Y0);x.restore()}
+function mw(s,f,size){x.save();setStyle();font(f,size);const w=x.measureText(s).width;x.restore();return w}
+// line of big words, each blurs in when spoken (2-3 frames early)
+function bigLine(idx,cx,cy,size,t,o={}){
+  const f=o.f||'PeydaBlack',ws=idx.map(i=>clean(o.txt?.[i]??WD(i).w)),sp=size*0.28;
+  const wid=ws.map(s=>mw(s,f,size)),tot=wid.reduce((a,b)=>a+b,0)+sp*(ws.length-1);let X=cx+tot/2;
+  idx.forEach((i,k)=>{const st=WD(i).s-0.08,p=eo(lin(t,st,st+0.32));
+    const col=(o.yellow||[]).includes(i)?Y:(o.col||'#fff'),glow=(o.yellow||[]).includes(i)?YG:(o.glow||null);
+    txt(ws[k],X,cy+16*(1-p),f,size,col,{align:'right',a:p*(o.a??1),blur:12*(1-p)+(o.blur||0),glow,shadow:o.shadow});X-=wid[k]+sp});
+  return tot}
+// typewriter line synced to word times, with blinking cursor
+function typeLine(idx,cx,cy,size,t,o={}){
+  const f=o.f||'MorabbaReg',full=idx.map(i=>clean(o.txt?.[i]??WD(i).w)).join(' '),tot=mw(full,f,size),R=cx+tot/2;
+  let s='';idx.forEach((i,k)=>{const w=clean(o.txt?.[i]??WD(i).w),d=Math.min(0.32,Math.max(0.12,WD(i).e-WD(i).s)),p=lin(t,WD(i).s-0.05,WD(i).s-0.05+d);
+    if(p>0){s+=(k&&s?' ':'')+w.slice(0,Math.ceil(w.length*p))}});
+  if(!s)return;const a=o.a??1;
+  txt(s,R,cy,f,size,o.col||'#fff',{align:'right',a,shadow:o.col===DARK||o.col==='#55605a'?false:undefined});
+  const typing=t<WD(idx[idx.length-1]).e+0.6, blink=(Math.floor(t*3.2)%2===0);
+  if((typing||blink)&&MODE==='front'){const cxp=R-mw(s,f,size)-10;x.save();x.globalAlpha=a*0.9;x.fillStyle=o.cursor||Y;x.fillRect(cxp-3,cy-size*0.55,4,size*1.05);x.restore()}}
+
+// ---------- shapes ----------
+function rr(X,Y0,w,h,r){x.beginPath();x.moveTo(X+r,Y0);x.arcTo(X+w,Y0,X+w,Y0+h,r);x.arcTo(X+w,Y0+h,X,Y0+h,r);x.arcTo(X,Y0+h,X,Y0,r);x.arcTo(X,Y0,X+w,Y0,r);x.closePath()}
+// frosted glass: mask layer drives the blur of the footage in the compositor
+function glass(pathFn,a,o={}){if(a<=0.003)return;x.save();
+  if(MODE==='mask'){x.globalAlpha=a;pathFn();x.fillStyle='#fff';x.fill()}
+  else if(MODE==='front'){x.globalAlpha=a;pathFn();x.fillStyle=o.tint||'rgba(10,22,16,0.42)';x.fill();
+    const g=x.createLinearGradient(0,o.y0??0,0,(o.y0??0)+(o.h??300));g.addColorStop(0,'rgba(255,255,255,0.16)');g.addColorStop(.45,'rgba(255,255,255,0.03)');g.addColorStop(1,'rgba(255,255,255,0.0)');x.fillStyle=g;pathFn();x.fill();
+    x.lineWidth=o.lw||2;x.strokeStyle=o.stroke||'rgba(255,255,255,0.42)';pathFn();x.stroke()}
+  x.restore()}
+function glassCard(cx,cy,w,h,r,a,sc=1,blur=0){glass(()=>{x.translate(cx,cy);x.scale(sc,sc);rr(-w/2,-h/2,w,h,r);x.setTransform(1,0,0,1,0,0)},a,{y0:cy-h/2,h})}
+function hexagon(cx,cy,R,t,t0,t1){ // draws on, scales up a touch, breaks into dashes and fades
+  if(MODE!=='front'||t<t0||t>t1)return;const pd=eo(lin(t,t0,t0+0.55)),pf=lin(t,t1-0.7,t1),sc=1+0.06*eo(lin(t,t0,t1));
+  x.save();x.translate(cx,cy);x.scale(sc,sc);x.lineJoin='round';
+  const pts=[...Array(7)].map((_,i)=>[R*Math.cos(Math.PI/6+i*Math.PI/3),R*Math.sin(Math.PI/6+i*Math.PI/3)]);
+  const per=6*R;x.globalAlpha=1-ei(pf);
+  if(pf>0)x.setLineDash([10+30*(1-pf),14+30*pf]);else x.setLineDash([per*pd,per]);
+  for(const [lw,col,bl] of [[10,'rgba(255,214,10,0.35)',22],[3,'rgba(255,248,214,0.95)',8]]){x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));
+    x.lineWidth=lw;x.strokeStyle=col;x.shadowColor=Y;x.shadowBlur=bl;x.stroke()}
+  x.setLineDash([]);pts.slice(0,6).forEach((p,i)=>{const q=eo(lin(t,t0+0.35+i*0.05,t0+0.6+i*0.05));x.beginPath();x.arc(p[0],p[1],7*q,0,7);x.fillStyle=Y;x.fill()});
+  x.restore()}
+function curvedPanel(off,a){ // glass panel with an S-curved right edge, slides with off (0 = resting, 1 = covers whole frame, -1 = gone left)
+  if(a<=0.003)return;const sh=off*W;
+  const path=()=>{x.beginPath();x.moveTo(-40,-40);x.lineTo(0.16*W+sh,-40);x.bezierCurveTo(0.30*W+sh,0.40*H,0.78*W+sh,0.50*H,1.08*W+sh,0.545*H);
+    x.lineTo(1.08*W+sh,H+40);x.lineTo(-40,H+40);x.closePath()};
+  glass(path,a,{tint:'rgba(8,20,14,0.50)',stroke:'rgba(255,214,10,0.85)',lw:3,y0:0,h:H});}
+function bar(cx,cy,idx,t,t0,size=50){ // white wipe that turns yellow, dark text typed inside
+  const full=idx.map(i=>clean(WD(i).w)).join(' '),w=mw(full,'PeydaBold',size)+70,h=size*1.6;
+  const p=eo(lin(t,t0,t0+0.28)),q=lin(t,t0+0.22,t0+0.45);if(p<=0||MODE!=='front')return;
+  x.save();const r=cx+w/2;x.shadowColor='rgba(0,0,0,0.35)';x.shadowBlur=24;x.shadowOffsetY=6;
+  const cR=Math.round(255),cG=Math.round(255-(255-214)*q),cB=Math.round(255-(255-10)*q);x.fillStyle=`rgb(${cR},${cG},${cB})`;
+  x.fillRect(r-w*p,cy-h/2,w*p,h);x.shadowColor=`rgba(255,214,10,${0.5*q})`;x.shadowBlur=30*q;x.shadowOffsetY=0;x.fillRect(r-w*p,cy-h/2,w*p,h);x.restore();
+  typeLine(idx,cx,cy+2,size,t,{f:'PeydaBold',col:DARK,cursor:DARK})}
+function pill(cx,cy,w,h,a,sc,badge){ // white pill with a yellow badge on its top edge
+  if(MODE!=='front'||a<=0.003)return;x.save();x.globalAlpha=a;x.translate(cx,cy);x.scale(sc,sc);
+  x.shadowColor='rgba(0,0,0,0.35)';x.shadowBlur=30;x.shadowOffsetY=8;rr(-w/2,-h/2,w,h,h/2);x.fillStyle='rgba(250,250,247,0.97)';x.fill();
+  x.shadowColor='transparent';x.beginPath();x.arc(0,-h/2,34,0,7);x.fillStyle=Y;x.fill();x.lineWidth=5;x.strokeStyle='#fff';x.stroke();
+  setStyle();x.textAlign='center';font('PeydaBlack',38);x.fillStyle=DARK;
+  if(badge==='check'){x.lineWidth=6;x.lineCap='round';x.strokeStyle=DARK;x.beginPath();x.moveTo(-13,-h/2+1);x.lineTo(-3,-h/2+11);x.lineTo(14,-h/2-10);x.stroke()}
+  else x.fillText(badge,0,-h/2+3);x.restore()}
+function magnifier(X,Y0,a){if(MODE!=='front'||a<=0.003)return;x.save();x.globalAlpha=a;x.translate(X,Y0);x.rotate(-0.2);
+  x.shadowColor='rgba(0,0,0,0.4)';x.shadowBlur=18;x.lineCap='round';x.strokeStyle='#f4f4f0';x.lineWidth=12;x.beginPath();x.arc(0,0,62,0,7);x.stroke();
+  x.lineWidth=20;x.beginPath();x.moveTo(44,44);x.lineTo(110,110);x.stroke();x.shadowColor='transparent';
+  x.lineWidth=5;x.strokeStyle='rgba(255,255,255,0.7)';x.beginPath();x.arc(0,0,44,3.6,4.6);x.stroke();
+  x.fillStyle='rgba(255,214,10,0.10)';x.beginPath();x.arc(0,0,56,0,7);x.fill();x.restore()}
+function checkIcon(X,Y0,p){if(MODE!=='front'||p<=0)return;x.save();x.translate(X,Y0);x.scale(eo(p),eo(p));x.beginPath();x.arc(0,0,24,0,7);x.fillStyle=Y;
+  x.shadowColor=YG;x.shadowBlur=20;x.fill();x.shadowColor='transparent';x.lineWidth=5;x.lineCap='round';x.strokeStyle=DARK;x.beginPath();x.moveTo(-10,1);x.lineTo(-3,8);x.lineTo(11,-8);x.stroke();x.restore()}
+// big extruded outline word behind the speaker
+function backWord(s,cx,cy,size,a,sc){if(MODE!=='back'||a<=0.003)return;x.save();setStyle();x.textAlign='center';font('PeydaBlack',size);x.translate(cx,cy);x.scale(sc,sc);x.globalAlpha=a;
+  for(let k=10;k>=1;k--){x.fillStyle=`rgba(0,40,16,${0.05})`;x.fillText(s,k*1.6,k*2.2)}
+  const g=x.createLinearGradient(0,-size/2,0,size/2);g.addColorStop(0,'rgba(255,255,255,0.30)');g.addColorStop(1,'rgba(255,255,255,0.06)');x.fillStyle=g;x.fillText(s,0,0);
+  x.lineWidth=3;x.strokeStyle='rgba(255,255,255,0.75)';x.shadowColor='rgba(255,214,10,0.55)';x.shadowBlur=16;x.strokeText(s,0,0);x.restore()}
+function igIcon(X,Y0,s,col){x.save();x.translate(X,Y0);x.strokeStyle=col;x.lineWidth=s*0.11;rr(-s/2,-s/2,s,s,s*0.3);x.stroke();x.beginPath();x.arc(0,0,s*0.23,0,7);x.stroke();
+  x.beginPath();x.arc(s*0.27,-s*0.27,s*0.06,0,7);x.fillStyle=col;x.fill();x.restore()}
+
+// ---------- timeline ----------
+const R=(a,b)=>[...Array(b-a+1)].map((_,k)=>a+k);
+function chapter(t,a,b,num,title,cover){ // curved glass panel + chapter title
+  const G=-1.15;let off;
+  if(cover){off=t<cover?G+(1-G)*eio(lin(t,a,a+0.18)):1-eio(lin(t,cover,cover+0.35));if(t>b-0.35)off=G*ei(lin(t,b-0.35,b))}
+  else off=G-G*eo(lin(t,a,a+0.45))+G*ei(lin(t,b-0.35,b));
+  if(t<a||t>b)return; curvedPanel(off,1);
+  const p=eo(lin(t,(cover||a)+0.12,(cover||a)+0.5)),q=1-ei(lin(t,b-0.3,b)),sx=off*W;
+  txt(num,540+sx,1135,'MorabbaReg',50,Y,{a:p*q,blur:10*(1-p),glow:YG});
+  txt(title,540+sx,1240+20*(1-p),'PeydaBlack',112,'#fff',{a:p*q,blur:14*(1-p),glow:'rgba(255,214,10,0.35)'});
+  if(MODE==='front'){x.save();x.globalAlpha=p*q;x.fillStyle=Y;const w=240*eo(lin(t,(cover||a)+0.3,(cover||a)+0.8));x.fillRect(540+sx-w/2,1330,w,5);x.restore()}}
+function render(t,L){
+  MODE=L;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);x.filter='none';
+  // ===== S1 hook (0 - 4.93): roles stack + question pill + hexagon on the head
+  if(t<4.93){
+    hexagon(520,445,215,t,0.0,1.9);
+    const e=1-ei(lin(t,4.80,4.93));
+    glassCard(540,1010,760,420,46,env(t,0,4.93,.4,.13),0.96+0.04*eo(lin(t,0,.4)));
+    txt('سه نقش مالی',540,860,'MorabbaLight',44,Y,{a:e*eo(lin(t,0,.4))});
+    bigLine([0],540,950,84,t,{a:e});
+    bigLine([1,2],540,1055,84,t,{a:e});
+    bigLine([3,4,5],540,1160,84,t,{a:e,yellow:[4,5]});
+    const pq=eo(lin(t,3.52,3.85));pill(540,1340,700,120,pq*e,0.86+0.14*pq,'؟');
+    if(pq>0)typeLine([6,7,8,9,10],540,1346,52,t,{f:'PeydaBold',col:DARK,cursor:DARK,a:pq*e});
+  }
+  // ===== chapter 1 (cut 4.93)
+  chapter(t,4.93,6.45,'نقش اول','سرپرست حسابداری');
+  // big outlined word behind the head (S2)
+  if(t>=4.93&&t<10.45){const p=eo(lin(t,4.93,5.7));backWord('سرپرست',540,420,215,p*(1-ei(lin(t,10.1,10.45))),1.08-0.08*p+0.02*lin(t,5,10.4))}
+  // ===== B3 (6.40 - 10.40): glass card, "...نظارت می‌کنه" + magnifier
+  if(t>=6.35&&t<10.45){const a=env(t,6.35,10.45);glassCard(540,1270,900,280,42,a*eo(lin(t,9.15,9.5)),0.95+0.05*eo(lin(t,9.15,9.5)));
+    typeLine(R(13,17),540,1190,52,t,{a});bigLine([18,19],540,1300,104,t,{a,yellow:[18]});
+    const m=lin(t,9.40,10.25);magnifier(760-420*eio(m),1300,eo(lin(t,9.35,9.6))*(1-ei(lin(t,10.1,10.35))))}
+  // ===== B4 (10.75 - 13.65): hexagon around head, "سیستم حسابداری رو / نظارت و بررسی می‌کنه"
+  if(t>=10.7&&t<13.7){hexagon(525,760,330,t,10.75,12.9);const a=env(t,10.7,13.7);
+    typeLine([20,21,22],540,1190,56,t,{a});bigLine(R(23,26),540,1300,92,t,{a,yellow:[23,25]})}
+  // ===== B5 (13.70 - 18.38): glass lens rising from the bottom with the text inside
+  if(t>=13.7&&t<18.4){const p=eo(lin(t,13.7,14.25)),a=1-ei(lin(t,18.15,18.4)),cy=1255+380*(1-p);
+    glass(()=>{x.beginPath();x.arc(540,cy,345,0,7)},a*Math.min(1,p*1.6),{y0:cy-345,h:690,stroke:'rgba(255,255,255,0.6)',lw:3});
+    typeLine(R(27,32),540,cy-115,50,t,{a});bigLine([33],540,cy+5,120,t,{a,yellow:[33]});typeLine(R(34,41),540,cy+125,48,t,{a})}
+  // ===== B6 (18.38 - 23.52): small typed / big / highlight bar
+  if(t>=18.38&&t<23.55){const a=env(t,18.38,23.55);typeLine(R(42,47),540,1150,52,t,{a});bigLine([48,49,50,51],540,1258,100,t,{a,yellow:[48,49]});
+    if(MODE==='front'){x.save();x.globalAlpha=a;bar(540,1372,[52,53,54],t,22.52,50);x.restore()}}
+  // ===== B7 (23.55 - 26.87): white pill with check badge
+  if(t>=23.55&&t<26.87){const p=eo(lin(t,23.55,23.9)),a=1-ei(lin(t,26.72,26.87));pill(540,1270,820,190,p*a,0.85+0.15*p,'check');
+    if(p>0){typeLine(R(55,58),540,1232,40,t,{f:'MorabbaReg',col:'#55605a',cursor:DARK,a:p*a});bigLine(R(59,63),540,1305,58,t,{f:'PeydaBlack',a:p*a,col:DARK,shadow:false})}}
+  // ===== chapter 2 (cut 26.87)
+  chapter(t,26.87,28.15,'نقش دوم','حسابدار');
+  // ===== B9 (28.05 - 35.42): corner shapes + glass checklist card (wide shot)
+  if(t>=28.05&&t<35.42){const a=env(t,28.05,35.42,.4,.12),cs=eo(lin(t,28.05,28.6));
+    if(MODE==='front'){x.save();x.globalAlpha=a*0.88;x.beginPath();x.arc(1040+260*(1-cs),300,200,0,7);x.fillStyle='rgba(240,242,236,0.92)';x.shadowColor='rgba(0,0,0,0.25)';x.shadowBlur=30;x.fill();x.restore()}
+    glass(()=>{x.beginPath();x.arc(-40-300*(1-cs),1640,300,0,7)},a,{y0:1340,h:600,stroke:'rgba(255,214,10,0.7)',lw:3});
+    const cp=eo(lin(t,28.1,28.5));glassCard(540,1005,880,470,44,a,0.95+0.05*cp);
+    typeLine([65,66],540,840,46,t,{a,col:Y,cursor:'#fff'});
+    const rows=[[R(67,72),29.24,950],[[73,74],32.37,1060],[[76,77,78],34.09,1170]];
+    rows.forEach(([ix,st,yy])=>{checkIcon(880,yy,lin(t,st-0.1,st+0.2)*a);typeLine(ix,520,yy,50,t,{f:'PeydaBold',a,txt:{78:'حساب‌ها'}})});
+    if(MODE==='front'){x.save();x.globalAlpha=a*0.25;x.fillStyle='#fff';[1005,1115].forEach(yy=>x.fillRect(150,yy,780,1.5));x.restore()}}
+  // ===== chapter 3: panel covers the whole frame over the baked-in dissolve (35.40-35.80), then retracts
+  chapter(t,35.30,36.98,'نقش سوم','مدیر مالی',35.80);
+  // ===== B11 (37.0 - 40.38): back word ۳۶۰° + "مدیر مالی / نگاه کلی / به وضعیت مالی مجموعه داره"
+  if(t>=36.95&&t<40.4){const p=eo(lin(t,36.95,37.7));backWord('۳۶۰°',520,330,330,p*(1-ei(lin(t,40.1,40.4))),1.1-0.1*p);
+    const a=env(t,36.95,40.4);typeLine([81,82],540,1020,54,t,{a,col:Y,cursor:'#fff'});bigLine([83,84],540,1130,124,t,{a,yellow:[83,84]});typeLine(R(85,89),540,1245,52,t,{a})}
+  // ===== B12 (40.38 - 45.30)
+  if(t>=40.38&&t<45.3){const a=env(t,40.38,45.3,.35,.13);typeLine([90,91,92],540,1030,54,t,{a});bigLine([93,94,95],540,1140,104,t,{a,yellow:[93,94]});
+    if(MODE==='front'){x.save();x.globalAlpha=a;bar(540,1262,R(96,99),t,43.05,50);x.restore()}}
+  // ===== B13 (45.30 - 51.03): glass report card with growing bars + rolling small line + big
+  if(t>=45.3&&t<51.03){const a=env(t,45.3,51.03,.35,.13),cp=eo(lin(t,45.3,45.75));
+    glassCard(540,960,560,250,36,a,0.94+0.06*cp);
+    txt('گزارش مالی',760,880,'MorabbaReg',36,'#fff',{align:'right',a:a*cp});
+    if(MODE==='front'){const hs=[70,110,90,150,135];hs.forEach((h,k)=>{const g=eo(lin(t,45.6+k*0.12,46.2+k*0.12));x.save();x.globalAlpha=a;
+      x.fillStyle=k===3?Y:'rgba(255,255,255,0.85)';if(k===3){x.shadowColor=YG;x.shadowBlur=20}rr(330+k*86,1060-h*g,50,Math.max(1,h*g),10);x.fill();x.restore()});
+      x.save();x.globalAlpha=a*0.35;x.fillStyle='#fff';x.fillRect(310,1062,440,2);x.restore()}
+    const s1=1-ei(lin(t,47.6,47.85));typeLine(R(100,104),540,1170,52,t,{a:a*s1});
+    if(t>=47.85)typeLine(R(105,108),540,1170,52,t,{a});
+    bigLine(R(109,112),540,1285,96,t,{a,yellow:[109,110]})}
+  // ===== B14 CTA (51.10 - end)
+  if(t>=51.05){const a=eo(lin(t,51.05,51.4))*(1-lin(t,55.25,55.5));typeLine(R(113,117),540,1090,52,t,{a});
+    const p=eo(lin(t,53.5,53.95)),w=80+700*p;
+    if(MODE==='front'&&p>0){x.save();x.globalAlpha=a;x.shadowColor='rgba(255,214,10,0.55)';x.shadowBlur=36;rr(540-w/2,1180,w,104,52);x.fillStyle=Y;x.fill();x.shadowColor='transparent';
+      igIcon(540+w/2-62,1232,46,DARK);x.restore();
+      if(p>0.6){x.save();rr(540-w/2,1180,w,104,52);x.clip();typeLine(R(118,124),505,1235,46,t,{f:'PeydaBold',col:DARK,cursor:DARK,a});x.restore()}}}
+}
+window.ready=document.fonts.load('40px PeydaBlack').then(()=>Promise.all(['PeydaBold','MorabbaLight','MorabbaReg','MorabbaUL'].map(f=>document.fonts.load('40px '+f)))).then(()=>true);
+</script></body></html>
