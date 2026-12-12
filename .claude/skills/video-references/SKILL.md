@@ -40,6 +40,11 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - **Graphics palette = 80% harmony / 20% contrast with the footage** so it doesn't tire the eye: most
   graphics in the video's own colours (Farzam: orange #EE7A3C, gold #E3A24F, cream, charcoal), about a fifth
   in a complementary contrast colour (deep blue #2F62B5 / #4C86E0), with soft glows (not neon).
+- **Look on request** (retouch / grade / sharpen): subtle and natural, colour neutral-to-slightly-cool
+  (the user found warm too warm); crop out walls/bezels so only the monitor + speaker show.
+- Keyword icon tray: top-centre, ~110 px tiles (not a small corner stack). Music audible but soft
+  (~18–20 LU under the voice). Deliver big files as H.265 CRF 20 (≈ 33% smaller, same quality).
+- Don't "correct" numbers the speaker says by guessing — show what the transcript says or ask.
 - Keyword icons: glossy app-icon tiles (black wavy top, gradient body) pop in when the word is said, then
   shrink into a corner tray; at the call-to-action the footage fades into a motion-graphic page that
   gathers them with Telegram/website cards. Names lists (e.g. top-ranked students) as pop-up chips.

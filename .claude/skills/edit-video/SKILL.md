@@ -50,5 +50,57 @@ faster-whisper, PyTorch). For Persian subtitle alignment also `pip install trans
    loudness -14 LUFS, true peak ≤ -1 dB.
 7. **QC before delivering**: the graphic-design-principles checklist, full contact sheets, black/freeze detection, subtitle sync, Persian RTL/ZWNJ/
    digits, safe zone, audio balance. Fix and re-render.
-8. **Deliver**: 1080×1920 H.264 + AAC, < 100 MB if it goes into git; save the render project in
+8. **Deliver**: vertical reels 1080×1920; a 16:9 source stays 1920×1080 (never reframe unless asked).
+   H.264 + AAC, < 100 MB if it goes into git; save the render project in
    `output/<name>-project/` (never commit licensed fonts); commit, push, send the file.
+
+## 3. Lessons learned (Farzam physics intro, 16:9 talking head, Dec 2026)
+**Process**
+- Always send a **5–10 s preview** first and wait for approval before the full render; the user iterates
+  in small rounds (style → palette → look → crop → file size). Keep every step re-renderable.
+- **Never "correct" what the speaker says by guessing.** Whisper/CTC heard «چهل و یک» (41); I changed it to
+  ۶۱ from a shaky decode and the user had to fix it. Show the transcript's number, or ask.
+- Raw footage can already contain baked-in transitions (light-leak / white flashes) — check cuts with
+  scene detection and full-res frames before adding zooms or transitions over them.
+- Assets the user names (logos, icons) usually live in their Drive folder (`لوگو` subfolder). Use those, not
+  web copies; if one is missing (e.g. YouTube), say so and ask them to upload it. PNGs with a black
+  rounded-square background: key it out by flood-filling from the corners.
+
+**Look (only when asked; default is natural footage)**
+- Retouch = remove only the **mid-frequency band** on a skin mask (YCrCb skin range × person matte):
+  `lo = blur(σ3)`, keep `fine = f − blur(σ0.9)`, blend ~0.6. Bilateral filtering looked plastic/posterised.
+- Grade: gentle S-curve (0.16), highlight roll-off for bright screens, slight teal shadows, saturation
+  +6% with skin excluded. The user found a warm result too warm → keep it **neutral-to-slightly-cool**
+  (B ×1.018, R ×0.972). No extra warmth on skin.
+- Sharpen **after** any crop/scale, luminance-limited (clip ±0.05) and masked off skin — no halos.
+- Show a before/after crop of the face before rendering the full video.
+- **Crop** away walls/bezels/margins when the user wants "only the monitor and the speaker": find the
+  screen bounds from brightness profiles, crop 16:9 inside them, scale back to 1920×1080; apply the
+  same crop to the person matte.
+
+**Graphics**
+- Palette **80% harmony / 20% contrast** with the footage (video's own colours + its complement), soft
+  glows, not neon. Minimal small subtitles (white on a dark translucent rounded box, bottom centre).
+- Keyword icons: glossy app-icon tiles pop in large when the word is said, then shrink into a tray —
+  put the tray **top-centre and reasonably big (~110 px at 1080p)**, not a small corner stack.
+- Call-to-action ("join the Telegram channel"): fade the footage into a clean motion-graphic page that
+  gathers the keyword tiles + Telegram/website cards; social icons (Instagram/Aparat/YouTube) pop as
+  they are named. Slide the subtitle lower on that page so nothing overlaps.
+- Lists of names (top-ranked students): pop-up chips with a small medal, staggered ~0.1 s, in grids
+  beside the speaker. Partner/brand mentions: their logos on white cards, popping as each is named.
+
+**Sound**
+- Music the user can actually hear: about **18–20 LU under the voice** (voice −14 LUFS → music ≈ −33 LUFS),
+  sidechain-ducked, a little louder on graphic-only pages. −23 dB under a −10 LUFS track was inaudible.
+- Pick soft tracks from the user's Drive "Background tracks" folder; measure loudness/LRA first.
+
+**Rendering pipeline (resumable)**
+- Overlays: one HTML page with `render(t, layer)` → Playwright screenshots (front layer + a "back" layer
+  only where something sits behind the speaker). Composite in Python per 300-frame segment, 4 workers
+  (`xargs -P 4`), delete each segment's PNGs after encoding. A segment script that skips finished
+  chunks survives container restarts — after a restart (`uptime` ≈ 0 min) just re-run it.
+- Full 2 min at 1080p60 with retouch/grade ≈ 25 min on 4 cores.
+- **File size:** encode the chunks directly as **H.265 (libx265 CRF 20, preset slow, `-tag:v hvc1`)** —
+  same look, ~33% smaller than H.264 CRF 18 (100.7 MB → 67.8 MB for 2:04 at 1080p60). Re-render from
+  frames rather than transcoding the finished file (no generation loss). Mention that very old players
+  can't open HEVC; offer H.264 "slower" as the compatible alternative.
