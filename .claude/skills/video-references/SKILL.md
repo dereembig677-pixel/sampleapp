@@ -105,3 +105,59 @@ The combined rules are in `joseph-editing-style/SKILL.md` section 9. Headline fi
 | 19 | `19-joseph-claude-replicates-my-style.mp4` | [breakdown](../joseph-editing-style/breakdowns/16-claude-replicates-my-style.md) |
 | 20 | `20-joseph-282k-secret-program-offer.mp4` | [breakdown](../joseph-editing-style/breakdowns/17-282k-secret-program-offer.md) |
 | 21 | `21-joseph-purple-set-guarantee-plan.mp4` | [breakdown](../joseph-editing-style/breakdowns/18-purple-set-guarantee-plan.md) |
+
+## 22-arabic-cyan-studio-personal-brand-graphics.mp4 - NOT Joseph style (22.5 s, 720×1280, 30 fps, Arabic/Levantine)
+A clinic/personal-branding promo for "ÉPOPÉE". The user asked to learn this one as its **own style, separate
+from Joseph** (do not mix the Joseph rulebook into it). One speaker in a cream suit, standing in front of a
+cyan-to-white gradient studio wall (key light leaves a white hot spot top-right), desk with a stethoscope,
+white coat and camera. All the energy comes from the graphics, a new one every 1.5–2.5 s.
+
+**Format and cutting**
+- Two camera sizes cut hard on sentence breaks: **medium shot** (waist up, head at y≈20 %) and **wide shot**
+  (full body, light stand visible). It alternates M → W → M → W about every 2–4 s
+  (0–4.7 M, 4.7–6.9 W, 6.9–8.8 M, 8.8–11.8 W, 11.8–13.4 M, 13.4–16.2 W, 16.2–20.3 M, 20.3–end W).
+  No zoom transitions, no flashes: the size change *is* the transition, and each new shot brings a new graphic.
+- Measured loudness -14.4 LUFS; light music bed under the voice, soft whoosh/pop on each graphic.
+
+**Colour and type**
+- One accent colour taken from the set: **cyan `#2EC4E6`-ish with a soft cyan outer glow**; white; dark
+  navy-grey for text on white cards. One off-palette accent at the very end only (orange Instagram pill).
+- Arabic headline: heavy rounded sans, cyan fill + glow, ~10 % of frame width per word, centred on the chest
+  (y≈48–52 %). Secondary line: thin/light Arabic, white, ~⅓ the size, directly under or over it.
+- Kashida (tatweel) stretching used as a design device: «بالتعامـــل», «عليـــه», «خبرتـــك».
+- Latin brand word "ÉPOPÉE": large thin-medium geometric sans, white, wide tracking, bottom third.
+- Huge **outlined/embossed 3D background words** ("100", "personal brand") in pale cyan glass, placed
+  **behind the speaker** (she is matted in front), so the text depth reads in layers.
+
+**Text motion (all calm, no bounce)**
+- Headline word: types on letter by letter with blur, right-to-left (RTL) (≈2 frames/letter), glow settles in.
+- Secondary text: **typewriter with a blinking cursor bar** («اذا بدك تبني اسم|», «لحتى يعرف|»).
+- **Highlight bar reveal**: a white rectangle wipes across under the headline, then turns into a cyan bar
+  with white text inside («بيبحث عنه», «اللي لازم تقدمه»), like a marker highlight.
+- **White rounded pill card** pops up under the keyword with a small cyan "?" badge on its top edge;
+  small grey line + bold dark line inside (Q&A / definition feel).
+- Exits: fade + slight blur; most graphics are cleared on the next cut instead of animated out.
+
+**Motion graphics / effects**
+- **Hexagon frame**: a thin white-cyan glowing hexagon outline draws around the speaker's head, scales up
+  slightly, then dissolves into dotted lines / tech nodes, fading after ~1 s (0.2–1.8 s, again at 5.0 s).
+- **Frosted glass UI card**: a Google search bar slides/fades in with heavy blur → sharp, the query types in,
+  then a **magnifying glass** slides across the text (4.7–6.9 s).
+- **Glass lens bubble**: a big frosted circle rises from the bottom over the hands, the text inside
+  («و طريقتك بالتعامل معها») is revealed line by line through the glass (12.0–13.3 s).
+- **Corner shapes**: a pale white circle slides in at the top-right and a glass arc at bottom-left,
+  framing the wide shot (13.8–16.2 s).
+- **Curved panel split**: a cyan glass panel with a curved S-shaped edge wipes in from the left and frames
+  the speaker in the medium shot; the brand name sits on it (16.2–20.3 s). Background words build up behind.
+- **Glowing light stick**: a small cyan light streak/sword glows in her hand (a "magic" accent, 18.8–19.5 s).
+- **End CTA**: orange rounded pill with Instagram icon + handle "epopee.ae" expands from a small bar at
+  chest height, wide shot, holds to the end (20.5 s+), then fade out.
+
+**What to take / weak points**
+- Take: one accent colour pulled from the set, glow on the key word only, typewriter + highlight-bar
+  reveals, glass (frosted) cards and shapes, big outlined words *behind* the speaker, cutting between two
+  shot sizes instead of digital zooms, a CTA pill at the end.
+- Weak: cyan text with glow loses contrast on the light parts of the wall (move it or add a soft dark
+  backing); some secondary text is very small for phones; the orange CTA breaks the palette; text sits low
+  on the chest in wide shots and sometimes crosses the hands. For this user, keep text white + yellow unless
+  they ask for this cyan look, and keep everything in the Shorts safe zone.
