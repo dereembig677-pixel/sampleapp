@@ -1,7 +1,7 @@
 # Minimal 16:9 preview: untouched raw frame (no grade, no clarity, no zoom) + overlays.
 # usage: python3 comp.py test t...   |   python3 comp.py render wi nw
 import cv2, numpy as np, os, sys, math, subprocess
-from look import look
+from look import look, crop
 cv2.setNumThreads(2)
 J = os.path.dirname(os.path.abspath(__file__)); RAW = J + "/../job/raw/raw.mp4"; ML = J + "/../job/mattes_l"
 OW, OH, FPS, END = 1920, 1080, 60, 123.66
@@ -38,7 +38,7 @@ def frame(src, i):
     out = look(src, t)
     b = ov("back", i)
     if b is not None:
-        rgb, a = b; a = a * (1 - matte(t))[..., None]
+        rgb, a = b; a = a * (1 - crop(matte(t)))[..., None]
         out = out * (1 - a) + rgb * a
     f = ov("front", i)
     if f is not None:

@@ -57,7 +57,7 @@ def grade(x, skin):
     lum = (0.114 * y[..., 0] + 0.587 * y[..., 1] + 0.299 * y[..., 2])[..., None]
     sh = np.clip(1 - lum / 0.45, 0, 1) ** 2
     y = y + sh * np.array([0.012, 0.004, -0.008], np.float32)    # B,G,R shadows -> teal
-    y = y + skin[..., None] * np.array([-0.002, 0.001, 0.003], np.float32)   # warm skin
+    y = y * np.array([1.018, 1.0, 0.972], np.float32)                      # take a little warmth out (B up, R down)
     sat = 1.06 - 0.08 * skin[..., None]                          # richer colours, skin left natural
     y = lum + (y - lum) * sat
     return np.clip(y * VIG, 0, 1)
@@ -68,7 +68,13 @@ def sharpen(y, skin):
     d = np.clip(d, -0.05, 0.05)                                  # no halos
     return np.clip(y + d * (0.55 * (1 - 0.8 * skin))[..., None], 0, 1)
 
+# crop: keep only the monitor + speaker (no wall/bezel margins), 16:9, scaled back to 1920x1080
+CX, CY, CW, CH = 84, 11, 1766, 993
+def crop(a):
+    return cv2.resize(a[CY:CY + CH, CX:CX + CW], (OW, OH), interpolation=cv2.INTER_CUBIC)
+
 def look(src8, t):
     pm = person(t)
     out, skin = retouch(src8, pm)
-    return sharpen(grade(out, skin), skin)
+    g = crop(grade(out, skin)); sk = crop(skin)
+    return sharpen(g, sk)

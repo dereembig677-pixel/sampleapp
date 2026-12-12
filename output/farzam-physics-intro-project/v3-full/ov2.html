@@ -137,7 +137,7 @@ const KW=[
  {id:'k1',lab:'فیزیک در عمل',icon:'atom',g:['#F4C070','#D98A2B'],a:48.84,f:52.6,x:1520,y:370},
  {id:'k2',lab:'تحلیل آزمون‌ها',icon:'exam',g:['#5A93E6','#2449A0'],a:59.30,f:65.6,x:520,y:370},
  {id:'k3',lab:'پادکست‌های مشاوره‌ای',icon:'mic',g:['#F2806A','#C94A36'],a:76.10,f:80.2,x:1520,y:370}];
-const CORNER=i=>[66+i*98,66,82], MGPOS=i=>[[1410,1110,810,510][i],420,165];
+const CORNER=i=>[[1158,1026,894,762][i],80,112], MGPOS=i=>[[1410,1110,810,510][i],420,165];
 let h='';for(const k of KW){h+=tileHTML(k.id,k.g[0],k.g[1],k.icon);h+=`<div class="abs lab" id="${k.id}L">${k.lab}</div><div class="abs mlab" id="${k.id}M">${k.lab}</div>`}
 $('tiles').innerHTML=h;
 $('tg').innerHTML=`<img src="file:///tmp/claude-0/s/548603896006/scratchpad/job3/logos/telegram.png" style="width:112px;height:112px;filter:drop-shadow(0 8px 12px rgba(0,0,0,.2))">`+'<div class="tx"><div class="s1">کانال تلگرام</div><div class="s2">@physics_farzam</div></div>';
