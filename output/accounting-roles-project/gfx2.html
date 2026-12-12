@@ -181,10 +181,10 @@ function render(t,L){
   MODE=L;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);x.filter='none';
   // ===== S1 hook (wide, 0 - 4.93)
   if(t<4.93){
-    dial(735,330,118,t,0.0,2.3);
+    dial(915,360,92,t,0.0,2.3);
     const cn=Math.round(3*eo(lin(t,0.15,0.9)));const cp=eo(lin(t,0.05,0.4)),ce=1-ei(lin(t,4.75,4.93));
-    counter(fa(Math.max(1,cn)),735,335,190,cp*ce,8*(1-cp));
-    txt('نقش',905,300,'MorabbaReg',50,'#fff',{align:'center',a:eo(lin(t,0.3,0.6))*ce});txt('مالی',905,362,'MorabbaReg',50,'#fff',{align:'center',a:eo(lin(t,0.45,0.75))*ce});
+    counter(fa(Math.max(1,cn)),915,368,120,cp*ce,8*(1-cp));
+    txt('نقش مالی',915,505,'MorabbaReg',44,'#fff',{align:'center',a:eo(lin(t,0.3,0.6))*ce});
     const items=[[0,'حسابدار','+'],[0.70,'سرپرست حسابداری','+'],[2.28,'مدیر مالی','+'],[3.52,'چه تفاوتی با هم دارن؟','؟']];
     const [cur,prev]=swapText(items,t);const k=eo(lin(t,cur[0],cur[0]+0.3)),pin=eo(lin(t,0,0.35));
     const wC=mw(cur[1],'PeydaBlack',58)+110,wP=prev?mw(prev[1],'PeydaBlack',58)+110:wC,wNow=wP+(wC-wP)*k;
@@ -196,29 +196,29 @@ function render(t,L){
   }
   // ===== S2 (medium, 4.93 - 26.87)
   if(t>=4.93&&t<6.45){const p=eo(lin(t,4.95,5.5)),q=1-ei(lin(t,6.15,6.45));
-    on('back',()=>{thinTitle('سرپرســـت',540,380,190,p*q,12*(1-p));});
-    const p2=eo(lin(t,5.5,5.85));txt('حسابداری',820,560,'PeydaBlack',58,'#fff',{a:p2*q,blur:8*(1-p2)});bracket(130,380,190,p*q)}
+    on('back',()=>{thinTitle('سرپرســـت',540,378,160,p*q,12*(1-p));});
+    const p2=eo(lin(t,5.5,5.85));txt('حسابداری',540,268,'PeydaBlack',50,'#fff',{a:p2*q,blur:8*(1-p2)});bracket(190,378,160,p*q)}
   if(t>=6.4&&t<10.4){const a=env(t,6.4,10.4);typeLine(R(13,17),540,1170,52,t,{a});bigLine([18,19],540,1290,118,t,{a,yellow:[18,19]})}
   if(t>=10.7&&t<13.75)semicircle(t,10.7,13.75,R(20,26),monitorIcon);
-  rings(t,13.75,26.87);
+  rings(t,13.75,23.57);
   if(t>=13.75&&t<16.02){const a=1-ei(lin(t,15.85,16.02));subPill(540,1250,R(27,29),R(30,32),t,a,13.75)}
   if(t>=16.02&&t<18.4){const a=1-ei(lin(t,18.2,18.4));subPill(540,1250,R(33,34),R(35,41),t,a,16.02)}
-  if(t>=18.4&&t<23.5){const q=1-ei(lin(t,23.25,23.5));typeLine(R(42,47),540,235,48,t,{a:q});
-    on('back',()=>neon('طبق اصول',540,385,170,Y,'rgba(255,214,10,0.95)',t,21.25,23.5));
+  if(t>=18.4&&t<23.5){const q=1-ei(lin(t,23.25,23.5));typeLine(R(42,47),540,264,46,t,{a:q});
+    on('back',()=>neon('طبق اصول',540,372,150,Y,'rgba(255,214,10,0.95)',t,21.25,23.5));
     if(t>=22.0)typeLine(R(50,54),540,1230,56,t,{a:q})}
   if(t>=23.55&&t<26.87){const q=1-ei(lin(t,26.7,26.87));typeLine(R(55,58),540,1130,52,t,{a:q});if(MODE==='front'){x.save();x.globalAlpha=q;tag(540,1250,R(59,63),t,25.0,50);x.restore()}}
   // ===== S3 (wide, 26.87 - 35.40): edge word + stacked pills with badges
   if(t>=26.8&&t<35.45){edgeWord('حسابدار',1010,1180,104,440,t,26.82,35.42,true);const q=1-ei(lin(t,35.3,35.42));
-    typeLine([65,66],540,650,54,t,{a:q,col:'#fff',cursor:Y});
-    [[R(67,72),29.2,780],[[73,74],32.32,920],[[76,77,78],34.05,1060]].forEach(([ix,st,yy])=>{const p=eo(lin(t,st-0.1,st+0.25));if(p<=0)return;
+    typeLine([65,66],540,790,54,t,{a:q,col:'#fff',cursor:Y});
+    [[R(67,72),29.2,915],[[73,74],32.32,1050],[[76,77,78],34.05,1185]].forEach(([ix,st,yy])=>{const p=eo(lin(t,st-0.1,st+0.25));if(p<=0)return;
       const full=ix.map(i=>clean(i===78?'حساب‌ها':WD(i).w)).join(' '),w=mw(full,'PeydaBold',46)+120;
       if(MODE==='front'){x.save();x.globalAlpha=p*q;x.translate(540,yy);x.scale(0.85+0.15*p,0.85+0.15*p);x.shadowColor='rgba(0,0,0,0.35)';x.shadowBlur=26;x.shadowOffsetY=6;rr(-w/2,-42,w,84,42);x.fillStyle='rgba(250,250,247,0.97)';x.fill();x.restore();
         x.save();x.globalAlpha=p*q;plusBadge(540+w/2*(0.85+0.15*p)-8,yy,26,'+');x.restore()}
       typeLine(ix,520,yy+3,46,t,{f:'PeydaBold',col:DARK,cursor:Y2,a:p*q,txt:{78:'حساب‌ها'}})})}
   // ===== S4 (medium, 35.7 - 45.3)
-  if(t>=35.58&&t<37.0){const p=eo(lin(t,35.6,36.1)),q=1-ei(lin(t,36.75,37.0));on('back',()=>thinTitle('مدیـــر مالی',540,330,170,p*q,12*(1-p)));}
-  if(t>=37.0&&t<40.38){dial(870,330,105,t,37.6,40.38);const cp=eo(lin(t,37.6,38.0)),q=1-ei(lin(t,40.1,40.38));
-    counter(fa(Math.round(360*eo(lin(t,37.7,38.9))))+'°',870,335,70,cp*q,6*(1-cp));
+  if(t>=35.58&&t<37.0){const p=eo(lin(t,35.6,36.1)),q=1-ei(lin(t,36.75,37.0));thinTitle('مدیـــر مالی',540,960,150,p*q,12*(1-p));}
+  if(t>=37.0&&t<40.38){dial(925,350,88,t,37.6,40.38);const cp=eo(lin(t,37.6,38.0)),q=1-ei(lin(t,40.1,40.38));
+    counter(fa(Math.round(360*eo(lin(t,37.7,38.9))))+'°',925,355,52,cp*q,6*(1-cp));
     subPill(540,1150,R(81,84),R(85,89),t,q,37.0)}
   if(t>=40.38&&t<43.02){const a=env(t,40.38,43.02,.3,.15);typeLine([90,91,92],540,1060,54,t,{a});bigLine([93,94,95],540,1175,104,t,{a,yellow:[93,94]})}
   if(t>=43.02&&t<45.3){const a=env(t,43.02,45.3,.3,.13);bigLine([96],540,1120,130,t,{a,yellow:[96]});typeLine(R(97,99),540,1245,54,t,{a})}

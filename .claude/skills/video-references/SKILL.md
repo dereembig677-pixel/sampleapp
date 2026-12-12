@@ -30,6 +30,12 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- **Nothing may cover the speaker's head or face** (no numbers, dials, rings, words or cards on the head,
+  and nothing on the chin/neck - keep ~60 px clear below the chin). It looks amateurish. Place graphics on
+  the wall beside/above the head or on the chest/legs, and check it per shot with the person matte
+  (see `output/accounting-roles-project/headcheck.py`: flags frames where the front layer touches the head band).
+- Clean up leftover transitions baked into the raw footage (light leaks, glow jump cuts, dissolves):
+  hold a clean frame and cover the switch with the style's own transition.
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital

@@ -14,8 +14,10 @@ def grade(f):  # gentle contrast, tame the neon green a little
 def rd(p, flag=cv2.IMREAD_UNCHANGED): return cv2.imread(p, flag) if os.path.exists(p) else None
 cap = cv2.VideoCapture(f'{WD}/base.mov'); cap.set(cv2.CAP_PROP_POS_FRAMES, F0)
 # hide the dissolve baked into the raw (frames 1066-1072): hold the last clean frame of each shot
-REMAP = {**{n: 1065 for n in range(1066, 1069)}, **{n: 1073 for n in range(1069, 1073)}}
-INVERT = {147, 148, 1068, 1069, 1357, 1358}   # 2-frame colour-negative flash on the cut (reference 23)
+REMAP = {146: 145, **{n: 145 for n in (147, 148)}, **{n: 154 for n in range(149, 154)},          # raw orange light leak 4.87-5.10
+         **{n: 549 for n in (550, 551, 552)}, **{n: 558 for n in range(553, 558)},                  # raw cyan glow jump cut 18.33-18.57
+         **{n: 1065 for n in range(1066, 1069)}, **{n: 1073 for n in range(1069, 1073)}}          # raw dissolve 35.5
+INVERT = {147, 148, 552, 553, 1068, 1069, 1357, 1358}   # 2-frame cool negative flash on the cut (reference 23)
 cap2 = cv2.VideoCapture(f'{WD}/base.mov')
 def src_at(n):
     cap2.set(cv2.CAP_PROP_POS_FRAMES, n); return cap2.read()[1]

@@ -12,3 +12,7 @@ v2 (accounting-roles-reel-v2.mp4) - re-edited in the style of reference 23 at th
   gfx2.html (render with: GFX=gfx2.html node render2.js gfx2 30 0 1665 i 4), composite2.py (adds 2-frame cool negative
   flash on cuts 4.93 / 35.6 / 45.3 and hides the raw's baked-in dissolve at 35.5 s), mix2.py (42 SFX cues, no music).
   Extra matte frames for the neon / thin titles behind the head: work/matte2.py.
+
+v3 (accounting-roles-reel-v3.mp4) - user corrections: nothing over the speaker's head. Graphics re-placed from per-shot
+head boxes (work/heads.json, from the matte) and verified with headcheck.py (0 hits). Also removed the raw's orange light
+leak (4.9 s) and cyan glow jump cut (18.4 s), replaced by the 2-frame negative flash.
