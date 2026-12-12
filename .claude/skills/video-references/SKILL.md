@@ -105,3 +105,48 @@ The combined rules are in `joseph-editing-style/SKILL.md` section 9. Headline fi
 | 19 | `19-joseph-claude-replicates-my-style.mp4` | [breakdown](../joseph-editing-style/breakdowns/16-claude-replicates-my-style.md) |
 | 20 | `20-joseph-282k-secret-program-offer.mp4` | [breakdown](../joseph-editing-style/breakdowns/17-282k-secret-program-offer.md) |
 | 21 | `21-joseph-purple-set-guarantee-plan.mp4` | [breakdown](../joseph-editing-style/breakdowns/18-purple-set-guarantee-plan.md) |
+
+## 22-persian-gold-app-promo-3d-phone-mockup.mp4 (40.6 s, 1920×1080 landscape, 25 fps, Persian)
+A voice-over **app promo / motion-graphics ad** (gold-buying app "طلاسی"), not a talking head:
+live-action bookends around a ~28 s 3D phone-mockup feature tour. Not Joseph style.
+**Story (problem → product → features → payoff → CTA), one feature per VO sentence:**
+1. 0–3.4 s **Problem hook** — VO "می‌خوای طلا بخری ولی نمی‌دونی چه جوری؟". Three actors (navy shirt,
+   white tee, pink shirt) on pastel seamless sets, each confused on their phone. Starts as one shot,
+   then **vertical split-screen grows 1 → 2 → 3 panels** (new panel slides in from the right ~every 0.8 s)
+   = "this is everyone's problem".
+2. 3.4–4.6 s Over-the-shoulder office shot, phone in hand, a small **frosted-glass search pill** floats
+   beside the phone (UI tracked to footage).
+3. 4.6–7 s **Product reveal** — RGB-split (orange/cyan chromatic aberration) + zoom-blur whip to a pure
+   white void; a 3D phone flies up from the bottom with RGB fringing, rotates to face camera on the app
+   splash (logo on navy). Screen then swipes to the yellow home screen.
+4. 7–29 s **Feature tour on white**, each feature = phone + one title + floating 3D props:
+   «خرید قسطی طلا» (yellow "۱۵" calendar chips pop around the phone), «اعتبار خرید کالا» (gold laptop,
+   watch, iPhone float in with a sparkle), «تحویل فیزیکی طلا از ۳۰ سوت!» (3D gold box opens,
+   magnifier, courier chip «درب منزل», blue chip «تحویل حضوری»), «پشتیبانی ۲۴ ساعته» (two phones, chat UI).
+   **Feature change = the phone does a 360° Y-spin (we see its back/cameras) while sliding to the other
+   side**; the layout mirrors left/right on every feature (phone left/title right, then swapped).
+   Or a push: the next phone slides in from the edge and shoves the old scene out.
+5. 29–33.5 s **"And lots more"** — phone centred, a warm yellow **glow pulse** around its edge, then
+   ~6 feature labels with small yellow icons **burst out radially** from the screen and float around it.
+6. 33.5–36.5 s **Payoff** — zoom-blur whip into live action: confident man in a suit at his desk, smiling at
+   his phone (contrast with the confused opening).
+7. 36.5–40.6 s **End card / CTA** over the same shot, **blurred + darkened**: white rounded app icon
+   scales up, name + small tagline, slogan «طلاسی، **طلا** برای همه» (the key word in yellow), two
+   **frosted-glass store buttons** (Bazaar, Sibapp) whose outline draws on then fills, URL in wide-tracked
+   small caps. Small handle watermark bottom-left from mid-video.
+- **Palette:** white / very light grey canvas with huge soft concentric grey circles (subtle depth,
+  slowly drifting), brand yellow-gold + one dark navy; text dark grey `~#4a4a4a`, never black.
+  Live action is graded cool teal-blue, which makes the yellow pop.
+- **Typography:** one heavy rounded Persian sans (Peyda/Yekan-Bakh-like ExtraBold), mid-size, dark grey,
+  one line, generous empty space. Titles reveal **right-to-left with a soft wipe + fade (slight blur)**,
+  out the same way while the phone turns; small labels in a light weight. Persian digits.
+- **Motion:** everything floats — props and chips have a slow idle bob/rotation; entrances are expo
+  ease-out with motion blur; no bounce. Camera is static; the 3D object moves.
+- **Transitions catalogue:** split-screen panel slide-in; datamosh/pixel-smear glitch (once, at the
+  problem → solution turn); RGB-split zoom-blur whip (in and out of the 3D world); phone 360° spin;
+  edge push; glow pulse; background blur for the end card.
+- **Sound:** warm VO, upbeat corporate music bed, whooshes on spins/whips, soft pops on chips.
+  Integrated loudness -13 LUFS.
+- **Weak points:** landscape only (needs a 9:16 rebuild for Shorts: stack phone above title);
+  screen UI text is too small to read; the 24/7-support section holds ~7 s with almost no motion
+  (sags); feature titles are low-contrast grey; spin transition repeats 4× and gets predictable.
