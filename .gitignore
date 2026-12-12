@@ -2,3 +2,4 @@
 *.ttf
 output/*/fonts/
 output/*/frames
+output/*/build/screens/

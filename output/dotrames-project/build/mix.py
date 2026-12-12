@@ -11,12 +11,11 @@ cues=[ # (time, file, gain dB)
  (K["mal"]-0.1,"sfx/pop-1.wav",-13),(K["ojr"]-0.1,"sfx/pop-2.wav",-13),(K["dard"]-0.1,"sfx/pop-3.wav",-13),
  (K["hamoon"]-0.1,"sfx/pop-1.wav",-13),(S["F"]+0.75,"sfx/tech-ui-confirm.wav",-18),
  (K["spin"]-0.05,"sfx/whoosh-2.wav",-10),(K["variz"]-0.1,"sfx/send-swoosh.wav",-12),(K["sood"]-0.1,"sfx/pop-2.wav",-13),
- (K["c3"],"sfx/tick-1.wav",-8),(K["c2"],"sfx/tick-1.wav",-8),(K["c1"],"sfx/tick-1.wav",-8),
  (S["I"]+0.55,"sfx/riser-1.wav",-16),
  (K["sup"]-0.1,"sfx/pop-1.wav",-13),(K["hefz"]-0.1,"sfx/pop-2.wav",-13),(K["amn"]-0.1,"sfx/pop-3.wav",-13),
  (S["END"]+0.25,"sfx/impact-1.wav",-14),(S["END"]+1.15,"sfx/tech-notification-2.wav",-16),
 ]
-for i,b in enumerate([S["C"],S["D"],S["E"],S["F"],S["H"],S["I"],K["pay"]]):
+for i,b in enumerate(sorted(set([S["C"],S["D"],S["E"],S["F"],S["H"],S["I"],K["pay"]]))):
     cues.append((b-0.2,f"sfx/whoosh-{1+i%3}.wav",-11))
 inp=["-i",f"{SC}/voice.wav","-stream_loop","-1","-i",f"{L}/music/infinity.mp3"]
 fc=["[0:a]highpass=f=80,acompressor=threshold=-20dB:ratio=3:attack=5:release=120:makeup=2,alimiter=limit=0.89[v]",

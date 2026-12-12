@@ -1,1 +1,1 @@
-window.SCREENS={splash:null,home:null,buy:null,sell:null};
+window.SCREENS={"splash": null, "home": {"dir": "screens/home", "fps": 25, "frames": 158, "at": [8.883, 18, 39.6]}, "buy": {"dir": "screens/buy", "fps": 25, "frames": 201, "at": 26.24}, "sell": {"dir": "screens/sell", "fps": 25, "frames": 160, "at": 34.809999999999995}};

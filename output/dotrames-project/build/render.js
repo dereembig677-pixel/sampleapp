@@ -18,7 +18,7 @@ const fpad=i=>String(i).padStart(5,'0');
 
 // ---------- key times ----------
 const K={};
-K.p2=wt('نقره',0); K.p3=wt('فلزات',0);
+K.p2=wt('مس',0); K.p3=wt('فلزات',0);
 K.glitch0=S.B-0.32;
 K.bTitle=wt('پلتفرم',S.B);
 K.cTitle=wt('بدون',S.C);
@@ -50,13 +50,13 @@ const spec=el('div','',front); spec.id='spec';
 const back=el('div','face',phone); back.id='back';
 const cam=el('div','',back); cam.id='cam';
 [[14,14],[94,14],[54,94]].forEach(([x,y])=>{const l=el('div','lens',cam); l.style.left=x+'px'; l.style.top=y+'px';});
-el('div','',back).id='logoBack';
+{const lb=el('img','',back); lb.id='logoBack'; lb.src='assets/icon.png';}
 // screens
 const SCR=window.SCREENS||{};
 const scrEls={};
 function placeholder(name){
   const d=el('div','scr',screen);
-  if(name==='splash'){ d.className='scr ph-splash'; d.innerHTML='<div class="wm">دوترامز</div><div class="sub">پلتفرم خرید و فروش نقره</div>'; return d;}
+  if(name==='splash'){ d.className='scr ph-splash'; d.innerHTML='<img class="ico" src="assets/icon.png"><div class="wm">دوترامز</div><div class="sub">پلتفرم خرید و فروش مس</div>'; return d;}
   d.style.background='#f4f5f7';
   const blocks={home:[[24,90,322,150],[24,262,150,110],[196,262,150,110],[24,392,322,64],[24,470,322,64],[24,548,322,64]],
     buy:[[24,90,322,60],[24,170,322,200],[24,390,322,70],[24,480,322,70],[24,640,322,74]],
@@ -74,38 +74,38 @@ const p2=$('#p2'), p3=$('#p3');
 [[0,-128],[-168,0],[168,0]].forEach(([dx,dy],i)=>{const g=el('div','ingot',p2); g.style.left=`calc(50% - 150px + ${dx}px)`; g.style.top=(560+dy)+'px'; g.dataset.k=i;});
 const gl=el('div','glints',p2); gl.style.left='58%'; gl.style.top='452px';
 p3.innerHTML=`<svg width="960" height="1080" viewBox="0 0 960 1080" style="position:absolute;left:0;top:0">
- <defs><linearGradient id="lg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#dfe5ec" stop-opacity=".35"/><stop offset="1" stop-color="#dfe5ec" stop-opacity="0"/></linearGradient></defs>
+ <defs><linearGradient id="lg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e0875a" stop-opacity=".45"/><stop offset="1" stop-color="#e0875a" stop-opacity="0"/></linearGradient></defs>
  <g stroke="#3a4757" stroke-width="2">${[300,420,540,660,780].map(y=>`<line x1="80" x2="880" y1="${y}" y2="${y}"/>`).join('')}</g>
  <path id="area" d="M80 760 L200 720 L300 735 L400 640 L500 660 L600 540 L700 560 L800 420 L880 380 L880 820 L80 820Z" fill="url(#lg)"/>
- <path id="line" d="M80 760 L200 720 L300 735 L400 640 L500 660 L600 540 L700 560 L800 420 L880 380" fill="none" stroke="#eef2f6" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
- <circle id="dot" cx="880" cy="380" r="16" fill="#fff"/></svg>`;
+ <path id="line" d="M80 760 L200 720 L300 735 L400 640 L500 660 L600 540 L700 560 L800 420 L880 380" fill="none" stroke="#f0a072" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+ <circle id="dot" cx="880" cy="380" r="16" fill="#ffd2b6"/></svg>`;
 const line=p3.querySelector('#line'); const LL=line.getTotalLength(); line.style.strokeDasharray=LL;
 // glitch strips (clones of panels)
 const glitch=$('#glitch'); const NSTR=14; const strips=[];
 // titles
 const titles=$('#titles');
 function mkTitle(html,x,y,size){const d=el('div','title',titles,html); d.style.fontSize=size+'px'; d.style.left=x+'px'; d.style.top=y+'px'; d.style.transform='translate(-50%,-50%)'; return d;}
-const tB=mkTitle('خرید و فروش <span class="mk"><i></i>آنلاین نقره</span>',1350,540,82);
-const tD=mkTitle('خرید نقره <span class="mk"><i></i>بدون هزینه</span>',1350,540,82);
-const tF=mkTitle('<span class="mk"><i></i>خرید آنی</span> نقره',620,500,88);
+const tB=mkTitle('خرید و فروش <span class="mk"><i></i>آنلاین مس</span>',1350,540,82);
+const tD=mkTitle('خرید مس <span class="mk"><i></i>بدون هزینه</span>',1350,540,82);
+const tF=mkTitle('<span class="mk"><i></i>خرید آنی</span> مس',620,500,88);
 const tF2=el('div','title',titles,'هر مقدار، همون لحظه'); Object.assign(tF2.style,{fontFamily:'Doran',fontWeight:500,fontSize:'40px',color:'#6b6f78',left:'620px',top:'590px',transform:'translate(-50%,-50%)'});
 const tG=mkTitle('فروش آنی، <span class="mk"><i></i>واریز به کارت</span>',1340,540,78);
 // footage titles
 const ft=$('#ftitles');
-const cT1=el('div','ftitle',ft,'خرید نقره'); Object.assign(cT1.style,{fontFamily:'Doran',fontWeight:500,fontSize:'46px',left:'1530px',top:'430px',transform:'translate(-50%,-50%)',opacity:.9});
+const cT1=el('div','ftitle',ft,'خرید مس'); Object.assign(cT1.style,{fontFamily:'Doran',fontWeight:500,fontSize:'46px',left:'1530px',top:'430px',transform:'translate(-50%,-50%)',opacity:.9});
 const cT2=el('div','ftitle',ft,'بدون <span class="y">هزینه</span>'); Object.assign(cT2.style,{fontSize:'104px',left:'1530px',top:'530px',transform:'translate(-50%,-50%)'});
 const eT=el('div','ftitle',ft,'حالا <span class="y">چطوری؟</span>'); Object.assign(eT.style,{fontSize:'96px',left:'1470px',top:'500px',transform:'translate(-50%,-50%)'});
 // chips
 const chips=$('#chips');
 const IC={
- pct:'<svg viewBox="0 0 24 24" fill="none" stroke="#2b2c31" stroke-width="2.6" stroke-linecap="round"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>',
- hand:'<svg viewBox="0 0 24 24" fill="none" stroke="#2b2c31" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M9 12h6"/></svg>',
- check:'<svg viewBox="0 0 24 24" fill="none" stroke="#2b2c31" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
- bolt:'<svg viewBox="0 0 24 24" fill="#2b2c31"><path d="M13.5 2L4 13.5h6.5L9.5 22 20 9.5h-6.5z"/></svg>',
- up:'<svg viewBox="0 0 24 24" fill="none" stroke="#2b2c31" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l6-6 4 4 6-7"/><path d="M14 7h6v6"/></svg>',
- head:'<svg viewBox="0 0 24 24" fill="none" stroke="#2b2c31" stroke-width="2.4" stroke-linecap="round"><path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/></svg>',
- shield:'<svg viewBox="0 0 24 24" fill="none" stroke="#2b2c31" stroke-width="2.4" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4" stroke-linecap="round"/></svg>',
- lock:'<svg viewBox="0 0 24 24" fill="none" stroke="#2b2c31" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>'};
+ pct:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>',
+ hand:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M9 12h6"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ bolt:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M13.5 2L4 13.5h6.5L9.5 22 20 9.5h-6.5z"/></svg>',
+ up:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l6-6 4 4 6-7"/><path d="M14 7h6v6"/></svg>',
+ head:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/></svg>',
+ shield:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4" stroke-linecap="round"/></svg>',
+ lock:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>'};
 function mkChip(icon,text,x,y,size){const c=el('div','chip',chips,`<div class="ic">${IC[icon]}</div><span>${text}</span>`); c.style.left=x+'px'; c.style.top=y+'px'; if(size)c.style.fontSize=size+'px'; return c;}
 const chD=[mkChip('pct','۰٪ مالیات',890,250),mkChip('hand','بدون اجرت',300,520),mkChip('check','بدون دردسر',880,780)];
 const chF=mkChip('bolt','همون لحظه',1010,770);
@@ -121,25 +121,24 @@ const cdl=$('#cdl'); const cds=['۳','۲','۱'].map(n=>{const d=el('div','cd',cd
 const ec=$('#endcard');
 ec.innerHTML=`<div id="tile"></div>
 <div class="ec" id="ecName" style="top:560px;font-family:Morabba;font-weight:800;font-size:58px">دوترامز</div>
-<div class="ec" id="ecTag" style="top:640px;font-family:Doran;font-weight:300;font-size:30px;opacity:.75">پلتفرم آنلاین خرید و فروش نقره</div>
+<div class="ec" id="ecTag" style="top:640px;font-family:Doran;font-weight:300;font-size:30px;opacity:.75">پلتفرم آنلاین خرید و فروش مس</div>
 <div class="ec" id="ecSlo" style="top:705px;font-family:Doran;font-weight:700;font-size:50px">دوترامز، همیشه <span class="y">همراه</span> شما</div>
 <div class="btn" id="b1" style="left:990px;top:800px;width:380px"><svg class="out"><rect x="1" y="1" width="378" height="94" rx="24" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="2"/></svg>
  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 10.5l5 5 5-5"/><path d="M5 20h14"/></svg><span>دانلود اپلیکیشن</span></div>
 <div class="btn" id="b2" style="left:550px;top:800px;width:380px;font-family:Doran;font-weight:700;direction:ltr"><svg class="out"><rect x="1" y="1" width="378" height="94" rx="24" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="2"/></svg>
  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span style="font-size:34px">app.dotrames.com</span></div>
 <div class="ec" id="ecUrl" style="top:935px;font-family:Doran;font-weight:500;font-size:26px;letter-spacing:10px;direction:ltr;opacity:.85">www.dotrames.com</div>`;
-const tile=$('#tile'); const ti=el('div','ingot',tile); ti.style.left='-55px'; ti.style.top='40px';
+const tile=$('#tile'); const ti=el('img','',tile); ti.src='assets/icon.png'; Object.assign(ti.style,{width:'100%',height:'100%'});
 ['b1','b2'].forEach(id=>{const r=$('#'+id+' rect'); const L=2*(378+94); r.style.strokeDasharray=L; r.dataset.L=L;});
 // subtitles
 const CH=[
- 'امروز سرمایه‌گذاری تو دنیا','خیلی تغییر کرده','و *نقره* داره','با فلزات ارزشمند دنیا','رقابت می‌کنه',
- 'به *دوترامز*','پلتفرم آنلاین','خرید و فروش *نقره*','خوش اومدید',
- 'پلتفرم *دوترامز*','مسیر خرید نقره رو','راحت و *بدون هزینه*','در اختیار شما قرار داده',
- 'یعنی شما','نه *مالیات*','و نه *اجرت*','و نه *دردسری*','بابت خرید نقره','پرداخت نمی‌کنید',
+ 'امروز سرمایه‌گذاری تو دنیا','خیلی تغییر کرده','و *مس* داره','با فلزات ارزشمند دنیا','رقابت می‌کنه',
+ 'به *دوترامز*','پلتفرم آنلاین','خرید و فروش *مس*','خوش اومدید',
+ 'پلتفرم *دوترامز*','مسیر خرید مس رو','راحت و *بدون هزینه*','در اختیار شما قرار داده',
+ 'یعنی شما','نه *مالیات*','و نه *اجرت*','و نه *دردسری*','بابت خرید مس','پرداخت نمی‌کنید',
  'حالا چطوری؟',
  'وارد اپلیکیشن می‌شی','هر چقدر که بخوای','از سی گرم','*همون لحظه*','خریدت رو انجام می‌دی','دقت کن،','*همون لحظه*',
  'هر وقت خواستی بفروشیش','*آنی* با سود خریدت','واریز می‌شه به کارتت',
- '#سه، دو، یک',
  '*دوترامز* در کنار','پشتیبانی *۲۴ ساعته*','حفظ سرمایه','و امنیت حساب کاربری','همیشه همراه شماست'];
 const SUBS=[]; {let wi=0; const W=T.words;
  for(const c of CH){const skip=c.startsWith('#'); const txt=c.replace(/^#/,''); const n=txt.replace(/\*/g,'').split(/\s+/).length;
@@ -299,7 +298,7 @@ function renderPhone(t){
   const pw=$('#phoneWrap');
   const sh=[`drop-shadow(0 40px 50px rgba(30,32,40,.22))`];
   if(fr>0.02) sh.unshift(`drop-shadow(${-18*fr}px 0 0 rgba(255,96,0,${0.85*fr}))`,`drop-shadow(${18*fr}px 0 0 rgba(0,170,255,${0.85*fr}))`);
-  if(glow>0.01) sh.unshift(`drop-shadow(0 0 ${30*glow}px rgba(255,214,10,${0.9*glow}))`,`drop-shadow(0 0 ${8*glow}px rgba(255,236,150,${glow}))`);
+  if(glow>0.01) sh.unshift(`drop-shadow(0 0 ${30*glow}px rgba(214,104,58,${0.9*glow}))`,`drop-shadow(0 0 ${8*glow}px rgba(255,190,150,${glow}))`);
   pw.style.filter=sh.join(' ');
   // specular follows rotation
   const a=((ry%360)+360)%360; const s=Math.cos(a*Math.PI/180);
@@ -308,7 +307,7 @@ function renderPhone(t){
   const [cur,nxt,p]=screenAt(t);
   for(const n in scrEls){ const o=scrEls[n]; const vis=n===cur||n===nxt; o.el.style.display=vis?'':'none';
     if(vis){ o.el.style.transform= n===nxt? `translateX(${-(1-p)*100}%)` : (nxt? `translateX(${p*100}%)`:'none');
-      if(o.cfg){ const c=o.cfg; const lt=Math.max(0,t-(c.at!=null?c.at:0)); const k=Math.min(c.frames-1,Math.floor(lt*c.fps)); setSrc(o.img,`${c.dir}/${fpad(k+1)}.jpg`);} } }
+      if(o.cfg){ const c=o.cfg; const ats=[].concat(c.at!=null?c.at:0); const at0=ats.filter(a=>a<=t+1e-6).pop(); const lt=Math.max(0,t-(at0!=null?at0:ats[0])); const k=Math.min(c.frames-1,Math.floor(lt*c.fps)); setSrc(o.img,`${c.dir}/${fpad(k+1)}.jpg`);} } }
 }
 function renderWhiteText(t){
   // B title

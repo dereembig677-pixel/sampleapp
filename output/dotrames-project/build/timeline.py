@@ -1,9 +1,9 @@
 # Cut list: raw in/out (seconds) in story order. Snapped to 25 fps.
 import json
 FPS=25
-SEGS=[("A",5.55,12.85),("B",0.15,4.85),("C",13.95,20.15),("D",21.15,28.25),("E",29.50,30.50),
-      ("F",32.05,40.50),("G",41.25,46.05),("H",47.45,49.10),("I",49.25,56.95)]
-END=("END",56.95,58.40,2.4)  # video only, slowed 2x
+SEGS=[("A",4.78,11.92),("B",0.20,4.78),("C",12.12,18.40),("D",18.60,25.76),("E",25.86,26.92),
+      ("F",26.92,35.40),("G",35.92,40.80),("H",40.80,40.80),("I",40.80,48.40)]
+END=("END",47.30,48.40,3.0)  # video only, slowed 3x under the blurred end card
 snap=lambda x: round(x*FPS)/FPS
 out=[]; t=0.0
 for n,a,b in SEGS:
@@ -18,7 +18,7 @@ for s in al:
 # map raw word time to timeline time
 def tl(raw):
     for s in out[:-1]:
-        if s["in"]-0.05<=raw<=s["out"]+0.05: return round(s["start"]+raw-s["in"],3)
+        if s["out"]>s["in"] and s["in"]-0.05<=raw<=s["out"]+0.05: return round(s["start"]+raw-s["in"],3)
     return None
 W=[]
 for w in words:
