@@ -105,3 +105,42 @@ The combined rules are in `joseph-editing-style/SKILL.md` section 9. Headline fi
 | 19 | `19-joseph-claude-replicates-my-style.mp4` | [breakdown](../joseph-editing-style/breakdowns/16-claude-replicates-my-style.md) |
 | 20 | `20-joseph-282k-secret-program-offer.mp4` | [breakdown](../joseph-editing-style/breakdowns/17-282k-secret-program-offer.md) |
 | 21 | `21-joseph-purple-set-guarantee-plan.mp4` | [breakdown](../joseph-editing-style/breakdowns/18-purple-set-guarantee-plan.md) |
+
+## 22-persian-purple-neon-two-speaker-kinetic.mp4 - NOT Joseph style (49 s, 352×624 IG download, 25 fps, Persian)
+Persian dialogue reel ("why do some videos go viral?") cut between **two speakers on the same bar set**
+(man in black suit at the counter, woman in a white hat). The user explicitly said: don't apply Joseph's
+style to this one. (Ignore the small top-right Instagram icon + handle: download watermark.)
+- **Look/grade:** warm amber bar + strong **purple/violet practicals** (neon "EXIT" sign), deep blacks;
+  the woman's shots are pushed more purple from 26 s. A diamond-pattern counter front gives a dark lower band.
+- **Cut rhythm:** speaker change every ~4–9 s (7.2, 12.8, 17.0, 22.4, 26.3, 35.6 s), framing alternates
+  wide → medium → close; digital punch-in on the same take at 40 s.
+- **Font:** Persian = a square, blocky geometric display face with rounded corners (Morabba Heavy/Black look);
+  Latin ("20 K", "UPLOAD", handle) = tall condensed caps (Bebas Neue look).
+- **Text style:** white only, two treatments: (1) plain white with soft dark shadow; (2) white with a
+  **purple outer glow** (neon) when the line sits over purple light. Hook title on a **dark brown
+  highlight box** per line (0–1 s and 36–40 s, "marker" bars behind each line).
+- **Kinetic type block (main signature):** the top title is built **word by word, right-to-left**, into a
+  justified stack where word sizes vary to fill the block ("چرا" huge, others smaller; keyword like
+  «سناریو» bigger); a thin line icon (typewriter) is set **inline between words**. Block sits above the
+  head, 3 lines, then holds for the whole shot.
+- **Chest captions:** punchline in big two-line glow text over the chest («ویو هاش فرق داره؟»), blur-in.
+  Single English power word ("UPLOAD") blurs in from soft to sharp in front of the body.
+- **Graphics persist across cuts:** neon IG icons + «پیج نوشیدنی» + "20 K" labels stay in the exact same
+  screen position when the edit cuts from her to him and back, so the cut feels like one continuous graphic.
+- **Hand-driven motion:** the "20 K" label travels from its icon down to her raised finger, then to centre
+  chest and scales up with glow while small lines «یه چیزی دیدن / دوست داشتن» type in above/below. An IG
+  glyph pops out of his hand, then a white **brush stroke draws on/off** following his gesture (3–6 s);
+  a white **line-drawn paper plane** appears between his hands at 38 s.
+- **Rotoscope / depth:** IG post screenshots and stats cards appear **behind the speaker** (masked
+  person in front, 2–6 s); the neon "EXIT" stays behind the title text.
+- **B-roll insert (22.4–26.3 s):** stock clips graded **sepia/brown monochrome** with grain, scratches,
+  horizontal film lines and vignette; big white centred subtitle («مثلا یه تبلیغ خاص» → «یه کمپین خاص» →
+  «یا یک ویدیو بخصوص») with an outlined rounded-square "ویدیو" icon popping under it.
+- **Transitions:** mostly hard cuts; a white 3D paper-cut letter shape flies in as a wipe at 6.3 s;
+  **zoom/whip blur with double image** at 35.6 s; title exits with horizontal motion smear at 40 s.
+- **Outro / CTA (43–49 s):** glowing "@HANDLE" with IG icon blurs in at chest, then the picture dims to
+  ~25 %, a centred IG icon turns from white to the coloured gradient logo and back, small handle under it.
+- **Sound:** -14.5 LUFS integrated; voice-led, phrase gaps fall near silence (no loud music bed).
+- **Weak points:** low-res copy; title blocks with many sizes get busy and sit close to the top safe-zone
+  edge; the 3D trophy/logo prop on the counter is distracting; purple glow conflicts with this user's
+  white+yellow preference unless the set itself is purple.
