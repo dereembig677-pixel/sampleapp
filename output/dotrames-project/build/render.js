@@ -29,6 +29,7 @@ K.c3=wt('سه',S.H); K.c2=wt('دو',S.H+0.3); K.c1=wt('یک',S.H+0.6);
 K.sup=wt('پشتیبانی',S.I); K.hefz=wt('حفظ',S.I); K.amn=wt('امنیت',S.I);
 K.pay=wt('همیشه',S.I);
 K.spin=S.G-0.24;
+const EC0=K.pay+0.45;   // end card start (was S.END)
 window.KEYS=K;
 // white-world intervals and whip boundaries
 const WHITE=[[S.B,S.C],[S.D,S.E],[S.F,S.H],[S.I,K.pay]];
@@ -56,7 +57,7 @@ const SCR=window.SCREENS||{};
 const scrEls={};
 function placeholder(name){
   const d=el('div','scr',screen);
-  if(name==='splash'){ d.className='scr ph-splash'; d.innerHTML='<img class="ico" src="assets/icon.png"><div class="wm">دوترامز</div><div class="sub">پلتفرم خرید و فروش مس</div>'; return d;}
+  if(name==='splash'){ d.className='scr ph-splash'; d.innerHTML='<img class="ico" src="assets/icon.png"><div class="wm">دوترامس</div><div class="sub">پلتفرم خرید و فروش مس</div>'; return d;}
   d.style.background='#f4f5f7';
   const blocks={home:[[24,90,322,150],[24,262,150,110],[196,262,150,110],[24,392,322,64],[24,470,322,64],[24,548,322,64]],
     buy:[[24,90,322,60],[24,170,322,200],[24,390,322,70],[24,480,322,70],[24,640,322,74]],
@@ -71,7 +72,14 @@ function placeholder(name){
 });
 // hook panels content
 const p2=$('#p2'), p3=$('#p3');
-const ingImg=el('img','',p2); ingImg.id='ingImg'; ingImg.style.cssText='position:absolute;top:0;width:960px;height:1080px';
+p2.innerHTML=`<div id="ingGlow" style="position:absolute;left:50%;top:50%;width:900px;height:900px;margin:-470px 0 0 -450px;border-radius:50%;background:radial-gradient(closest-side,rgba(214,104,58,.38),rgba(214,104,58,.12) 55%,rgba(214,104,58,0))"></div>
+<div id="ingSh" style="position:absolute;left:50%;top:50%;width:560px;height:70px;margin:150px 0 0 -280px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.75),rgba(0,0,0,0));"></div>
+<div id="ingStage" style="position:absolute;left:50%;top:50%;width:0;height:0;perspective:1400px">
+ <div id="ingWrap" style="position:absolute;width:600px;height:337px;left:-300px;top:-190px;transform-style:preserve-3d">
+  <img src="assets/ingot.png" style="position:absolute;left:0;top:0;width:600px;height:337px">
+  <div id="ingSweep" style="position:absolute;left:0;top:0;width:600px;height:337px;mix-blend-mode:screen;-webkit-mask:url(assets/ingot.png) center/100% 100% no-repeat;mask:url(assets/ingot.png) center/100% 100% no-repeat"></div>
+ </div>
+</div>`;
 const gl=el('div','',p2);
 p3.innerHTML=`<svg width="640" height="1080" viewBox="0 0 640 1080" style="position:absolute;left:0;top:0;overflow:visible">
  <defs>
@@ -133,9 +141,9 @@ const cdl=$('#cdl'); const cds=['۳','۲','۱'].map(n=>{const d=el('div','cd',cd
 // end card
 const ec=$('#endcard');
 ec.innerHTML=`<div id="tile"></div>
-<div class="ec" id="ecName" style="top:560px;font-family:Morabba;font-weight:800;font-size:58px">دوترامز</div>
+<div class="ec" id="ecName" style="top:560px;font-family:Morabba;font-weight:800;font-size:58px">دوترامس</div>
 <div class="ec" id="ecTag" style="top:640px;font-family:Doran;font-weight:300;font-size:30px;opacity:.75">پلتفرم آنلاین خرید و فروش مس</div>
-<div class="ec" id="ecSlo" style="top:705px;font-family:Doran;font-weight:700;font-size:50px">دوترامز، همیشه <span class="y">همراه</span> شما</div>
+<div class="ec" id="ecSlo" style="top:705px;font-family:Doran;font-weight:700;font-size:50px">دوترامس، همیشه <span class="y">همراه</span> شما</div>
 <div class="btn" id="b1" style="left:990px;top:800px;width:380px"><svg class="out"><rect x="1" y="1" width="378" height="94" rx="24" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="2"/></svg>
  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 10.5l5 5 5-5"/><path d="M5 20h14"/></svg><span>دانلود اپلیکیشن</span></div>
 <div class="btn" id="b2" style="left:550px;top:800px;width:380px;font-family:Doran;font-weight:700;direction:ltr"><svg class="out"><rect x="1" y="1" width="378" height="94" rx="24" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="2"/></svg>
@@ -146,13 +154,13 @@ const tile=$('#tile'); const ti=el('img','',tile); ti.src='assets/icon.png'; Obj
 // subtitles
 const CH=[
  'امروز سرمایه‌گذاری تو دنیا','خیلی تغییر کرده','و *مس* داره','با فلزات ارزشمند دنیا','رقابت می‌کنه',
- 'به *دوترامز*','پلتفرم آنلاین','خرید و فروش *مس*','خوش اومدید',
- 'پلتفرم *دوترامز*','مسیر خرید مس رو','راحت و *بدون هزینه*','در اختیار شما قرار داده',
+ 'به *دوترامس*','پلتفرم آنلاین','خرید و فروش *مس*','خوش اومدید',
+ 'پلتفرم *دوترامس*','مسیر خرید مس رو','راحت و *بدون هزینه*','در اختیار شما قرار داده',
  'یعنی شما','نه *مالیات*','و نه *اجرت*','و نه *دردسری*','بابت خرید مس','پرداخت نمی‌کنید',
  'حالا چطوری؟',
  'وارد اپلیکیشن می‌شی','هر چقدر که بخوای','از سی گرم','*همون لحظه*','خریدت رو انجام می‌دی','دقت کن،','*همون لحظه*',
  'هر وقت خواستی بفروشیش','*آنی* با سود خریدت','واریز می‌شه به کارتت',
- '*دوترامز* در کنار','پشتیبانی *۲۴ ساعته*','حفظ سرمایه','و امنیت حساب کاربری','همیشه همراه شماست'];
+ '*دوترامس* در کنار','پشتیبانی *۲۴ ساعته*','حفظ سرمایه','و امنیت حساب کاربری','همیشه همراه شماست'];
 const SUBS=[]; {let wi=0; const W=T.words;
  for(const c of CH){const skip=c.startsWith('#'); const txt=c.replace(/^#/,''); const n=txt.replace(/\*/g,'').split(/\s+/).length;
    const a=W[wi][0], b=W[wi+n-1][1]; wi+=n; if(!skip) SUBS.push({a:a-0.05,b:b,html:txt.replace(/\*([^*]+)\*/g,'<span class="y">$1</span>')});}
@@ -201,7 +209,7 @@ window.render=function(t){
     if(wh.o>0){ extra=eio(wh.o)*0.55; blur=eio(wh.o)*14; rgbA=wh.o; }
     if(wh.i>0){ extra=eo(wh.i)*0.35; blur=eo(wh.i)*12; rgbA=wh.i; }
     let bright=1;
-    if(t>=S.END-0.1){ const p=eio(prog(t,S.END-0.1,0.6)); blur=Math.max(blur,p*22); bright=lerp(1,.48,p); }
+    if(t>=EC0-0.1){ const p=eio(prog(t,EC0-0.1,0.5)); blur=Math.max(blur,p*22); bright=lerp(1,.48,p); }
     foot.style.transformOrigin=`${ox} ${oy}`;
     foot.style.transform=`scale(${sc+extra})`;
     $('#fbase').style.filter=(blur>0.2||bright<1)?`blur(${blur}px) brightness(${bright})`:'none';
@@ -228,7 +236,16 @@ window.render=function(t){
     $('#p3').style.left=x3+'px'; $('#p3').style.width='640px';
     show($('#p2'),a2>0); show($('#p3'),a3>0);
     // 3D copper render sequence (assets3d/ingseq, rendered from K.p2)
-    const fi=Math.max(0,Math.min(89,Math.floor((t-K.p2)*25))); setSrc(ingImg,`assets3d/ingseq/${String(fi).padStart(4,'0')}.jpg`); ingImg.style.left=((w2-960)/2)+'px';
+    { // copper ingot (photo): rises in with a slight 3D tilt, slow float, light sweep, floor shadow
+      const tt=t-K.p2, pin=eo(prog(t,K.p2+0.1,0.9)); const sc=Math.min(1,(w2-80)/600);
+      const fl=Math.sin(tt*1.5)*6;
+      $('#ingWrap').style.transform=`translateY(${(1-pin)*140+fl}px) scale(${sc*lerp(.86,1,pin)*(1+0.03*prog(t,K.p2,3.2))}) rotateX(${lerp(28,6,pin)}deg) rotateY(${lerp(-24,0,pin)+Math.sin(tt*0.9)*4}deg)`;
+      $('#ingWrap').style.opacity=clamp(pin*1.6);
+      const sw=prog(t,K.p2+0.9,1.1), sx=lerp(-60,160,sw);
+      $('#ingSweep').style.background=`linear-gradient(105deg,rgba(255,220,190,0) ${sx-22}%,rgba(255,226,200,.55) ${sx}%,rgba(255,220,190,0) ${sx+22}%)`;
+      $('#ingSh').style.opacity=pin*(1-0.25*(fl+6)/12); $('#ingSh').style.transform=`scale(${sc*lerp(.6,1,pin)})`;
+      $('#ingGlow').style.opacity=0.6+0.4*pin; $('#ingGlow').style.transform=`scale(${sc})`;
+    }
     const lp=eo(prog(t,K.p3+0.15,1.5)); line.style.strokeDashoffset=LL*(1-lp); p3.querySelector('#lglow').style.strokeDashoffset=LL*(1-lp);
     const pt=line.getPointAtLength(LL*lp);
     ['dot','ring','halo'].forEach(id=>{const c=p3.querySelector('#'+id); c.setAttribute('cx',pt.x); c.setAttribute('cy',pt.y);});
@@ -270,15 +287,15 @@ window.render=function(t){
     const p=expo(prog(t,a-0.04,0.3)); const o=t>nx-0.06?1-prog(t,nx-0.06,0.08):1; const v=p*o; show(e,t>=a-0.04&&t<nx+0.04);
     e.style.opacity=v; e.style.transform=`translate(-50%,-50%) scale(${lerp(1.5,1,p)})`; e.style.filter=v<0.98?`blur(${(1-p)*14}px)`:'none';}); }
   // ---- end card ----
-  const E0=S.END; show(ec,t>=E0);
+  const E0=EC0; show(ec,t>=E0);
   if(t>=E0){
-    const p1=expo(prog(t,E0+0.25,0.6)); tile.style.left=(960-95)+'px'; tile.style.top=(300+ (1-p1)*40)+'px'; tile.style.opacity=clamp(p1*1.5); tile.style.transform=`scale(${lerp(.4,1,p1)})`; tile.style.filter=p1<.98?`blur(${(1-p1)*10}px)`:'none';
-    reveal($('#ecName'),expo(prog(t,E0+0.45,0.5))); reveal($('#ecTag'),expo(prog(t,E0+0.6,0.5)));
-    reveal($('#ecSlo'),expo(prog(t,E0+0.8,0.55)),12);
-    ['b1','b2'].forEach((id,i)=>{const b=$('#'+id); const a=E0+1.15+i*0.15; const pd=eo(prog(t,a,0.55)); const pf=expo(prog(t,a+0.35,0.4));
+    const p1=expo(prog(t,E0+0.05,0.5)); tile.style.left=(960-95)+'px'; tile.style.top=(300+ (1-p1)*40)+'px'; tile.style.opacity=clamp(p1*1.5); tile.style.transform=`scale(${lerp(.4,1,p1)})`; tile.style.filter=p1<.98?`blur(${(1-p1)*10}px)`:'none';
+    reveal($('#ecName'),expo(prog(t,E0+0.2,0.45))); reveal($('#ecTag'),expo(prog(t,E0+0.3,0.45)));
+    reveal($('#ecSlo'),expo(prog(t,E0+0.42,0.5)),12);
+    ['b1','b2'].forEach((id,i)=>{const b=$('#'+id); const a=E0+0.6+i*0.1; const pd=eo(prog(t,a,0.55)); const pf=expo(prog(t,a+0.35,0.4));
       const r=b.querySelector('rect'); r.style.strokeDashoffset=r.dataset.L*(1-pd); b.style.background=`rgba(255,255,255,${0.12*pf})`; b.style.opacity=t<a?0:1;
       [...b.children].slice(1).forEach(c=>{c.style.opacity=pf; c.style.filter=pf<.98?`blur(${(1-pf)*6}px)`:'none';});});
-    $('#ecUrl').style.opacity=0.85*expo(prog(t,E0+1.7,0.5));
+    $('#ecUrl').style.opacity=0.85*expo(prog(t,E0+0.95,0.45));
   }
   // ---- subtitles ----
   let s=null; if(t<S.END) for(const x of SUBS){ if(t>=x.a&&t<x.b){s=x;break;} }
@@ -307,7 +324,7 @@ function renderPhone(t){
     const a=S.D; x=trk(t,[[a,2350],[a+0.6,600,eo]]); ry=trk(t,[[a,-55],[a+0.7,16,eo]]); rz=trk(t,[[a,6],[a+0.6,0,eo]]); fr=0.6*(1-prog(t,a,0.4));
   } else if(t<S.H){ // F + G
     const a=S.F;
-    if(t<K.spin){ x=1320; ry=trk(t,[[a,200],[a+0.75,-16,eo]]); sc=trk(t,[[a,.7],[a+0.7,1,eo]]); y=trk(t,[[a,640],[a+0.7,540,eo]]); }
+    if(t<K.spin){ x=trk(t,[[a,1560],[a+1.1,1320,eo]]); ry=trk(t,[[a,-58],[a+1.2,-16,eo]]); sc=trk(t,[[a,.88],[a+1.1,1,eo]]); y=trk(t,[[a,600],[a+1.1,540,eo]]); }
     else { const p=eio(prog(t,K.spin,0.7)); x=lerp(1320,600,p); ry=lerp(-16,376,p); sc=1-0.12*Math.sin(Math.PI*p); fr=0.5*Math.sin(Math.PI*p); }
   } else { // I: centre, glow, burst
     const a=S.I; const p=eio(prog(t,a,0.8)); x=lerp(600,960,p); ry=lerp(16,360,p); sc=1-0.12*Math.sin(Math.PI*p); fr=0.5*Math.sin(Math.PI*p);

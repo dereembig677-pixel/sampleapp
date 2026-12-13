@@ -46,7 +46,7 @@ const cam=el('div','',back); cam.id='cam';
 [[14,14],[94,14],[54,94]].forEach(([x,y])=>{const l=el('div','lens',cam); l.style.left=x+'px'; l.style.top=y+'px';});
 {const lb=el('img','',back); lb.id='logoBack'; lb.src='assets/icon.png';}
 const SCR=window.SCREENS||{}; const scrEls={};
-{const d=el('div','scr ph-splash',screen); d.innerHTML='<img class="ico" src="assets/icon.png"><div class="wm">دوترامز</div><div class="sub">پلتفرم خرید و فروش مس</div>'; scrEls.splash={el:d};}
+{const d=el('div','scr ph-splash',screen); d.innerHTML='<img class="ico" src="assets/icon.png"><div class="wm">دوترامس</div><div class="sub">پلتفرم خرید و فروش مس</div>'; scrEls.splash={el:d};}
 ['home','buy'].forEach(n=>{const d=el('div','scr',screen); const im=el('img','',d); scrEls[n]={el:d,img:im,cfg:SCR[n]};});
 if(SCR.home) SCR.home.at=[K.gooshi+0.7,K.homeAt]; if(SCR.buy) SCR.buy.at=S.D+0.6;
 // ---- gold price card (problem) ----
@@ -79,7 +79,7 @@ const mesQ=el('div','ftitle',$('#stage'),'<span class="y">مس</span>؟'); $('#s
 // ---- end card (reuse previous markup) ----
 const ec=$('#endcard');
 ec.innerHTML=`<div id="tile"><img src="assets/icon.png" style="width:100%;height:100%"></div>
-<div class="ec" id="ecName" style="top:560px;font-family:Morabba;font-weight:800;font-size:58px">دوترامز</div>
+<div class="ec" id="ecName" style="top:560px;font-family:Morabba;font-weight:800;font-size:58px">دوترامس</div>
 <div class="ec" id="ecTag" style="top:640px;font-family:Doran;font-weight:300;font-size:30px;opacity:.75">پلتفرم آنلاین خرید و فروش مس</div>
 <div class="ec" id="ecSlo" style="top:705px;font-family:Doran;font-weight:700;font-size:50px">مس، سرمایه‌گذاری <span class="y">امن</span> جدید</div>
 <div class="btn" id="b1" style="left:990px;top:800px;width:380px"><svg class="out"><rect x="1" y="1" width="378" height="94" rx="24" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="2"/></svg>

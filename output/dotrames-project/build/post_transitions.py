@@ -8,7 +8,8 @@ os.makedirs(dst, exist_ok=True)
 k = json.load(open("keys.json")); K, S = k["K"], k["S"]
 # scene cuts that get a whip, with the focal point to zoom into (out) and out of (in)
 B = [(S["C"], (600,540), (960,420)), (S["D"], (960,420), (960,540)), (S["E"], (600,540), (960,380)),
-     (S["F"], (960,380), (1320,540)), (K["pay"], (960,540), (960,420))]
+     (K["pay"], (960,540), (960,420))]
+SOFT = [S["F"]]   # footage -> white world: soft blur + light dissolve instead of a whip
 OUT, IN = 5, 7
 H, W = 1080, 1920; C = (W/2, H/2)
 def scale_about(img, s, cx=C[0], cy=C[1]):
@@ -37,12 +38,29 @@ for b, co, ci in B:
     for i in range(IN):                      # frames after the cut, decelerating
         q = 1 - eo((i + 1) / (IN + 1))
         fx[f0 + i] = (1 + 0.18 * q, 0.8 * q, q, ci)
+WH = np.array([247, 246, 245], np.float32)   # white-world tone (BGR)
+soft = {}
+for b in SOFT:
+    f0 = round(b * 25); NO, NI = 9, 9
+    for i in range(NO):   # before the cut: blur up and wash toward white
+        p = (i + 1) / NO; p = p * p * (3 - 2 * p)
+        soft[f0 - NO + i] = (14 * p, 0.82 * p, 1 + 0.04 * p)
+    for i in range(NI):   # after the cut: start soft and bright, settle
+        q = 1 - (i + 1) / (NI + 1); q = q * q * (3 - 2 * q)
+        soft[f0 + i] = (10 * q, 0.45 * q, 1 + 0.03 * q)
+def softfx(img, blur, wash, zoom):
+    out = scale_about(img.astype(np.float32), zoom)
+    if blur > 0.3: out = cv2.GaussianBlur(out, (0, 0), blur)
+    out = out * (1 - wash) + WH * wash
+    return np.clip(out, 0, 255).astype(np.uint8)
 files = sorted(f for f in os.listdir(src) if f.endswith(".jpg"))
 for f in files:
     n = int(f[:-4]); s, d = os.path.join(src, f), os.path.join(dst, f)
-    if n in fx:
+    if n in soft:
+        cv2.imwrite(d, softfx(cv2.imread(s), *soft[n]), [cv2.IMWRITE_JPEG_QUALITY, 93])
+    elif n in fx:
         cv2.imwrite(d, whip(cv2.imread(s), *fx[n]), [cv2.IMWRITE_JPEG_QUALITY, 93])
     else:
         if os.path.exists(d) or os.path.islink(d): os.remove(d)
         os.link(s, d) if os.stat(src).st_dev == os.stat(dst).st_dev else shutil.copy(s, d)
-print(len(fx), "frames processed")
+print(len(fx) + len(soft), "frames processed")
