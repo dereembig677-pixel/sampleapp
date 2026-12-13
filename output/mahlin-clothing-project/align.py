@@ -6,7 +6,7 @@ proc=Wav2Vec2Processor.from_pretrained(M); model=Wav2Vec2ForCTC.from_pretrained(
 w=wave.open(sys.argv[1]); audio=np.frombuffer(w.readframes(w.getnframes()),np.int16).astype(np.float32)/32768; SR=16000
 vocab=proc.tokenizer.get_vocab(); blank=proc.tokenizer.pad_token_id; SEP=vocab['|']
 # word entries: "display=align" (display '-' hidden). align text may contain spaces (several spoken words)
-SEGS=[(0.0,3.93,"چهار انتظاری که باید از یک تولیدکننده داشت"),
+SEGS=[(0.0,3.93,"چهار انتظاری که باید از یک تولیدکننده‌ی قدر داشته باشی"),
  (3.85,7.15,"نمی‌خوام مشتری جنسو برگردونه و بگه کوچیک شده"),
  (7.05,8.98,"به هیچ وجه اتفاق نمی‌افته"),
  (8.9,12.4,"ما همه‌ی کارمونو وقتی که دوخته می‌شه آب‌رفتشو می‌گیریم"),
