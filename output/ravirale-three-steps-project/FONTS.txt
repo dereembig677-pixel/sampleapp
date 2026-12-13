@@ -1,2 +1,2 @@
 Fonts not included (licensed). graphics.html loads them from ../fonts/:
-Morabba-Black.ttf (titles, numbers), Morabba-Bold.ttf (latin handle), Doran-Bold.ttf (subtitles, service labels).
+Morabba-Black.ttf, Doran-Medium.ttf, Doran-Regular.ttf, Doran-Bold.ttf, Hediyeh.ttf (+ system Inter for the latin handle).

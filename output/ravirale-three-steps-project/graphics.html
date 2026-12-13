@@ -2,238 +2,258 @@
 <html><head><meta charset="utf-8">
 <style>
 @font-face{font-family:MorabbaBlack;src:url(../fonts/Morabba-Black.ttf)}
-@font-face{font-family:MorabbaBold;src:url(../fonts/Morabba-Bold.ttf)}
+@font-face{font-family:DoranMed;src:url(../fonts/Doran-Medium.ttf)}
+@font-face{font-family:DoranReg;src:url(../fonts/Doran-Regular.ttf)}
 @font-face{font-family:DoranBold;src:url(../fonts/Doran-Bold.ttf)}
-html,body{margin:0;background:transparent} canvas{display:block}
+@font-face{font-family:Hediyeh;src:url(../fonts/Hediyeh.ttf)}
+html,body{margin:0;background:transparent}
+canvas{display:block}
 </style></head>
 <body><canvas id="c" width="1080" height="1920"></canvas>
 <script>
-// Two families only: Morabba (titles, numbers, latin handle) + Doran (subtitles, labels).
-// Two text colours only: white + gold (from the gold arch in the set).
-const W=1080,H=1920, GOLD='#F2B544', WHITE='#FFFFFF', INK='#2A0710', TAT='ـ';
-const SAFE={x0:60,x1:900,y0:250,y1:1420};
+const W=1080,H=1920, GOLD='#F2B544', WHITE='#FFFFFF', TAT='ـ';
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
-const prog=(t,a,d)=>clamp((t-a)/d);
 const expoOut=x=>x>=1?1:1-Math.pow(2,-10*clamp(x));
 const expoIn=x=>x<=0?0:Math.pow(2,10*(clamp(x)-1));
-const quintOut=x=>1-Math.pow(1-clamp(x),5);
-const cubicIO=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
-const backOut=(x,c=1.2)=>{x=clamp(x);const c3=c+1;return 1+c3*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const easeIO=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const prog=(t,a,d)=>clamp((t-a)/d);
+
+// ---------- kashida words: pre-render with a long tatweel run, find it, stretch it ----------
+const kw={};
+function makeKashida(id, right, left, font, size){
+  const c=document.createElement('canvas'); const g=c.getContext('2d');
+  const txt=right+TAT.repeat(40)+left;
+  g.font=`${size}px ${font}`; g.direction='rtl';
+  const m=g.measureText(txt); const pad=Math.ceil(size*.5);
+  c.width=Math.ceil(m.width)+pad*2; c.height=Math.ceil(size*2.0);
+  g.font=`${size}px ${font}`; g.direction='rtl'; g.textBaseline='alphabetic'; g.fillStyle='#fff';
+  const base=Math.round(size*1.3); g.textAlign='right'; g.fillText(txt,c.width-pad,base);
+  const d=g.getImageData(0,0,c.width,c.height).data;
+  const col=x=>{let s='';for(let y=0;y<c.height;y+=2){s+=d[(y*c.width+x)*4+3]>127?'1':'0'}return s};
+  let best=[0,0],run0=0,prev=col(0);
+  for(let x=1;x<c.width;x++){const cur=col(x); if(cur!==prev||cur.indexOf('1')<0){ if(x-run0>best[1]-best[0]) best=[run0,x]; run0=x; prev=cur;} }
+  const [x0,x1]=[best[0]+3,best[1]-3];
+  // tight horizontal bounds
+  let minx=c.width,maxx=0; for(let x=0;x<c.width;x++){ if(col(x).indexOf('1')>=0){minx=Math.min(minx,x);maxx=Math.max(maxx,x);} }
+  kw[id]={c,x0,x1,minx,maxx,base,size};
+}
+// draw kashida word; ext = stretch width in px; anchor 'right' (x=right edge) or 'center'
+function drawKashida(id, x, baseY, ext, color, alpha, blur, glow, anchor='right'){
+  const k=kw[id]; if(!k||alpha<=0) return null;
+  const leftW=k.x0-k.minx, rightW=k.maxx-k.x1, total=leftW+ext+rightW;
+  let xl = anchor==='right'? x-total : x-total/2;
+  const top=baseY-k.base;
+  const tmp=document.createElement('canvas'); tmp.width=Math.ceil(total)+4; tmp.height=k.c.height;
+  const g=tmp.getContext('2d');
+  g.drawImage(k.c,k.minx,0,leftW,k.c.height,0,0,leftW,k.c.height);
+  if(ext>0){ const mid=Math.round((k.x0+k.x1)/2); g.drawImage(k.c,mid,0,1,k.c.height,leftW-1,0,ext+2,k.c.height); }
+  g.drawImage(k.c,k.x1,0,rightW,k.c.height,leftW+ext,0,rightW,k.c.height);
+  g.globalCompositeOperation='source-in'; g.fillStyle=color; g.fillRect(0,0,tmp.width,tmp.height);
+  ctx.save(); ctx.globalAlpha=alpha;
+  ctx.filter = blur>0.3?`blur(${blur}px)`:'none';
+  // soft dark drop for legibility
+  ctx.shadowColor='rgba(20,0,8,0.55)'; ctx.shadowBlur=24; ctx.shadowOffsetY=6;
+  ctx.drawImage(tmp,xl,top);
+  if(glow>0){ ctx.shadowColor=color; ctx.shadowBlur=glow; ctx.shadowOffsetY=0; ctx.globalAlpha=alpha*0.55; ctx.drawImage(tmp,xl,top); }
+  ctx.restore();
+  return {left:xl,right:xl+total,width:total};
+}
+// small line, words revealed one by one (RTL: first word on the right)
+function drawWords(words, times, t, x, y, font, size, color, out, anchor='right', gap=0.32){
+  ctx.save(); ctx.font=`${size}px ${font}`; ctx.direction='rtl'; ctx.textBaseline='alphabetic';
+  const sp=size*gap, ws=words.map(w=>ctx.measureText(w).width);
+  const total=ws.reduce((a,b)=>a+b,0)+sp*(words.length-1);
+  let cx = anchor==='right'? x : anchor==='center'? x+total/2 : x+total;
+  const oa = out!=null? 1-expoIn(prog(t,out,0.14)) : 1;
+  words.forEach((w,i)=>{
+    const p=prog(t,times[i],0.22), e=expoOut(p);
+    if(p>0 && oa>0){
+      ctx.save(); ctx.globalAlpha=e*oa; ctx.filter=`blur(${(1-e)*10 + (1-oa)*8}px)`;
+      ctx.shadowColor='rgba(20,0,8,0.6)'; ctx.shadowBlur=18; ctx.shadowOffsetY=4;
+      ctx.fillStyle=color; ctx.textAlign='right'; ctx.fillText(w,cx,y+(1-e)*14);
+      ctx.restore();
+    }
+    cx-=ws[i]+sp;
+  });
+  ctx.restore(); return total;
+}
+// kashida block in/out envelope
+function kashEnv(t, tin, grow, maxExt, tout){
+  const g=expoOut(prog(t,tin,grow));
+  const o=tout!=null? expoIn(prog(t,tout,0.16)) : 0;
+  const ext=maxExt*g*(1-o);
+  const alpha=clamp(prog(t,tin,0.12))*(1-clamp(o*1.4-0.3));
+  const blur=(1-expoOut(prog(t,tin,0.3)))*14 + o*10;
+  return {ext,alpha,blur,on:t>=tin && (tout==null||t<tout+0.2)};
+}
+// gold number badge
+function badge(x,y,r,num,t,tin,tout){
+  const p=expoOut(prog(t,tin,0.25)); const o=tout!=null?expoIn(prog(t,tout,0.14)):0; const a=p*(1-o); if(a<=0) return;
+  ctx.save(); ctx.globalAlpha=a; ctx.translate(x,y); const s=0.6+0.4*p; ctx.scale(s,s); ctx.filter=`blur(${(1-p)*6}px)`;
+  ctx.shadowColor='rgba(242,181,68,0.7)'; ctx.shadowBlur=26;
+  ctx.fillStyle=GOLD; ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.fill();
+  ctx.shadowBlur=0; ctx.fillStyle='#2A0710'; ctx.font=`${r*1.25}px MorabbaBlack`; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(num,0,r*0.08); ctx.restore();
+}
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
 
-// ---------- kashida title words (stretch stroke rendered from the font's own tatweel) ----------
-const kw={};
-function makeKashida(id,right,left,size){
-  const c=document.createElement('canvas'),g=c.getContext('2d'); const txt=right+TAT.repeat(40)+left;
-  g.font=`${size}px MorabbaBlack`; const pad=Math.ceil(size*.5);
-  c.width=Math.ceil(g.measureText(txt).width)+pad*2; c.height=Math.ceil(size*2);
-  g.font=`${size}px MorabbaBlack`; g.direction='rtl'; g.textAlign='right'; g.fillStyle='#fff';
-  const base=Math.round(size*1.3); g.fillText(txt,c.width-pad,base);
-  const d=g.getImageData(0,0,c.width,c.height).data;
-  const col=x=>{let s='';for(let y=0;y<c.height;y+=2)s+=d[(y*c.width+x)*4+3]>127?'1':'0';return s};
-  let best=[0,0],r0=0,prev=col(0);
-  for(let x=1;x<c.width;x++){const cur=col(x);if(cur!==prev||cur.indexOf('1')<0){if(x-r0>best[1]-best[0])best=[r0,x];r0=x;prev=cur;}}
-  let minx=c.width,maxx=0,miny=c.height; for(let x=0;x<c.width;x++){const s=col(x);const i=s.indexOf('1');if(i>=0){minx=Math.min(minx,x);maxx=Math.max(maxx,x);miny=Math.min(miny,i*2);}}
-  kw[id]={c,x0:best[0]+3,x1:best[1]-3,minx,maxx,base,top:miny};
-}
-function kashidaImg(id,ext,color){
-  const k=kw[id], lw=k.x0-k.minx, rw=k.maxx-k.x1, tot=lw+ext+rw;
-  const tmp=document.createElement('canvas'); tmp.width=Math.ceil(tot)+4; tmp.height=k.c.height; const g=tmp.getContext('2d');
-  g.drawImage(k.c,k.minx,0,lw,k.c.height,0,0,lw,k.c.height);
-  if(ext>0){const mid=Math.round((k.x0+k.x1)/2); g.drawImage(k.c,mid,0,1,k.c.height,lw-1,0,ext+2,k.c.height);}
-  g.drawImage(k.c,k.x1,0,rw,k.c.height,lw+ext,0,rw,k.c.height);
-  g.globalCompositeOperation='source-in'; g.fillStyle=color; g.fillRect(0,0,tmp.width,tmp.height);
-  return {img:tmp,w:tot,base:k.base,top:k.top};
-}
-// title: mask reveal (rises inside a clip at the baseline) + kashida stroke grows; exit = stroke retracts + mask down
-function title(id,t,tin,tout,maxExt,color,x,baseY,anchor='right',opts={}){
-  if(t<tin) return null;
-  const pin=quintOut(prog(t,tin,0.55)), rise=expoOut(prog(t,tin,0.45));
-  const pout=tout!=null?cubicIO(prog(t,tout,0.22)):0; if(pout>=1) return null;
-  const ext=maxExt*expoOut(prog(t,tin+0.08,0.6))*(1-pout);
-  const k=kashidaImg(id,ext,color);
-  let sc=opts.scale? opts.scale(t) : 0.97+0.03*rise;
-  const left= anchor==='right'? x-k.w : x-k.w/2;
-  ctx.save();
-  // mask: everything above (baseline + descender room)
-  ctx.beginPath(); ctx.rect(0,0,W,baseY+0.42*(k.base-k.top)); ctx.clip();
-  const dy=(1-rise)*(k.base-k.top)*0.9 + pout*(k.base-k.top)*0.9;
-  const ox= anchor==='right'? x : x; // scale around the anchor point on the baseline
-  ctx.translate(anchor==='right'?x:x, baseY); ctx.scale(sc,sc); ctx.translate(-(anchor==='right'?x:x), -baseY);
-  ctx.globalAlpha=clamp(pin*1.6)*(1-pout);
-  ctx.shadowColor='rgba(25,0,10,0.35)'; ctx.shadowBlur=14; ctx.shadowOffsetY=4;
-  ctx.drawImage(k.img,left,baseY-k.base+dy);
-  ctx.restore();
-  return {left,right:left+k.w,width:k.w,pin,pout};
-}
-// gold number badge (scale-in, no bounce)
-function badge(x,y,r,num,t,tin,tout){
-  const p=expoOut(prog(t,tin,0.4)); const o=tout!=null?cubicIO(prog(t,tout,0.2)):0; const a=clamp(p*1.5)*(1-o); if(a<=0) return;
-  ctx.save(); ctx.globalAlpha=a; ctx.translate(x,y); const s=(0.7+0.3*p)*(1-0.2*o); ctx.scale(s,s);
-  ctx.fillStyle=GOLD; ctx.beginPath(); ctx.arc(0,0,r,0,7); ctx.fill();
-  ctx.fillStyle=INK; ctx.font=`${Math.round(r*1.2)}px MorabbaBlack`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(num,0,r*0.06);
-  ctx.restore();
-}
-
-// ---------- phone mockups with depth ----------
-const EXI=[]; let EXM=[];
-function exFrame(k,t){ const m=EXM[k]; if(!m) return null; const i=Math.max(0,Math.min(m.n-1,Math.round((t-(m.start-0.08))*30))); return EXI[k]&&EXI[k][i]; }
-function phoneBody(w,h,shadowA){
-  // body
-  ctx.save(); ctx.shadowColor=`rgba(8,0,4,${shadowA})`; ctx.shadowBlur=46; ctx.shadowOffsetX=16; ctx.shadowOffsetY=30;
-  const gb=ctx.createLinearGradient(-w/2,0,w/2,0); gb.addColorStop(0,'#2b2b30'); gb.addColorStop(0.5,'#141417'); gb.addColorStop(1,'#26262b');
-  ctx.fillStyle=gb; rr(ctx,-w/2,-h/2,w,h,w*0.15); ctx.fill(); ctx.restore();
-  ctx.save(); ctx.lineWidth=1.5; ctx.strokeStyle='rgba(255,255,255,0.22)'; rr(ctx,-w/2+1,-h/2+1,w-2,h-2,w*0.15-1); ctx.stroke(); ctx.restore();
-}
-function drawScreen(w,h,k,t,swipeFrom,sw){
-  const b=w*0.035, sx=-w/2+b, sy=-h/2+b, sw_=w-2*b, sh=h-2*b, r=w*0.12;
-  ctx.save(); rr(ctx,sx,sy,sw_,sh,r); ctx.clip(); ctx.fillStyle='#000'; ctx.fillRect(sx,sy,sw_,sh);
-  if(sw>0 && sw<1 && swipeFrom!=null){ // story swipe: old slides out left, new in from right
-    const e=cubicIO(sw); const a=exFrame(swipeFrom,t), bimg=exFrame(k,t);
-    if(a){ctx.globalAlpha=1-0.4*e; ctx.drawImage(a,sx-e*sw_*0.6,sy,sw_,sh);} ctx.globalAlpha=1;
-    if(bimg){ctx.drawImage(bimg,sx+(1-e)*sw_,sy,sw_,sh);}
-  } else { const im=exFrame(k,t); if(im) ctx.drawImage(im,sx,sy,sw_,sh); }
-  // glass reflection
-  const gl=ctx.createLinearGradient(sx,sy,sx+sw_,sy+sh*0.6); gl.addColorStop(0,'rgba(255,255,255,0.10)'); gl.addColorStop(0.35,'rgba(255,255,255,0.02)'); gl.addColorStop(1,'rgba(255,255,255,0)');
-  ctx.fillStyle=gl; ctx.fillRect(sx,sy,sw_,sh); ctx.restore();
-  // dynamic island
-  ctx.save(); ctx.fillStyle='#050506'; rr(ctx,-w*0.13,sy+h*0.018,w*0.26,h*0.028,h*0.014); ctx.fill(); ctx.restore();
-}
-function phones(t){
-  if(t<0.38||t>3.05) return;
-  const pin=quintOut(prog(t,0.40,0.6)), pinB=quintOut(prog(t,0.48,0.62));
-  const pout=expoIn(prog(t,2.84,0.18));
-  const float=Math.sin(t*1.6)*5;
-  // which example is on the front screen
-  let k=0; for(let i=0;i<EXM.length;i++) if(t>=EXM[i].start-0.08) k=i;
-  const sw=prog(t,EXM[k].start-0.08,0.16); const from=k>0?k-1:null;
-  // back phone (depth): smaller, darker, slightly soft, moves 0.6x (parallax), shows the next example
-  { const w=250,h=w*2.06, cx=150 - pout*420, cy=800+(1-pinB)*200+float*0.6, nk=Math.min(k+1,EXM.length-1);
-    ctx.save(); ctx.globalAlpha=clamp(pinB*1.5)*(1-pout); ctx.translate(cx,cy); ctx.rotate((-11-(1-pinB)*6)*Math.PI/180);
-    ctx.filter=`blur(${1.2+(1-pinB)*6+pout*10}px)`; phoneBody(w,h,0.35); drawScreen(w,h,nk,EXM[nk].start,null,0);
-    ctx.fillStyle='rgba(30,4,14,0.45)'; rr(ctx,-w/2,-h/2,w,h,w*0.15); ctx.fill(); ctx.restore(); }
-  // front phone
-  { const w=320,h=w*2.06, cx=262 - pout*560, cy=905+(1-pin)*240+float;
-    const sc=0.92+0.08*pin;
-    ctx.save(); ctx.globalAlpha=clamp(pin*1.6)*(1-pout*0.7); ctx.translate(cx,cy); ctx.rotate((-4-(1-pin)*7)*Math.PI/180); ctx.scale(sc,sc);
-    const mb=(1-pin)*5+pout*14; if(mb>0.4) ctx.filter=`blur(${mb}px)`;
-    phoneBody(w,h,0.5); drawScreen(w,h,k,t,from,sw); ctx.restore(); }
-}
-
-// ---------- service column (beside the speaker, never over her) ----------
-function icon(type,x,y,s){
-  ctx.save(); ctx.translate(x,y); ctx.strokeStyle=INK; ctx.fillStyle=INK; ctx.lineWidth=s*0.09; ctx.lineJoin='round'; ctx.lineCap='round';
-  if(type==='star'){ ctx.beginPath(); for(let i=0;i<10;i++){const r=i%2?s*0.15:s*0.34, a=-Math.PI/2+i*Math.PI/5; ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);} ctx.closePath(); ctx.stroke(); }
-  if(type==='search'){ ctx.beginPath(); ctx.arc(-s*0.06,-s*0.06,s*0.2,0,7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(s*0.09,s*0.09); ctx.lineTo(s*0.27,s*0.27); ctx.stroke(); }
-  ctx.restore();
-}
-function gridIcon(x,y,s){ ctx.save(); ctx.strokeStyle=INK; ctx.lineWidth=s*0.085; const c=s*0.21,g=s*0.09;
-  for(const[i,j]of[[0,0],[1,0],[0,1],[1,1]]){ rr(ctx,x-c-g/2+i*(c+g),y-c-g/2+j*(c+g),c,c,c*0.28); ctx.stroke(); } ctx.restore(); }
-const SERV=[['grid','نمونه‌کار'],['star','رضایت مشتری'],['search','بررسی رایگان پیج']];
-function services(t){
-  const ins=[6.44,6.62,6.80], outs=[7.20,7.26,7.32];
-  const X1=455, X0=SAFE.x0, RW=X1-X0, RH=104, GAP=18, Y0=590;
-  SERV.forEach(([ic,label],i)=>{
-    if(t<ins[i]||t>outs[i]+0.3) return;
-    const p=quintOut(prog(t,ins[i],0.5)), o=cubicIO(prog(t,outs[i],0.25)), a=clamp(p*1.8)*(1-o);
-    const y=Y0+i*(RH+GAP)-o*14, dx=-(1-p)*36;
-    ctx.save(); ctx.globalAlpha=a; ctx.translate(dx,0);
-    // mask reveal from the right (RTL reading start)
-    ctx.beginPath(); ctx.rect(X1-RW*expoOut(prog(t,ins[i],0.45))-2,y-4,RW+4,RH+8); ctx.clip();
-    ctx.fillStyle='rgba(20,6,12,0.64)'; rr(ctx,X0,y,RW,RH,24); ctx.fill();
-    ctx.lineWidth=1.2; ctx.strokeStyle='rgba(255,255,255,0.14)'; rr(ctx,X0+.5,y+.5,RW-1,RH-1,24); ctx.stroke();
-    // icon tile (subtle controlled overshoot)
-    const ts=64*(0.85+0.15*backOut(prog(t,ins[i]+0.06,0.45),1.0)), tx=X1-16-32, ty=y+RH/2;
-    ctx.fillStyle=GOLD; rr(ctx,tx-ts/2,ty-ts/2,ts,ts,16); ctx.fill();
-    if(ic==='grid') gridIcon(tx,ty,ts); else icon(ic,tx,ty,ts);
-    // label
-    let fs=40; ctx.font=`${fs}px DoranBold`; const maxw=RW-64-16-22-22; while(ctx.measureText(label).width>maxw&&fs>26){fs--;ctx.font=`${fs}px DoranBold`;}
-    ctx.fillStyle=WHITE; ctx.direction='rtl'; ctx.textAlign='right'; ctx.textBaseline='middle'; ctx.fillText(label,X1-16-64-20,ty+2);
-    ctx.restore();
-  });
-}
-
-// ---------- subtitles: every spoken line, synced (Whisper large-v3 + Persian CTC check) ----------
-const SUBS=[
- [0.00,0.98,'اول نمونه‌کار',['نمونه‌کار']],
- [1.02,1.55,'ببینیم',[]],
- [1.60,2.95,'بعد رضایت مشتری‌ها',['رضایت']],
- [3.00,4.15,'بعد پیجت رو بفرست',['پیجت']],
- [4.24,4.95,'رایگان برات',['رایگان']],
- [4.96,5.85,'بررسیش کنیم',[]],
- [5.92,7.45,'این سه تا کاریه که',[]],
- [7.48,8.60,'قبل از ویرال شدن',['ویرال']],
- [8.64,9.86,'باید انجامش بدی',[]],
-];
-function subtitles(t){
-  const CY=1352, FS=46;
-  for(const [a,b,txt,hi] of SUBS){
-    if(t<a||t>b+0.12) continue;
-    const pin=quintOut(prog(t,a,0.28)), pout=cubicIO(prog(t,b,0.12)); const al=clamp(pin*1.8)*(1-pout); if(al<=0) continue;
-    ctx.save(); ctx.font=`${FS}px DoranBold`; ctx.direction='rtl';
-    const words=txt.split(' '), sp=FS*0.3, ws=words.map(w=>ctx.measureText(w).width), tw=ws.reduce((x,y)=>x+y,0)+sp*(words.length-1);
-    const pw=tw+56, ph=FS+34, cx=540;
-    ctx.globalAlpha=al; ctx.translate(cx,CY+(1-pin)*10); const s=0.97+0.03*pin; ctx.scale(s,s);
-    ctx.fillStyle='rgba(20,6,12,0.66)'; rr(ctx,-pw/2,-ph/2,pw,ph,ph/2); ctx.fill();
-    let x=tw/2; ctx.textAlign='right'; ctx.textBaseline='middle';
-    words.forEach((w,i)=>{ ctx.fillStyle=hi.includes(w)?GOLD:WHITE; ctx.fillText(w,x,3); x-=ws[i]+sp; });
-    ctx.restore();
+// ---------- portfolio / testimonial phone card ----------
+const cardImgs={}; let cardIdx=[];
+function drawCard(t, f){
+  const tin=0.40, tout=2.90;
+  if(t<tin-0.02||t>3.08) return;
+  const pin=expoOut(prog(t,tin,0.38)); const pout=expoIn(prog(t,tout,0.14));
+  const w=360,h=637, cx0=240, cy0=880;
+  const cx=cx0 - pout*700, cy=cy0 + (1-pin)*260;
+  const ang=(-4 + (1-pin)*-6)*Math.PI/180;
+  const blur=(1-pin)*12 + pout*18;
+  // which frame
+  let k=f; if(!cardImgs[k]){ const ks=cardIdx.filter(x=>x<=f); k=ks.length?ks[ks.length-1]:cardIdx[0]; }
+  const img=cardImgs[k];
+  // story-swipe between portfolio -> testimonials at 1.60
+  const sw=prog(t,1.60,0.22);
+  ctx.save(); ctx.globalAlpha=clamp(pin*1.3)*(1-pout*0.6); ctx.filter=blur>0.3?`blur(${blur}px)`:'none';
+  ctx.translate(cx,cy); ctx.rotate(ang);
+  ctx.shadowColor='rgba(10,0,4,0.65)'; ctx.shadowBlur=50; ctx.shadowOffsetY=18;
+  ctx.fillStyle='#111'; rr(ctx,-w/2,-h/2,w,h,34); ctx.fill(); ctx.shadowColor='transparent';
+  ctx.save(); rr(ctx,-w/2,-h/2,w,h,34); ctx.clip();
+  if(img) ctx.drawImage(img,-w/2,-h/2,w,h);
+  if(sw>0&&sw<1){ // light sweep while the story changes
+    const gx=-w/2 + (1-expoOut(sw))*w*1.6 - w*0.3;
+    const gr=ctx.createLinearGradient(gx-120,0,gx+120,0); gr.addColorStop(0,'rgba(255,255,255,0)'); gr.addColorStop(.5,'rgba(255,240,210,0.55)'); gr.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=gr; ctx.fillRect(-w/2,-h/2,w,h);
   }
+  ctx.restore();
+  ctx.lineWidth=2; ctx.strokeStyle='rgba(255,255,255,0.35)'; rr(ctx,-w/2,-h/2,w,h,34); ctx.stroke();
+  ctx.restore();
+  // badge riding on the card's top-right corner
+  const bx=cx+w/2-18, by=cy-h/2+10;
+  if(t<1.60) badge(bx,by,36,'۱',t,0.55,1.52); else badge(bx,by,36,'۲',t,1.62,2.86);
 }
 
-// ---------- final: «ویرال» + underline + CTA ----------
-function igGlyph(x,y,s,col){ctx.save();ctx.strokeStyle=col;ctx.lineWidth=s*0.11;rr(ctx,x-s/2,y-s/2,s,s,s*0.3);ctx.stroke();ctx.beginPath();ctx.arc(x,y,s*0.22,0,7);ctx.stroke();ctx.fillStyle=col;ctx.beginPath();ctx.arc(x+s*0.27,y-s*0.27,s*0.07,0,7);ctx.fill();ctx.restore();}
-function finale(t){
-  if(t<7.90) return;
-  const BASE=468;
-  const r=title('viral',t,7.94,null,175,GOLD,540,BASE,'center',{scale:tt=>0.8+0.2*backOut(prog(tt,7.94,0.55),1.1)});
-  if(r){ // underline draws from the centre outwards
-    const u=expoOut(prog(t,8.18,0.5)); const uw=r.width*0.62*u;
-    ctx.save(); ctx.fillStyle=GOLD; ctx.globalAlpha=0.95; rr(ctx,540-uw/2,BASE+66,uw,7,3.5); ctx.fill(); ctx.restore();
+// ---------- CTA handle pill ----------
+function igGlyph(x,y,s,col){ctx.save();ctx.strokeStyle=col;ctx.lineWidth=s*0.12;rr(ctx,x-s/2,y-s/2,s,s,s*0.3);ctx.stroke();ctx.beginPath();ctx.arc(x,y,s*0.23,0,7);ctx.stroke();ctx.fillStyle=col;ctx.beginPath();ctx.arc(x+s*0.27,y-s*0.27,s*0.07,0,7);ctx.fill();ctx.restore();}
+function handlePill(t){
+  const tin=3.76,tout=5.62; if(t<tin||t>tout+0.25) return;
+  const p=expoOut(prog(t,tin,0.4)), o=expoIn(prog(t,tout,0.18));
+  ctx.save(); ctx.font='500 38px Inter'; const tw=ctx.measureText('ravirale.studio').width;
+  const fullW=tw+130, h=82, cx=540, cy=1300;
+  const w=Math.max(h, fullW*p*(1-o)); const a=clamp(p*2)*(1-o);
+  ctx.globalAlpha=a; ctx.filter=`blur(${(1-p)*8+o*8}px)`;
+  ctx.shadowColor='rgba(10,0,4,0.5)'; ctx.shadowBlur=30; ctx.shadowOffsetY=10;
+  ctx.fillStyle='rgba(18,6,12,0.78)'; rr(ctx,cx-w/2,cy-h/2,w,h,h/2); ctx.fill(); ctx.shadowColor='transparent';
+  ctx.lineWidth=1.5; ctx.strokeStyle='rgba(255,255,255,0.22)'; ctx.stroke();
+  ctx.save(); rr(ctx,cx-w/2,cy-h/2,w,h,h/2); ctx.clip();
+  igGlyph(cx-fullW/2+50,cy,38,GOLD);
+  ctx.globalAlpha=a*clamp((p-0.5)*2.5); ctx.fillStyle=WHITE; ctx.textBaseline='middle'; ctx.textAlign='left'; ctx.direction='ltr';
+  ctx.font='500 38px Inter'; ctx.fillText('ravirale.studio',cx-fullW/2+90,cy+2); ctx.restore(); ctx.restore();
+}
+
+// ---------- recap pills ----------
+function recapPill(t, i, num, label){
+  const tin=[6.44,6.60,6.80][i], tout=7.22+i*0.06; if(t<tin||t>tout+0.25) return;
+  const p=expoOut(prog(t,tin,0.32)), o=expoIn(prog(t,tout,0.16)); const a=clamp(p*1.8)*(1-o);
+  ctx.save(); ctx.font='40px DoranBold'; ctx.direction='rtl'; const tw=ctx.measureText(label).width;
+  const h=78, w=tw+140, cx=540, cy=1170+i*92 + (1-p)*24 - o*10;
+  ctx.globalAlpha=a; ctx.filter=`blur(${(1-p)*10+o*8}px)`;
+  ctx.shadowColor='rgba(10,0,4,0.5)'; ctx.shadowBlur=28; ctx.shadowOffsetY=8;
+  ctx.fillStyle='rgba(18,6,12,0.80)'; rr(ctx,cx-w/2,cy-h/2,w,h,h/2); ctx.fill(); ctx.shadowColor='transparent';
+  ctx.lineWidth=1.5; ctx.strokeStyle='rgba(255,255,255,0.2)'; ctx.stroke();
+  // gold number disc on the right (RTL start)
+  ctx.fillStyle=GOLD; ctx.beginPath(); ctx.arc(cx+w/2-h/2,cy,h/2-10,0,7); ctx.fill();
+  ctx.fillStyle='#2A0710'; ctx.font='36px MorabbaBlack'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(num,cx+w/2-h/2,cy+3);
+  ctx.fillStyle=WHITE; ctx.font='40px DoranBold'; ctx.textAlign='right'; ctx.fillText(label,cx+w/2-h-14,cy+3);
+  ctx.restore();
+}
+
+// ---------- ambient outline circles (S4) + gold streak (whip) ----------
+function ambient(t){
+  if(t<5.95) return; const a=clamp(prog(t,5.95,0.6))*(1-clamp(prog(t,9.75,0.35)));
+  const circles=[[140,560,170,0.18],[960,1520,210,0.14],[930,420,90,0.16]];
+  ctx.save(); ctx.lineWidth=2;
+  circles.forEach(([x,y,r,al],i)=>{ const dx=Math.sin(t*0.6+i*2)*14, dy=Math.cos(t*0.5+i)*12;
+    ctx.strokeStyle=`rgba(255,255,255,${al*a})`; ctx.beginPath(); ctx.arc(x+dx,y+dy,r*(0.92+0.08*expoOut(prog(t,5.95+i*0.15,0.8))),0,7); ctx.stroke(); });
+  ctx.restore();
+}
+function goldStreak(t){
+  const p=prog(t,2.90,0.34); if(p<=0||p>=1) return;
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  const head=expoOut(p), tail=expoIn(p);
+  const pt=u=>{const x=-200+u*1500, y=640-Math.sin(u*Math.PI)*420 - u*180; return [x,y]};
+  for(let pass=0;pass<2;pass++){
+    ctx.beginPath(); for(let u=tail;u<=head;u+=0.01){const [x,y]=pt(u); u===tail?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.strokeStyle= pass? 'rgba(255,236,190,0.95)':'rgba(242,181,68,0.55)'; ctx.lineWidth= pass? 5:26; ctx.filter= pass?'blur(1px)':'blur(14px)'; ctx.lineCap='round'; ctx.stroke();
   }
-  // CTA pill
-  const p=quintOut(prog(t,9.05,0.5)); if(p<=0) return;
-  ctx.save(); ctx.font='42px MorabbaBold'; const tw=ctx.measureText('ravirale.studio').width;
-  const fw=tw+120, h=84, cy=BASE+150; const w=h+(fw-h)*expoOut(prog(t,9.05,0.45));
-  ctx.globalAlpha=clamp(p*2); ctx.translate(0,(1-p)*10);
-  ctx.fillStyle='rgba(20,6,12,0.70)'; rr(ctx,540-w/2,cy-h/2,w,h,h/2); ctx.fill();
-  ctx.lineWidth=1.2; ctx.strokeStyle='rgba(242,181,68,0.55)'; rr(ctx,540-w/2+.5,cy-h/2+.5,w-1,h-1,h/2); ctx.stroke();
-  ctx.save(); rr(ctx,540-w/2,cy-h/2,w,h,h/2); ctx.clip();
-  igGlyph(540-fw/2+48,cy,36,GOLD);
-  ctx.globalAlpha=clamp(p*2)*clamp((p-0.35)*2); ctx.fillStyle=WHITE; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.direction='ltr';
-  ctx.fillText('ravirale.studio',540-fw/2+88,cy+2); ctx.restore(); ctx.restore();
+  ctx.restore();
 }
 
 // ---------- main ----------
 function render(t){
+  const f=Math.round(t*30);
   ctx.clearRect(0,0,W,H);
-  phones(t);
-  // step titles: badge + kashida word, top band, right-aligned inside the safe zone
-  const R=880, RT=796, BY=452, BX=858, BYB=404;
-  badge(BX,BYB,40,'۱',t,0.10,1.48);  title('nemune',t,0.26,1.46,150,WHITE,RT,BY);
-  badge(BX,BYB,40,'۲',t,1.64,2.84);  title('rezayat',t,1.70,2.82,140,WHITE,RT,BY);
-  badge(BX,BYB,40,'۳',t,3.04,5.66);  title('pijet',t,3.10,4.06,150,WHITE,RT,BY);
-  title('rayegan',t,4.22,5.64,120,GOLD,RT,BY);
-  // services header
-  if(t>=6.0&&t<7.6){ const p=quintOut(prog(t,6.02,0.5)), o=cubicIO(prog(t,7.30,0.22)), a=clamp(p*1.6)*(1-o);
-    if(a>0){ ctx.save(); ctx.globalAlpha=a; ctx.beginPath(); ctx.rect(0,0,W,BY+40); ctx.clip();
-      ctx.font='120px MorabbaBlack'; ctx.direction='rtl'; ctx.textAlign='right'; ctx.textBaseline='alphabetic';
-      ctx.shadowColor='rgba(25,0,10,0.35)'; ctx.shadowBlur=14; ctx.shadowOffsetY=4;
-      const dy=(1-expoOut(prog(t,6.02,0.45)))*110 + o*110; const n='۳', rest='تا کار';
-      ctx.fillStyle=GOLD; ctx.fillText(n,R,BY+dy); const wn=ctx.measureText(n+' ').width;
-      ctx.fillStyle=WHITE; ctx.fillText(rest,R-wn,BY+dy); ctx.restore(); } }
-  services(t);
-  finale(t);
-  subtitles(t);
+  // S1  (medium framing, head top ~ y520)
+  if(t<1.75){
+    drawWords(['اول'],[0.04],t,880,304,'DoranMed',50,GOLD,1.46);
+    const e=kashEnv(t,0.32,0.45,190,1.44);
+    let r=null; if(e.on) r=drawKashida('nemune',880,452,e.ext,WHITE,e.alpha,e.blur,0);
+    if(r) drawWords(['ببینیم'],[1.02],t,r.left+170,520,'DoranReg',48,WHITE,1.46,'left');
+  }
+  drawCard(t,f);
+  // S2
+  if(t>=1.58 && t<3.1){
+    drawWords(['بعد'],[1.60],t,880,304,'DoranMed',50,GOLD,2.84);
+    const e=kashEnv(t,1.76,0.42,170,2.82);
+    let r=null; if(e.on) r=drawKashida('rezayat',880,452,e.ext,WHITE,e.alpha,e.blur,0);
+    if(r) drawWords(['مشتری‌ها'],[2.30],t,r.left+200,520,'DoranReg',48,WHITE,2.84,'left');
+  }
+  goldStreak(t);
+  // S3 (close-up, head top ~ y620)
+  if(t>=3.0 && t<4.5){
+    badge(852,302,34,'۳',t,3.02,4.12);
+    drawWords(['بعد'],[3.02],t,800,318,'DoranMed',50,GOLD,4.12);
+    const e=kashEnv(t,3.18,0.4,200,4.10);
+    let r=null; if(e.on) r=drawKashida('pijet',880,450,e.ext,WHITE,e.alpha,e.blur,0);
+    if(r) drawWords(['رو','بفرست'],[3.58,3.76],t,r.left+250,520,'DoranReg',48,WHITE,4.12,'left');
+  }
+  if(t>=4.2 && t<6.0){
+    const p=expoOut(prog(t,4.24,0.35)), o=expoIn(prog(t,5.66,0.16)), a=clamp(p*1.5)*(1-o);
+    if(a>0){
+      ctx.save(); ctx.font='190px Hediyeh'; ctx.direction='rtl'; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
+      const tw=ctx.measureText('رایگان').width;
+      // highlighter bar wiping right->left behind the word
+      const hb=expoOut(prog(t,4.36,0.4))*(1-o);
+      ctx.globalAlpha=0.9*a; ctx.fillStyle=GOLD; const bw=(tw+60)*hb; ctx.fillRect(540+(tw+60)/2-bw,494,bw,14);
+      ctx.globalAlpha=a; ctx.filter=`blur(${(1-p)*14+o*10}px)`;
+      ctx.shadowColor='rgba(242,181,68,0.75)'; ctx.shadowBlur=40; ctx.fillStyle=GOLD;
+      ctx.fillText('رایگان',540,420+(1-p)*20); ctx.restore();
+    }
+    drawWords(['بررسیش','کنیم'],[4.96,5.58],t,540,575,'DoranReg',50,WHITE,5.68,'center');
+  }
+  handlePill(t);
+  // S4 (wide, head top ~ y724)
+  ambient(t);
+  if(t>=5.9 && t<7.5) drawWords(['این','۳','تا','کار'],[5.92,6.44,6.60,6.80],t,540,340,'DoranMed',66,WHITE,7.24,'center');
+  recapPill(t,0,'۱','نمونه‌کار'); recapPill(t,1,'۲','رضایت مشتری'); recapPill(t,2,'۳','بررسی رایگان پیج');
+  if(t>=7.4){
+    drawWords(['قبل','از'],[7.48,7.78],t,540,352,'DoranMed',62,WHITE,9.94,'center');
+    const e=kashEnv(t,7.94,0.5,215,9.92);
+    if(e.on) drawKashida('viral',540,575,e.ext,GOLD,e.alpha,e.blur,34,'center');
+    drawWords(['شدن'],[8.26],t,540,660,'DoranMed',62,WHITE,8.50,'center');
+    // missing line at 9–10 s: «باید انجامش بدی» (word-synced, same small-line style)
+    drawWords(['باید','انجامش','بدی'],[8.64,9.00,9.40],t,540,660,'DoranMed',62,WHITE,9.94,'center');
+  }
 }
 window.render=render;
 window.ready=(async()=>{
-  for(const f of ['MorabbaBlack','MorabbaBold','DoranBold']) await document.fonts.load(`60px ${f}`,'آزمون abc');
-  makeKashida('nemune','نمون','ه‌کار',140); makeKashida('rezayat','رض','ایت',140);
-  makeKashida('pijet','پی','جت',140); makeKashida('rayegan','رای','گان',140); makeKashida('viral','وی','رال',190);
-  EXM=window.EXM||[];
-  await Promise.all(EXM.map((m,k)=>{EXI[k]=[]; return Promise.all([...Array(m.n).keys()].map(i=>new Promise(r=>{const im=new Image(); im.onload=()=>{EXI[k][i]=im;r()}; im.onerror=r; im.src=`card/ex${k}/${String(i).padStart(3,'0')}.jpg`;})));}));
-  return EXI.map(a=>a.filter(Boolean).length).join(',');
+  await document.fonts.load('500 38px Inter','ravirale');
+  for(const f of ['MorabbaBlack','DoranMed','DoranReg','DoranBold','Hediyeh']) await document.fonts.load(`60px ${f}`,'آزمون abc');
+  makeKashida('nemune','نمون','ه‌کار','MorabbaBlack',150);
+  makeKashida('rezayat','رض','ایت','MorabbaBlack',150);
+  makeKashida('pijet','پی','جت','MorabbaBlack',150);
+  makeKashida('viral','وی','رال','MorabbaBlack',210);
+  cardIdx=window.CARD_IDX||[];
+  await Promise.all(cardIdx.map(i=>new Promise(r=>{const im=new Image(); im.onload=()=>{cardImgs[i]=im;r()}; im.onerror=r; im.src=`card/${String(i).padStart(4,'0')}.jpg`;})));
+  return Object.keys(cardImgs).length;
 })();
 </script></body></html>
