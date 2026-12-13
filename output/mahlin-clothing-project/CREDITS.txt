@@ -1,0 +1,8 @@
+Footage: the user's raw video (Google Drive, lv_0_20261212155651.mp4), MAHLIN store.
+Style: reference 22 (video-references skill), recoloured to the user's white + yellow text rule. Not Joseph style.
+SFX (user's Drive packs "UI SFX (CUTFLOW)" and "SFX_UI"): ui-pop-up-2, AM SCI FI CLICK 2/4/5, Text Animation, Text Animation 3,
+  Riser 2, Sub Drop 2, Whoosh 1, Echoto Refined Tonal Whoosh, artificial-experimental-sharp-hit, Shine, ui-sounds-pack-2-sound-6,
+  Select 2. Original voice + music bed kept from the raw video.
+Fonts: Vazirmatn (SIL OFL 1.1, npm "vazirmatn"), Montserrat (SIL OFL 1.1, @fontsource/montserrat).
+Models: YuNet face detector (OpenCV, HF opencv/face_detection_yunet), MODNet person matting (Apache-2.0, HF Xenova/modnet),
+  Whisper large-v3 transcription, jonatasgrosman/wav2vec2-large-xlsr-53-persian CTC alignment.

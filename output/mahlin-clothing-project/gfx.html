@@ -1,0 +1,339 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:VB;src:url(Vazirmatn-Black.ttf)}
+@font-face{font-family:VX;src:url(Vazirmatn-ExtraBold.ttf)}
+@font-face{font-family:VBo;src:url(Vazirmatn-Bold.ttf)}
+@font-face{font-family:VL;src:url(Vazirmatn-Light.ttf)}
+@font-face{font-family:VT;src:url(Vazirmatn-Thin.ttf)}
+@font-face{font-family:ML;src:url(montserrat-latin-300-normal.woff2)}
+@font-face{font-family:MS;src:url(montserrat-latin-600-normal.woff2)}
+body{margin:0;background:transparent}
+</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+// MAHLIN reel graphics. render(t, layer): layer = 'back' (behind the speaker), 'front', or 'glass'
+// (white = where the video under a frosted panel is blurred). Style: reference 22 (glass + glow,
+// RTL write-ons, typewriter lines, highlight bars, outline type behind the head), recoloured to the
+// user's white + yellow text rule. Returns true when something was drawn.
+const C = document.getElementById('c'), X = C.getContext('2d');
+const YEL = '#FFD60A';
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lin = (t, a, b) => cl((t - a) / (b - a));
+const eo = p => p >= 1 ? 1 : 1 - Math.pow(2, -10 * p), ei = p => p <= 0 ? 0 : Math.pow(2, 10 * p - 10);
+const eio = p => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2, lerp = (a, b, p) => a + (b - a) * p;
+let TR = null, L = 'front', drew = false;
+window.ready = (async () => {
+  TR = (await (await fetch('track.json')).json()).tr;
+  await Promise.all(['VB', 'VX', 'VBo', 'VL', 'VT', 'ML', 'MS'].map(f => document.fonts.load(`40px ${f}`, 'سلام MAHLIN ۶۰۰')));
+  return true;
+})();
+// Timings (s), from CTC word alignment
+const T = window.T = {
+  q1: 0.24, prod: 1.95, dashte: 3.25, cut2: 3.933, cust: 4.62, ret: 5.44, small: 6.38, cut3: 7.233, hich: 7.59, ettefagh: 8.07,
+  arch: 9.05, hame: 9.48, abraft: 11.37, migirim: 11.98, cut4: 12.733, jens: 13.33, poly: 14.55, nist: 15.18,
+  cut5: 15.8, karaye: 16.68, alyaf: 18.39, tabii: 18.75, mesl: 19.42, panbe: 20.61, hichkodum: 21.7, hk: 21.94, tush: 22.95,
+  cut6: 25.033, chand: 25.98, model: 26.24, cut7: 27.867, zyade: 28.20, fekr: 29.62, hadaghal: 30.30, pansad: 31.01,
+  sheshsad: 31.39, modelDar: 32.03, cut8: 33.667, mahsul: 33.98, zamane: 34.85, mikonid: 35.51, cut9: 36.433,
+  vazife: 37.73, mahlin: 38.17, end: 39.03
+};
+const head = t => { const f = cl(Math.round(t * 30), 0, TR.length - 1); return TR[f]; };
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; };
+const cache = {};
+const sprite = (k, fn) => cache[k] || (cache[k] = fn());
+function setT(g, font) { g.font = font; g.direction = 'rtl'; g.textAlign = 'center'; g.textBaseline = 'middle'; }
+function tw(font, txt) { setT(X, font); return X.measureText(txt).width; }
+
+// ---------- text sprites ----------
+// glowing headline: yellow (or white) body with a top highlight, warm glow and a soft dark plate for contrast
+function headS(txt, size, col = 'y') {
+  return sprite(`h|${txt}|${size}|${col}`, () => {
+    const font = `${size}px VB`, w = tw(font, txt), pad = size * .9;
+    const s = mk(w + 2 * pad, size * 1.5 + 2 * pad), g = s.getContext('2d'); setT(g, font);
+    const cx = s.width / 2, cy = s.height / 2 + size * .08;
+    g.filter = `blur(${size * .28}px)`; g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillText(txt, cx, cy + size * .06);
+    g.filter = `blur(${size * .14}px)`; g.fillStyle = col === 'y' ? 'rgba(255,196,0,0.70)' : 'rgba(255,255,255,0.40)'; g.fillText(txt, cx, cy);
+    g.filter = 'none';
+    const b = mk(s.width, s.height), bg = b.getContext('2d'); setT(bg, font);
+    const gr = bg.createLinearGradient(0, cy - size * .55, 0, cy + size * .5);
+    if (col === 'y') { gr.addColorStop(0, '#FFF3B0'); gr.addColorStop(.42, '#FFD60A'); gr.addColorStop(1, '#F2B600'); }
+    else { gr.addColorStop(0, '#FFFFFF'); gr.addColorStop(1, '#ECECEC'); }
+    bg.fillStyle = gr; bg.fillText(txt, cx, cy);
+    bg.globalCompositeOperation = 'source-atop';
+    const hl = bg.createLinearGradient(0, cy - size * .62, 0, cy - size * .05); hl.addColorStop(0, 'rgba(255,255,255,0.6)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
+    bg.fillStyle = hl; bg.fillRect(0, 0, b.width, cy);
+    g.drawImage(b, 0, 0); s.tw = w; s.th = size; return s;
+  });
+}
+// light/thin/bold white line with a soft dark plate
+function lineS(txt, size, face = 'VL', color = '#fff', plate = .5) {
+  return sprite(`l|${txt}|${size}|${face}|${color}`, () => {
+    const font = `${size}px ${face}`, w = tw(font, txt), pad = size * .8;
+    const s = mk(Math.max(w, 1) + 2 * pad, size * 1.6 + 2 * pad), g = s.getContext('2d'); setT(g, font);
+    const cx = s.width / 2, cy = s.height / 2 + size * .08;
+    if (plate > 0) { g.filter = `blur(${size * .3}px)`; g.fillStyle = `rgba(0,0,0,${plate})`; g.fillText(txt, cx, cy + size * .05); g.fillText(txt, cx, cy + size * .05); g.filter = 'none'; }
+    g.fillStyle = color; g.fillText(txt, cx, cy); s.tw = w; s.th = size; return s;
+  });
+}
+// outline ("glass") type for behind the speaker
+function outlineS(txt, size, face = 'VB') {
+  return sprite(`o|${txt}|${size}|${face}`, () => {
+    const font = `${size}px ${face}`, w = tw(font, txt), pad = size * .4;
+    const s = mk(w + 2 * pad, size * 1.4 + 2 * pad), g = s.getContext('2d'); setT(g, font);
+    const cx = s.width / 2, cy = s.height / 2 + size * .08;
+    const fg = g.createLinearGradient(0, cy - size * .5, 0, cy + size * .5); fg.addColorStop(0, 'rgba(255,255,255,0.20)'); fg.addColorStop(1, 'rgba(255,255,255,0.02)');
+    g.fillStyle = fg; g.fillText(txt, cx, cy);
+    g.shadowColor = 'rgba(255,214,10,0.55)'; g.shadowBlur = size * .06; g.lineWidth = Math.max(3, size * .009); g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineJoin = 'round';
+    g.strokeText(txt, cx, cy); g.shadowBlur = 0; g.lineWidth = 1.2; g.strokeStyle = 'rgba(255,240,180,0.6)'; g.strokeText(txt, cx, cy - 2);
+    s.tw = w; s.th = size; return s;
+  });
+}
+// draw a sprite centred at (x,y). wipe: right-to-left reveal 0..1 (Arabic-script reading direction)
+function put(sp, x, y, o = {}) {
+  const { a = 1, blur = 0, sc = 1, wipe = 1, sx = 1, layer = 'front' } = o; if (L !== layer || a <= 0.003 || wipe <= 0) return;
+  X.save(); X.globalAlpha = cl(a); if (blur > .3) X.filter = `blur(${blur}px)`;
+  const w = sp.width * sc * sx, h = sp.height * sc, x0 = x - w / 2, y0 = y - h / 2;
+  if (wipe < 1) { const txw = sp.tw * sc, edge = x + txw / 2 - txw * wipe - sp.th * sc * .25; X.beginPath(); X.rect(edge, y0, x0 + w - edge, h); X.clip(); }
+  X.drawImage(sp, x0, y0, w, h); X.restore(); drew = true;
+}
+// typewriter (right-aligned growth for RTL) with a yellow cursor
+function typeL(txt, x, y, size, t, t0, t1, o = {}) {
+  const { face = 'VL', a = 1, cursorUntil = t1 + .9, color = '#fff' } = o;
+  if (t < t0 || a <= 0) return;
+  const chars = [...txt], n = Math.round(chars.length * lin(t, t0, t1)), sub = chars.slice(0, n).join('');
+  const full = tw(`${size}px ${face}`, txt), xr = x + full / 2;
+  if (n > 0) { const sp = lineS(sub, size, face, color); put(sp, xr - sp.tw / 2, y, { a }); }
+  const subw = n > 0 ? tw(`${size}px ${face}`, sub) : 0;
+  const on = t < t1 || (t < cursorUntil && ((t - t1) * 2.4) % 1 < .55);
+  if (on && L === 'front') { X.save(); X.globalAlpha = a; X.shadowColor = 'rgba(255,214,10,.8)'; X.shadowBlur = 10; X.fillStyle = YEL; X.fillRect(xr - subw - size * .28, y - size * .55, Math.max(3, size * .07), size * 1.05); X.restore(); drew = true; }
+}
+// ---------- glass shapes ----------
+function rrect(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+// frosted dark glass panel (front) / its blur mask (glass)
+function glassPanel(pathFn, a = 1, o = {}) {
+  if (a <= 0.003) return; const { tint = 'rgba(16,16,18,0.42)', glow = .35, edge = .5 } = o;
+  X.save(); X.globalAlpha = cl(a);
+  if (L === 'glass') { pathFn(X); X.fillStyle = '#fff'; X.fill(); X.restore(); drew = true; return; }
+  if (L !== 'front') { X.restore(); return; }
+  pathFn(X); X.shadowColor = 'rgba(0,0,0,0.35)'; X.shadowBlur = 40; X.shadowOffsetY = 14; X.fillStyle = tint; X.fill();
+  X.shadowColor = 'transparent'; X.save(); X.clip();
+  const b = X.getTransform(); const hl = X.createLinearGradient(0, 0, 0, 1920); X.fillStyle = 'rgba(255,255,255,0.07)'; X.fill(); X.restore();
+  pathFn(X); X.shadowColor = `rgba(255,214,10,${glow})`; X.shadowBlur = 26; X.lineWidth = 2.2; X.strokeStyle = `rgba(255,255,255,${edge})`; X.stroke();
+  X.restore(); drew = true;
+}
+function badge(x, y, r, a, sc = 1, glyph = '؟') {
+  if (L !== 'front' || a <= 0) return; X.save(); X.globalAlpha = a; X.translate(x, y); X.scale(sc, sc);
+  X.shadowColor = 'rgba(255,214,10,.75)'; X.shadowBlur = 24; X.fillStyle = YEL; X.beginPath(); X.arc(0, 0, r, 0, 7); X.fill();
+  X.shadowBlur = 0; X.lineWidth = 2; X.strokeStyle = 'rgba(255,255,255,.8)'; X.stroke();
+  setT(X, `${r * 1.25}px VB`); X.fillStyle = '#1a1a1a'; X.fillText(glyph, 0, r * .08); X.restore(); drew = true;
+}
+// question pill: grows sideways from a small pill, badge pops on its top edge, then the question types in
+function qPill(txt, x, y, t, t0, tEnd, o = {}) {
+  if (t < t0 || t > tEnd) return; const size = o.size || 46;
+  const w = tw(`${size}px VBo`, txt) + 120, h = size * 2.5;
+  const p = eo(lin(t, t0, t0 + .4)), out = eio(lin(t, tEnd - .22, tEnd));
+  const ww = lerp(150, w, p), a = (0.4 + .6 * eo(lin(t, t0, t0 + .15))) * (1 - out);
+  const blur = (1 - p) * 10 + out * 10;
+  glassPanel(g => rrect(g, x - ww / 2, y - h / 2, ww, h, h / 2), a);
+  if (L === 'front' && blur > 1) { /* soften the pill edges while it grows */ }
+  badge(x, y - h / 2, size * .72, a * eo(lin(t, t0 + .12, t0 + .38)), .6 + .4 * eo(lin(t, t0 + .12, t0 + .4)));
+  if (L === 'front') typeL(txt, x, y + size * .12, size, t, t0 + .35, t0 + .35 + Math.min(1.1, [...txt].length * .045), { face: 'VBo', a: 1 - out, cursorUntil: tEnd });
+}
+// highlight bar: white wipe first, then it turns into dark glass with a yellow edge, text resolves inside
+function hBar(txt, x, y, t, t0, tEnd, size = 48) {
+  if (t < t0 || t > tEnd) return; const w = tw(`${size}px VBo`, txt) + 70, h = size * 1.75;
+  const p = eo(lin(t, t0, t0 + .28)), q = eo(lin(t, t0 + .22, t0 + .5)), out = eio(lin(t, tEnd - .2, tEnd));
+  const ww = w * p, x0 = x + w / 2 - ww;
+  if (L === 'glass') { X.save(); X.globalAlpha = q * (1 - out); X.fillStyle = '#fff'; X.fillRect(x0, y - h / 2, ww, h); X.restore(); drew = true; return; }
+  if (L !== 'front') return;
+  X.save(); X.globalAlpha = 1 - out;
+  X.fillStyle = `rgba(255,255,255,${(1 - q) * .95})`; X.fillRect(x0, y - h / 2, ww, h);
+  X.fillStyle = `rgba(14,14,16,${q * .55})`; X.fillRect(x0, y - h / 2, ww, h);
+  X.shadowColor = 'rgba(255,214,10,.8)'; X.shadowBlur = 18 * q; X.strokeStyle = `rgba(255,214,10,${q})`; X.lineWidth = 3; X.strokeRect(x0, y - h / 2, ww, h);
+  X.restore(); drew = true;
+  put(lineS(txt, size, 'VBo', '#fff', 0), x, y + size * .08, { a: q * (1 - out), blur: (1 - q) * 6 });
+}
+function headline(txt, x, y, t, t0, tEnd, o = {}) {
+  if (t < t0 - .01 || t > tEnd) return; const { size = 140, col = 'y', mode = 'wipe' } = o;
+  const p = eo(lin(t, t0, t0 + (mode === 'wipe' ? .42 : .34))), out = eio(lin(t, tEnd - .2, tEnd));
+  const sp = headS(txt, size, col);
+  if (mode === 'wipe') put(sp, x, y, { wipe: p, blur: (1 - p) * 7 + out * 12, a: 1 - out });
+  else if (mode === 'slide') put(sp, x - (1 - p) * 260, y, { blur: (1 - p) * 16 + out * 12, a: (0.3 + .7 * p) * (1 - out), sx: 1 + (1 - p) * .18 });
+  else put(sp, x, y + (1 - p) * 26, { blur: (1 - p) * 14 + out * 12, a: p * (1 - out), sc: .94 + .06 * p });
+}
+function line(txt, x, y, t, t0, tEnd, o = {}) {
+  if (t < t0 || t > tEnd) return; const { size = 54, face = 'VL' } = o;
+  const p = eo(lin(t, t0, t0 + .35)), out = eio(lin(t, tEnd - .2, tEnd));
+  put(lineS(txt, size, face), x, y + (1 - p) * 18, { blur: (1 - p) * 10 + out * 10, a: p * (1 - out) });
+}
+// ---------- motifs ----------
+function hexPath(g, cx, cy, R, rot) { g.beginPath(); for (let i = 0; i <= 6; i++) { const an = rot + i * Math.PI / 3 - Math.PI / 2; const px = cx + R * Math.cos(an), py = cy + R * Math.sin(an); i ? g.lineTo(px, py) : g.moveTo(px, py); } g.closePath(); }
+function hexagon(cx, cy, R, t, t0, tEnd) {
+  if (L !== 'back' || t < t0 || t > tEnd) return;
+  const p = eo(lin(t, t0, t0 + .6)), out = lin(t, tEnd - .38, tEnd), rot = (t - t0) * .05, sc = .86 + .14 * p;
+  const per = 6 * R * sc;
+  X.save(); X.lineCap = 'round';
+  X.globalAlpha = 1 - eio(out);
+  X.setLineDash(out > 0 ? [3, 12] : [per * p, per]);
+  hexPath(X, cx, cy, R * sc, rot); X.shadowColor = 'rgba(255,214,10,0.95)'; X.shadowBlur = 28; X.lineWidth = 6; X.strokeStyle = 'rgba(255,248,215,0.95)'; X.stroke();
+  X.shadowBlur = 10; X.lineWidth = 2; X.strokeStyle = 'rgba(255,255,255,0.6)'; hexPath(X, cx, cy, R * sc * .84, -rot * 1.4); X.stroke();
+  X.setLineDash([]); const na = eo(lin(t, t0 + .35, t0 + .7)) * (1 - out);
+  X.globalAlpha = na; X.shadowBlur = 12;
+  for (const i of [0, 2, 4]) { const an = -rot * 1.4 + i * Math.PI / 3 - Math.PI / 2, r = R * sc * .84; const px = cx + r * Math.cos(an), py = cy + r * Math.sin(an); X.strokeStyle = YEL; X.lineWidth = 2.5; X.strokeRect(px - 8, py - 8, 16, 16);
+    X.beginPath(); X.moveTo(px, py); X.lineTo(px + 34 * Math.cos(an + .9), py + 34 * Math.sin(an + .9)); X.strokeStyle = 'rgba(255,255,255,.55)'; X.lineWidth = 1.5; X.stroke(); }
+  X.restore(); drew = true;
+}
+function outlineBehind(txt, x, y, size, t, t0, tEnd, face = 'VB') {
+  if (L !== 'back' || t < t0 || t > tEnd) return;
+  const p = eo(lin(t, t0, t0 + .7)), out = eio(lin(t, tEnd - .3, tEnd));
+  put(outlineS(txt, size, face), x, y + (1 - p) * 90, { a: p * .95 * (1 - out), blur: (1 - p) * 18 + out * 10, sc: .96 + .04 * p, layer: 'back' });
+}
+const FA = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+// ---------- scenes ----------
+function render(t, layer) {
+  L = layer; drew = false; X.clearRect(0, 0, 1080, 1920); X.setLineDash([]);
+  const [hx, hy, fh] = head(t);
+  const sx = (w, x) => cl(x, 60 + w / 2, 900 - w / 2); // keep a block of width w inside the Shorts safe zone
+  // S1 0-3.93: storefront, she walks in. Everything is pinned to her head (tracked).
+  if (t < T.cut2) {
+    const R = Math.max(fh * 1.32, 150);
+    hexagon(hx, hy - fh * .06, R, t, .12, T.cut2 - .02);
+    const yH = cl(hy + fh * .55 + R * .62 + 95, 300, 1250), xH = sx(640, hx);
+    headline('تولیدکننده', xH, yH, t, T.prod - .25, T.cut2, { size: 132 });
+    line('چه انتظاری باید از یه', xH, yH - 112, t, T.q1, T.cut2, { size: 52 });
+    qPill('داشته باشی؟', sx(520, hx), yH + 165, t, T.dashte - .45, T.cut2 + .01, { size: 46 });
+  }
+  // S2 3.93-7.23: office. A return-request notification stays pinned beside her head.
+  else if (t < T.cut3) {
+    const cw = 620, ch = 176, x = sx(cw, hx - 10), y = cl(hy + fh * .85 + 140, 300, 1200);
+    const t0 = T.cut2 + .22, p = eo(lin(t, t0, t0 + .38)), out = eio(lin(t, T.cut3 - .2, T.cut3));
+    const yy = y + (1 - p) * 34, a = p * (1 - out);
+    glassPanel(g => rrect(g, x - cw / 2, yy - ch / 2, cw, ch, 36), a, { tint: 'rgba(16,16,18,0.5)' });
+    if (L === 'front' && a > 0) {
+      const ix = x + cw / 2 - 66, iy = yy;
+      X.save(); X.globalAlpha = a; X.shadowColor = 'rgba(255,214,10,.7)'; X.shadowBlur = 20; X.fillStyle = YEL; X.beginPath(); X.arc(ix, iy, 40, 0, 7); X.fill();
+      X.shadowBlur = 0; X.strokeStyle = '#1a1a1a'; X.lineWidth = 6; X.lineCap = 'round'; X.lineJoin = 'round';
+      X.beginPath(); X.arc(ix + 2, iy + 4, 15, -Math.PI * .5, Math.PI * .6); X.stroke();          // return arrow
+      X.beginPath(); X.moveTo(ix - 12, iy - 20); X.lineTo(ix + 3, iy - 11); X.lineTo(ix - 10, iy - 1); X.stroke(); X.restore(); drew = true;
+      put(lineS('مرجوعی', 44, 'VB', '#fff', 0), x + cw / 2 - 120 - tw('44px VB', 'مرجوعی') / 2, yy - 34, { a, blur: (1 - p) * 8 });
+      put(lineS('همین الان', 28, 'VL', 'rgba(255,255,255,.6)', 0), x - cw / 2 + 90, yy - 34, { a: a * .9 });
+      const bw = tw('40px VL', '«سایزش کوچیک شده!»');
+      typeL('«سایزش کوچیک شده!»', x + cw / 2 - 120 - bw / 2, yy + 34, 40, t, T.cust + .1, T.ret + .3, { a: 1 - out, cursorUntil: T.small });
+    }
+    headline('کوچیک شده', sx(640, hx), cl(y + ch / 2 + 130, 300, 1380), t, T.small - .08, T.cut3, { size: 128 });
+  }
+  // S3 7.23-8.98 "no problem happens" / 8.98-12.73 glass arch
+  else if (t < T.cut4) {
+    if (t < T.arch) {
+      const y = cl(hy + fh * .62 + 140, 300, 1220), x = sx(700, hx);
+      headline('هیچ مشکلی', x, y, t, T.hich + .14, T.arch + .01, { size: 136 });
+      hBar('اتفاق نمی‌افته', x, y + 128, t, T.ettefagh - .05, T.arch + .01);
+    } else {
+      const aw = 660, x = sx(aw, hx), top = 960, r = aw / 2;
+      const p = eo(lin(t, T.arch + .06, T.arch + .62)), out = eio(lin(t, T.cut4 - .32, T.cut4)), dy = (1 - p) * 760 + out * 760;
+      const arch = g => { g.beginPath(); g.moveTo(x - r, 1960); g.lineTo(x - r, top + r + dy); g.arc(x, top + r + dy, r, Math.PI, 0); g.lineTo(x + r, 1960); g.closePath(); };
+      glassPanel(arch, 1, { tint: 'rgba(14,14,16,0.34)', glow: .45, edge: .7 });
+      if (L === 'front') {
+        line('ما همه‌ی کارامونو', x, top + 205 + dy, t, T.hame, T.cut4, { size: 50 });
+        headline('آب‌رفتـــش', x, top + 340 + dy, t, T.abraft - .1, T.cut4, { size: 140 });
+        line('رو می‌گیریم', x, top + 482 + dy, t, T.migirim - .1, T.cut4, { size: 104, face: 'VT' });
+      }
+    }
+  }
+  // S4 12.73-15.8 polyester question
+  else if (t < T.cut5) {
+    const y = cl(hy + fh * .7 + 150, 300, 1180), x = sx(700, hx);
+    typeL('جنس محصولاتتون', x, y - 118, 52, t, T.jens, T.jens + .8, { cursorUntil: T.poly });
+    headline('پلی‌استر', x, y, t, T.poly - .12, T.cut5, { size: 150 });
+    if (t > T.poly + .3) badge(x - tw('150px VB', 'پلی‌استر') / 2 - 70, y - 40, 34, eo(lin(t, T.poly + .3, T.poly + .55)) * (1 - eio(lin(t, T.cut5 - .2, T.cut5))));
+    line('که نیست؟', x, y + 122, t, T.nist - .05, T.cut5, { size: 56 });
+  }
+  // S5 15.8-25.03 natural fibres
+  else if (t < T.cut6) {
+    if (t < T.mesl) {
+      outlineBehind('طبیعی', 540, cl(hy - fh * .25, 330, 900), 340, t, T.alyaf - .35, T.mesl);
+      const y = cl(hy + fh * .7 + 160, 300, 1260), x = sx(760, hx);
+      typeL('کارای ما همه‌شون', x, y - 124, 54, t, T.karaye - .05, T.karaye + .9, { cursorUntil: T.alyaf });
+      headline('الیاف طبیعی', x, y, t, T.alyaf - .1, T.mesl, { size: 138, mode: 'slide' });
+    } else if (t < T.hichkodum) {
+      // punch-in + glass lens circles
+      const p = eo(lin(t, T.mesl + .02, T.mesl + .6)), out = eio(lin(t, T.hichkodum - .22, T.hichkodum));
+      glassPanel(g => { g.beginPath(); g.arc(lerp(1260, 940, p), lerp(120, 330, p), 230, 0, 7); }, 1 - out, { tint: 'rgba(255,255,255,0.10)', glow: .25, edge: .6 });
+      glassPanel(g => { g.beginPath(); g.arc(lerp(-260, -40, p), 1560, 300, 0, 7); g.arc(lerp(-260, -40, p), 1560, 236, 7, 0, true); }, (1 - out) * .9, { tint: 'rgba(255,255,255,0.10)', glow: .2, edge: .55 });
+      const y = cl(hy + fh * .62 + 150, 300, 1230), x = sx(640, hx);
+      headline('پنبه', x, y, t, T.panbe - .12, T.hichkodum, { size: 176, col: 'w', mode: 'pop' });
+      hBar('مثل همین کار', x, y + 140, t, T.mesl + .05, T.hichkodum);
+    } else {
+      const y = cl(hy + fh * .7 + 160, 300, 1230), x = sx(700, hx);
+      headline('هیچ‌کدوم', x, y, t, T.hk - .1, T.cut6, { size: 140 });
+      line('از کارای ما', x, y - 116, t, T.hk + .4, T.cut6, { size: 52 });
+      typeL('توش مواد استفاده نمی‌شه', x, y + 124, 52, t, T.tush - .05, T.tush + 1.3, { cursorUntil: T.cut6 });
+    }
+  }
+  // S6 25.03-27.87 search card: "how many models a year?"
+  else if (t < T.cut7) {
+    const cw = 760, ch = 214, x = sx(cw, hx), y = cl(hy + fh * .8 + 190, 300, 1240);
+    const t0 = T.cut6 + .08, p = eo(lin(t, t0, t0 + .45)), out = eio(lin(t, T.cut7 - .2, T.cut7)), a = (1 - out);
+    glassPanel(g => rrect(g, x - cw / 2 * (.9 + .1 * p), y - ch / 2 * (.9 + .1 * p), cw * (.9 + .1 * p), ch * (.9 + .1 * p), 40), a * (.5 + .5 * p), { tint: 'rgba(16,16,18,0.48)' });
+    if (L === 'front') {
+      const r = eo(lin(t, t0 + .25, t0 + .6)) * a;
+      put(lineS('جست‌وجو', 30, 'VBo', YEL, 0), x + cw / 2 - 90, y - 64, { a: r });
+      X.save(); X.globalAlpha = r; rrect(X, x - cw / 2 + 36, y - 22, cw - 72, 84, 42); X.fillStyle = 'rgba(255,255,255,0.10)'; X.fill(); X.lineWidth = 2; X.strokeStyle = 'rgba(255,255,255,0.5)'; X.stroke();
+      const mx = x + cw / 2 - 86, my = y + 20; X.lineWidth = 4; X.strokeStyle = '#fff'; X.beginPath(); X.arc(mx, my - 3, 13, 0, 7); X.stroke(); X.beginPath(); X.moveTo(mx - 9, my + 7); X.lineTo(mx - 19, my + 17); X.stroke(); X.restore(); drew = true;
+      const q = 'چند مدل در سال؟', qw = tw('44px VBo', q), qx = x + cw / 2 - 120 - qw / 2;
+      typeL(q, qx, y + 22, 44, t, T.chand - .15, T.model + .35, { face: 'VBo', a, cursorUntil: T.cut7 });
+      // magnifying glass slides in over the query
+      const m = eo(lin(t, T.model + .4, T.model + .85)); if (m > 0) {
+        const lx = lerp(x + 520, qx - qw * .1, m), ly = lerp(y + 380, y + 22, m), lr = 74;
+        X.save(); X.globalAlpha = m * a; X.beginPath(); X.arc(lx, ly, lr, 0, 7); X.clip();
+        X.fillStyle = 'rgba(30,30,32,0.55)'; X.fill(); X.translate(lx, ly); X.scale(1.45, 1.45); X.translate(-lx, -ly);
+        const sp = lineS(q, 44, 'VBo', '#fff', 0); X.drawImage(sp, qx - sp.width / 2, y + 22 - sp.height / 2); X.restore();
+        X.save(); X.globalAlpha = m * a; X.shadowColor = 'rgba(255,214,10,.7)'; X.shadowBlur = 16; X.lineWidth = 9; X.strokeStyle = '#f4f4f4';
+        X.beginPath(); X.arc(lx, ly, lr, 0, 7); X.stroke(); X.lineWidth = 18; X.lineCap = 'round'; X.strokeStyle = '#1d1d1f'; X.beginPath();
+        X.moveTo(lx + lr * .72, ly + lr * .72); X.lineTo(lx + lr * 1.7, ly + lr * 1.7); X.stroke(); X.restore();
+      }
+    }
+  }
+  // S7 27.87-33.67 "at least 500-600 models a year"
+  else if (t < T.cut8) {
+    if (t < T.fekr) {
+      const y = cl(hy + fh * .7 + 170, 300, 1260);
+      typeL('مدلامون که زیاده…', sx(600, hx), y, 56, t, T.zyade - .05, T.zyade + .9, { cursorUntil: T.fekr });
+    } else {
+      const c = eo(lin(t, T.hadaghal - .1, T.sheshsad + .2)), n = Math.round(lerp(100, 600, c) / 10) * 10;
+      outlineBehind(FA(n), 540, cl(hy - fh * .2, 360, 860), 470, t, T.fekr + .05, T.cut8);
+      const y = cl(hy + fh * .62 + 150, 300, 1230), x = sx(720, hx);
+      line('حداقل', x, y - 120, t, T.hadaghal - .05, T.cut8, { size: 54 });
+      headline(`${FA(500)} تا ${FA(600)}`, x, y, t, T.pansad - .12, T.cut8, { size: 150 });
+      hBar('مدل در سال', x, y + 140, t, T.modelDar - .1, T.cut8);
+    }
+  }
+  // S8 33.67-36.43 "do you keep your products current?"
+  else if (t < T.cut9) {
+    const y = cl(hy + fh * .72 + 150, 300, 1200), x = sx(700, hx);
+    typeL('محصولاتتونو', x, y - 118, 52, t, T.mahsul + .05, T.mahsul + .7, { cursorUntil: T.zamane });
+    headline('به‌روز', x, y, t, T.zamane - .1, T.cut9, { size: 160 });
+    line('می‌کنید؟', x, y + 124, t, T.mikonid - .08, T.cut9, { size: 56 });
+    if (t > T.zamane + .25) badge(x - tw('160px VB', 'به‌روز') / 2 - 66, y - 46, 34, eo(lin(t, T.zamane + .25, T.zamane + .5)));
+  }
+  // S9 36.43-end: brand layout
+  else {
+    const p = eo(lin(t, T.cut9 + .1, T.cut9 + .6)), dx = (1 - p) * 1150;
+    outlineBehind('MAHLIN', 470, cl(hy - fh * .35, 330, 700), 190, t, T.cut9 + .35, T.end + .1, 'MS');
+    const panel = g => { g.beginPath(); g.moveTo(1080 + dx, 100); g.bezierCurveTo(860 + dx, 520, 1010 + dx, 860, 760 + dx, 1080); g.bezierCurveTo(560 + dx, 1250, 240 + dx, 1150, -40 + dx, 1170);
+      g.lineTo(-40 + dx, 1960); g.lineTo(1120 + dx, 1960); g.lineTo(1120 + dx, 120); g.closePath(); };
+    if (L === 'glass') glassPanel(panel, p);
+    if (L === 'front' && p > 0) {
+      X.save(); X.filter = p < .98 ? `blur(${(1 - p) * 14}px)` : 'none';
+      panel(X); const gr = X.createLinearGradient(0, 300, 0, 1920); gr.addColorStop(0, 'rgba(38,38,42,0.80)'); gr.addColorStop(.45, 'rgba(22,22,25,0.88)'); gr.addColorStop(1, 'rgba(10,10,12,0.93)'); X.fillStyle = gr; X.fill();
+      X.shadowColor = 'rgba(255,214,10,.7)'; X.shadowBlur = 22; X.lineWidth = 3; X.strokeStyle = 'rgba(255,255,255,0.75)'; X.stroke();
+      X.shadowBlur = 0; X.translate(-14, 10); X.lineWidth = 1.5; X.strokeStyle = 'rgba(255,214,10,0.65)'; X.stroke(); X.restore(); drew = true;
+      const wp = eo(lin(t, T.cut9 + .5, T.cut9 + 1.0));
+      X.save(); X.globalAlpha = wp; X.filter = wp < .98 ? `blur(${(1 - wp) * 10}px)` : 'none'; X.letterSpacing = `${lerp(60, 34, wp)}px`;
+      setT(X, '150px ML'); X.direction = 'ltr'; X.shadowColor = 'rgba(0,0,0,.5)'; X.shadowBlur = 30; X.fillStyle = '#fff'; X.fillText('MAHLIN', 498, 1290); X.restore();
+      // light streak across the wordmark
+      const s = lin(t, 38.05, 38.6); if (s > 0 && s < 1) { const lx = lerp(-100, 1180, eio(s)); X.save(); const g2 = X.createLinearGradient(lx - 200, 0, lx + 200, 0);
+        g2.addColorStop(0, 'rgba(255,214,10,0)'); g2.addColorStop(.5, 'rgba(255,245,200,0.95)'); g2.addColorStop(1, 'rgba(255,214,10,0)'); X.fillStyle = g2;
+        X.shadowColor = YEL; X.shadowBlur = 30; X.fillRect(lx - 200, 1376, 400, 5); X.restore(); }
+      typeL('یکی از مهم‌ترین وظیفه‌های مهلین', 498, 1388, 46, t, T.vazife - .45, T.mahlin + .45, { face: 'VL', cursorUntil: T.end });
+    }
+  }
+  return drew;
+}
+window.render = render;
+</script></body></html>
