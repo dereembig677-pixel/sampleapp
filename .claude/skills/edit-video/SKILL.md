@@ -52,3 +52,62 @@ faster-whisper, PyTorch). For Persian subtitle alignment also `pip install trans
    digits, safe zone, audio balance. Fix and re-render.
 8. **Deliver**: 1080×1920 H.264 + AAC, < 100 MB if it goes into git; save the render project in
    `output/<name>-project/` (never commit licensed fonts); commit, push, send the file.
+
+## 3. Lessons from past edits (apply every time)
+From the MAHLIN clothing reel (Dec 2026); the full project is in `output/mahlin-clothing-project/`.
+**Getting the files**
+- Drive links: list a folder with the Google Drive connector, then download each file with
+  `https://drive.usercontent.google.com/download?id=ID&export=download&confirm=t`.
+- GitHub raw is blocked (403) from this container; npm, PyPI and Hugging Face work. Get fonts and models from those.
+  A file of a few hundred bytes is an error page: check file sizes before using anything you downloaded.
+
+**Raw phone footage**
+- 4K HEVC 60 fps is often stored sideways. Check the rotation, then make one working file first
+  (`transpose=…,scale=1080:1920,fps=30`) and build everything on that.
+- The music is often baked into the voice track. You can't duck it, so keep SFX quiet and mix around it.
+
+**Tracking text to the head**
+- MediaPipe's `solutions` module is gone. Use YuNet face detection (HF `opencv/face_detection_yunet`) and the
+  MODNet ONNX person matte (HF `Xenova/modnet`).
+- Smooth the face track per shot and reset it at every cut. Apply the same camera transform (punch-in or zoom)
+  to the track that you apply to the footage, so elements stay on the head.
+
+**Graphics**
+- In `render(t, layer)`, every draw helper must check its layer. Otherwise graphics are drawn twice
+  (back + front + glass).
+- After rendering, check every text on full-resolution stills:
+  - Light or yellow text over light clothing needs a tinted glass card behind it.
+  - Make each line shrink to fit a maximum width; long Persian CTA lines overflow at headline size.
+  - Keep logos and wordmarks off the speaker's clothes.
+- Palette, story-based motifs and sparse SFX are standing preferences: see `video-references`.
+  These were the main fixes the user asked for (tech motifs on a clothing story, too many SFX after 10 s,
+  colours that didn't match the footage).
+- Transitions on human or fashion stories: a warm light leak or a soft blur, not a glitch.
+
+**Transcript**
+- The user corrects Persian ASR words after the first delivery: dialect words (e.g. «قدر»), dropped
+  words («ضمانتم») and brand names («ماهلین»).
+- Ask for the spelling of brand names up front. With the first delivery, list every word you are not sure of
+  with its timestamp. Re-align (CTC) after every text correction.
+
+**Render**
+- Compositing in one Python process takes about 6 min for 39 s. Split it into 4 chunk workers and concatenate.
+
+## 4. Before/after promo (offer after a finished edit)
+The user wants these to promote their editing service; the template is in `output/mahlin-before-after-project/`.
+
+**Layout** (light background, from the user's sample)
+- Small «قبل» card (the raw cut, synced to the edit's timeline) on the left, behind.
+- Big «بعد» card (the finished edit) on the right.
+- Dark pill labels with a gold dot above each card.
+- Call to action below: «"ادیت" رو کامنت کنید / تا ادیت ویدیوتون رو سفارش بدید», with «ادیت» in the accent colour.
+
+**Colours** come from the video: background, ink and accent are sampled from the footage.
+
+**Pipeline**
+- `overlay.html` + `render_overlay.js` render bg.png plus the fg intro frames (0–2 s).
+- `composite_ba.py` composites `before.mov after.mp4 overlay_dir out.mp4`:
+  - cards with rounded corners, a cream border and soft shadows;
+  - intro: each card slides up, scales .96→1 and goes from blurred to sharp;
+  - audio is taken from the edit.
+- Both sources must be 1080×1920 at 30 fps with the same length.
