@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:MB;src:url(Morabba-Black.ttf)}@font-face{font-family:MH;src:url(Morabba-Heavy.ttf)}
+@font-face{font-family:PB;src:url(Peyda-Black.ttf)}body{margin:0;background:transparent}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas><script>
+// Before/after layout (after the user's sample). Palette from the MAHLIN footage: warm cream background,
+// dark taupe text/pills, muted gold accent. layer 'bg' = background, 'fg' = pills + CTA (intro-animated).
+const C = document.getElementById('c'), X = C.getContext('2d');
+const INK = '#3A2F2B', GOLD = '#B8914A', CREAM = '#F6F1E8';
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lin = (t, a, b) => cl((t - a) / (b - a)), es = p => 1 - Math.pow(1 - cl(p), 3);
+window.ready = Promise.all(['MB', 'MH', 'PB'].map(f => document.fonts.load(`40px ${f}`, 'ادیت قبل')));
+function setT(font, align = 'center') { X.font = font; X.direction = 'rtl'; X.textAlign = align; X.textBaseline = 'middle'; }
+function pill(txt, x, y, t, t0) {               // x,y = centre
+  const p = es(lin(t, t0, t0 + .45)); if (p <= 0) return;
+  setT('42px PB'); const w = X.measureText(txt).width + 104, h = 66;
+  X.save(); X.globalAlpha = p; X.filter = p < .98 ? `blur(${(1 - p) * 8}px)` : 'none'; X.translate(0, (1 - p) * 16);
+  X.shadowColor = 'rgba(58,47,43,.30)'; X.shadowBlur = 22; X.shadowOffsetY = 8; X.fillStyle = INK;
+  X.beginPath(); X.roundRect(x - w / 2, y - h / 2, w, h, h / 2); X.fill(); X.shadowColor = 'transparent';
+  X.fillStyle = CREAM; X.fillText(txt, x + 18, y + 3);
+  X.fillStyle = GOLD; X.beginPath(); X.arc(x - w / 2 + 34, y, 7, 0, 7); X.fill(); X.restore();
+}
+function line(parts, y, t, t0, size = 84) {      // parts: [[text, colour], ...] laid out right-to-left, word reveal; shrinks to fit 940px
+  setT(`${size}px MB`, 'right'); const words = []; parts.forEach(([s, c]) => s.split(' ').forEach(w => words.push([w, c])));
+  { let probe = 0; words.forEach(([w]) => probe += X.measureText(w).width + 22); if (probe > 940) { size = Math.floor(size * 940 / probe); setT(`${size}px MB`, 'right'); } }
+  const gap = 22, ws = words.map(([w]) => X.measureText(w).width), total = ws.reduce((a, b) => a + b, 0) + gap * (ws.length - 1);
+  let xr = 540 + total / 2;
+  words.forEach(([w, c], i) => { const p = es(lin(t, t0 + i * .07, t0 + i * .07 + .45));
+    X.save(); X.globalAlpha = p; X.filter = p < .98 ? `blur(${(1 - p) * 10}px)` : 'none'; X.fillStyle = c; X.fillText(w, xr, y + (1 - p) * 20); X.restore(); xr -= ws[i] + gap; });
+}
+window.render = (t, layer) => {
+  X.clearRect(0, 0, 1080, 1920);
+  if (layer === 'bg') {
+    const g = X.createRadialGradient(540, 820, 80, 540, 900, 1250); g.addColorStop(0, '#FBF8F3'); g.addColorStop(.6, '#F3EEE6'); g.addColorStop(1, '#E6DED3');
+    X.fillStyle = g; X.fillRect(0, 0, 1080, 1920);
+    X.globalAlpha = .05; X.strokeStyle = '#7a6a60'; X.lineWidth = 1;            // faint linen weave, clothing theme
+    for (let i = 0; i < 1080; i += 7) { X.beginPath(); X.moveTo(i, 0); X.lineTo(i, 1920); X.stroke(); }
+    for (let j = 0; j < 1920; j += 7) { X.beginPath(); X.moveTo(0, j); X.lineTo(1080, j); X.stroke(); }
+    X.globalAlpha = 1; return;
+  }
+  pill('بعد', 507, 250, t, .45); pill('قبل', 189, 558, t, .6);
+  line([['«ادیت»', GOLD], ['رو کامنت کنید', INK]], 1392, t, .85);
+  line([['تا ادیت ویدیوتون رو سفارش بدید', INK]], 1490, t, 1.05, 62);
+};
+</script></body></html>
