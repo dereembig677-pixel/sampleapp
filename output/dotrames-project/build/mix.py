@@ -18,13 +18,19 @@ cues=[ # (time, file, gain dB)
 ]
 for i,b in enumerate(sorted(set([S["C"],S["D"],S["E"],S["H"],S["I"],K["pay"]]))):
     cues.append((b-0.2,f"sfx/whoosh-{1+i%3}.wav",-11))
+# soft sound palette: swap sharp effects for soft ones, then tame every effect (high cut, fade-in, -3 dB)
+SOFT={"sfx/whoosh-1.wav":"sfx/whoosh-3.wav","sfx/whoosh-2.wav":"sfx/whoosh-3.wav","sfx/whoosh-cine.wav":"sfx/cc0-whoosh-reverse.wav",
+ "sfx/send-swoosh.wav":"sfx/whoosh-3.wav","sfx/tech-glitch-1.wav":"sfx/cc0-whoosh-reverse.wav",
+ "sfx/pop-2.wav":"sfx/pop-1.wav","sfx/pop-3.wav":"sfx/pop-1.wav","sfx/impact-1.wav":"sfx/impact-2.wav",
+ "sfx/tech-notification-2.wav":"sfx/tech-ui-confirm.wav","sfx/riser-1.wav":"sfx/cc0-swell-short.wav"}
+cues=[(t,SOFT.get(f,f),g-3) for t,f,g in cues]
 inp=["-i",f"{SC}/voice.wav","-stream_loop","-1","-i",f"{L}/music/infinity.mp3"]
 fc=["[0:a]highpass=f=80,acompressor=threshold=-20dB:ratio=3:attack=5:release=120:makeup=2,alimiter=limit=0.89[v]",
     f"[1:a]atrim=0:{TOTAL},asetpts=PTS-STARTPTS,volume=-21dB,volume='if(gte(t,{K['pay']+0.45}),2.5,1)':eval=frame,afade=t=in:d=0.6,afade=t=out:st={TOTAL-1.2}:d=1.2[m]"]
 mx=["[v]","[m]"]
 for i,(t,f,g) in enumerate(cues):
     inp+=["-i",f"{L}/{f}"]; n=i+2; d=int(max(0,t)*1000)
-    fc.append(f"[{n}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={g}dB,adelay={d}|{d}[s{i}]"); mx.append(f"[s{i}]")
+    fc.append(f"[{n}:a]aformat=sample_rates=48000:channel_layouts=stereo,lowpass=f=5500,highpass=f=90,afade=t=in:d=0.02,volume={g}dB,adelay={d}|{d}[s{i}]"); mx.append(f"[s{i}]")
 fc.append("".join(mx)+f"amix=inputs={len(mx)}:normalize=0:duration=first,atrim=0:{TOTAL}[pre]")
 pre=f"{SC}/mix_pre.wav"
 subprocess.run(["ffmpeg","-v","error","-y",*inp,"-filter_complex",";".join(fc),"-map","[pre]","-ar","48000",pre],check=True)

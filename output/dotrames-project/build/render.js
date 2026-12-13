@@ -146,8 +146,8 @@ ec.innerHTML=`<div id="tile"></div>
 <div class="ec" id="ecSlo" style="top:705px;font-family:Doran;font-weight:700;font-size:50px">دوترامس، همیشه <span class="y">همراه</span> شما</div>
 <div class="btn" id="b1" style="left:990px;top:800px;width:380px"><svg class="out"><rect x="1" y="1" width="378" height="94" rx="24" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="2"/></svg>
  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 10.5l5 5 5-5"/><path d="M5 20h14"/></svg><span>دانلود اپلیکیشن</span></div>
-<div class="btn" id="b2" style="left:550px;top:800px;width:380px;font-family:Doran;font-weight:700;direction:ltr"><svg class="out"><rect x="1" y="1" width="378" height="94" rx="24" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="2"/></svg>
- <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span style="font-size:34px">app.dotrames.com</span></div>
+<div class="btn" id="b2" style="left:550px;top:800px;width:380px;font-family:Doran;font-weight:700;direction:rtl"><svg class="out"><rect x="1" y="1" width="378" height="94" rx="24" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="2"/></svg>
+ <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span style="font-size:34px;font-family:Doran;font-weight:700">وب اپلیکیشن</span></div>
 <div class="ec" id="ecUrl" style="top:935px;font-family:Doran;font-weight:500;font-size:26px;letter-spacing:10px;direction:ltr;opacity:.85">www.dotrames.com</div>`;
 const tile=$('#tile'); const ti=el('img','',tile); ti.src='assets/icon.png'; Object.assign(ti.style,{width:'100%',height:'100%'});
 ['b1','b2'].forEach(id=>{const r=$('#'+id+' rect'); const L=2*(378+94); r.style.strokeDasharray=L; r.dataset.L=L;});
