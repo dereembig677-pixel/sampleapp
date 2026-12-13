@@ -30,6 +30,15 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- **Audio: original recording only by default** — no background music, no sound effects, no processing,
+  unless the user asks for them in that edit. Mux the source audio stream-copied and verify it is identical.
+- **Nothing may touch the speaker's head or face (hood/hair included)** — text, cards, badges, shadows or
+  light effects. Track the head per frame and keep text ≥ 30 px above it (see `edit-video` §3).
+- **Every spoken line must have on-screen text** — check the very end of the video too.
+- When asked for "white + a colour from the footage", sample the accent from the set (gold `#F2B544` for
+  the red/gold set of the ravirale edit). User-provided fonts also include Doran and Hediyeh (licensed).
+- Revisions: keep the approved style and change only what the user lists; don't apply long generic briefs
+  wholesale.
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital
