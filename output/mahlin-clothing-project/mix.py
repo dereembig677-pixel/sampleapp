@@ -12,7 +12,7 @@ CUES = [
     # 0-10 s: the hook carries a little more sound design
     (0.00, "subdrop.wav", -22), (0.15, "shine.mp3", -22),           # ring starts being sewn
     (1.83, "text1.wav", -19),                                       # "producer"
-    (3.00, "pop.mp3", -20),                                         # question pill
+    (2.30, "pop.mp3", -21),                                         # "producer"
     (4.08, "whoosh1.wav", -21, 0, 0.9),                             # hang tag swings in
     (6.28, "text3.wav", -20),                                       # "shrunk"
     (7.49, "text1.wav", -21),                                       # "no problem"

@@ -163,6 +163,17 @@ function card(x, y, w, h, t, t0, tEnd) {
   if (t < t0 || t > tEnd) return; const p = es(lin(t, t0, t0 + .45)), out = eio(lin(t, tEnd - .22, tEnd));
   glassPanel(g => rrect(g, x - w / 2, y - h / 2 + (1 - p) * 40, w, h, 42), p * (1 - out), { tint: 'rgba(52,43,40,0.55)', edge: .35 });
 }
+function chapterTag(n, t, t0) {
+  if (t < t0 || t > t0 + 2.3) return; const p = es(lin(t, t0, t0 + .45)), out = eio(lin(t, t0 + 2.0, t0 + 2.3)), a = p * (1 - out);
+  const w = 250, h = 78, x = 900 - w / 2 + (1 - p) * 120, y = 330;
+  if (L === 'glass') return;
+  glassPanel(g => rrect(g, x - w / 2, y - h / 2, w, h, 20), a, { tint: 'rgba(246,241,232,0.93)', edge: .9 });
+  if (L !== 'front' || a <= 0) return;
+  X.save(); X.globalAlpha = a; X.filter = p < .98 ? `blur(${(1 - p) * 8}px)` : 'none';
+  X.setLineDash([8, 6]); X.lineWidth = 2; X.strokeStyle = 'rgba(120,98,86,.6)'; X.beginPath(); X.roundRect(x - w / 2 + 10, y - h / 2 + 10, w - 20, h - 20, 12); X.stroke(); X.setLineDash([]);
+  X.fillStyle = 'rgba(70,58,54,1)'; X.beginPath(); X.arc(x + w / 2 - 30, y, 7, 0, 7); X.fill();
+  setT(X, '40px PB'); X.fillStyle = '#3a2f2b'; X.fillText(`انتظار ${FA(n)}`, x - 12, y + 3); X.restore(); drew = true;
+}
 const FA = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
 // ---------- scenes ----------
 function render(t, layer) {
@@ -174,13 +185,9 @@ function render(t, layer) {
     const R = Math.max(fh * 1.05, 120);
     stitchRing(hx, hy - fh * .08, R, t, .15, T.cut2 - .02);
     const yH = cl(hy + fh * .45 + R + 70, 300, 1250), xH = sx(640, hx);
-    words('چه انتظاری باید از یه', xH, yH - 112, t, T.q1, T.cut2, { size: 54 });
-    words('تولیدکننده', xH, yH, t, T.prod - .12, T.cut2, { size: 136, head: true, col: 'a' });
-    if (t > T.dashte - .3) {
-      const p = es(lin(t, T.dashte - .3, T.dashte + .15)), w = 330, h = 92, y = yH + 150, x = sx(w, hx);
-      glassPanel(g => rrect(g, x - w / 2 * (.85 + .15 * p), y - h / 2, w * (.85 + .15 * p), h, h / 2), p * (1 - eio(lin(t, T.cut2 - .2, T.cut2))));
-      words('داشته باشی؟', x, y + 2, t, T.dashte - .15, T.cut2, { size: 44, face: 'PSB' });
-    }
+    words(`${FA(4)} انتظار`, xH, yH - 128, t, T.q1 + .06, T.cut2, { size: 128, head: true, col: 'a', per: .2 });
+    words('که باید از یک', xH, yH - 8, t, 1.14, T.cut2, { size: 56, per: .16 });
+    words('تولیدکننده داشت', xH, yH + 100, t, T.prod - .1, T.cut2, { size: 92, head: true, col: 'w', per: .5 });
   }
   // S2 3.93-7.23 the complaint, on a hang tag pinned beside her head; "shrunk" shrinks
   else if (t < T.cut3) {
@@ -294,6 +301,7 @@ function render(t, layer) {
       words('یکی از مهم‌ترین وظیفه‌های ماهلین', 500, 1440, t, T.yeki - .05, T.end + .2, { size: 46, face: 'MoL', per: .12 });
     }
   }
+  chapterTag(1, t, T.cut2 + .05); chapterTag(2, t, T.cut4 + .05); chapterTag(3, t, T.cut6 + .05); chapterTag(4, t, T.cut8 + .05);
   return drew;
 }
 window.render = render;
