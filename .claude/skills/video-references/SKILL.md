@@ -105,3 +105,82 @@ The combined rules are in `joseph-editing-style/SKILL.md` section 9. Headline fi
 | 19 | `19-joseph-claude-replicates-my-style.mp4` | [breakdown](../joseph-editing-style/breakdowns/16-claude-replicates-my-style.md) |
 | 20 | `20-joseph-282k-secret-program-offer.mp4` | [breakdown](../joseph-editing-style/breakdowns/17-282k-secret-program-offer.md) |
 | 21 | `21-joseph-purple-set-guarantee-plan.mp4` | [breakdown](../joseph-editing-style/breakdowns/18-purple-set-guarantee-plan.md) |
+
+## 22–23 - "Armchair kashida" pair (NOT Joseph style)
+The user gave these as a style to learn with the explicit note **"Don't use Joseph"**: when an edit asks
+for this style, follow the recipe below and do not mix in `joseph-editing-style` rules.
+Two ads cut in the same house style by one studio: a single locked-off 4K-ish talking head of a
+presenter in a cream armchair on a dark, warmly lit set, no B-roll cuts at all. All energy comes from
+**punch-in reframes + kinetic type + one accent colour**. 25–30 fps, 720×1280, 17–21 s, voice-led,
+loud master (peak ≈ 0 dBFS, mean ≈ -16 dB).
+
+### 22-persian-red-neon-kashida-armchair.mp4 (21 s, Persian, male, red accent)
+Script (agency pitch): «چرا بعضی برندها در اینستاگرام بیشتر دیده می‌شوند؟ / راز آن فقط محتوای خوب نیست /
+بلکه محتوای حرفه‌ای است / هدف ما ساخت یک ویدیو نیست / هدف ما این است که برند شما دیده شود و در ذهن
+مخاطب ماندگار بماند / آیا وقت آن نرسیده که برند شما متفاوت دیده شود؟ / پس برای ساخت محتوای اختصاصی
+برندتان همین حالا با ما در تماس باشید». Story = hook question → myth-bust (not X, but Y) → promise →
+rhetorical question → CTA. One graphic "card" per sentence, nothing left on screen between sentences.
+- **Typography system:** one huge keyword per sentence (چرا، محتوا، بلکه، هدف ما، آیا، پس) in heavy
+  sans with an exaggerated **kashida stretch** (the word is drawn as two halves joined by a long
+  horizontal stroke), next to/under it 2–3 lines of small light text, tightly stacked, right-aligned.
+  Keyword colour: **neon red with outer glow** (or white when it's a statement); the small lines white.
+  Highlighted single words inside a plain line turn red (e.g. «برند»); one line uses an orange
+  highlighter bar that wipes across behind the words (14–15 s).
+- **Text motion:** kashida word **grows outward from the join** (stroke extends, letters slide apart)
+  while blurring in; small lines type/fade in word by word just after. Exits: the stroke **retracts and
+  the word collapses back into a short line**, then a 1–2 frame light-line flick. Text sits beside the
+  head (upper third, x right) or across the chest (lower third); it never covers the face.
+- **Intro (0–2.7 s):** the frame is wrapped onto a **convex lens / globe** - curved black edges top and
+  bottom, a warm orange disc behind the head with a white light ring sweeping around it, «چرا» + «؟»
+  in neon. Then the lens flattens out to full frame.
+- **Reframes / transitions:** digital punch-in between wide (full body), medium and close every
+  sentence; **horizontal whip-pan with strong motion blur** into the next crop (3.0 s, 16.1 s);
+  **soft white light-leak wash → B&W profile close-up** for the "our goal is not…" line (6.6–7.4 s),
+  with a warm practical bulb flaring top-left; a **pink/magenta→orange light-leak sweep** introducing
+  «آیا» (13.4 s); a **gold light streak** curving across the body (4.6–5.1 s).
+- **Motion graphics:** thin neon outline **star shapes** (white top-left, orange bottom-right) drifting
+  in the corners during the "brand seen" section; thin red dash/line accents next to keywords.
+- **Grade:** desaturated, cool-dark greens in the background, warm wood floor; the speaker's skin
+  stays natural. B&W only for the single emphasis shot.
+- Weak points: red/orange text breaks this user's white+yellow rule (swap the accent to yellow
+  `#FFD60A` when adapting); small secondary lines are too thin to read on a phone; last frame is a
+  plain cut, no end card/logo.
+
+### 23-arabic-orange-glow-kashida-armchair.mp4 (17 s, Arabic (Gulf/Levantine), female, orange accent)
+Script (personal-brand content offer): «بعد 20 سنة بالطب / إنت ما عندك بس معلومات / عندك مدرسة / طريقة
+بالتشخيص، طريقة بالتفكير / ومواقف علّمتك أشياء ما بتنعطى بالكتب / هذا هو المحتوى يلي لازم الناس تعرفك
+فيه / تواصل معنا / خلّي خبرتك لاسم بيعيش أونلاين». Story = credential → reframe (you have a school,
+not info) → list of 3 → contrast with books → "this is the content" → CTA → payoff line.
+- **Typography system:** same kashida-stretch display word (طريقة، مواقف، لاسم، خبرتك), here **white
+  or orange with a soft warm glow**, small bold sub-words stacked above/below it (بالتشخيص / بالتفكير
+  appear one after another as the list is spoken). Big **number "20"** in orange counts/scales in next to
+  «بعد / سنة», with a **radial dial / arc gauge** drawn around the head that sweeps in and vanishes.
+- **Pill system:** white rounded pill with black bold text («الطب», «هذا هو المحتوى»), drop shadow,
+  small orange **+ (medical cross) badge** popping on top; the pill stretches open horizontally from a
+  dot, then a smaller grey second line types in under it. CTA = small **orange pill with the Instagram
+  icon + handle** at chest height, popping in and out.
+- **Vertical side words:** «مدرسة» and «معلومات» rotated 90°, huge, sliding up the left/right edges in
+  glass panels, while **a collage of photo cards (clinic, colleagues, articles) fades in behind the
+  speaker** as a blurred, low-opacity wall (2–5 s) - context B-roll without cutting away.
+- **Big shape wipe:** an **orange half-disc rises from the bottom** carrying a white line-icon (book
+  that opens) and the phrase «ما بتنعطى بالكتب» **curved along the arc**, rotating as it rises
+  (9.2–10.4 s), then sinks out.
+- **Transitions:** 1–2 frame **colour-invert / overexposed cyan flash** as a hard accent (5.0 s);
+  instant punch from medium to wide (7.8 s) and back; thin white **outline circles** drift slowly in
+  the corners as ambient decoration; the end **dims the whole frame to near black** on the final line.
+- **Grade:** warm brown/amber, crushed blacks, practical lamps glowing; the orange accent is picked
+  from the set's warm light so graphics feel lit by the room.
+- Weak points: orange accent again conflicts with the white+yellow rule (use yellow); the curved arc text
+  is hard to read while rotating; a lot of tiny secondary Arabic text.
+
+### What to take from 22–23 (house recipe)
+1. One static A-roll + 3 crop sizes (wide/medium/close) - change crop on every sentence; whip-pan with
+   motion blur or light-leak wash as the only "cuts".
+2. **One display word per sentence with kashida stretch** (Persian/Arabic only - the stroke grows out,
+   then retracts to exit) + 1–3 small supporting lines. Clear screen between sentences.
+3. One accent colour taken from the set lighting, used for the keyword glow, highlighter bars, pills and
+   shapes; everything else white. (For this user: accent = yellow.)
+4. Recurring light objects: soft glow on keywords (keep it a subtle warm glow - the user said no neon), light streaks, light leaks, thin outline shapes
+   (stars, circles, dial arcs). Calm ambient drift, no bounce.
+5. Hook graphic in the first frame (lens-warp + light ring, or number + dial); payoff/CTA as a small
+   pill; fade or dim at the end.
