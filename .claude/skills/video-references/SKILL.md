@@ -105,3 +105,17 @@ The combined rules are in `joseph-editing-style/SKILL.md` section 9. Headline fi
 | 19 | `19-joseph-claude-replicates-my-style.mp4` | [breakdown](../joseph-editing-style/breakdowns/16-claude-replicates-my-style.md) |
 | 20 | `20-joseph-282k-secret-program-offer.mp4` | [breakdown](../joseph-editing-style/breakdowns/17-282k-secret-program-offer.md) |
 | 21 | `21-joseph-purple-set-guarantee-plan.mp4` | [breakdown](../joseph-editing-style/breakdowns/18-purple-set-guarantee-plan.md) |
+
+## 22-character-group-pan-then-solo-portraits.mp4 (14.5 s, 1276×718 landscape, music only)
+"Trend" template: one group illustration, then each character on its own. Dark grey-blue ink
+illustrations on a black background. No text, no subtitles.
+- **Timeline:** group shot 0–5.17 s → hard cut → 5 solo portraits of ~1.73 s each (5.17 / 6.95 / 8.65 /
+  10.45 / 12.15 s), the last one held until the end.
+- **Motion:** group shot is zoomed to ~1.36× and pans at a steady speed from the left edge to the right edge (the
+  source art steps at ~5 fps). Each solo has a slow push-in, ~1.00→1.06×, centred.
+- **Transitions:** the group→first-solo change is a hard cut. Every solo→solo change is a 0.1 s (3-frame) cross-dissolve.
+- **Sound:** a single music track (AAC 44.1 kHz stereo, ~-14 dB mean) with no voice or SFX. It is reused as the soundtrack when
+  remaking the template.
+- **Weak points:** low resolution (718p) and a choppy 5 fps feel in the pan.
+- **Used for:** the SpongeBob version (`spongebob-trend.mp4`, 7 characters). It keeps the same song and 5.17 s intro, and
+  the 7 solos split the remaining time (~1.33 s each) because the user chose to keep the song length.
