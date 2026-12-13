@@ -75,6 +75,25 @@ ONLY Claude" (cropped out of the 16:9 video, 15:49–16:42). Also saved: the who
   preferences; text sometimes small for phone viewing; very dense SFX can feel busy; ends abruptly
   with no CTA.
 
+## 22-arabic-teal-glass-doctor-personal-brand.mp4 (22.5 s, 720×1280, Arabic) - not Joseph
+Agency ad for doctors ("ÉPOPÉE"), Levantine Arabic, one presenter on a teal seamless set. Full breakdown with
+timeline: `references/22-arabic-teal-glass-doctor-personal-brand.md`.
+- Story: hook contradiction → "Google it" proof → "but" turn → three-item value list → thesis → brand → CTA.
+  One sentence = one shot = one graphic.
+- Cutting: two framings (medium / wide) of one take, hard cut on every sentence, every 2–2.5 s.
+- Type: extra-bold rounded Arabic headline in cyan with white inner highlight + glow; thin white secondary line;
+  kashida stretching on key words; sub-phrases in a flat cyan highlight bar; giant stroke-only glass numbers/words
+  ("100", "personal brand") behind the subject.
+- Motion: RTL write-on headlines (no bounce), typewriter lines with a blinking cursor, white-wipe-then-colour bars,
+  blur-to-sharp pops, slide-ins with motion blur; graphics leave with the shot.
+- Graphics, all frosted glass + glow: hexagon frame behind the head, "?" question pill, Google search card with a
+  magnifying glass, a glass arch that refracts the body, glass lens circles, a curved brand-poster layout, an
+  orange Instagram CTA pill.
+- Transitions: hard cuts; a 2-frame colour-inverted glitch flash before the brand; an S-curve glass wipe into
+  the brand layout; fade to black. SFX on nearly every pop, music bed, -14.4 LUFS.
+- Weak points: cyan-on-teal contrast, text up < 1.5 s, CTA < 1 s, head covers the outline title. For this user swap
+  cyan for yellow/white.
+
 ## 04–21 - Joseph's 18 reference reels (Joseph editing style)
 720×1280, 30 fps, 43–122 s each, English talking-head promos and explainers by the creator of reference 03.
 Studied frame by frame per the PDF method. Full per-video breakdowns, timelines, measured values and weak
