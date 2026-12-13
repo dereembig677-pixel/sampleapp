@@ -30,6 +30,8 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- **Reference 22 is NOT Joseph style.** When the user asks for the ref-22 look ("red neon armchair"
+  style), do not load or mix in `joseph-editing-style` rules — use the ref-22 breakdown below.
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital
@@ -74,6 +76,74 @@ ONLY Claude" (cropped out of the 16:9 video, 15:49–16:42). Also saved: the who
 - Weak points: springy overshoot and green/blue text clash with this user's white+yellow / no-bounce
   preferences; text sometimes small for phone viewing; very dense SFX can feel busy; ends abruptly
   with no CTA.
+
+## 22-persian-red-neon-armchair-kinetic-cta.mp4 - NOT Joseph style (21 s, 720×1280 25 fps, Persian)
+Persian brand/agency promo ("custom content for your brand"): one speaker in a cream bouclé armchair,
+dark green panelled library set, warm tungsten practicals, wooden floor. ~-14 LUFS, LRA 2.8 (dense,
+voice + soft bed). The user wants this style learned in full **without Joseph**.
+
+**Storytelling (problem → reframe → goal → question → solution → CTA, a beat every ~2–3 s):**
+0–3 s hook question «چرا بعضی برندها در اینستاگرام بیشتر دیده می‌شوند؟» → 3.5–7 s reframe «راز آن محتوای خوب
+نیست / بلکه محتوای حرفه‌ای است» → 7–9 s «هدف ما ساخت یک ویدیو نیست!» → 9.5–12 s «هدف ما … که **برند** شما
+دیده شود» → 12–16 s «آیا وقت آن نرسیده که برند شما **متفاوت دیده شود**» → 16.5–19 s «پس برای ساخت محتوای
+اختصاصی برندتان» → 19–21 s CTA «همین حالا با ما در ارتباط شوید…». Each beat opens with a one-word
+question/connector word (چرا / راز / بلکه / هدف ما / آیا / پس / همین حالا) as the visual anchor.
+
+**Shots / camera:** a single take cut into 3 framings — wide (full chair + floor), medium (waist-up,
+digital punch-in), and a profile/side close-up (7–8.5 s, likely a second camera) for the "not just a
+video" line. Every cut is hidden inside a transition; slow continuous push-in on each shot.
+
+**Typography system (the core of the style):**
+- **Hero word**: one short word, huge (~1/3 frame width), heavy rounded Persian display weight, **red
+  neon** (`#FF2A2A`-ish fill with a soft red outer glow / bloom, sometimes a white-hot core); sits top
+  third, beside the head (right side when the speaker is left/centre).
+- **Support lines**: 2–4 tiny light-weight white lines stacked under/beside the hero word, right-aligned,
+  wide letter-spacing (kashida-stretched, e.g. «برنـــد تـــان», «نیســـت»). Big/small contrast ≈ 6:1.
+- **Thin accent rules**: hairline white bar beside a small kicker («راز آن ——») and a thin red underline
+  bar under «هدف ما».
+- **Keyword highlight inside a white line**: one word swapped to red («که **برند** شما دیده شود»).
+- **Marker highlight**: orange/amber text on a soft orange highlighter band («متفاوت دیده شود»), placed
+  on the chest — the one "subtitle-like" low-position caption. Orange also used for 1–2 lower lines.
+- Text depth: hero word goes **behind the head/body** (matte) in medium shots («محصول خوب»).
+
+**Text motion:**
+- Letter/stroke **write-on** for hero words (چرا builds stroke by stroke, glow flares then settles).
+- **Horizontal wipe/slide with motion blur** for red hero lines (محصول خوب slides in from the left edge,
+  stretched kashida trails), exits by sliding out the same way.
+- Small lines: soft **blur + fade, staggered per line** (~3–4 frames apart); on exit they dissolve/
+  scramble out letter by letter.
+- «بلکه» enters below then **swaps places** with the line above it (position flip) — a playful re-layout.
+- CTA «همین حالا» glitches/flickers in red with an RGB-ish jitter, then the line under it types on.
+
+**Motion graphics / effects:**
+- **Intro**: frame starts as a **warped/bent page** (fisheye/cylindrical curl with black around), the video
+  unbends into full frame within ~0.5 s; the bottom edge stays a black curved mask for the first ~2.8 s.
+- **Glowing circle**: big warm-orange semi-transparent disc behind the speaker's head with a **white neon
+  ring drawing around it** (stroke write-on, bright leading tip) for the hook — a spotlight/halo.
+- **Light streak**: a gold/amber curved light ribbon sweeps across the frame (4.3–4.8 s) as a beat accent.
+- **Neon outline stars**: white star outline top-left and orange star outline bottom-right, slowly
+  rotating/drifting in corners during the «هدف ما» section — decorative frame dressing, then fade out.
+- **Practical bloom**: the ceiling lamp in the profile shot gets a big glow; warm orange light leaks and
+  floor reflections are graded up.
+- Grade: dark teal-green shadows, warm skin and wood, slightly desaturated mids; vignette.
+
+**Transitions (each one different, 0.2–0.4 s):**
+fast **whip pan / horizontal motion blur** (3 s, 16 s) · **zoom-through to the shoulder** with heavy
+blur into the next shot (8.5 s) · **pink-magenta light-leak / gradient flash** sweep (11.3 s) · hard
+punch-in cut from wide to medium · warped intro unbend. Transitions land on the beat-start words.
+
+**Sound:** steady music bed under voice, whooshes on whip/zoom transitions, shimmer/riser on the light
+streak and the ring draw-on (inferred from the visual hits; loudness -14 LUFS integrated).
+
+**How to apply (our version):** one hero word per beat in neon + tiny stretched support lines; rotate
+2–3 framings of one take; use a different short transition per beat; keep the circle/ring and streak as
+the "signature" accents. **Keep the user's colour rule in mind**: the reference uses red/orange text;
+ask whether to keep red neon for this style or map it to yellow `#FFD60A`.
+
+**Weak points to avoid:** text sometimes too small/thin to read on a phone (support lines ~14 px at
+720 p); hero text sits near the top edge (outside the Shorts safe zone, y < 250 at 1080×1920); the
+orange marker caption is low-contrast; the black curved mask lingers too long in the intro; star
+outlines are a bit decorative/template-like; the CTA is cut off abruptly at the end with no hold.
 
 ## 04–21 - Joseph's 18 reference reels (Joseph editing style)
 720×1280, 30 fps, 43–122 s each, English talking-head promos and explainers by the creator of reference 03.
