@@ -101,10 +101,10 @@ function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);
 // ---------- portfolio / testimonial phone card ----------
 const cardImgs={}; let cardIdx=[];
 function drawCard(t, f){
-  const tin=0.40, tout=2.90;
+  const tin=0.52, tout=2.84;
   if(t<tin-0.02||t>3.08) return;
   const pin=expoOut(prog(t,tin,0.38)); const pout=expoIn(prog(t,tout,0.14));
-  const w=360,h=637, cx0=240, cy0=880;
+  const w=310,h=549, cx0=196, cy0=880;
   const cx=cx0 - pout*700, cy=cy0 + (1-pin)*260;
   const ang=(-4 + (1-pin)*-6)*Math.PI/180;
   const blur=(1-pin)*12 + pout*18;
@@ -115,7 +115,7 @@ function drawCard(t, f){
   const sw=prog(t,1.60,0.22);
   ctx.save(); ctx.globalAlpha=clamp(pin*1.3)*(1-pout*0.6); ctx.filter=blur>0.3?`blur(${blur}px)`:'none';
   ctx.translate(cx,cy); ctx.rotate(ang);
-  ctx.shadowColor='rgba(10,0,4,0.65)'; ctx.shadowBlur=50; ctx.shadowOffsetY=18;
+  ctx.shadowColor='rgba(10,0,4,0.55)'; ctx.shadowBlur=26; ctx.shadowOffsetX=-6; ctx.shadowOffsetY=14;
   ctx.fillStyle='#111'; rr(ctx,-w/2,-h/2,w,h,34); ctx.fill(); ctx.shadowColor='transparent';
   ctx.save(); rr(ctx,-w/2,-h/2,w,h,34); ctx.clip();
   if(img) ctx.drawImage(img,-w/2,-h/2,w,h);
@@ -138,7 +138,7 @@ function handlePill(t){
   const tin=3.76,tout=5.62; if(t<tin||t>tout+0.25) return;
   const p=expoOut(prog(t,tin,0.4)), o=expoIn(prog(t,tout,0.18));
   ctx.save(); ctx.font='500 38px Inter'; const tw=ctx.measureText('ravirale.studio').width;
-  const fullW=tw+130, h=82, cx=540, cy=1300;
+  const fullW=tw+130, h=82, cx=540, cy=1340;
   const w=Math.max(h, fullW*p*(1-o)); const a=clamp(p*2)*(1-o);
   ctx.globalAlpha=a; ctx.filter=`blur(${(1-p)*8+o*8}px)`;
   ctx.shadowColor='rgba(10,0,4,0.5)'; ctx.shadowBlur=30; ctx.shadowOffsetY=10;
@@ -189,34 +189,45 @@ function goldStreak(t){
 }
 
 // ---------- main ----------
+// ---------- tracking: every title block rides above the tracked head (hood incl.), inside the safe zone ----------
+let HEAD=[];
+const GAP=30, TOPMIN=258;
+function track(f, top, bottom, fn){
+  const h=HEAD[Math.min(f,HEAD.length-1)]; if(!h){fn();return;}
+  const limit=h[1]-GAP; let dy=Math.max(-220,Math.min(60,limit-bottom));
+  ctx.save();
+  if(top+dy<TOPMIN){ const sc=(limit-TOPMIN)/(bottom-top); ctx.translate(540,TOPMIN); ctx.scale(sc,sc); ctx.translate(-540,-top); }
+  else ctx.translate(0,dy);
+  fn(); ctx.restore();
+}
 function render(t){
   const f=Math.round(t*30);
   ctx.clearRect(0,0,W,H);
   // S1  (medium framing, head top ~ y520)
-  if(t<1.75){
+  if(t<1.75) track(f,255,540,()=>{
     drawWords(['اول'],[0.04],t,880,304,'DoranMed',50,GOLD,1.46);
     const e=kashEnv(t,0.32,0.45,190,1.44);
     let r=null; if(e.on) r=drawKashida('nemune',880,452,e.ext,WHITE,e.alpha,e.blur,0);
     if(r) drawWords(['ببینیم'],[1.02],t,r.left+170,520,'DoranReg',48,WHITE,1.46,'left');
-  }
+  });
   drawCard(t,f);
   // S2
-  if(t>=1.58 && t<3.1){
+  if(t>=1.58 && t<3.1) track(f,255,540,()=>{
     drawWords(['بعد'],[1.60],t,880,304,'DoranMed',50,GOLD,2.84);
     const e=kashEnv(t,1.76,0.42,170,2.82);
     let r=null; if(e.on) r=drawKashida('rezayat',880,452,e.ext,WHITE,e.alpha,e.blur,0);
     if(r) drawWords(['مشتری‌ها'],[2.30],t,r.left+200,520,'DoranReg',48,WHITE,2.84,'left');
-  }
+  });
   goldStreak(t);
   // S3 (close-up, head top ~ y620)
-  if(t>=3.0 && t<4.5){
+  if(t>=3.0 && t<4.5) track(f,266,540,()=>{
     badge(852,302,34,'۳',t,3.02,4.12);
     drawWords(['بعد'],[3.02],t,800,318,'DoranMed',50,GOLD,4.12);
     const e=kashEnv(t,3.18,0.4,200,4.10);
     let r=null; if(e.on) r=drawKashida('pijet',880,450,e.ext,WHITE,e.alpha,e.blur,0);
     if(r) drawWords(['رو','بفرست'],[3.58,3.76],t,r.left+250,520,'DoranReg',48,WHITE,4.12,'left');
-  }
-  if(t>=4.2 && t<6.0){
+  });
+  if(t>=4.2 && t<6.0) track(f,270,592,()=>{
     const p=expoOut(prog(t,4.24,0.35)), o=expoIn(prog(t,5.66,0.16)), a=clamp(p*1.5)*(1-o);
     if(a>0){
       ctx.save(); ctx.font='190px Hediyeh'; ctx.direction='rtl'; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
@@ -229,20 +240,20 @@ function render(t){
       ctx.fillText('رایگان',540,420+(1-p)*20); ctx.restore();
     }
     drawWords(['بررسیش','کنیم'],[4.96,5.58],t,540,575,'DoranReg',50,WHITE,5.68,'center');
-  }
+  });
   handlePill(t);
   // S4 (wide, head top ~ y724)
   ambient(t);
-  if(t>=5.9 && t<7.5) drawWords(['این','۳','تا','کار'],[5.92,6.44,6.60,6.80],t,540,340,'DoranMed',66,WHITE,7.24,'center');
+  if(t>=5.9 && t<7.5) track(f,284,362,()=>drawWords(['این','۳','تا','کار'],[5.92,6.44,6.60,6.80],t,540,340,'DoranMed',66,WHITE,7.24,'center'));
   recapPill(t,0,'۱','نمونه‌کار'); recapPill(t,1,'۲','رضایت مشتری'); recapPill(t,2,'۳','بررسی رایگان پیج');
-  if(t>=7.4){
+  if(t>=7.4) track(f,298,682,()=>{
     drawWords(['قبل','از'],[7.48,7.78],t,540,352,'DoranMed',62,WHITE,9.94,'center');
     const e=kashEnv(t,7.94,0.5,215,9.92);
     if(e.on) drawKashida('viral',540,575,e.ext,GOLD,e.alpha,e.blur,34,'center');
     drawWords(['شدن'],[8.26],t,540,660,'DoranMed',62,WHITE,8.50,'center');
     // missing line at 9–10 s: «باید انجامش بدی» (word-synced, same small-line style)
     drawWords(['باید','انجامش','بدی'],[8.64,9.00,9.40],t,540,660,'DoranMed',62,WHITE,9.94,'center');
-  }
+  });
 }
 window.render=render;
 window.ready=(async()=>{
@@ -252,7 +263,7 @@ window.ready=(async()=>{
   makeKashida('rezayat','رض','ایت','MorabbaBlack',150);
   makeKashida('pijet','پی','جت','MorabbaBlack',150);
   makeKashida('viral','وی','رال','MorabbaBlack',210);
-  cardIdx=window.CARD_IDX||[];
+  cardIdx=window.CARD_IDX||[]; HEAD=window.HEAD||[];
   await Promise.all(cardIdx.map(i=>new Promise(r=>{const im=new Image(); im.onload=()=>{cardImgs[i]=im;r()}; im.onerror=r; im.src=`card/${String(i).padStart(4,'0')}.jpg`;})));
   return Object.keys(cardImgs).length;
 })();

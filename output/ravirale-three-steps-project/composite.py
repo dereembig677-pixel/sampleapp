@@ -12,7 +12,7 @@ def expo_in(x): x = clamp(x); return 0 if x <= 0 else 2 ** (10 * (x - 1))
 def ease_io(x): x = clamp(x); return 4*x*x*x if x < .5 else 1 - (-2*x + 2) ** 3 / 2
 def lerp(a, b, p): return a + (b - a) * p
 
-WIDE = (1.0, 1080, 1920); MED = (1.25, 864, 2152); CLOSE = (1.75, 1020, 1834)
+WIDE = (1.0, 1080, 1920); MED = (1.25, 864, 1936); CLOSE = (1.75, 1020, 1697)   # framed lower = headroom for titles
 
 def cam(t):
     """returns (zoom, centre x, centre y, horizontal whip offset in output px, whip blur px)"""
@@ -30,7 +30,7 @@ def cam(t):
         w = 1 - expo_out((t - 3.0) / 0.16)
         return (z, CLOSE[1], CLOSE[2], w * 420, w * 140)
     p = clamp((t - 5.85) / 4.4)
-    return (1.0 + 0.08 * ease_io(p), lerp(1080, 1030, p), lerp(1920, 1890, p), 0, 0)
+    return (1.0 + 0.08 * ease_io(p), lerp(1080, 1030, p), 0, 0, 0)   # push-in anchored to the top edge (keeps headroom)
 
 def crop_rect(z, cx, cy):
     cw, ch = SRC_W / z, SRC_H / z

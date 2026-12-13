@@ -7,6 +7,7 @@ const { chromium } = require('playwright'); const fs=require('fs'); const path=r
   const p=await b.newPage({viewport:{width:1080,height:1920}});
   const idx=JSON.parse(fs.readFileSync(path.join(__dirname,'card/index.json')));
   await p.addInitScript(`window.CARD_IDX=${JSON.stringify(idx)}`);
+  await p.addInitScript(`window.HEAD=${fs.readFileSync(path.join(__dirname,'head.json'))}`);
   p.on('console',m=>console.log('page:',m.text())); p.on('pageerror',e=>console.log('ERR',e.message));
   await p.goto('file://'+path.join(__dirname,'graphics.html'));
   console.log('card imgs', await p.evaluate(()=>window.ready));
