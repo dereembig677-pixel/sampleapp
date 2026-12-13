@@ -30,6 +30,9 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- **"Use the video's own colour palette"** = sample the palette from the footage being edited (k-means on
+  frames) and build the graphics from it (its darks, neutrals, and its most characteristic hue as the
+  accent) instead of the reference's colours. Report the swatches used.
 - **Reference 22 is NOT Joseph style.** When the user asks for the ref-22 look ("red neon armchair"
   style), do not load or mix in `joseph-editing-style` rules — use the ref-22 breakdown below.
 
@@ -144,6 +147,50 @@ ask whether to keep red neon for this style or map it to yellow `#FFD60A`.
 720 p); hero text sits near the top edge (outside the Shorts safe zone, y < 250 at 1080×1920); the
 orange marker caption is low-contrast; the black curved mask lingers too long in the intro; star
 outlines are a bit decorative/template-like; the CTA is cut off abruptly at the end with no hold.
+
+## 23-arabic-warm-glass-ui-pills-countup.mp4 - NOT Joseph style (17.3 s, 720×1280 30 fps, Arabic)
+Arabic talking head (woman in black suit, cream armchair, dark warm-brown studio with plants and
+practicals). Personal-brand promo ("after 20 years in medicine… your expertise deserves a name that
+lives online"). -14.5 LUFS, LRA 3, voice + soft bed. Look = **premium warm "glass UI"**: every graphic is a
+clean interface element (counter, pill, glass card, badge, wheel, tag), palette strictly
+**orange/peach gradient + cream white + dark brown**.
+
+**Structure / pacing:** a new graphic idea every ~2–3 s, 7 distinct devices in 17 s, never two of the same
+type in a row. Framing alternates **wide (full chair)** and **medium/close (punch-in cut)** on each beat;
+hard cuts, one inverted flash.
+
+**Devices (in order):**
+1. **Count-up number** (0:00–0:05): "2 → 20" counts up in a big rounded bold numeral with peach→cream
+   vertical gradient + soft glow; a small 2-line stacked label beside it («بعد / سنة»). Behind the speaker's
+   head a **segmented radial dial** (thin concentric arcs + a thick wedge) sweeps open, then fades.
+2. **White pill caption with badge** (1.0 s): white rounded pill, heavy dark text («الطـب» with kashida),
+   wrapped by a translucent **glass outer pill (double outline)**; a small **round orange badge with a white
+   icon (+)** sits on the pill's top edge. Text wipes in RTL inside the pill.
+3. **Glass collage** (1.5–4.8 s): semi-transparent photo cards (B-roll stills) tile the top half behind
+   the speaker (person stays in front via matte); **tall glass cards with vertical rotated big text**
+   («معلومات», «مدرسة») slide up from the bottom corners, rounded top corner, frosted blur.
+4. **Inverted negative flash** (4.8 s, 2–3 frames, cyan-tinted negative) as the transition.
+5. **Thin glowing word** (5.0–7.4 s): huge ultra-light weight word stretched with kashida («طريقـــــة»),
+   white with soft glow, written on; tiny **bold** sublines pop at its two ends («بالتفكير», «بالتشخيص»);
+   a thin arc line hugs the word's end.
+6. **Bold gradient keyword** (7.5–10.3 s): «مواقـــف» heavy, orange gradient, long kashida bar acting as an
+   underline, small white subline under it («علمتك اشياء»), placed mid-frame beside the speaker.
+7. **Rotating half-wheel** (9.0–10.4 s): big orange circle rises from the bottom edge, **curved text runs
+   around its rim and rotates** («ما بتنعطا بالكتب»), a white line icon (open book) in the centre.
+8. **Expanding pill subtitle** (10.6–13.4 s): white pill at chest, dark text types in; the pill then grows to
+   add a second small grey line. **Thin decorative circle outlines** (huge, partly off-frame) drift in corners.
+9. **Accent tag bubble** (13.5–15 s): small orange rectangle with a speech tail, grows from a point, then
+   shows an Instagram icon + handle — the CTA.
+10. **Ending lockup** (15–17.3 s): thin glowing «خبرتـــك» → bold peach «لاســـم» with small white
+   «بيعيش» above and «اونلاين» below; holds to the end.
+
+**Motion:** expo/back-out eases, short (0.3–0.5 s); counters tick; wipes RTL; cards slide with slight blur;
+glass blur on cards; nothing bounces hard. Elements exit fast (0.2 s fade/scale) right before the next beat.
+**Typography:** one rounded geometric family in two extremes, Thin (glow words) and Black (pills,
+keywords), with kashida stretching as a signature.
+
+**Weak points to avoid:** the collage + vertical cards get busy and cover the face area edges; the orange
+tag text is tiny; the inverted flash is harsh; dial and pill appear simultaneously at the start (two focal points).
 
 ## 04–21 - Joseph's 18 reference reels (Joseph editing style)
 720×1280, 30 fps, 43–122 s each, English talking-head promos and explainers by the creator of reference 03.
