@@ -199,9 +199,10 @@ function render(t, layer) {
   else if (t < T.cut4) {
     if (t < T.arch) {
       const y = cl(hy + fh * .62 + 140, 300, 1220), x = sx(700, hx);
-      words('هیچ مشکلی', x, y, t, T.hich, T.arch + .01, { size: 136, head: true, col: 'w' });
+      card(x, y + 62, 680, 330, t, T.hich - .2, T.arch + .01);
+      words('به هیچ وجه', x, y, t, T.hich - .12, T.arch + .01, { size: 136, head: true, col: 'w' });
       words('اتفاق نمی‌افته', x, y + 118, t, T.ettefagh - .05, T.arch + .01, { size: 52, face: 'PSB', col: ACC });
-      const sw = tw('52px PSB', 'اتفاق نمی‌افته') + 40; seam(x + sw / 2, x - sw / 2, y + 160, t, T.ettefagh + .1, T.arch + .01);
+      const sw = tw('52px PSB', 'اتفاق نمی‌افته') + 40; seam(x + sw / 2, x - sw / 2, y + 178, t, T.ettefagh + .1, T.arch + .01);
     } else {
       const aw = 640, x = sx(aw, hx), top = 960, r = aw / 2;
       const p = es(lin(t, T.arch + .06, T.arch + .7)), out = eio(lin(t, T.cut4 - .32, T.cut4)), dy = (1 - p) * 760 + out * 760;
@@ -263,12 +264,12 @@ function render(t, layer) {
       const sw = tw('52px PSB', 'مدل در سال') + 50; seam(x + sw / 2, x - sw / 2, y + 160, t, T.modelDar + .1, T.cut8);
     }
   }
-  // S8 keeping the line current
+  // S8 do you guarantee your products?
   else if (t < T.cut9) {
     const y = cl(hy + fh * .72 + 150, 300, 1200), x = sx(700, hx);
     card(x, y + 2, 560, 380, t, T.mahsul - .15, T.cut9);
-    words('محصولاتتونو', x, y - 118, t, T.mahsul - .05, T.cut9, { size: 54 });
-    words('به‌روز', x, y, t, T.zamane - .1, T.cut9, { size: 160, head: true, col: 'a' });
+    words('محصولاتتون رو', x, y - 118, t, T.mahsul - .05, T.cut9, { size: 54 });
+    words('ضمانتم', x, y, t, T.zamane - .1, T.cut9, { size: 160, head: true, col: 'a' });
     words('می‌کنید؟', x, y + 122, t, T.mikonid - .08, T.cut9, { size: 56 });
   }
   // S9 brand: linen panel with a stitched edge, wordmark, seam under it
@@ -290,7 +291,7 @@ function render(t, layer) {
       X.save(); X.globalAlpha = wp; X.filter = wp < .98 ? `blur(${(1 - wp) * 10}px)` : 'none'; X.letterSpacing = `${lerp(56, 34, wp)}px`;
       setT(X, '150px ML'); X.direction = 'ltr'; X.shadowColor = 'rgba(0,0,0,.4)'; X.shadowBlur = 24; X.fillStyle = CREAM; X.fillText('MAHLIN', 498, 1300); X.restore();
       seam(820, 180, 1376, t, T.cut9 + 1.0, T.end + .2);
-      words('یکی از مهم‌ترین وظیفه‌های مهلین', 500, 1440, t, T.yeki - .05, T.end + .2, { size: 46, face: 'MoL', per: .12 });
+      words('یکی از مهم‌ترین وظیفه‌های ماهلین', 500, 1440, t, T.yeki - .05, T.end + .2, { size: 46, face: 'MoL', per: .12 });
     }
   }
   return drew;
