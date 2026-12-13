@@ -20,7 +20,8 @@ def warp(img, c, interp=cv2.INTER_LINEAR):
 def rgba(path):
     if not os.path.exists(path): return None
     im = cv2.imread(path, cv2.IMREAD_UNCHANGED); return im[..., :3].astype(np.float32), im[..., 3:4].astype(np.float32) / 255
-GLITCH = {1093: 1.0, 1094: 0.8, 1096: 0.6}  # frames right at the cut into the brand shot
+LEAK_C = 1093.5  # light-leak peak frame (cut into the brand shot)
+LEAKG = np.clip((xx / W) ** 1.6 * 1.2 + (1 - yy / H) * .25, 0, 1)[..., None]
 cap = cv2.VideoCapture(SRC); cap.set(cv2.CAP_PROP_POS_FRAMES, F0)
 enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                         "-c:v", "libx264", "-crf", "13", "-preset", "medium", "-pix_fmt", "yuv420p", OUT], stdin=subprocess.PIPE)
@@ -48,10 +49,8 @@ for n in range(F0, F1):
     f = f * VIG + rng.normal(0, 1.8, (H, W, 1)).astype(np.float32)
     fr = rgba(f"{G}/front/{n:04d}.png")
     if fr is not None: f = f * (1 - fr[1]) + fr[0] * fr[1]
-    if n in GLITCH:  # colour-inverted flash with RGB split (reference 22's punch before the brand)
-        k = GLITCH[n]; inv = 255 - np.clip(f, 0, 255); inv = inv[..., [1, 2, 0]] * .5 + inv * .5
-        sh = int(18 * k); inv[..., 0] = np.roll(inv[..., 0], sh, 1); inv[..., 2] = np.roll(inv[..., 2], -sh, 1)
-        f = f * (1 - k) + inv * k
+    k = float(np.exp(-((n - LEAK_C) / 3.2) ** 2)) * .75  # warm light leak, from the right edge
+    if k > .01: f = f + (np.array([196, 226, 250], np.float32) - f) * (k * LEAKG)
     fade = lin(t, 38.62, 39.0)
     if fade > 0: f = f * (1 - fade)
     enc.stdin.write(np.clip(f, 0, 255).astype(np.uint8).tobytes())

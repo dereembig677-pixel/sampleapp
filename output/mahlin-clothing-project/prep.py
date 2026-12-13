@@ -14,6 +14,7 @@ for s0, s1 in zip(SHOTS[:-1], SHOTS[1:]):
 cams = []
 for n in range(N):
     t = n / FPS; c = cam_at(t); p = (t - c[0]) / (c[1] - c[0]); s = c[2] + (c[3] - c[2]) * min(max(p, 0), 1)
+    if c[0] > 0 and t - c[0] < 0.4: s *= 1 + 0.035 * (1 - (1 - 2 ** (-10 * (t - c[0]) / 0.4)))
     i0 = int(round(c[0] * FPS)); fx, fy = out[i0, 0], out[i0, 1] - 0.15 * out[i0, 2]
     if c[4] == "center": A, O = (540, 960), (540, 960)
     elif c[4] == "face": A, O = (fx, fy), (fx + (540 - fx) * 0.35, fy + (700 - fy) * 0.25)

@@ -30,6 +30,14 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- **Palette comes from the footage.** Sample the video's colours first and build the graphics palette from
+  them; "yellow" means a yellow that belongs in the shot (e.g. butter `#EFD58E` from the clothes on warm,
+  neutral footage), not a neon `#FFD60A` glow everywhere. Glass panels take a tint from the scene (warm taupe, not black).
+- **Motion and motifs follow the story's subject**, not a generic tech look: e.g. for clothing use stitched lines
+  sewn by a needle, hang tags, stitched outline type, linen texture; no hexagons/circuit nodes, search bars,
+  typewriter cursors or glitch flashes unless the topic is tech. Default reveal = reference 02's calm word-by-word blur.
+- **Sparse SFX.** Only on real story beats, quiet (around -20 to -24 dB), roughly one every 3-6 s after the hook;
+  no typing clicks, count ticks or a sound on every pop.
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital
