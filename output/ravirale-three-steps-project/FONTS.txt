@@ -1,3 +1,2 @@
-Fonts not included (licensed). Put these next to a sibling folder ../fonts/ (graphics.html loads ../fonts/<name>):
-Morabba-Black.ttf (display / kashida words), Doran-Medium.ttf, Doran-Regular.ttf, Doran-Bold.ttf (small lines, pills),
-Hediyeh.ttf (the word «رایگان»).
+Fonts not included (licensed). graphics.html loads them from ../fonts/:
+Morabba-Black.ttf (titles, numbers), Morabba-Bold.ttf (latin handle), Doran-Bold.ttf (subtitles, service labels).

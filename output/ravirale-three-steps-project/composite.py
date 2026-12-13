@@ -18,19 +18,25 @@ def cam(t):
     """returns (zoom, centre x, centre y, horizontal whip offset in output px, whip blur px)"""
     if t < 0.35:
         return (1 + 0.02 * t / 0.35, 1080, 1920, 0, 0)
-    if t < 0.80:
+    if t < 0.80:                                   # hook -> medium (speaker right, phones left)
         p = ease_io((t - 0.35) / 0.45)
         return (lerp(1.02, MED[0], p), lerp(1080, MED[1], p), lerp(1920, MED[2], p), 0, 0)
     if t < 3.0:
-        z = MED[0] + 0.04 * clamp((t - 0.8) / 2.15)
+        z = MED[0] + 0.04 * ease_io((t - 0.8) / 2.15)
         w = expo_in((t - 2.88) / 0.12) if t > 2.88 else 0
         return (z, MED[1], MED[2], -w * 420, w * 140)
-    if t < 5.85:
-        z = CLOSE[0] + 0.07 * clamp((t - 3.0) / 2.85)
+    if t < 5.87:                                   # whip arrives in the close-up
+        z = CLOSE[0] + 0.07 * ease_io((t - 3.0) / 2.87)
         w = 1 - expo_out((t - 3.0) / 0.16)
         return (z, CLOSE[1], CLOSE[2], w * 420, w * 140)
-    p = clamp((t - 5.85) / 4.4)
-    return (1.0 + 0.08 * ease_io(p), lerp(1080, 1030, p), lerp(1920, 1890, p), 0, 0)
+    if t < 7.30:                                   # zoom transition (settles) into medium for the services column
+        z = 1.33 - 0.08 * expo_out((t - 5.87) / 0.5) + 0.02 * ease_io((t - 6.2) / 1.1)
+        return (z, MED[1], MED[2], 0, 0)
+    if t < 7.85:                                   # ease to the centred wide for the ending
+        p = ease_io((t - 7.30) / 0.55)
+        return (lerp(1.27, 1.0, p), lerp(MED[1], 1080, p), lerp(MED[2], 1920, p), 0, 0)
+    p = ease_io((t - 7.85) / 2.39)
+    return (1.0 + 0.06 * p, lerp(1080, 1030, p), lerp(1920, 1890, p), 0, 0)
 
 def crop_rect(z, cx, cy):
     cw, ch = SRC_W / z, SRC_H / z
@@ -67,7 +73,7 @@ def arch_ring(img, t, tf):
     cv2.polylines(lay, [pts], False, (255, 255, 255), 4, cv2.LINE_AA)
     glow = cv2.GaussianBlur(lay, (0, 0), 14) * 2.2
     hx, hy = pts[-1]; cv2.circle(lay, (int(hx), int(hy)), 10, (255, 250, 235), -1, cv2.LINE_AA)
-    lay = cv2.GaussianBlur(lay, (0, 0), 1.2) + glow + cv2.GaussianBlur(lay, (0, 0), 40) * 1.5
+    lay = (cv2.GaussianBlur(lay, (0, 0), 1.2) + glow * 0.6) * 0.8
     return np.clip(img.astype(np.float32) + lay * fade, 0, 255).astype(np.uint8)
 
 # lens warp intro (barrel with black outside), strength -> 0 by 0.6 s
@@ -84,28 +90,23 @@ def lens(img, t):
 # light leak (gold + magenta) around the 5.85 cut
 small = np.mgrid[0:192, 0:108].astype(np.float32)
 def leak(img, t):
-    p = (t - 5.68) / 0.5
+    p = (t - 5.70) / 0.36
     if p <= 0 or p >= 1: return img
-    inten = math.sin(math.pi * p) ** 1.5
+    inten = math.sin(math.pi * p) ** 2
     ys, xs = small
-    out = np.zeros((192, 108, 3), np.float32)
-    for (col, cx0, cy0, r, spd) in [((68, 181, 242), -40, 70, 90, 190), ((122, 48, 224), 150, 120, 110, -170)]:
-        cx = cx0 + spd * p
-        d = ((xs - cx) ** 2 + (ys - cy0) ** 2) / (r * r)
-        g = np.exp(-d * 1.6)[..., None]
-        out += g * np.array(col, np.float32)
+    # diagonal warm band sweeping right -> left
+    pos = 160 - 260 * p
+    d = (xs + ys * 0.35 - pos - 30)
+    band = np.exp(-(d / 34.0) ** 2)[..., None]
+    out = band * np.array((68, 170, 242), np.float32)            # gold (BGR)
     out = cv2.resize(out, (OW, OH), interpolation=cv2.INTER_CUBIC)
-    base = img.astype(np.float32)
-    res = base + out * 0.9 * inten + 255 * 0.10 * inten ** 3   # additive glow + slight white wash at peak
+    res = img.astype(np.float32) * (1 + 0.06 * inten) + out * 0.30 * inten
     return np.clip(res, 0, 255).astype(np.uint8)
 
 VIG = (1 - 0.22 * np.clip(((xx - OW/2) / (OW*0.62)) ** 2 + ((yy - OH/2) / (OH*0.62)) ** 2, 0, 1))[..., None].astype(np.float32)
 
 def finish(img, t):
     img = (img.astype(np.float32) * VIG)
-    if t > 9.83:
-        p = ease_io((t - 9.83) / 0.41)
-        img = cv2.GaussianBlur(img, (0, 0), 0.1 + 6 * p) * (1 - 0.72 * p)
     return np.clip(img, 0, 255).astype(np.uint8)
 
 def over(img, f):
@@ -133,7 +134,7 @@ for f in range(NFR):
     fr = np.frombuffer(buf, np.uint8).reshape(SRC_H, SRC_W, 3)
     t = f / FPS
     img, tf, blur = render_cam(fr, t)
-    if 0.35 < t < 0.80:   # camera-move motion blur: average neighbouring camera positions
+    if 0.35 < t < 0.80 or 7.30 < t < 7.85:   # camera-move motion blur: average neighbouring camera positions
         acc = img.astype(np.float32)
         for dt in (-1 / 90, 1 / 90):
             acc += render_cam(fr, t + dt)[0]
