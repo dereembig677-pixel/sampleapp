@@ -152,10 +152,11 @@ function scene2(t){
   // "5 in 1": counter (ref 24) on a glass card, BB tube floats over the shelf
   beat(t,5.0,6.05,()=>{const {p}=env(t,5.0,0.45);glass(480-270,1110,540,250,60,PAL.rimRose,p,(1-p)*16);
     rings(480,1235,t,5.05,'rgba(255,200,220,0.9)');
-    const n=Math.min(5,1+Math.floor(lin(t,5.09,5.45)*4.999)),fa='۰۱۲۳۴۵';
-    word(fa[n],610,1305,'210px MH',[PAL.rose1,PAL.rose2],expoOut(lin(t,5.05,5.35)),{align:'center',glow:'#ffc4d6'});
-    word('در',480,1270,'60px YK',PAL.white,expoOut(lin(t,5.30,5.6)),{align:'center'});
-    word('۱',350,1305,'210px MH',[PAL.rose1,PAL.rose2],expoOut(lin(t,5.55,5.85)),{align:'center',glow:'#ffc4d6'});});
+    // spoken "یک در هفت": the second number counts up 1→7 as she says it (ref 24 counter)
+    const n=Math.min(7,1+Math.floor(lin(t,5.48,5.9)*6.999)),fa='۰۱۲۳۴۵۶۷';
+    word('۱',610,1305,'210px MH',[PAL.rose1,PAL.rose2],expoOut(lin(t,5.0,5.3)),{align:'center',glow:'#ffc4d6'});
+    word('در',480,1270,'60px YK',PAL.white,expoOut(lin(t,5.18,5.48)),{align:'center'});
+    word(fa[n],350,1305,'210px MH',[PAL.rose1,PAL.rose2],expoOut(lin(t,5.46,5.76)),{align:'center',glow:'#ffc4d6'});});
   tube(t,BB,6.05,9.15,165,540,460,8,'rgba(255,150,190,0.6)');
   // what's inside: three white feature pills stacked (ref 22 list + ref 24 badges)
   beat(t,6.1,9.15,()=>{line([['توش',6.16]],480,1052,'52px YK',PAL.white,t,{glow:'#ffc4d6'});
