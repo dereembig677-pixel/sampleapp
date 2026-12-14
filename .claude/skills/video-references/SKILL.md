@@ -33,6 +33,9 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - **"Use the video's own colour palette"** = sample the palette from the footage being edited (k-means on
   frames) and build the graphics from it (its darks, neutrals, and its most characteristic hue as the
   accent) instead of the reference's colours. Report the swatches used.
+- **Car-dealer client (car reels, «تجارت خودرو خسروانی» brand context):** current chosen look = **reference 23
+  style with the footage's own palette** (v2 car-expo edit). Write on-screen text in the client's own
+  narration voice (see ref 24): casual spoken Persian, exact spec numbers, superlatives, question CTA.
 - **Reference 22 is NOT Joseph style.** When the user asks for the ref-22 look ("red neon armchair"
   style), do not load or mix in `joseph-editing-style` rules — use the ref-22 breakdown below.
 
@@ -191,6 +194,45 @@ keywords), with kashida stretching as a signature.
 
 **Weak points to avoid:** the collage + vertical cards get busy and cover the face area edges; the orange
 tag text is tiny; the inverted flash is harsh; dial and pill appear simultaneously at the start (two focal points).
+
+## 24-client-car-review-narration-sample.mp4 - previous edit for the car-dealer client (NARRATION reference, 2:44, 720×1280)
+Given by the user "so you can see the narration" of this client; **not a style to copy** (the user keeps the
+ref-23 style). Maybach GLS 600 walkaround review, outdoors in a tree-lined lot, presenter (beard, vest) on
+camera ~35 % of the time, the rest detail B-roll of exactly what he is naming. Raw Whisper transcript saved
+next to it (`.whisper-raw.fa.txt`; many words mis-heard, corrected list below). -14 LUFS.
+
+**Narration structure (reuse this arc for the client's reels):**
+1. **Hook in one line over a logo close-up** (0–3 s): «هر جای این لوگو رو دیدید، بدونید مایباخ اینجاست».
+2. **Positioning claim**: «این لوکس‌ترین شاسی‌بلند … که تو ایران پلاک ملی هست».
+3. **Spec run, numbers first** (14–33 s): «هشت سیلندر، چهار لیتری، توین توربو / ۵۵۰ اسب بخار و ۷۳۰ نیوتن‌متر
+   گشتاور / مایلد هیبرید ۴۸ ولتی / طول ۵۲۰۵ میلی‌متر، فاصله محورها ۳۱۳۵ / رینگ ۲۳ اینچ».
+4. **Show-don't-tell feature moment** with a direct order to the viewer: «ریکاوری مود — نگاه کنید چی میشه، ببینید».
+5. **Cabin tour, feature by feature** (one short sentence per feature, each matched by a cut to that detail):
+   چرم و چوب، کلاستر یک‌تیکه، شیفترهای پشت فرمون، هداپ دیسپلی، Burmester با ۱۳ بلندگو.
+6. **Turn / "the real story"**: «اما من اصل داستان رو اینجا نمی‌بینم، بیایید … عقب رو نشونتون بدم»
+   → «اصل داستان ردیف عقبه، این ماشین در اصل چهارنفره، فرست‌کلاسه».
+7. Rear-seat feature list (VIP seats with cooling/heating/massage, 2 monitors, panorama roof, ambient light,
+   fridge, heated/cooled cup holders, electric blinds, memory) → electric running boards → boot (fridge,
+   carpet, ride-height button, soft-close).
+8. **Closing claim + question CTA**: «این جزو گرون‌ترین شاسی‌بلندهای بازار ایرانه» → «نظرتون درموردش چیه؟».
+
+**Voice / wording:** casual spoken Tehrani Persian (داره، میشه، نشونتون بدم، ها), first person, enthusiastic
+superlatives (خفن‌ترین، فوق‌العاده، واقعاً عالیه، پت و پهن), direct address (نگاه کنید، ببینید، شما اینجا … دارید),
+English model/tech names kept in Latin (GLS 600, Burmester, Recovery Mode, Head-up Display).
+Whisper mis-hears for this client: میواخ→مایباخ، جیلسه شیستده مونه→GLS 600، هیچ سیلند→هشت سیلندر،
+عصب و بخوار→اسب بخار، نیوتومتر→نیوتن‌متر، مایتیبرید→مایلد هیبرید، محفر→محور، بیس و سه→بیست و سه،
+فیلس کلاس→فرست کلاس، کابپولر→کاپ‌هولدر، ترده→پرده، شرم→چرم، جزب گیرون→جزو گرون‌ترین. Use these in the
+Whisper `initial_prompt` for this client.
+
+**How the old edit visualised it (for content mapping only):** every spoken feature gets (a) a cut to that
+detail and (b) a 1–2-line caption quoting the words; spec numbers as a stacked list over the engine; a
+dimension line with "5200 mm" under a side profile; logo pop-ins; channel handle tag at the bottom; ending
+question as a caption. Weak points: generic captions low in the frame, serif spec font clashes, long
+static presenter shots (100–127 s) with no graphic beats, no visual hook beyond the logo.
+
+**Apply in ref-23 style:** spec numbers → count-up counters with stacked label; feature list → white pills
+with badge icon (one per feature); "real story" turn → thin glowing stretched word; dimensions → glass card
+with a measured line; price/positioning claim → bold keyword; CTA question → accent tag bubble.
 
 ## 04–21 - Joseph's 18 reference reels (Joseph editing style)
 720×1280, 30 fps, 43–122 s each, English talking-head promos and explainers by the creator of reference 03.
