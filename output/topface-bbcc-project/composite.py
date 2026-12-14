@@ -2,6 +2,7 @@
 # Only geometry (zoom / punch-in) is applied to the footage: no colour or light changes.
 import sys, subprocess, cv2, numpy as np
 SRC, G, OUT, F0, F1 = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5])
+MT = sys.argv[6] if len(sys.argv) > 6 else None  # person matte dir (for text behind the speaker)
 FPS, W, H = 30, 1080, 1920
 clamp = lambda v, a=0, b=1: max(a, min(b, v)); lin = lambda t, a, b: clamp((t - a) / (b - a))
 expoOut = lambda p: 1 if p >= 1 else 1 - 2 ** (-10 * p); sIO = lambda p: p * p * (3 - 2 * p)
@@ -28,8 +29,14 @@ for f in range(F0, F1):
     ok, fr = cap.read()
     if not ok: break
     t = f / FPS; z, c, zb = cam(t)
-    fr = transform(fr, z, c); fr = zoomblur(fr, zb, c)
     n = f'{f:05d}'
+    b = cv2.imread(f'{G}/b_{n}.png', cv2.IMREAD_UNCHANGED)
+    if b is not None and b[..., 3].max() > 0 and MT:   # behind-the-speaker layer, composited before the camera move
+        pm = cv2.imread(f'{MT}/{n}.png', 0)
+        ba = b[..., 3:4].astype(np.float32) / 255
+        if pm is not None: ba = ba * (1 - cv2.GaussianBlur(pm, (0, 0), 1.5)[..., None].astype(np.float32) / 255)
+        fr = (fr * (1 - ba) + b[..., :3] * ba).astype(np.uint8)
+    fr = transform(fr, z, c); fr = zoomblur(fr, zb, c)
     m = cv2.imread(f'{G}/m_{n}.png', cv2.IMREAD_UNCHANGED)
     if m is not None and m[..., 3].max() > 0:   # frosted-glass backdrop blur under the panels
         a = (m[..., 3:4].astype(np.float32) / 255)
