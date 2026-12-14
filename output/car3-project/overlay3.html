@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:PeydaBlack;src:url(fonts/Peyda-Black.ttf)}
+@font-face{font-family:PeydaThin;src:url(fonts/Peyda-Thin.ttf)}
+@font-face{font-family:MorMed;src:url(fonts/Morabba-Medium.ttf)}
+@font-face{font-family:MorBold;src:url(fonts/Morabba-Bold.ttf)}
+html,body{margin:0;background:transparent}
+</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+
+<script>
+// Palette sampled from the footage itself
+const CREAM='#F2EFE8', STONE='#B6ADA1', WGREY='#877D73', CHAR='#1F1E27', ACC1='#6F7598', ACC2='#33384F';
+const W=1080,H=1920, cv=document.getElementById('c'), ctx=cv.getContext('2d');
+let CAM=[]; let LAYER='front';
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const eo=p=>{p=clamp(p);return p===1?1:1-Math.pow(2,-10*p)};
+const ei=p=>{p=clamp(p);return p*p*p};
+const bo=p=>{p=clamp(p);const c1=1.2,c3=c1+1;return 1+c3*Math.pow(p-1,3)+c1*Math.pow(p-1,2)}; // gentle back-out
+const prog=(t,a,d)=>clamp((t-a)/d);
+const fa=n=>n.toString().replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+function font(f,s,al='right'){ctx.font=`${s}px ${f}`;ctx.direction='rtl';ctx.textAlign=al;ctx.textBaseline='alphabetic';}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function inout(t,tin,tout,din=0.4,dout=0.22){const p=eo(prog(t,tin,din)); const q=tout===undefined?0:ei(prog(t,tout,dout)); return [p,q];}
+function accGrad(y0,y1){const g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,ACC1);g.addColorStop(1,ACC2);return g;}
+function creamGrad(y0,y1){const g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'#FFFFFF');g.addColorStop(1,STONE);return g;}
+const GLASS=[]; // glass regions for compositor (frosted blur), drawn into a 3rd layer
+
+// small text line (blur-in)
+function line(t,txt,x,y,o){const {f='MorMed',s=40,c=CREAM,tin,tout,al='right',sh=true}=o;
+  const [p,q]=inout(t,tin,tout,0.35); const a=p*(1-q); if(a<=0.003) return;
+  ctx.save(); font(f,s,al); const b=(1-p)*10+q*8; if(b>.3) ctx.filter=`blur(${b.toFixed(1)}px)`;
+  ctx.globalAlpha=a; if(sh){ctx.shadowColor='rgba(0,0,0,.75)';ctx.shadowBlur=18;} ctx.fillStyle=c; ctx.fillText(txt,x,y+(1-p)*14); ctx.restore();}
+
+// ---- 1. count-up numeral with stacked label (label left of number, Persian order)
+function counter(t,o){const {x,y,s=210,tin,tout,val,lab1,lab2,labS=54}=o;
+  const [p,q]=inout(t,tin,tout,0.35); const a=p*(1-q); if(a<=0.003) return;
+  ctx.save(); ctx.globalAlpha=a; const sc=0.9+0.1*p; ctx.translate(x,y); ctx.scale(sc,sc);
+  font('PeydaBlack',s,'right'); const txt=val(t); const w=ctx.measureText(txt).width;
+  ctx.shadowColor='rgba(0,0,0,.7)'; ctx.shadowBlur=30; ctx.fillStyle=creamGrad(-s*0.75,0); ctx.fillText(txt,0,0);
+  ctx.shadowColor='rgba(242,239,232,.35)'; ctx.shadowBlur=24; ctx.fillText(txt,0,0);
+  ctx.shadowColor='rgba(0,0,0,.8)'; ctx.shadowBlur=18;
+  font('MorBold',labS,'right'); ctx.fillStyle=CREAM; ctx.fillText(lab1(t),-w-18,-s*0.38);
+  font('MorMed',labS,'right'); ctx.fillStyle=CREAM; ctx.fillText(lab2,-w-18,-s*0.38+labS*1.05);
+  ctx.restore();}
+
+// ---- segmented radial dial behind the head
+function dial(t,cx,cy,R,tin,tout){const [p,q]=inout(t,tin,tout,0.8,0.35); const a=p*(1-q); if(a<=0.003) return;
+  ctx.save(); ctx.translate(cx,cy); ctx.globalAlpha=a; ctx.rotate(-Math.PI/2+(1-p)*-0.8);
+  ctx.strokeStyle='rgba(242,239,232,.55)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(0,0,R*0.62,0,Math.PI*2*p); ctx.stroke();
+  ctx.strokeStyle='rgba(182,173,161,.35)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(0,0,R*0.82,0,Math.PI*1.6*p); ctx.stroke();
+  const n=36; for(let k=0;k<n*p;k++){const an=k/n*Math.PI*2; ctx.strokeStyle=k%6==0?'rgba(242,239,232,.8)':'rgba(242,239,232,.35)'; ctx.lineWidth=k%6==0?3:2;
+    ctx.beginPath(); ctx.moveTo(Math.cos(an)*R*0.9,Math.sin(an)*R*0.9); ctx.lineTo(Math.cos(an)*R*(k%6==0?1.0:0.96),Math.sin(an)*R*(k%6==0?1.0:0.96)); ctx.stroke();}
+  // thick wedge (accent)
+  ctx.beginPath(); ctx.arc(0,0,R*1.18,-0.15,-0.15+1.25*p); ctx.arc(0,0,R*1.04,-0.15+1.25*p,-0.15,true); ctx.closePath();
+  ctx.fillStyle=ACC1; ctx.globalAlpha=a*0.75; ctx.fill(); ctx.restore();}
+
+// ---- 2. white pill caption with glass outer pill + round badge icon; text wipes RTL
+function pill(t,o){const {cx,cy,txt,s=78,tin,tout,icon,sub,subIn,subS=36}=o;
+  const [p,q]=inout(t,tin,tout,0.45,0.22); if(p<=0||q>=1) return;
+  ctx.save(); font('PeydaBlack',s,'center'); const tw=ctx.measureText(txt).width;
+  font('MorMed',subS,'center'); const sw=sub?ctx.measureText(sub).width:0;
+  const ps=sub?eo(prog(t,subIn,0.4)):0;
+  const pw=Math.max(tw,sw*ps)+s*0.9, ph=s*1.25+ps*subS*1.4;
+  const sc=(0.7+0.3*bo(p))*(1-0.3*q); ctx.translate(cx,cy); ctx.scale(sc,sc); ctx.globalAlpha=1-q;
+  const w=pw*eo(prog(t,tin,0.35)), x=-w/2, y=-s*0.62;
+  // outer glass
+  rr(x-14,y-14,w+28,ph+28,(ph+28)/2); ctx.fillStyle='rgba(242,239,232,.16)'; ctx.fill(); ctx.strokeStyle='rgba(242,239,232,.45)'; ctx.lineWidth=2; ctx.stroke();
+  GLASS.push(()=>{rr(cx-(w/2+14)*sc,cy+(y-14)*sc,(w+28)*sc,(ph+28)*sc,(ph+28)*sc/2)});
+  rr(x,y,w,ph,ph/2); ctx.fillStyle=CREAM; ctx.shadowColor='rgba(0,0,0,.35)'; ctx.shadowBlur=24; ctx.fill(); ctx.shadowBlur=0;
+  // text wipe
+  ctx.save(); rr(x,y,w,ph,ph/2); ctx.clip(); const pt=eo(prog(t,tin+0.12,0.4));
+  ctx.beginPath(); ctx.rect(tw/2-tw*pt-20,y,tw*pt+40,ph); ctx.clip();
+  font('PeydaBlack',s,'center'); ctx.fillStyle=CHAR; ctx.fillText(txt,0,y+s*1.0);
+  if(sub&&ps>0){ctx.globalAlpha=ps; font('MorMed',subS,'center'); ctx.fillStyle=WGREY; ctx.fillText(sub,0,y+s*1.0+subS*1.3);} ctx.restore();
+  // badge
+  if(icon){const pb=bo(prog(t,tin+0.2,0.4)); if(pb>0){ctx.save(); ctx.translate(0,y-4); ctx.scale(pb,pb);
+    ctx.beginPath(); ctx.arc(0,0,34,0,Math.PI*2); ctx.fillStyle=accGrad(-34,34); ctx.shadowColor='rgba(0,0,0,.4)'; ctx.shadowBlur=14; ctx.fill(); ctx.shadowBlur=0;
+    ctx.lineWidth=3; ctx.strokeStyle=CREAM; ctx.stroke(); icon(0,0,1); ctx.restore();}}
+  ctx.restore();}
+
+// ---- icons (line style)
+function carIcon(x,y,k){ctx.save(); ctx.translate(x,y); ctx.scale(k,k); ctx.strokeStyle=CREAM; ctx.lineWidth=3.2; ctx.lineJoin='round'; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(-19,6); ctx.lineTo(-19,-2); ctx.lineTo(-13,-4); ctx.lineTo(-8,-12); ctx.lineTo(9,-12); ctx.lineTo(14,-4); ctx.lineTo(19,-2); ctx.lineTo(19,6); ctx.closePath(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(-10,7,4.5,0,Math.PI*2); ctx.fillStyle=ACC2; ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(10,7,4.5,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.restore();}
+function factoryIcon(x,y,k){ctx.save(); ctx.translate(x,y); ctx.scale(k,k); ctx.strokeStyle=CREAM; ctx.lineWidth=7; ctx.lineJoin='round'; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(-90,70); ctx.lineTo(-90,-10); ctx.lineTo(-45,-40); ctx.lineTo(-45,-10); ctx.lineTo(0,-40); ctx.lineTo(0,-10); ctx.lineTo(45,-40); ctx.lineTo(45,-100); ctx.lineTo(80,-100); ctx.lineTo(80,70); ctx.closePath(); ctx.stroke();
+  for(const wx of [-62,-18,26]){ctx.strokeRect(wx,15,22,22);} ctx.beginPath(); ctx.moveTo(-110,70); ctx.lineTo(100,70); ctx.stroke(); ctx.restore();}
+
+// ---- 3. glass collage cards (behind the speaker)
+function collage(t,tin,tout){const [p,q]=inout(t,tin,tout,0.5,0.25); if(p<=0||q>=1) return;
+  const cards=[['c0',70,250,300,330,-0.04],['c3',390,215,300,330,0.0],['c1',710,250,300,330,0.04],['c2',230,600,260,250,-0.02],['c0',590,610,260,250,0.03]];
+  cards.forEach(([id,x,y,w,h,r],k)=>{const pk=eo(prog(t,tin+k*0.07,0.5)); if(pk<=0) return;
+    ctx.save(); ctx.globalAlpha=pk*(1-q)*0.62; ctx.translate(x+w/2,y+h/2+(1-pk)*60); ctx.rotate(r); const sc=0.92+0.08*pk; ctx.scale(sc,sc);
+    rr(-w/2,-h/2,w,h,26); ctx.clip(); const im=document.getElementById(id); const s=Math.max(w/im.width,h/im.height);
+    ctx.drawImage(im,-im.width*s/2,-im.height*s/2,im.width*s,im.height*s);
+    ctx.restore();
+    ctx.save(); ctx.globalAlpha=pk*(1-q); ctx.translate(x+w/2,y+h/2+(1-pk)*60); ctx.rotate(r); ctx.scale(0.92+0.08*pk,0.92+0.08*pk);
+    rr(-w/2,-h/2,w,h,26); ctx.strokeStyle='rgba(242,239,232,.5)'; ctx.lineWidth=2; ctx.stroke(); ctx.restore();});
+}
+// ---- tall glass card with vertical text sliding up
+function vcard(t,o){const {x,w=170,h=640,yEnd=1400,txt,tin,tout,s=118}=o;
+  const [p,q]=inout(t,tin,tout,0.5,0.22); if(p<=0||q>=1) return;
+  const y=yEnd-h*p+q*120;
+  ctx.save(); ctx.globalAlpha=1-q;
+  ctx.beginPath(); ctx.roundRect(x,y,w,h+60,[60,60,0,0]); ctx.fillStyle='rgba(242,239,232,.14)'; ctx.fill(); ctx.strokeStyle='rgba(242,239,232,.55)'; ctx.lineWidth=2; ctx.stroke();
+  GLASS.push(()=>{ctx.beginPath(); ctx.roundRect(x,y,w,h+60,[60,60,0,0]);});
+  ctx.beginPath(); ctx.rect(x,y,w,h+60); ctx.clip();
+  ctx.translate(x+w/2+s*0.36,y+h*0.5+60); ctx.rotate(-Math.PI/2); font('PeydaBlack',s,'center');
+  ctx.shadowColor='rgba(0,0,0,.35)'; ctx.shadowBlur=18; ctx.fillStyle=CREAM; ctx.fillText(txt,0,0); ctx.restore();}
+
+// ---- 6. bold gradient keyword with kashida underline + subline
+function keyword(t,o){const {x,y,txt,s=150,tin,tout,sub,subIn}=o;
+  const [p,q]=inout(t,tin,tout,0.4,0.2); if(p<=0||q>=1) return;
+  ctx.save(); ctx.globalAlpha=1-q; font('PeydaBlack',s,'center'); const w=ctx.measureText(txt).width;
+  ctx.beginPath(); ctx.rect(x+w/2-(w+40)*p,y-s*1.2,(w+60)*p+20,s*1.6); ctx.clip();
+  ctx.shadowColor='rgba(0,0,0,.45)'; ctx.shadowBlur=26; ctx.fillStyle=creamGrad(y-s*0.8,y+s*0.1); ctx.fillText(txt,x,y);
+  ctx.shadowBlur=0; ctx.fillStyle=accGrad(y-s*0.3,y); ctx.globalAlpha=(1-q)*0.55; ctx.globalCompositeOperation='source-atop'; ctx.fillRect(x-w/2,y-s*0.3,w,s*0.35);
+  ctx.restore();
+  if(sub) line(t,sub,x,y+s*0.55,{s:44,tin:subIn,tout,al:'center'});}
+
+// ---- 5. thin glowing stretched word + bold sublines at its ends + hugging arc
+function thinWord(t,o){const {x,y,txt,s=170,tin,tout}=o;
+  const [p,q]=inout(t,tin,tout,0.6,0.25); if(p<=0||q>=1) return {w:0};
+  ctx.save(); font('PeydaThin',s,'center'); const w=ctx.measureText(txt).width; ctx.globalAlpha=1-q;
+  ctx.beginPath(); ctx.rect(x+w/2-(w+40)*p,y-s*1.3,(w+80)*p,s*1.8); ctx.clip();
+  ctx.shadowColor='rgba(0,0,0,.85)'; ctx.shadowBlur=30; ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fillText(txt,x,y+3);
+  ctx.shadowColor='rgba(255,255,255,.9)'; ctx.shadowBlur=26*(1+1.2*Math.exp(-(t-tin)*4)); ctx.fillStyle='#fff'; ctx.fillText(txt,x,y); ctx.shadowBlur=8; ctx.fillText(txt,x,y);
+  ctx.restore();
+  // arc hugging the left end
+  const pa=eo(prog(t,tin+0.3,0.6)); if(pa>0){ctx.save(); ctx.globalAlpha=(1-q)*0.8; ctx.strokeStyle=STONE; ctx.lineWidth=2.5; ctx.shadowColor=CREAM; ctx.shadowBlur=10;
+    ctx.beginPath(); ctx.arc(x-w/2+10,y-s*0.3,s*0.62,Math.PI*0.55,Math.PI*0.55+Math.PI*0.9*pa); ctx.stroke(); ctx.restore();}
+  return {w};}
+
+// ---- 7. rotating half-wheel from bottom with curved text + icon
+function wheel(t,o){const {cx,cy,R,txt,tin,tout,icon=factoryIcon,ik=0.9}=o; const [p,q]=inout(t,tin,tout,0.55,0.3); if(p<=0||q>=1) return;
+  const yy=cy+(1-p)*R*1.3+q*R*1.3;
+  ctx.save(); ctx.beginPath(); ctx.arc(cx,yy,R,0,Math.PI*2); const g=ctx.createLinearGradient(0,yy-R,0,yy+R*0.3); g.addColorStop(0,ACC1); g.addColorStop(1,ACC2);
+  ctx.fillStyle=g; ctx.shadowColor='rgba(0,0,0,.45)'; ctx.shadowBlur=40; ctx.fill(); ctx.shadowBlur=0;
+  ctx.strokeStyle='rgba(242,239,232,.35)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(cx,yy,R+16,0,Math.PI*2); ctx.stroke();
+  const rot=-(t-tin)*0.55;
+  ctx.restore();
+  curvedText(t,cx,yy,R+30,txt,rot,1-q);
+  icon(cx,yy-R*0.45,ik*eo(prog(t,tin+0.25,0.45)));
+}
+let TXTCACHE={};
+function curvedText(t,cx,cy,r,txt,rot,alpha){
+  // pre-render the shaped string once, then wrap it around the circle in 2px slices (keeps Persian joining intact)
+  const key=txt; if(!TXTCACHE[key]){const oc=document.createElement('canvas'); const c2=oc.getContext('2d'); c2.font='58px PeydaBlack'; c2.direction='rtl';
+    const w=Math.ceil(c2.measureText(txt).width)+10; oc.width=w; oc.height=90; c2.font='58px PeydaBlack'; c2.direction='rtl'; c2.textAlign='right'; c2.fillStyle=CREAM; c2.fillText(txt,w-5,64); TXTCACHE[key]=oc;}
+  const oc=TXTCACHE[key]; const circ=2*Math.PI*r; const reps=Math.max(1,Math.floor(circ/oc.width)); const step=circ/reps;
+  ctx.save(); ctx.globalAlpha=alpha; ctx.translate(cx,cy);
+  for(let k=0;k<reps;k++){ for(let sx=0;sx<oc.width;sx+=3){
+      const s=k*step+sx; const a=rot+s/r; // clockwise along top
+      ctx.save(); ctx.rotate(a); ctx.translate(0,-r); ctx.drawImage(oc,sx,0,3,90,-1.5,-64,3.2,90); ctx.restore(); } }
+  ctx.restore();}
+
+// ---- thin decorative circle outlines
+function ring(t,cx,cy,R,tin,tout){const [p,q]=inout(t,tin,tout,0.8,0.3); if(p<=0||q>=1) return;
+  ctx.save(); ctx.globalAlpha=(1-q)*0.55*p; ctx.strokeStyle=STONE; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(cx,cy+(t-tin)*-8,R,0,Math.PI*2); ctx.stroke(); ctx.restore();}
+
+// ---- 9. accent tag bubble with tail + icon
+function tag(t,o){const {cx,cy,txt,tin,tout,k=1,icon=carIcon}=o; const [p,q]=inout(t,tin,tout,0.4,0.2); if(p<=0||q>=1) return;
+  ctx.save(); ctx.translate(cx,cy); ctx.scale(k,k); ctx.translate(-cx,-cy); font('MorBold',40,'center'); const tw=ctx.measureText(txt).width; const w=(tw+110)*eo(prog(t,tin,0.35)), h=74*bo(prog(t,tin,0.3));
+  ctx.translate(cx,cy); ctx.globalAlpha=1-q;
+  rr(-w/2,-h/2,w,h,14); ctx.fillStyle=accGrad(-h/2,h/2); ctx.shadowColor='rgba(0,0,0,.4)'; ctx.shadowBlur=20; ctx.fill(); ctx.shadowBlur=0;
+  ctx.beginPath(); ctx.moveTo(-14,h/2-1); ctx.lineTo(0,h/2+16); ctx.lineTo(14,h/2-1); ctx.fillStyle=ACC2; ctx.fill();
+  const pt=prog(t,tin+0.25,0.3); if(pt>0){ctx.globalAlpha=(1-q)*pt; ctx.fillStyle=CREAM; font('MorBold',40,'center'); ctx.fillText(txt,-22,14); icon(tw/2+18,0,1.0);}
+  ctx.restore();}
+
+
+// ---- extra line icons (badge size ~ +-20)
+function ico(fn){return (x,y,k)=>{ctx.save(); ctx.translate(x,y); ctx.scale(k,k); ctx.strokeStyle=CREAM; ctx.fillStyle=CREAM; ctx.lineWidth=3.2; ctx.lineJoin='round'; ctx.lineCap='round'; fn(); ctx.restore();};}
+const roofIcon=ico(()=>{rr(-18,-14,36,28,6); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-8,-14); ctx.lineTo(-14,14); ctx.moveTo(6,-14); ctx.lineTo(0,14); ctx.stroke();});
+const seatIcon=ico(()=>{ctx.beginPath(); ctx.moveTo(-6,-18); ctx.lineTo(-10,6); ctx.lineTo(12,6); ctx.lineTo(14,16); ctx.moveTo(-10,6); ctx.lineTo(-12,16); ctx.stroke(); ctx.beginPath(); ctx.arc(-4,-20,3,0,7); ctx.fill();});
+const radarIcon=ico(()=>{for(const r of [6,13,20]){ctx.beginPath(); ctx.arc(0,10,r,-Math.PI*0.8,-Math.PI*0.2); ctx.stroke();} ctx.beginPath(); ctx.arc(0,10,2.5,0,7); ctx.fill();});
+const speakerIcon=ico(()=>{rr(-14,-18,28,36,6); ctx.stroke(); ctx.beginPath(); ctx.arc(0,4,8,0,7); ctx.stroke(); ctx.beginPath(); ctx.arc(0,-10,3,0,7); ctx.fill();});
+const pIcon=ico(()=>{font('PeydaBlack',34,'center'); ctx.direction='ltr'; ctx.fillText('P',0,12);});
+const wrenchIcon=ico(()=>{ctx.rotate(-0.8); ctx.beginPath(); ctx.moveTo(0,-6); ctx.lineTo(0,20); ctx.stroke(); ctx.beginPath(); ctx.arc(0,-12,8,Math.PI*0.25,Math.PI*1.75); ctx.stroke();});
+const rimIcon=ico(()=>{ctx.beginPath(); ctx.arc(0,0,18,0,7); ctx.stroke(); ctx.beginPath(); ctx.arc(0,0,5,0,7); ctx.stroke(); for(let k=0;k<5;k++){const a=k*Math.PI*2/5; ctx.beginPath(); ctx.moveTo(Math.cos(a)*5,Math.sin(a)*5); ctx.lineTo(Math.cos(a)*16,Math.sin(a)*16); ctx.stroke();}});
+const qIcon=ico(()=>{font('PeydaBlack',36,'center'); ctx.fillText('؟',0,13);});
+const remoteIcon=ico(()=>{rr(-9,-18,18,36,6); ctx.stroke(); ctx.beginPath(); ctx.arc(0,-8,3,0,7); ctx.fill(); ctx.beginPath(); ctx.arc(0,3,3,0,7); ctx.fill();});
+const bigRemote=(x,y,k)=>{ctx.save(); ctx.translate(x,y); ctx.scale(k*3.2,k*3.2); ctx.strokeStyle=CREAM; ctx.fillStyle=CREAM; ctx.lineWidth=2.4; rr(-14,-28,28,56,9); ctx.stroke(); ctx.beginPath(); ctx.arc(0,-14,4,0,7); ctx.fill(); ctx.beginPath(); ctx.arc(0,0,4,0,7); ctx.fill(); font('PeydaBlack',14,'center'); ctx.direction='ltr'; ctx.fillText('P',0,20); ctx.restore();};
+
+// ---- dark glass spec panel: rows reveal one by one (number + label)
+function specStack(t,o){const {x,y,w=520,rows,tin,tout,rowH=118}=o; const [p,q]=inout(t,tin,tout,0.4,0.25); if(p<=0||q>=1) return;
+  const n=rows.filter(r=>t>=r.t).length; const hh=Math.max(1,n)*rowH+40;
+  ctx.save(); ctx.globalAlpha=1-q; const xx=x+(1-p)*80;
+  rr(xx-w,y,w,hh,34); ctx.fillStyle='rgba(31,30,39,.58)'; ctx.fill(); ctx.strokeStyle='rgba(242,239,232,.35)'; ctx.lineWidth=2; ctx.stroke();
+  GLASS.push(()=>{rr(xx-w,y,w,hh,34)});
+  rows.forEach((r,k)=>{const pr=eo(prog(t,r.t,0.4)); if(pr<=0) return; const ry=y+20+k*rowH+rowH*0.62;
+    ctx.save(); ctx.globalAlpha=(1-q)*pr; ctx.filter=pr<0.95?`blur(${((1-pr)*8).toFixed(1)}px)`:'none';
+    font('PeydaBlack',r.s||70,'right'); ctx.fillStyle=creamGrad(ry-60,ry); const v=r.v(t); ctx.fillText(v,xx-36,ry); const vw=ctx.measureText(v).width;
+    font('MorMed',38,'right'); ctx.fillStyle=STONE; ctx.fillText(r.l,xx-36-vw-18,ry-4);
+    if(k<n-1){ctx.globalAlpha=(1-q)*0.3; ctx.fillStyle=CREAM; ctx.fillRect(xx-w+30,y+20+(k+1)*rowH,w-60,1.5);} ctx.restore();});
+  ctx.restore();}
+// ---- glass segmented control (drive modes)
+function chips(t,o){const {cx,cy,items,tin,tout,act}=o; const [p,q]=inout(t,tin,tout,0.45,0.25); if(p<=0||q>=1) return;
+  ctx.save(); font('PeydaBlack',52,'center'); const ws=items.map(s=>ctx.measureText(s).width+70); const W2=ws.reduce((a,b)=>a+b,0)+20; const h=104;
+  ctx.globalAlpha=1-q; ctx.translate(cx,cy); const sc=0.85+0.15*bo(p); ctx.scale(sc,sc);
+  rr(-W2/2,-h/2,W2,h,h/2); ctx.fillStyle='rgba(31,30,39,.55)'; ctx.fill(); ctx.strokeStyle='rgba(242,239,232,.45)'; ctx.lineWidth=2; ctx.stroke();
+  GLASS.push(()=>{rr(cx-W2/2*sc,cy-h/2*sc,W2*sc,h*sc,h*sc/2)});
+  // active index from schedule (RTL: first item on the right)
+  let ai=-1, at=0; act.forEach((tt,k)=>{if(t>=tt){ai=k; at=tt;}});
+  const pos=k=>{let x=W2/2-10; for(let j=0;j<k;j++) x-=ws[j]; return x-ws[k]/2;};
+  if(ai>=0){ const pk=eo(prog(t,at,0.3)); const prev=ai>0?pos(ai-1):pos(0); const xNow=prev+(pos(ai)-prev)*pk; const wNow=ws[ai];
+    rr(xNow-wNow/2+6,-h/2+8,wNow-12,h-16,(h-16)/2); ctx.fillStyle=CREAM; ctx.fill(); }
+  items.forEach((s,k)=>{ctx.fillStyle=(k===ai)?CHAR:CREAM; ctx.globalAlpha=(1-q)*(k===ai?1:0.8); ctx.fillText(s,pos(k),18);});
+  ctx.restore();}
+
+function scrim(t,cx,cy,rw,rh,tin,tout,a0=0.5){const [p,q]=inout(t,tin,tout,0.4,0.3); const a=p*(1-q); if(a<=0.003) return;
+  ctx.save(); ctx.translate(cx,cy); ctx.scale(rw,rh); const g=ctx.createRadialGradient(0,0,0,0,0,1); g.addColorStop(0,`rgba(20,19,26,${a0*a})`); g.addColorStop(0.6,`rgba(20,19,26,${a0*a*0.6})`); g.addColorStop(1,'rgba(20,19,26,0)');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,1,0,7); ctx.fill(); ctx.restore();}
+// =============== timeline (part 2: review) ===============
+let AMAP=[]; // [srcA, srcB, tl]
+const S=src=>{for(const [a,b,c] of AMAP){ if(src>=a-0.6 && src<=b+0.6) return c+(src-a);} return -99;};
+const fn=n=>fa(String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'،'));
+function render(t,layer){
+  GLASS.length=0; ctx.clearRect(0,0,W,H);
+  if(layer==='behind') return;
+  if(layer==='glass'){ render(t,'front'); ctx.clearRect(0,0,W,H); ctx.fillStyle='#fff'; GLASS.slice().forEach(f=>{f(); ctx.fill();}); return; }
+  // D design: keyword -> thin stretched word with bold end lines -> pill
+  scrim(t,540,1120,520,200,S(18.4),S(20.4),0.5);
+  keyword(t,{x:540,y:1180,txt:'طراحـــی',s:170,tin:S(18.45),tout:S(20.45)});
+  line(t,'بیشتر شبیه یک',880,300,{f:'MorBold',s:46,tin:S(20.55),tout:S(24.9)});
+  thinWord(t,{x:540,y:420,txt:'کانســـپت',s:180,tin:S(22.05),tout:S(24.9)});
+  line(t,'کراس‌اوور',250,510,{f:'MorBold',s:54,tin:S(21.6),tout:S(24.9),al:'center'});
+  pill(t,{cx:540,cy:1300,txt:'واقعاً همین‌جوریه',s:66,tin:S(23.85),tout:S(25.1)});
+  // E UNI-T
+  pill(t,{cx:540,cy:620,txt:'چانگان UNI-T',s:80,tin:S(25.25),tout:S(27.6),icon:carIcon});
+  scrim(t,640,640,520,230,S(27.7),S(36.1),0.55);
+  line(t,'اولین محصول خانواده‌ی UNI',880,560,{f:'MorBold',s:48,tin:S(27.75),tout:S(33.6)});
+  line(t,'در زمان عرضه',880,630,{s:42,tin:S(30.4),tout:S(33.6)});
+  counter(t,{x:900,y:640,s:150,labS:44,tin:S(33.7),tout:S(36.15),val:t=>fn(Math.round(68000*eo(prog(t,S(33.85),0.8)))),lab1:t=>'دستگاه',lab2:'در کمتر از ۷ ماه'});
+  // F engine spec stack
+  specStack(t,{x:960,y:1010,w:600,tin:S(37.3),tout:S(45.55),rows:[
+    {t:S(37.35),v:t=>fa('1.5'),l:'لیتری توربو'},
+    {t:S(39.05),v:t=>fa(Math.round(180*eo(prog(t,S(39.05),0.6)))),l:'اسب بخار'},
+    {t:S(40.85),v:t=>fa(Math.round(300*eo(prog(t,S(40.85),0.6)))),l:'نیوتن‌متر گشتاور'},
+    {t:S(43.05),v:t=>fa(7),l:'سرعته دوکلاچه‌ی تر'}]});
+  // G quality (orbit)
+  counter(t,{x:780,y:640,s:170,labS:46,tin:S(46.7),tout:S(48.05),val:t=>fa(2026),lab1:t=>'مدل',lab2:'وارداتی'});
+  scrim(t,540,1130,520,220,S(48.1),S(49.55),0.5);
+  keyword(t,{x:540,y:1180,txt:'کیفیتـــش',s:160,tin:S(48.15),tout:S(49.6),sub:'واقعاً خوبه',subIn:S(48.85)});
+  pill(t,{cx:540,cy:1200,txt:'از نزدیک ببینیدش',s:70,tin:S(49.7),tout:S(51.45)});
+  // H cabin (dashboard b-roll)
+  scrim(t,620,380,560,220,S(54.0),S(58.4),0.6);
+  line(t,'فضای داخل',880,300,{f:'MorBold',s:46,tin:S(54.1),tout:S(58.45)});
+  thinWord(t,{x:540,y:420,txt:'کابـــین',s:190,tin:S(54.9),tout:S(58.45)});
+  pill(t,{cx:540,cy:1300,txt:'دو مانیتور ۱۰ اینچی',s:66,tin:S(56.15),tout:S(58.45),sub:'به‌هم‌پیوسته',subIn:S(57.45)});
+  // I features (roof, seats, radar)
+  pill(t,{cx:540,cy:1250,txt:'سقف پانورامای یه‌تیکه',s:66,tin:S(58.65),tout:S(60.75),icon:roofIcon});
+  pill(t,{cx:540,cy:1250,txt:'صندلی اسپرت برقی',s:66,tin:S(60.85),tout:S(64.8),icon:seatIcon,sub:'گرم‌کن و سردکن',subIn:S(63.15)});
+  pill(t,{cx:540,cy:1300,txt:'رادار جلو',s:66,tin:S(64.9),tout:S(67.1),icon:radarIcon,sub:'کمک بین خطوط',subIn:S(65.95)});
+  // J 360 camera + drive modes
+  counter(t,{x:900,y:560,s:170,labS:46,tin:S(67.85),tout:S(70.3),val:t=>fa(Math.round(360*eo(prog(t,S(67.95),0.7)))),lab1:t=>'درجه',lab2:'دوربین'});
+  line(t,'مُد رانندگی',540,1268,{f:'MorBold',s:46,tin:S(70.55),tout:S(74.85),al:'center'});
+  chips(t,{cx:540,cy:1360,items:['اکو','نرمال','اسپرت'],tin:S(70.6),tout:S(74.85),act:[S(72.65),S(73.15),S(73.75)]});
+  // K steering
+  pill(t,{cx:540,cy:1300,txt:'فرمون ته‌تخت خوش‌دست',s:64,tin:S(75.3),tout:S(77.9),icon:carIcon});
+  keyword(t,{x:540,y:1240,txt:'باحالـــه',s:170,tin:S(78.35),tout:S(79.55)});
+  // L gear lever, speakers, smart park
+  pill(t,{cx:540,cy:1300,txt:'لیور دنده',s:70,tin:S(81.15),tout:S(83.5)});
+  counter(t,{x:820,y:700,s:220,labS:50,tin:S(84.6),tout:S(85.65),val:t=>fa(8),lab1:t=>'بلندگو',lab2:'سیستم صوتی'});
+  pill(t,{cx:540,cy:1250,txt:'پارک هوشمند',s:74,tin:S(85.7),tout:S(87.6),icon:pIcon});
+  // M remote park wheel
+  wheel(t,{cx:540,cy:1800,R:360,txt:'پارک با ریموت  •  ',tin:S(88.5),tout:S(92.75),icon:bigRemote,ik:1});
+  pill(t,{cx:540,cy:1150,txt:'دیگه چی می‌خواید؟',s:66,tin:S(92.85),tout:S(93.85),icon:qIcon});
+  // N wheels / tyres / FWD
+  scrim(t,560,560,380,200,S(96.2),S(103.6),0.5);
+  counter(t,{x:640,y:620,s:200,labS:50,tin:S(96.3),tout:S(103.7),val:t=>fa(Math.round(20*eo(prog(t,S(96.35),0.5)))),lab1:t=>'اینچ',lab2:'رینگ'});
+  pill(t,{cx:540,cy:1250,txt:'تایر کانتیننتال',s:66,tin:S(101.55),tout:S(103.7),icon:rimIcon});
+  line(t,'دیفرانسیل جلو',540,1390,{f:'MorBold',s:46,tin:S(102.8),tout:S(103.7),al:'center'});
+  // O service / warranty (exhaust b-roll) -> big workshop
+  vcard(t,{x:715,txt:'خدمات',tin:S(103.9),tout:S(107.1),yEnd:1400,h:560});
+  vcard(t,{x:195,txt:'گارانتی',tin:S(104.95),tout:S(107.1),yEnd:1400,h:560});
+  tag(t,{cx:540,cy:1300,txt:'آریان موتور',tin:S(107.0),tout:S(108.6),k:1.3,icon:wrenchIcon});
+  scrim(t,620,400,580,240,S(108.9),S(115.5),0.6);
+  line(t,'مجموعه‌ی تجارت خودرو خسروانی',880,300,{f:'MorBold',s:44,tin:S(109.0),tout:S(115.6)});
+  thinWord(t,{x:540,y:430,txt:'تعمیرگاه',s:190,tin:S(112.4),tout:S(115.6)});
+  line(t,'خیلی بزرگ',300,520,{f:'MorBold',s:54,tin:S(113.0),tout:S(115.6),al:'center'});
+  // P installments recap + caption
+  scrim(t,540,1140,560,240,S(118.1),S(122.2),0.55);
+  keyword(t,{x:540,y:1180,txt:'اقســـاطی',s:170,tin:S(118.2),tout:S(122.3),sub:'مختص تجارت خودرو خسروانی',subIn:S(119.0)});
+  pill(t,{cx:540,cy:1200,txt:'اطلاعات بیشتر',s:70,tin:S(122.45),tout:S(125.15),sub:'کپشن رو بخونید',subIn:S(123.75)});
+  // Q CTA question
+  tag(t,{cx:540,cy:1220,txt:'نظرتون درموردش چیه؟',tin:S(125.25),k:1.45,icon:qIcon});
+}
+window.render=render; window.setCam=c=>{CAM=c}; window.setMap=m=>{AMAP=m};
+window.ready=Promise.all([document.fonts.load('100px PeydaBlack'),document.fonts.load('100px PeydaThin'),document.fonts.load('40px MorMed'),document.fonts.load('40px MorBold')]);
+</script></body></html>

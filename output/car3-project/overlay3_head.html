@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:PeydaBlack;src:url(fonts/Peyda-Black.ttf)}
+@font-face{font-family:PeydaThin;src:url(fonts/Peyda-Thin.ttf)}
+@font-face{font-family:MorMed;src:url(fonts/Morabba-Medium.ttf)}
+@font-face{font-family:MorBold;src:url(fonts/Morabba-Bold.ttf)}
+html,body{margin:0;background:transparent}
+</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+
+<script>
+// Palette sampled from the footage itself
+const CREAM='#F2EFE8', STONE='#B6ADA1', WGREY='#877D73', CHAR='#1F1E27', ACC1='#6F7598', ACC2='#33384F';
+const W=1080,H=1920, cv=document.getElementById('c'), ctx=cv.getContext('2d');
+let CAM=[]; let LAYER='front';
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const eo=p=>{p=clamp(p);return p===1?1:1-Math.pow(2,-10*p)};
+const ei=p=>{p=clamp(p);return p*p*p};
+const bo=p=>{p=clamp(p);const c1=1.2,c3=c1+1;return 1+c3*Math.pow(p-1,3)+c1*Math.pow(p-1,2)}; // gentle back-out
+const prog=(t,a,d)=>clamp((t-a)/d);
+const fa=n=>n.toString().replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+function font(f,s,al='right'){ctx.font=`${s}px ${f}`;ctx.direction='rtl';ctx.textAlign=al;ctx.textBaseline='alphabetic';}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function inout(t,tin,tout,din=0.4,dout=0.22){const p=eo(prog(t,tin,din)); const q=tout===undefined?0:ei(prog(t,tout,dout)); return [p,q];}
+function accGrad(y0,y1){const g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,ACC1);g.addColorStop(1,ACC2);return g;}
+function creamGrad(y0,y1){const g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'#FFFFFF');g.addColorStop(1,STONE);return g;}
+const GLASS=[]; // glass regions for compositor (frosted blur), drawn into a 3rd layer
+
+// small text line (blur-in)
+function line(t,txt,x,y,o){const {f='MorMed',s=40,c=CREAM,tin,tout,al='right',sh=true}=o;
+  const [p,q]=inout(t,tin,tout,0.35); const a=p*(1-q); if(a<=0.003) return;
+  ctx.save(); font(f,s,al); const b=(1-p)*10+q*8; if(b>.3) ctx.filter=`blur(${b.toFixed(1)}px)`;
+  ctx.globalAlpha=a; if(sh){ctx.shadowColor='rgba(0,0,0,.75)';ctx.shadowBlur=18;} ctx.fillStyle=c; ctx.fillText(txt,x,y+(1-p)*14); ctx.restore();}
+
+// ---- 1. count-up numeral with stacked label (label left of number, Persian order)
+function counter(t,o){const {x,y,s=210,tin,tout,val,lab1,lab2,labS=54}=o;
+  const [p,q]=inout(t,tin,tout,0.35); const a=p*(1-q); if(a<=0.003) return;
+  ctx.save(); ctx.globalAlpha=a; const sc=0.9+0.1*p; ctx.translate(x,y); ctx.scale(sc,sc);
+  font('PeydaBlack',s,'right'); const txt=val(t); const w=ctx.measureText(txt).width;
+  ctx.shadowColor='rgba(0,0,0,.7)'; ctx.shadowBlur=30; ctx.fillStyle=creamGrad(-s*0.75,0); ctx.fillText(txt,0,0);
+  ctx.shadowColor='rgba(242,239,232,.35)'; ctx.shadowBlur=24; ctx.fillText(txt,0,0);
+  ctx.shadowColor='rgba(0,0,0,.8)'; ctx.shadowBlur=18;
+  font('MorBold',labS,'right'); ctx.fillStyle=CREAM; ctx.fillText(lab1(t),-w-18,-s*0.38);
+  font('MorMed',labS,'right'); ctx.fillStyle=CREAM; ctx.fillText(lab2,-w-18,-s*0.38+labS*1.05);
+  ctx.restore();}
+
+// ---- segmented radial dial behind the head
+function dial(t,cx,cy,R,tin,tout){const [p,q]=inout(t,tin,tout,0.8,0.35); const a=p*(1-q); if(a<=0.003) return;
+  ctx.save(); ctx.translate(cx,cy); ctx.globalAlpha=a; ctx.rotate(-Math.PI/2+(1-p)*-0.8);
+  ctx.strokeStyle='rgba(242,239,232,.55)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(0,0,R*0.62,0,Math.PI*2*p); ctx.stroke();
+  ctx.strokeStyle='rgba(182,173,161,.35)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(0,0,R*0.82,0,Math.PI*1.6*p); ctx.stroke();
+  const n=36; for(let k=0;k<n*p;k++){const an=k/n*Math.PI*2; ctx.strokeStyle=k%6==0?'rgba(242,239,232,.8)':'rgba(242,239,232,.35)'; ctx.lineWidth=k%6==0?3:2;
+    ctx.beginPath(); ctx.moveTo(Math.cos(an)*R*0.9,Math.sin(an)*R*0.9); ctx.lineTo(Math.cos(an)*R*(k%6==0?1.0:0.96),Math.sin(an)*R*(k%6==0?1.0:0.96)); ctx.stroke();}
+  // thick wedge (accent)
+  ctx.beginPath(); ctx.arc(0,0,R*1.18,-0.15,-0.15+1.25*p); ctx.arc(0,0,R*1.04,-0.15+1.25*p,-0.15,true); ctx.closePath();
+  ctx.fillStyle=ACC1; ctx.globalAlpha=a*0.75; ctx.fill(); ctx.restore();}
+
+// ---- 2. white pill caption with glass outer pill + round badge icon; text wipes RTL
+function pill(t,o){const {cx,cy,txt,s=78,tin,tout,icon,sub,subIn,subS=36}=o;
+  const [p,q]=inout(t,tin,tout,0.45,0.22); if(p<=0||q>=1) return;
+  ctx.save(); font('PeydaBlack',s,'center'); const tw=ctx.measureText(txt).width;
+  font('MorMed',subS,'center'); const sw=sub?ctx.measureText(sub).width:0;
+  const ps=sub?eo(prog(t,subIn,0.4)):0;
+  const pw=Math.max(tw,sw*ps)+s*0.9, ph=s*1.25+ps*subS*1.4;
+  const sc=(0.7+0.3*bo(p))*(1-0.3*q); ctx.translate(cx,cy); ctx.scale(sc,sc); ctx.globalAlpha=1-q;
+  const w=pw*eo(prog(t,tin,0.35)), x=-w/2, y=-s*0.62;
+  // outer glass
+  rr(x-14,y-14,w+28,ph+28,(ph+28)/2); ctx.fillStyle='rgba(242,239,232,.16)'; ctx.fill(); ctx.strokeStyle='rgba(242,239,232,.45)'; ctx.lineWidth=2; ctx.stroke();
+  GLASS.push(()=>{rr(cx-(w/2+14)*sc,cy+(y-14)*sc,(w+28)*sc,(ph+28)*sc,(ph+28)*sc/2)});
+  rr(x,y,w,ph,ph/2); ctx.fillStyle=CREAM; ctx.shadowColor='rgba(0,0,0,.35)'; ctx.shadowBlur=24; ctx.fill(); ctx.shadowBlur=0;
+  // text wipe
+  ctx.save(); rr(x,y,w,ph,ph/2); ctx.clip(); const pt=eo(prog(t,tin+0.12,0.4));
+  ctx.beginPath(); ctx.rect(tw/2-tw*pt-20,y,tw*pt+40,ph); ctx.clip();
+  font('PeydaBlack',s,'center'); ctx.fillStyle=CHAR; ctx.fillText(txt,0,y+s*1.0);
+  if(sub&&ps>0){ctx.globalAlpha=ps; font('MorMed',subS,'center'); ctx.fillStyle=WGREY; ctx.fillText(sub,0,y+s*1.0+subS*1.3);} ctx.restore();
+  // badge
+  if(icon){const pb=bo(prog(t,tin+0.2,0.4)); if(pb>0){ctx.save(); ctx.translate(0,y-4); ctx.scale(pb,pb);
+    ctx.beginPath(); ctx.arc(0,0,34,0,Math.PI*2); ctx.fillStyle=accGrad(-34,34); ctx.shadowColor='rgba(0,0,0,.4)'; ctx.shadowBlur=14; ctx.fill(); ctx.shadowBlur=0;
+    ctx.lineWidth=3; ctx.strokeStyle=CREAM; ctx.stroke(); icon(0,0,1); ctx.restore();}}
+  ctx.restore();}
+
+// ---- icons (line style)
+function carIcon(x,y,k){ctx.save(); ctx.translate(x,y); ctx.scale(k,k); ctx.strokeStyle=CREAM; ctx.lineWidth=3.2; ctx.lineJoin='round'; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(-19,6); ctx.lineTo(-19,-2); ctx.lineTo(-13,-4); ctx.lineTo(-8,-12); ctx.lineTo(9,-12); ctx.lineTo(14,-4); ctx.lineTo(19,-2); ctx.lineTo(19,6); ctx.closePath(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(-10,7,4.5,0,Math.PI*2); ctx.fillStyle=ACC2; ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(10,7,4.5,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.restore();}
+function factoryIcon(x,y,k){ctx.save(); ctx.translate(x,y); ctx.scale(k,k); ctx.strokeStyle=CREAM; ctx.lineWidth=7; ctx.lineJoin='round'; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(-90,70); ctx.lineTo(-90,-10); ctx.lineTo(-45,-40); ctx.lineTo(-45,-10); ctx.lineTo(0,-40); ctx.lineTo(0,-10); ctx.lineTo(45,-40); ctx.lineTo(45,-100); ctx.lineTo(80,-100); ctx.lineTo(80,70); ctx.closePath(); ctx.stroke();
+  for(const wx of [-62,-18,26]){ctx.strokeRect(wx,15,22,22);} ctx.beginPath(); ctx.moveTo(-110,70); ctx.lineTo(100,70); ctx.stroke(); ctx.restore();}
+
+// ---- 3. glass collage cards (behind the speaker)
+function collage(t,tin,tout){const [p,q]=inout(t,tin,tout,0.5,0.25); if(p<=0||q>=1) return;
+  const cards=[['c0',70,250,300,330,-0.04],['c3',390,215,300,330,0.0],['c1',710,250,300,330,0.04],['c2',230,600,260,250,-0.02],['c0',590,610,260,250,0.03]];
+  cards.forEach(([id,x,y,w,h,r],k)=>{const pk=eo(prog(t,tin+k*0.07,0.5)); if(pk<=0) return;
+    ctx.save(); ctx.globalAlpha=pk*(1-q)*0.62; ctx.translate(x+w/2,y+h/2+(1-pk)*60); ctx.rotate(r); const sc=0.92+0.08*pk; ctx.scale(sc,sc);
+    rr(-w/2,-h/2,w,h,26); ctx.clip(); const im=document.getElementById(id); const s=Math.max(w/im.width,h/im.height);
+    ctx.drawImage(im,-im.width*s/2,-im.height*s/2,im.width*s,im.height*s);
+    ctx.restore();
+    ctx.save(); ctx.globalAlpha=pk*(1-q); ctx.translate(x+w/2,y+h/2+(1-pk)*60); ctx.rotate(r); ctx.scale(0.92+0.08*pk,0.92+0.08*pk);
+    rr(-w/2,-h/2,w,h,26); ctx.strokeStyle='rgba(242,239,232,.5)'; ctx.lineWidth=2; ctx.stroke(); ctx.restore();});
+}
+// ---- tall glass card with vertical text sliding up
+function vcard(t,o){const {x,w=170,h=640,yEnd=1400,txt,tin,tout,s=118}=o;
+  const [p,q]=inout(t,tin,tout,0.5,0.22); if(p<=0||q>=1) return;
+  const y=yEnd-h*p+q*120;
+  ctx.save(); ctx.globalAlpha=1-q;
+  ctx.beginPath(); ctx.roundRect(x,y,w,h+60,[60,60,0,0]); ctx.fillStyle='rgba(242,239,232,.14)'; ctx.fill(); ctx.strokeStyle='rgba(242,239,232,.55)'; ctx.lineWidth=2; ctx.stroke();
+  GLASS.push(()=>{ctx.beginPath(); ctx.roundRect(x,y,w,h+60,[60,60,0,0]);});
+  ctx.beginPath(); ctx.rect(x,y,w,h+60); ctx.clip();
+  ctx.translate(x+w/2+s*0.36,y+h*0.5+60); ctx.rotate(-Math.PI/2); font('PeydaBlack',s,'center');
+  ctx.shadowColor='rgba(0,0,0,.35)'; ctx.shadowBlur=18; ctx.fillStyle=CREAM; ctx.fillText(txt,0,0); ctx.restore();}
+
+// ---- 6. bold gradient keyword with kashida underline + subline
+function keyword(t,o){const {x,y,txt,s=150,tin,tout,sub,subIn}=o;
+  const [p,q]=inout(t,tin,tout,0.4,0.2); if(p<=0||q>=1) return;
+  ctx.save(); ctx.globalAlpha=1-q; font('PeydaBlack',s,'center'); const w=ctx.measureText(txt).width;
+  ctx.beginPath(); ctx.rect(x+w/2-(w+40)*p,y-s*1.2,(w+60)*p+20,s*1.6); ctx.clip();
+  ctx.shadowColor='rgba(0,0,0,.45)'; ctx.shadowBlur=26; ctx.fillStyle=creamGrad(y-s*0.8,y+s*0.1); ctx.fillText(txt,x,y);
+  ctx.shadowBlur=0; ctx.fillStyle=accGrad(y-s*0.3,y); ctx.globalAlpha=(1-q)*0.55; ctx.globalCompositeOperation='source-atop'; ctx.fillRect(x-w/2,y-s*0.3,w,s*0.35);
+  ctx.restore();
+  if(sub) line(t,sub,x,y+s*0.55,{s:44,tin:subIn,tout,al:'center'});}
+
+// ---- 5. thin glowing stretched word + bold sublines at its ends + hugging arc
+function thinWord(t,o){const {x,y,txt,s=170,tin,tout}=o;
+  const [p,q]=inout(t,tin,tout,0.6,0.25); if(p<=0||q>=1) return {w:0};
+  ctx.save(); font('PeydaThin',s,'center'); const w=ctx.measureText(txt).width; ctx.globalAlpha=1-q;
+  ctx.beginPath(); ctx.rect(x+w/2-(w+40)*p,y-s*1.3,(w+80)*p,s*1.8); ctx.clip();
+  ctx.shadowColor='rgba(0,0,0,.85)'; ctx.shadowBlur=30; ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fillText(txt,x,y+3);
+  ctx.shadowColor='rgba(255,255,255,.9)'; ctx.shadowBlur=26*(1+1.2*Math.exp(-(t-tin)*4)); ctx.fillStyle='#fff'; ctx.fillText(txt,x,y); ctx.shadowBlur=8; ctx.fillText(txt,x,y);
+  ctx.restore();
+  // arc hugging the left end
+  const pa=eo(prog(t,tin+0.3,0.6)); if(pa>0){ctx.save(); ctx.globalAlpha=(1-q)*0.8; ctx.strokeStyle=STONE; ctx.lineWidth=2.5; ctx.shadowColor=CREAM; ctx.shadowBlur=10;
+    ctx.beginPath(); ctx.arc(x-w/2+10,y-s*0.3,s*0.62,Math.PI*0.55,Math.PI*0.55+Math.PI*0.9*pa); ctx.stroke(); ctx.restore();}
+  return {w};}
+
+// ---- 7. rotating half-wheel from bottom with curved text + icon
+function wheel(t,o){const {cx,cy,R,txt,tin,tout}=o; const [p,q]=inout(t,tin,tout,0.55,0.3); if(p<=0||q>=1) return;
+  const yy=cy+(1-p)*R*1.3+q*R*1.3;
+  ctx.save(); ctx.beginPath(); ctx.arc(cx,yy,R,0,Math.PI*2); const g=ctx.createLinearGradient(0,yy-R,0,yy+R*0.3); g.addColorStop(0,ACC1); g.addColorStop(1,ACC2);
+  ctx.fillStyle=g; ctx.shadowColor='rgba(0,0,0,.45)'; ctx.shadowBlur=40; ctx.fill(); ctx.shadowBlur=0;
+  ctx.strokeStyle='rgba(242,239,232,.35)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(cx,yy,R+16,0,Math.PI*2); ctx.stroke();
+  const rot=-(t-tin)*0.55;
+  ctx.restore();
+  curvedText(t,cx,yy,R+30,txt,rot,1-q);
+  factoryIcon(cx,yy-R*0.45,0.9*eo(prog(t,tin+0.25,0.45)));
+}
+let TXTCACHE={};
+function curvedText(t,cx,cy,r,txt,rot,alpha){
+  // pre-render the shaped string once, then wrap it around the circle in 2px slices (keeps Persian joining intact)
+  const key=txt; if(!TXTCACHE[key]){const oc=document.createElement('canvas'); const c2=oc.getContext('2d'); c2.font='58px PeydaBlack'; c2.direction='rtl';
+    const w=Math.ceil(c2.measureText(txt).width)+10; oc.width=w; oc.height=90; c2.font='58px PeydaBlack'; c2.direction='rtl'; c2.textAlign='right'; c2.fillStyle=CREAM; c2.fillText(txt,w-5,64); TXTCACHE[key]=oc;}
+  const oc=TXTCACHE[key]; const circ=2*Math.PI*r; const reps=Math.max(1,Math.floor(circ/oc.width)); const step=circ/reps;
+  ctx.save(); ctx.globalAlpha=alpha; ctx.translate(cx,cy);
+  for(let k=0;k<reps;k++){ for(let sx=0;sx<oc.width;sx+=3){
+      const s=k*step+sx; const a=rot+s/r; // clockwise along top
+      ctx.save(); ctx.rotate(a); ctx.translate(0,-r); ctx.drawImage(oc,sx,0,3,90,-1.5,-64,3.2,90); ctx.restore(); } }
+  ctx.restore();}
+
+// ---- thin decorative circle outlines
+function ring(t,cx,cy,R,tin,tout){const [p,q]=inout(t,tin,tout,0.8,0.3); if(p<=0||q>=1) return;
+  ctx.save(); ctx.globalAlpha=(1-q)*0.55*p; ctx.strokeStyle=STONE; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(cx,cy+(t-tin)*-8,R,0,Math.PI*2); ctx.stroke(); ctx.restore();}
+
+// ---- 9. accent tag bubble with tail + icon
+function tag(t,o){const {cx,cy,txt,tin,tout}=o; const [p,q]=inout(t,tin,tout,0.4,0.2); if(p<=0||q>=1) return;
+  ctx.save(); font('MorBold',40,'center'); const tw=ctx.measureText(txt).width; const w=(tw+110)*eo(prog(t,tin,0.35)), h=74*bo(prog(t,tin,0.3));
+  ctx.translate(cx,cy); ctx.globalAlpha=1-q;
+  rr(-w/2,-h/2,w,h,14); ctx.fillStyle=accGrad(-h/2,h/2); ctx.shadowColor='rgba(0,0,0,.4)'; ctx.shadowBlur=20; ctx.fill(); ctx.shadowBlur=0;
+  ctx.beginPath(); ctx.moveTo(-14,h/2-1); ctx.lineTo(0,h/2+16); ctx.lineTo(14,h/2-1); ctx.fillStyle=ACC2; ctx.fill();
+  const pt=prog(t,tin+0.25,0.3); if(pt>0){ctx.globalAlpha=(1-q)*pt; ctx.fillStyle=CREAM; font('MorBold',40,'center'); ctx.fillText(txt,-22,14); carIcon(tw/2+18,0,1.0);}
+  ctx.restore();}
+
