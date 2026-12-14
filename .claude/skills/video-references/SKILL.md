@@ -105,3 +105,104 @@ The combined rules are in `joseph-editing-style/SKILL.md` section 9. Headline fi
 | 19 | `19-joseph-claude-replicates-my-style.mp4` | [breakdown](../joseph-editing-style/breakdowns/16-claude-replicates-my-style.md) |
 | 20 | `20-joseph-282k-secret-program-offer.mp4` | [breakdown](../joseph-editing-style/breakdowns/17-282k-secret-program-offer.md) |
 | 21 | `21-joseph-purple-set-guarantee-plan.mp4` | [breakdown](../joseph-editing-style/breakdowns/18-purple-set-guarantee-plan.md) |
+
+## 22–25 - "Neon glow" Persian talking-head series (NOT Joseph style)
+720×1280, 30 fps, Persian, one creator, four reels in one style. The user asked to learn this style as a
+style of its own: **do not mix it with, or call it, the Joseph style.**
+
+| ref | file | length | story |
+|---|---|---|---|
+| 22 | `22-persian-neon-glow-brand-3-steps.mp4` | 42.8 s | from filmmaker to brands: 3 numbered steps (content → professional → connections), ends on a profile-card CTA |
+| 23 | `23-persian-neon-glow-wrong-place-consistency.mp4` | 73.5 s | "consistency in the wrong place = failure": brick-wall metaphor, ✗/✓ list, a 1-month day-off offer, error-rate ending |
+| 24 | `24-persian-neon-glow-camera-mistakes-hook.mp4` | 23.8 s | "before buying a camera": 3 mistakes, ends on a "comment the word ‹camera›" keyword CTA |
+| 25 | `25-persian-neon-glow-percent-ladder-checklist.mp4` | 68.7 s | a 30% → 20% → 10% → 3% → 1% ladder of who succeeds, then a 4-item checklist offer + profile CTA |
+
+### Look and set
+- One locked-off A-roll per video (a chair or sofa, black T-shirt, deep **cyan-blue** back wall, a warm bulb
+  practical top-left). Dark, contrasty grade with skin kept warm, and a vignette. Every variety beat is a
+  **digital punch-in** (≈100 → 115 → 130 %) at the start of a new line, never a second camera.
+- The speaker's **black T-shirt is the graphics canvas**: all text and UI sit at chest height,
+  y ≈ 45–60 % of frame, centred. Nothing goes in the lower third.
+- Big **background graphics live behind the head** in the blue wall area (top right): a huge chrome/neon
+  step number "1 / 2 / 3" framed by a glowing arc (22), a big gold italic "30% / 20% / 10% / 3% / 1%" in a
+  dark rounded plate (25), a neon clipboard, a "100%" in red neon, "SUCCESS" in gold serif. They change on
+  each chapter and stay until the next one, so the background tells the viewer where they are.
+
+### Typography (the core of the style)
+- Heavy Persian sans (Peyda/Yekan-Bakh-ExtraBlack-like) for the key line, regular weight for the line above.
+  A stack is usually: **small white kicker** → **big glowing keyword line** → small grey/white tail line.
+- **Colour = meaning, with a glow**: red neon for wrong/danger/failure ("تو جای اشتباه", "علت اصلی"),
+  cyan/blue for right/correct ("درست"), yellow/gold for the important positive keyword, green only for ✓
+  and growth icons, white for everything else. Each coloured word has a soft outer glow of its own colour
+  (bloom, ~15–25 px) and often a darker inner stroke.
+- **Kashida stretch** (ـــ) inside keywords for rhythm and emphasis: "قـــرار نیست", "میخـــوام", "آنالیـــز",
+  "اگـــر بدونی", "کـــارمیکنه".
+- **English ghost word** in a thin script/italic (Garamond-italic or handwriting) laid behind or under the
+  Persian keyword in red, low opacity: "successful", "Very important", "Brand", "idea", "ERROR RATE",
+  "camera" (outlined), "CHECK LIST". It's a texture, never something to read.
+- Highlight bars: a short red or dark rounded rectangle behind a subline ("با برند های کوچیک دیگه!",
+  "و پولی نداشتن برای خریدلنز").
+- **Pills / chips**: small rounded pills for keywords and options (blue gradient "استمرار / تلاش", dark
+  outlined "باکیفیت / بااستمرار", gold-text "جدید / بروز / ترند"). They pop in one after the other.
+
+### Text motion
+- Words build **one by one in sync with speech** (the line grows as he speaks), each word a 3–5-frame
+  blur + scale-from-~90 % + fade-in. The keyword line lands last, bigger, with a glow flare that settles.
+- A new line pushes the old stack **up and smaller** (the previous line becomes the kicker) instead of
+  replacing it: the text block keeps growing to 3–5 lines, then is cleared all at once on the next idea.
+- Exits: quick blur-out or a **motion-blurred whip** sideways together with the camera punch; the
+  "hard reset" between sections is a full-frame flash.
+- Glitch accents on negative words: RGB-split / scan-line jitter for 2–4 frames on red neon words.
+
+### Motion graphics (UI elements that come and go)
+Every concrete noun in the script gets a small graphic **under the text block**, popping in on the word:
+- Numbered **circles 3-2-1** (gold neon ring, white number) and a **dark glass bar with 4-3-2-1 yellow
+  squares** (checklist), built right-to-left (Persian order) with a stagger of ~4 frames.
+- Neon line icons in rounded glass tiles: eye, graph-up, graduation cap, people, calendar, film strip,
+  brain, walking man, location pin. Green = good/growth, red = problem, orange = neutral.
+- ✗/✓ list: dark glass pills with a red ✗ or green ✓ chip on the right side; a "مثلا:" list with green
+  ✓ boxes joined by a thin bracket line drawn on.
+- Diagrams: person ⟶ dashed line ⟶ Apple logo (with a red ✗ on the line) for "you can't reach a big brand
+  directly"; a **dashed progress line** under a walking-man icon that fills red; a timeline line with a
+  start/end pin that a green ✓ walks along; a calendar whose day gets ticked.
+- 3D emoji/props that fly in from the sides at head height: cameras, alarm clock, Instagram logo,
+  chrome "!" and "?" marks, thumbs up / thumbs down, a burning fire, a sun, a location pin, a blue brick wall.
+- **Profile-card CTA**: a dark Instagram-style profile card (avatar, name, posts/followers/following,
+  Follow + Message buttons) rises from the hands at the end, and a hand cursor taps a button.
+- Graphics often appear to come **out of the speaker's hands** (start small at the hand position and grow
+  to their place), so the gesture "hands it" to the viewer.
+
+### Transitions
+- Full-frame **colour flash** (pale yellow, white, or red-tint), 2–4 frames, at the chapter changes.
+- **Pixel/mosaic wipe** (green or blue squares) across the background on a new step.
+- **Zoom-blur / whip** with heavy motion blur for 3–5 frames, combined with a punch-in.
+- **Negative/inverted** frame (cyan-white negative) for 1–3 frames as a hit, often with a flash.
+- Hook-to-body switch in 24: a black-and-white halftone hook shot, a red-tinted zoom-blur "START" frame,
+  then the colour main shot — the colour coming back marks the start of the real content.
+- Coloured light leaks/glows that sweep in from a side (green, red, magenta) on emotional words.
+
+### Storytelling structure
+1. **Hook in the first 2–3 s** with the promise or the pain, written big: "اگه قبل خرید دوربینت…",
+   "میخوام بدونم کی گفته…", "از فیلم بردار به برند…".
+2. **Numbered body** (3 steps / 4 items / a percentage ladder). The number lives large in the
+   background while the steps are explained, so the viewer always knows how far along they are.
+3. Each step: statement → example ("مثلا:") → a short visual list or icon row → a punchline line
+   in red or yellow.
+4. A **twist or reframe** near the end ("علت اصلی…", "ولی نمیدونی تا اون شب…").
+5. **CTA**: a profile card or "comment the word X" with a small pill label. The ending is quick; the last
+   frame still holds the CTA.
+
+### Pace and sound
+- A new visual event every ~0.7–1.5 s; text is on screen almost all the time.
+- Integrated loudness of every one: **-14.1 to -14.3 LUFS** (the Instagram/Shorts target). Voice-led.
+  Treat each pop, flash and whip as a cue for an SFX (whoosh, pop, glitch, ding) like in the other refs.
+
+### Weak points / what not to copy blindly
+- **Colour conflict with the user's standing rule** (text white + yellow only): this style uses red, cyan
+  and green text. Use it only if the user asks for this style; otherwise keep its layout and motion but
+  map red → white with a dark highlight bar, cyan → yellow.
+- Too many elements at once at times (5 lines + pills + icons + a background number); the lower text lines
+  get small (≈ 22 px on 720 wide) and hard to read on a phone.
+- Overlapping ghost English words sometimes make the Persian keyword harder to read.
+- Some emoji/3D props (thumbs, fire, alarm clock) feel template-like next to the clean neon UI.
+- Hard cuts at the very end of 22/23 without an outro beat.
