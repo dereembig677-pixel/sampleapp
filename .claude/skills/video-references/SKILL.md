@@ -30,6 +30,8 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- "Don't use Joseph" on a reference means: analyse and apply it as its own style; never fold it into
+  `joseph-editing-style` or apply Joseph rules (blue, rhombus chapters, …) to it (ref 22).
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital
@@ -105,3 +107,25 @@ The combined rules are in `joseph-editing-style/SKILL.md` section 9. Headline fi
 | 19 | `19-joseph-claude-replicates-my-style.mp4` | [breakdown](../joseph-editing-style/breakdowns/16-claude-replicates-my-style.md) |
 | 20 | `20-joseph-282k-secret-program-offer.mp4` | [breakdown](../joseph-editing-style/breakdowns/17-282k-secret-program-offer.md) |
 | 21 | `21-joseph-purple-set-guarantee-plan.mp4` | [breakdown](../joseph-editing-style/breakdowns/18-purple-set-guarantee-plan.md) |
+
+## 22-arabic-warm-orange-glow-kinetic-ad.mp4 - NOT Joseph style (17.3 s, 720×1280, Arabic)
+The user said explicitly: **don't treat this one as Joseph style.** Use it as its own style.
+Full frame-by-frame breakdown (timeline of every animation, cuts, colours, sound): 
+`references/22-arabic-warm-orange-glow-kinetic-ad.md`.
+- Agency ad for doctors: a presenter in a black suit in an armchair on a dark, warm amber set. One take, digital
+  punch-ins that alternate wide ↔ close on phrase boundaries (cuts 4.87 / 7.43 / 10.47 / 13.40). The
+  turning point is a **2-frame invert flash**. Opens with a 6-frame zoom-out.
+- Story: number hook ("20 years in medicine") → a climbing list (information → school → way of
+  diagnosing → way of thinking → experiences books don't give) → thesis → CTA handle → promise.
+  Each list item gets a different graphic, all in one visual language.
+- Look: white + **one warm orange accent** (`#FF934D`→`#FE853F` gradient) with soft **bloom/glow**.
+  Arabic geometric sans in extra-bold + thin. **Kashida-stretched hero words** in a stacked 3-tier lockup
+  (small line / huge word / small line). Big words go **behind the head** (matte) in close-ups.
+- Motion: RTL wipe + blur-to-sharp + glow reveals, typewriter sub-lines, a word "re-drawn" as a glowing
+  outline stroke to swap it, pills/tags that **grow from a thin line** (scale-x) and collapse back out,
+  vertical (90°) words on frosted-glass cards sliding in, a low-opacity thumbnail-collage background, an orange
+  half-circle rising from the bottom with **text on a rotating circular path**, thin off-frame ring outlines.
+  Ease-out, no bounce. Text appears on or 1–3 frames before the word.
+- Sound: compressed music bed (-14.5 LUFS), sub-bass impacts only on the 5–6 big visual beats.
+- Weak points: short-lived template HUD gauge, tiny thin sub-lines, a cluttered 2.5–4.8 s section with text past the
+  safe zone, no end hold. The orange is off-palette for this user, so swap it for yellow unless asked.
