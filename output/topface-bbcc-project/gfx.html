@@ -212,17 +212,13 @@ function scene3(t){
     line([['خیلی',25.54],['بیشتره',26.00]],480,1350,'88px MH',[PAL.gold1,PAL.gold2],t,{glow:'#ffe2b8'});});
 }
 // ---------- 4. hand test (26.87 - 35.47), no speech ----------
-function scene4(t){
-  if(t<26.86||t>=35.46)return;
-  beat(t,27.15,35.2,()=>{scrim(480,1330,480,150,0.65,27.15,t);
-    word('تست روی پوست',480,1310,'84px MH',PAL.white,expoOut(lin(t,27.15,27.55)),{align:'center',glow:'#ffe2b8'});
-    const S=[['۱ · بافت',27.4,28.6],['۲ · پخش‌شدن',28.6,30.6],['۳ · نتیجه',30.6,99]],cw=[190,260,200],gap=16,tot=cw.reduce((a,b)=>a+b)+gap*2;
-    let px=480+tot/2;S.forEach((s,i)=>{const pr=expoOut(lin(t,27.5+i*0.1,27.9+i*0.1)),on=sIO(lin(t,s[1],s[1]+0.25))*(1-sIO(lin(t,s[2],s[2]+0.25)));
-      const cx=px-cw[i]/2;px-=cw[i]+gap;if(pr<=0)return;x.save();x.globalAlpha*=pr;setBlur((1-pr)*12);rr(cx-cw[i]/2,1350,cw[i],64,32);
-      if(MASK){x.fillStyle='#fff';x.globalAlpha*=1-on*0.0;x.fill();x.restore();return}
-      const A=x.globalAlpha;x.fillStyle='rgba(26,12,24,0.55)';x.fill();x.globalAlpha=A*on;x.fillStyle='rgba(255,250,252,0.96)';x.fill();x.globalAlpha=A;
-      x.lineWidth=2;x.strokeStyle=PAL.rimGold;x.stroke();x.font='34px YK';x.textAlign='center';x.direction='rtl';
-      x.fillStyle=on>0.5?TH.cc.k[0]:'rgba(255,255,255,0.85)';x.fillText(s[0],cx,1394);x.restore()});});
+function scene4(t){ // hand-test result (source 32.0 - 35.47); its first part (27-32) is used as B-roll at 21 s
+  if(t<31.9||t>=35.46)return;
+  beat(t,32.1,35.2,()=>{scrim(480,1330,460,150,0.65,32.1,t);
+    word('تست روی پوست',480,1310,'84px MH',PAL.white,expoOut(lin(t,32.1,32.5)),{align:'center',glow:'#ffe2b8'});
+    const pr=expoOut(lin(t,32.35,32.75));if(pr>0){x.save();x.globalAlpha*=pr;setBlur((1-pr)*12);rr(480-100,1350,200,64,32);
+      if(MASK){x.fillStyle='#fff';x.fill()}else{x.fillStyle='rgba(255,250,252,0.96)';x.fill();x.lineWidth=2;x.strokeStyle=PAL.rimGold;x.stroke();
+        x.font='34px YK';x.textAlign='center';x.direction='rtl';x.fillStyle=TH.cc.k[0];x.fillText('نتیجه',480,1394)}x.restore()}});
 }
 // ---------- 5. callback + question to the viewer (35.47 - end) ----------
 function scene5(t){
@@ -234,5 +230,5 @@ function scene5(t){
 }
 function back(t){ghost(t,3.40,5.0,'BB',300,930,480,TH.bb);ghost(t,14.45,16.15,'CC',540,760,480,TH.cc)}
 function render(t,layer='fg'){LAYER=layer;MASK=layer==='mask';EXB=0;x.clearRect(0,0,W,H);
-  if(layer==='back'){back(t);return}scene1(t);scene2(t);scene3(t);scene4(t);scene5(t)}
+  if(layer==='back'){back(t);return}const ts=t>=806/30?t+154/30:t;scene1(t);scene2(t);scene3(t);scene4(ts);scene5(ts)}
 </script></body></html>
