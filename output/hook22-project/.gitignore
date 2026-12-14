@@ -1,0 +1,8 @@
+fonts/
+frames/
+test/
+fr*.png
+q*.png
+q*.jpg
+!qc-sheet.jpg
+sheet.jpg

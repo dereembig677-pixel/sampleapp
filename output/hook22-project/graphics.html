@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:MorabbaBlack;src:url(fonts/Morabba-Black.ttf)}
+@font-face{font-family:MorabbaXB;src:url(fonts/Morabba-ExtraBold.ttf)}
+@font-face{font-family:DoranReg;src:url(fonts/DoranNoEn-Regular.ttf)}
+@font-face{font-family:DoranMed;src:url(fonts/DoranNoEn-Medium.ttf)}
+@font-face{font-family:DoranLight;src:url(fonts/DoranNoEn-Light.ttf)}
+html,body{margin:0;background:transparent}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Reference-22 style hook graphics. Palette: white + embroidery gold sampled from the footage (#CAB64A).
+// render(t) is deterministic; t = time in the ORIGINAL clip (seconds).
+const W=1080,H=1920, CX=480;               // centre of the Shorts safe zone (x 60–900)
+const GOLD='#CAB64A', GOLD_HI='#E6D27A', GOLD_LO='#B39A35', WHITE='#FFFFFF', INK='#1E1A14';
+const c=document.getElementById('c'), g=c.getContext('2d');
+const off=document.createElement('canvas'); off.width=W; off.height=H; const o=off.getContext('2d');
+const TAT='ـ';
+
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const expoOut=x=>x>=1?1:1-Math.pow(2,-10*x);
+const prog=(t,t0,d)=>clamp((t-t0)/d);
+// in/out envelope: returns {a, blur, dy}
+function env(t,tin,tout,din=0.27,dout=0.2){
+  const pi=expoOut(prog(t,tin,din));
+  const po=tout==null?0:clamp((t-tout)/dout);
+  const qo=po*po;
+  return {a:pi*(1-qo), blur:(1-pi)*14+qo*14, dy:(1-pi)*18-qo*14, on:t>=tin&&(tout==null||t<tout+dout)};
+}
+
+function font(f,s){return `${s}px ${f}`;}
+function setText(ctx,f,s){ctx.font=font(f,s);ctx.direction='rtl';ctx.textBaseline='alphabetic';}
+
+// draw a text with blur-in, optional glow and optional RTL wipe (reveal 0..1 from the right edge)
+function drawText(txt,f,s,x,y,{fill=WHITE,align='center',e,glow=null,reveal=1,grad=null}){
+  if(!e.on||e.a<=0.001) return;
+  o.setTransform(1,0,0,1,0,0); o.clearRect(0,0,W,H);
+  setText(o,f,s); o.textAlign=align;
+  const m=o.measureText(txt), w=m.width;
+  let fs=fill;
+  if(grad){const lg=o.createLinearGradient(0,y-s*0.8,0,y+s*0.1);lg.addColorStop(0,grad[0]);lg.addColorStop(1,grad[1]);fs=lg;}
+  if(glow){o.shadowColor=glow[0];o.shadowBlur=glow[1];}
+  o.fillStyle=fs; o.fillText(txt,x,y+e.dy);
+  if(glow){o.shadowBlur=glow[1]*0.35;o.fillText(txt,x,y+e.dy);}
+  o.shadowBlur=0;
+  if(reveal<1){ // soft-edged wipe from right to left
+    let R=align==='center'?x+w/2:align==='right'?x:x+w; const L=R-w;
+    const edge=90, pos=R-(w+edge)*reveal;
+    const mg=o.createLinearGradient(pos,0,pos+edge,0);
+    mg.addColorStop(0,'rgba(0,0,0,0)');mg.addColorStop(1,'rgba(0,0,0,1)');
+    o.globalCompositeOperation='destination-in'; o.fillStyle=mg; o.fillRect(0,0,W,H);
+    o.globalCompositeOperation='source-over';
+  }
+  g.save(); g.globalAlpha=e.a; if(e.blur>0.3) g.filter=`blur(${e.blur.toFixed(1)}px)`;
+  g.drawImage(off,0,0); g.restore();
+}
+
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+
+// geometry of a kashida word: returns stretch segment [L,R] in canvas x for centre-aligned text
+function kashidaGeom(right,nT,left,f,s,x){
+  setText(o,f,s);
+  const full=right+TAT.repeat(nT)+left, w=o.measureText(full).width;
+  const wr=o.measureText(right+TAT).width-o.measureText(TAT).width*0.5;
+  const wl=o.measureText(TAT+left).width-o.measureText(TAT).width*0.5;
+  const R0=x+w/2, L0=x-w/2;
+  return {full,w,stretchR:R0-wr,stretchL:L0+wl};
+}
+
+function scrim(t,cy,rx,ry,t0,t1){ // soft local dark glow behind a text block (moody look of ref 22)
+  const e=env(t,t0,t1,0.4,0.25); if(!e.on) return;
+  g.save(); g.globalAlpha=0.42*e.a; g.translate(CX,cy); g.scale(1,ry/rx);
+  const rg=g.createRadialGradient(0,0,0,0,0,rx); rg.addColorStop(0,'rgba(8,5,2,1)'); rg.addColorStop(0.55,'rgba(8,5,2,0.7)'); rg.addColorStop(1,'rgba(8,5,2,0)');
+  g.fillStyle=rg; g.beginPath(); g.arc(0,0,rx,0,Math.PI*2); g.fill(); g.restore();
+}
+// words laid out RTL as one line centred on cx; each word has its own entrance time and colour
+function drawWords(words,f,s,cx,y,tout){
+  setText(o,f,s); const sp=o.measureText(' ').width*1.1;
+  const ws=words.map(w=>o.measureText(w.txt).width), tot=ws.reduce((a,b)=>a+b,0)+sp*(words.length-1);
+  let xr=cx+tot/2;
+  words.forEach((w,i)=>{drawText(w.txt,f,s,xr,y,{align:'right',e:env(t_,w.t,tout),fill:w.fill||WHITE}); xr-=ws[i]+sp;});
+  return tot;
+}
+function widthOf(txt,f,s){setText(o,f,s);return o.measureText(txt).width;}
+function fitKashida(right,left,f,s,need){let n=2,k;do{k=kashidaGeom(right,n,left,f,s,CX);n++;}while(k.stretchR-k.stretchL<need&&n<30);return k;}
+let t_=0;
+
+function hairlines(t){ // ambient thin gold circles that drift slowly (ref 22)
+  const items=[{t0:1.9,x:1010,y:1560,r:230},{t0:3.6,x:40,y:560,r:150}];
+  for(const it of items){
+    const p=expoOut(prog(t,it.t0,0.8)); if(p<=0) continue;
+    const drift=(t-it.t0)*10;
+    g.save(); g.globalAlpha=0.42*p; g.strokeStyle=GOLD; g.lineWidth=2;
+    g.beginPath(); g.arc(it.x, it.y-drift, it.r*(0.9+0.1*p), -Math.PI/2+ (t-it.t0)*0.25, -Math.PI/2+(t-it.t0)*0.25+Math.PI*2*p); g.stroke();
+    g.restore();
+  }
+}
+
+function blockA(t){ // «مطمئنم» / «رسپی دسر» / big «یلـــدایی» — across the chest
+  const OUT=2.86, BY=1010, BS=168;
+  const small=[{txt:'رسپی',t:1.24},{txt:'دسر',t:1.66,fill:GOLD_HI}];
+  const need=widthOf('رسپی دسر','DoranMed',54)+50;
+  const k=fitKashida('یل','دایی','MorabbaBlack',BS,need);
+  scrim(t,BY-90,470,300,0.38,OUT);
+  drawText('مطمئنم','DoranReg',64,CX,BY-215,{e:env(t,0.42,OUT)});
+  drawWords(small,'DoranMed',54,(k.stretchL+k.stretchR)/2,BY-62,OUT);
+  drawText(k.full,'MorabbaBlack',BS,CX,BY,{e:env(t,2.02,OUT,0.4),grad:[GOLD_HI,GOLD_LO],glow:['rgba(230,200,90,0.55)',38],reveal:expoOut(prog(t,2.02,0.55))});
+}
+
+function pill(t){ // «به جز ترنج» white pill just under the Toranj logo
+  const T0=2.88, OUT=3.72, cx=680, cy=530, h=112;
+  const fullW=widthOf('به جز','DoranReg',46)+widthOf('ترنج','MorabbaXB',66)+120;
+  const pe=env(t,T0,OUT,0.3,0.18); if(!pe.on) return;
+  const wp=expoOut(prog(t,T0,0.32)), w=h+(fullW-h)*wp;
+  g.save(); g.globalAlpha=pe.a; if(pe.blur>0.3) g.filter=`blur(${pe.blur.toFixed(1)}px)`;
+  g.shadowColor='rgba(0,0,0,0.35)'; g.shadowBlur=30; g.shadowOffsetY=8;
+  g.fillStyle=WHITE; rr(g,cx-w/2,cy-h/2+pe.dy,w,h,h/2); g.fill(); g.restore();
+  const be=env(t,3.3,OUT,0.25,0.18);
+  if(be.on){const s=expoOut(prog(t,3.3,0.25));
+    g.save(); g.globalAlpha=be.a; g.translate(cx,cy-h/2+pe.dy); g.scale(s,s);
+    g.fillStyle=GOLD; g.beginPath(); g.arc(0,0,28,0,Math.PI*2); g.fill();
+    g.strokeStyle=WHITE; g.lineWidth=5.5; g.lineCap='round';
+    g.beginPath(); g.moveTo(-11,0);g.lineTo(11,0);g.moveTo(0,-11);g.lineTo(0,11); g.stroke(); g.restore();}
+  // RTL: «به جز» on the right, «ترنج» on the left
+  const wa=widthOf('به جز','DoranReg',46), wb=widthOf('ترنج','MorabbaXB',66), gap=16, tot=wa+gap+wb, xr=cx+tot/2;
+  drawText('به جز','DoranReg',46,xr,cy+16,{align:'right',e:env(t,2.98,OUT,0.25,0.18),fill:'#6B6253'});
+  drawText('ترنج','MorabbaXB',66,xr-wa-gap,cy+22,{align:'right',e:env(t,3.3,OUT,0.25,0.18),fill:INK});
+}
+
+function blockB(t){ // big «جای دیگـــه», «نمی‌تونید» tucked under the stretch, «پیدا کنید» as the last tier
+  const T0=3.64, BY=1150, BS=128;
+  const need=widthOf('نمی‌تونید','DoranMed',52)+56;
+  const k=fitKashida('جای دیگ','ه','MorabbaBlack',BS,need);
+  scrim(t,BY+20,500,300,3.56,null);
+  drawText(k.full,'MorabbaBlack',BS,CX,BY,{e:env(t,T0,null,0.4),glow:['rgba(255,236,190,0.45)',34],reveal:expoOut(prog(t,T0,0.6))});
+  drawText('نمی‌تونید','DoranMed',52,(k.stretchL+k.stretchR)/2,BY+64,{e:env(t,4.42,null),fill:GOLD_HI});
+  drawText('پیدا کنید','DoranMed',58,CX,BY+132,{e:env(t,4.82,null)});
+}
+
+window.render=function(t){
+  g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,W,H);
+  t_=t; hairlines(t); blockA(t); pill(t); blockB(t);
+  return c.toDataURL('image/png');
+};
+window.geom=function(){return {A:fitKashida('یل','دایی','MorabbaBlack',168,widthOf('رسپی دسر','DoranMed',54)+50),B:fitKashida('جای دیگ','ه','MorabbaBlack',128,widthOf('نمی\u200cتونید','DoranMed',52)+56)};};
+</script></body></html>
