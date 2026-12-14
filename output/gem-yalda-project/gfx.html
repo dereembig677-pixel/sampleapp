@@ -8,7 +8,7 @@ window.ready=Promise.all(FONTS.map(([f,u,w])=>new FontFace(f,`url(fonts/${u})`,{
 const C=document.getElementById('c'),X=C.getContext('2d'),W=1080,H=1920;
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lin=(t,a,b)=>cl((t-a)/(b-a));
 const eo=p=>p>=1?1:1-Math.pow(2,-10*p), eio=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
-const GOLD=['#FFF2B3','#FFD60A','#E8A900'], GLOWG='rgba(255,196,0,0.85)', GLOWW='rgba(255,255,255,0.6)';
+const GOLD=['#FFE7A0','#F2C14E','#C9922A'], GLOWG='rgba(236,176,72,0.8)', GLOWW='rgba(255,255,255,0.6)';
 const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const oc=document.createElement('canvas'),O=oc.getContext('2d');
 // cut points (s)
@@ -61,11 +61,11 @@ function capsule(t,o){
   const x=o.x-w/2,y=o.y-h/2;
   X.save(); X.globalAlpha=Math.min(1,a*3)*(1-qb);
   X.shadowColor='rgba(0,0,0,0.38)';X.shadowBlur=34;X.shadowOffsetY=12;
-  let f=o.fill; if(f==='gold'){f=X.createLinearGradient(0,y,0,y+h);f.addColorStop(0,'#FFE36B');f.addColorStop(1,'#F2B600');}
+  let f=o.fill; if(f==='gold'){f=X.createLinearGradient(0,y,0,y+h);f.addColorStop(0,'#FFE3A0');f.addColorStop(1,'#D9A23A');}
   rr(x,y,w,h,o.r||h/2); X.fillStyle=f; X.fill(); X.shadowColor='transparent';
   const g=X.createLinearGradient(0,y,0,y+h); g.addColorStop(0,'rgba(255,255,255,0.55)'); g.addColorStop(.5,'rgba(255,255,255,0)');
   X.fillStyle=g; X.fill(); X.lineWidth=2; X.strokeStyle='rgba(255,255,255,0.7)'; X.stroke();
-  if(o.pointer){X.beginPath();X.moveTo(o.x-16,y+h-1);X.lineTo(o.x,y+h+18*b*(1-qa));X.lineTo(o.x+16,y+h-1);X.closePath();X.fillStyle='#F2B600';X.fill();}
+  if(o.pointer){X.beginPath();X.moveTo(o.x-16,y+h-1);X.lineTo(o.x,y+h+18*b*(1-qa));X.lineTo(o.x+16,y+h-1);X.closePath();X.fillStyle='#D9A23A';X.fill();}
   X.restore(); return b*(1-qa);
 }
 function diamond(cx,cy,s,col){ // line-art gem icon
@@ -76,7 +76,7 @@ function diamond(cx,cy,s,col){ // line-art gem icon
 function pin(cx,cy,s,col){X.save();X.translate(cx,cy);X.fillStyle=col;X.beginPath();X.arc(0,-s*.12,s*.36,Math.PI*.82,Math.PI*.18);X.lineTo(0,s*.5);X.closePath();X.fill();
   X.globalCompositeOperation='destination-out';X.beginPath();X.arc(0,-s*.12,s*.14,0,7);X.fill();X.restore();}
 function badge(t,t0,cx,cy,cut){ if(t<t0||t>=cut) return; const p=eo(lin(t,t0,t0+.32)); const r=44*p;
-  X.save();X.shadowColor='rgba(255,190,0,0.7)';X.shadowBlur=26;const g=X.createLinearGradient(0,cy-r,0,cy+r);g.addColorStop(0,'#FFE680');g.addColorStop(1,'#F0B000');
+  X.save();X.shadowColor='rgba(236,176,72,0.6)';X.shadowBlur=26;const g=X.createLinearGradient(0,cy-r,0,cy+r);g.addColorStop(0,'#FFE3A0');g.addColorStop(1,'#D6A040');
   X.fillStyle=g;X.beginPath();X.arc(cx,cy,r,0,7);X.fill();X.shadowColor='transparent';X.lineWidth=3;X.strokeStyle='rgba(255,255,255,0.85)';X.stroke();
   if(p>.5){X.globalAlpha=lin(p,.5,1);diamond(cx,cy+2,46,'#fff');}X.restore();}
 function shade(t,on,off,amt=.5){ const a=Math.min(eo(lin(t,on,on+.25)),1-lin(t,off-.01,off))*amt; if(a<=0)return;
@@ -89,8 +89,8 @@ function render(t,layer){
   // ---------- G1  0 – C1 : stone pill + "free delivery" lockup ----------
   if(back) shade(t,0,C1,.5);
   if(!back){
-    const k=capsule(t,{t0:.08,cut:C1,x:490,y:1010,w:300,h:()=>118,fill:'rgba(255,255,255,0.96)'});
-    if(k>.6) word(t,{txt:'سنگ',font:PB,size:76,fill:'#161616',glow:false,x:490,y:1012,t0:.24,d:.35,cut:C1});
+    const k=capsule(t,{t0:.08,cut:C1,x:490,y:1010,w:300,h:()=>118,fill:'rgba(246,241,234,0.97)'});
+    if(k>.6) word(t,{txt:'سنگ',font:PB,size:76,fill:'#1E1A16',glow:false,x:490,y:1012,t0:.24,d:.35,cut:C1});
     badge(t,.30,490,948,C1);
     const hw=measure('رایگـــــان',PB,176);
     word(t,{txt:'رایگـــــان',font:PB,size:176,fill:'gold',x:480,y:470,t0:.79,d:.5,cut:C1});
@@ -129,8 +129,8 @@ function render(t,layer){
     if(!back){
       word(t,{txt:'همه‌ی این',font:MR,size:66,x:800,a:'r',y:292,t0:8.37,d:.4,t1:9.5,od:.22,cut:C3});
       word(t,{txt:'فقط تا',font:PBo,size:72,x:800,a:'r',y:292,t0:9.58,d:.4,cut:C3});
-      const k=capsule(t,{t0:11.06,cut:C3,x:490,y:1250,w:600,h:()=>124,fill:'rgba(255,255,255,0.96)'});
-      if(k>.6) word(t,{txt:'قابل استفاده‌ست',font:PBo,size:62,fill:'#161616',glow:false,x:490,y:1252,t0:11.2,d:.45,cut:C3});
+      const k=capsule(t,{t0:11.06,cut:C3,x:490,y:1250,w:600,h:()=>124,fill:'rgba(246,241,234,0.97)'});
+      if(k>.6) word(t,{txt:'قابل استفاده‌ست',font:PBo,size:62,fill:'#1E1A16',glow:false,x:490,y:1252,t0:11.2,d:.45,cut:C3});
     } else {
       word(t,{txt:'آپشن‌هـــا',font:ML,size:180,x:480,y:440,t0:8.88,d:.5,t1:9.56,od:.35,cut:C3});
       word(t,{txt:'شب یلـــــدا',font:PB,size:184,fill:'gold',x:480,y:440,t0:10.3,d:.01,cut:C3,
@@ -140,8 +140,8 @@ function render(t,layer){
   // ---------- G5a  C3 – P2 : gold half-circle + search icon + text on rotating arc ----------
   if(!back&&t>=C3&&t<P2){
     const p=eo(lin(t,12.42,12.86)), R=500, cx=480, cy=1900+(1-p)*560;
-    X.save(); const g=X.createRadialGradient(cx,cy-R*.7,40,cx,cy,R);g.addColorStop(0,'#FFE27A');g.addColorStop(.55,'#F7C21A');g.addColorStop(1,'#C98A00');
-    X.shadowColor='rgba(255,190,0,0.45)';X.shadowBlur=60;X.fillStyle=g;X.beginPath();X.arc(cx,cy,R,0,7);X.fill();X.shadowColor='transparent';
+    X.save(); const g=X.createRadialGradient(cx,cy-R*.7,40,cx,cy,R);g.addColorStop(0,'#FFE7A0');g.addColorStop(.55,'#F2C14E');g.addColorStop(1,'#B9842A');
+    X.shadowColor='rgba(210,150,50,0.45)';X.shadowBlur=60;X.fillStyle=g;X.beginPath();X.arc(cx,cy,R,0,7);X.fill();X.shadowColor='transparent';
     X.lineWidth=3;X.strokeStyle='rgba(255,255,255,0.55)';X.stroke();X.lineWidth=1.6;X.strokeStyle=`rgba(255,245,215,${0.5*p})`;X.beginPath();X.arc(cx,cy,R+130,0,7);X.stroke();X.restore();
     // magnifier
     X.save();X.translate(cx,cy-R+175);X.strokeStyle='#fff';X.lineWidth=13;X.lineCap='round';X.beginPath();X.arc(-12,-12,52,0,7);X.stroke();
@@ -160,9 +160,9 @@ function render(t,layer){
     const rp=eo(lin(t,P2,P2+.6)), sp=(t-P2)*.12;
     ring(1010,250,330,Math.PI*.5+sp,Math.PI*1.25+sp,.55*rp); ring(60,1560,360,-Math.PI*.5-sp,Math.PI*.2-sp,.45*rp);
     const two=lin(t,15.62,15.9);
-    const k=capsule(t,{t0:14.2,cut:P3,x:490,y:990+two*46,w:800,h:tt=>140+92*eo(lin(tt,15.62,15.9)),fill:'rgba(255,255,255,0.96)'});
-    if(k>.6){word(t,{txt:'همچین شرایط و قیمتی',font:PBo,size:66,fill:'#161616',glow:false,x:490,y:990,t0:14.34,d:.5,cut:P3});
-      word(t,{txt:'نمی‌تونی پیدا بکنی',font:MM,size:56,fill:'#5a5a5a',glow:false,x:490,y:1078,t0:15.72,d:.45,cut:P3});}
+    const k=capsule(t,{t0:14.2,cut:P3,x:490,y:990+two*46,w:800,h:tt=>140+92*eo(lin(tt,15.62,15.9)),fill:'rgba(246,241,234,0.97)'});
+    if(k>.6){word(t,{txt:'همچین شرایط و قیمتی',font:PBo,size:66,fill:'#1E1A16',glow:false,x:490,y:990,t0:14.34,d:.5,cut:P3});
+      word(t,{txt:'نمی‌تونی پیدا بکنی',font:MM,size:56,fill:'#6B6259',glow:false,x:490,y:1078,t0:15.72,d:.45,cut:P3});}
   }
   // ---------- G6  P3 – end : brand tag, then "comment Yalda" ----------
   if(back) shade(t,19.45,END,.5);

@@ -16,6 +16,10 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 ## The user's standing preferences (learned from feedback)
 - **Text colours: white and yellow only** (yellow `#FFD60A`). No neon, no red/green/cyan text.
   **Exception - Joseph editing style:** text is **white + blue** (blue highlights), not yellow.
+- **On muted / earthy footage, warm the yellow up**: the user approved a softer stone-gold instead of pure
+  `#FFD60A` (gradient `#FFE7A0` → `#F2C14E` → `#C9922A`, glow `rgba(236,176,72,.8)`) and warm off-white
+  boxes `#F6F1EA` instead of pure white, so graphics match a low-saturation scene (gem/stone Yalda edit).
+  Measure the footage palette (k-means, graphics masked out) before choosing accent saturation.
 - **Respect the YouTube Shorts safe zone** (1080×1920): keep all text inside x 60–900, y 250–1420
   (clear of the header, right-hand action buttons, and the title/description area at the bottom).
 - **Motion must look professional, not template-like**: blur-to-sharp reveals, expo ease-out,
