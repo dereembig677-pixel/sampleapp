@@ -201,15 +201,14 @@ function scene3(t){
       wpill(t,f[1]-0.06,f[3],1230,350,96,TH.cc);badge(f[3]+175-48,1230,32,pr,TH.cc.bd,f[2]);
       if(!MASK)word(f[0],f[3]+175-96,1248,'50px YK',TH.cc.k,pr,{glow:'#ffe2b8',shadow:0});x.restore()});
     word('و',480,1248,'44px YK',PAL.white,expoOut(lin(t,22.62,22.9)),{align:'center'});});
-  // coverage comparison card: CC bar vs BB bar
-  beat(t,23.75,26.6,()=>{const {p}=env(t,23.75,0.45);glass(120,1020,720,380,44,PAL.rimGold,p,(1-p)*16);
-    line([['کاورش',23.93],['هم',24.51],['از',24.61],['بی‌بی',24.83],['کرم',25.09]],480,1090,'42px YK',PAL.white,t,{glow:'#ffe2b8'});
-    const g=expoOut(lin(t,25.45,26.3));
-    [['CC',1150,1.0,TH.cc],['BB',1210,0.5,TH.bb]].forEach(b=>{const al=expoOut(lin(t,24.0,24.4));if(al<=0)return;
-      x.save();x.globalAlpha*=al;if(!MASK){x.font='40px MH';x.textAlign='right';x.direction='ltr';x.fillStyle=b[3].grad[1];x.fillText(b[0],790,b[1]+15);
-      rr(180,b[1]-15,530,30,15);x.fillStyle='rgba(255,255,255,0.12)';x.fill();
-      const L=530*b[2]*Math.max(0.08,g),gr=x.createLinearGradient(710-L,0,710,0);gr.addColorStop(0,b[3].bar[1]);gr.addColorStop(1,b[3].bar[0]);rr(710-L,b[1]-15,L,30,15);x.fillStyle=gr;x.shadowColor=b[3].glow;x.shadowBlur=16;x.fill()}x.restore()});
-    line([['خیلی',25.54],['بیشتره',26.00]],480,1350,'88px MH',[PAL.gold1,PAL.gold2],t,{glow:'#ffe2b8'});});
+  // coverage comparison card: compact, below the hand in the B-roll, gone by 25 s
+  beat(t,23.75,24.98,()=>{const {p}=env(t,23.75,0.4);glass(210,1196,540,210,36,PAL.rimGold,p,(1-p)*14);
+    line([['کاورش',23.93],['هم',24.51],['از',24.61],['بی‌بی',24.80],['کرم',24.92]],480,1250,'36px YK',PAL.white,t,{glow:'#ffe2b8'});
+    const g=expoOut(lin(t,24.15,24.75));
+    [['CC',1300,1.0,TH.cc],['BB',1354,0.5,TH.bb]].forEach(b=>{const al=expoOut(lin(t,23.95,24.3));if(al<=0)return;
+      x.save();x.globalAlpha*=al;if(!MASK){x.font='32px MH';x.textAlign='right';x.direction='ltr';x.fillStyle=b[3].grad[1];x.fillText(b[0],712,b[1]+12);
+      rr(250,b[1]-11,400,22,11);x.fillStyle='rgba(255,255,255,0.12)';x.fill();
+      const L=400*b[2]*Math.max(0.08,g),gr=x.createLinearGradient(650-L,0,650,0);gr.addColorStop(0,b[3].bar[1]);gr.addColorStop(1,b[3].bar[0]);rr(650-L,b[1]-11,L,22,11);x.fillStyle=gr;x.shadowColor=b[3].glow;x.shadowBlur=14;x.fill()}x.restore()});});
 }
 // ---------- 4. hand test (26.87 - 35.47), no speech ----------
 function scene4(t){ // hand-test result (source 32.0 - 35.47); its first part (27-32) is used as B-roll at 21 s
@@ -230,5 +229,5 @@ function scene5(t){
 }
 function back(t){ghost(t,3.40,5.0,'BB',300,930,480,TH.bb);ghost(t,14.45,16.15,'CC',540,760,480,TH.cc)}
 function render(t,layer='fg'){LAYER=layer;MASK=layer==='mask';EXB=0;x.clearRect(0,0,W,H);
-  if(layer==='back'){back(t);return}const ts=t>=806/30?t+154/30:t;scene1(t);scene2(t);scene3(t);scene4(ts);scene5(ts)}
+  if(layer==='back'){back(t);return}const ts=t>=806/30?t+258/30:t;scene1(t);scene2(t);scene3(t);scene4(ts);scene5(ts)}
 </script></body></html>

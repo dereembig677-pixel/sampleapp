@@ -7,9 +7,9 @@ FPS, W, H = 30, 1080, 1920
 clamp = lambda v, a=0, b=1: max(a, min(b, v)); lin = lambda t, a, b: clamp((t - a) / (b - a))
 expoOut = lambda p: 1 if p >= 1 else 1 - 2 ** (-10 * p); sIO = lambda p: p * p * (3 - 2 * p)
 # Output timeline (frames @30): source 27.0-32.0 s (hand close-up) is B-roll over 21.0-26.0 s; source 26.867-32.0 is
-# removed, so everything after output frame 806 plays source frame + 154.
+# removed together with the hand-test rest (to 35.467), so after output frame 806 the ending plays source frame + 258.
 SHOTS = [  # (output start frame, source offset in frames, camera kind)
-    (0, 0, 'push'), (92, 0, 'punch'), (427, 0, 'punch'), (630, 180, 'broll'), (780, 0, 'punch'), (806, 154, 'wipe'), (910, 154, 'punch'), (99999, 0, '')]
+    (0, 0, 'push'), (92, 0, 'punch'), (427, 0, 'punch'), (630, 180, 'broll'), (780, 0, 'punch'), (806, 258, 'wipe'), (99999, 0, '')]
 CUTS = [s[0] / FPS for s in SHOTS]
 def transform(img, z, c):
     M = np.float32([[z, 0, c[0] - c[0] * z], [0, z, c[1] - c[1] * z]])
@@ -23,7 +23,7 @@ def cam(t):
     # returns zoom, centre, zoom-blur amount
     k = max(i for i, c in enumerate(CUTS) if c <= t + 1e-6); tt = t - CUTS[k]; dur = CUTS[k + 1] - CUTS[k]; kind = SHOTS[k][2]
     if kind == 'push': return 1.0 + 0.045 * sIO(lin(tt, 0, dur)), (480, 900), 0
-    if kind == 'wipe': return 1.0 + 0.10 * sIO(lin(tt, 0.3, dur)), (540, 860), 0   # hand test: circle wipe in, slow push
+    if kind == 'wipe': return 1.0 + 0.04 * sIO(lin(tt, 0.3, dur)), (540, 820), 0   # ending: circle wipe in, slow push
     if kind == 'broll':  # B-roll: punch-in then a slow push towards the hand
         return 1.0 + 0.10 * (1 - expoOut(lin(tt, 0, 0.45))) + 0.07 * sIO(lin(tt, 0.45, dur)), (560, 880), 0.06 * (1 - expoOut(lin(tt, 0, 0.3)))
     # punch-in transition: starts 12 % in, settles with expo ease-out, then a slow drift
