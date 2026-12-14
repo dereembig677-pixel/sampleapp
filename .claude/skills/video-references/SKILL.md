@@ -40,6 +40,9 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
   block (~10 s, 16 beats) placed near the middle, at a natural narrative hook (e.g. right after «از نزدیک
   ببینیدش»). Narration pauses there; the montage carries a beat bed and whooshes locked to its cuts. Fix
   speaker mistakes by cutting the flubbed take, and make logo shots "flash" with a light sweep/glint.
+  **Don't change the footage colour in a montage** (no moody re-grade): keep the same neutral treatment
+  as the rest of the video. "Closer to the reference" = copy its cut points frame-for-frame and use the
+  reference's own music + sound design (its audio track), so every cut lands on its hits.
 - **Reference 22 is NOT Joseph style.** When the user asks for the ref-22 look ("red neon armchair"
   style), do not load or mix in `joseph-editing-style` rules — use the ref-22 breakdown below.
 
@@ -253,7 +256,10 @@ together in one place in the middle of the main video, with rhythm and tempo").
 - **Grade:** dark and moody: crushed blacks, highlights rolled off, slightly desaturated, cool/teal
   shadows with warm highlights, strong vignette, light grain.
 - **Weak points:** some twirls are over-strong and smear the subject; very little air — fine for 10 s.
-- **How I built it (car3 project, `montage.py` + `music.py`):** 16-beat grid at 97 BPM, shot list
+- **v2 (accepted direction, `montage2.py`):** 27 shots on the reference's exact cut frames
+  (0,14,28,38,47,60,72,94,103,112,121,139,149,166,176,185,194,203,222,239,249,259,268,277,286,295 → 316),
+  reference audio used as the bed, footage colour untouched (review's neutral LUT + light vignette).
+- **v1 (rejected: re-graded colour, synthesised music) (car3 project, `montage.py` + `music.py`):** 16-beat grid at 97 BPM, shot list
   (clip, in, speed, beats, transition, zoom/roll), OpenCV whip/twirl/rot/punch on ±3 frames around
   cuts, the LUT grade above, synthesised beat (kick/clap/hats/sub drop/pad) + whooshes and hits at
   the exact cut times, inserted after «از نزدیک ببینیدش» with the narration paused.
