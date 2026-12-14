@@ -36,6 +36,10 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - **Car-dealer client (car reels, «تجارت خودرو خسروانی» brand context):** current chosen look = **reference 23
   style with the footage's own palette** (v2 car-expo edit). Write on-screen text in the client's own
   narration voice (see ref 24): casual spoken Persian, exact spec numbers, superlatives, question CTA.
+- **Car-dealer client B-roll montage (ref 25):** in a car review, gather the B-roll into ONE rhythmic montage
+  block (~10 s, 16 beats) placed near the middle, at a natural narrative hook (e.g. right after «از نزدیک
+  ببینیدش»). Narration pauses there; the montage carries a beat bed and whooshes locked to its cuts. Fix
+  speaker mistakes by cutting the flubbed take, and make logo shots "flash" with a light sweep/glint.
 - **Reference 22 is NOT Joseph style.** When the user asks for the ref-22 look ("red neon armchair"
   style), do not load or mix in `joseph-editing-style` rules — use the ref-22 breakdown below.
 
@@ -233,6 +237,26 @@ static presenter shots (100–127 s) with no graphic beats, no visual hook beyon
 **Apply in ref-23 style:** spec numbers → count-up counters with stacked label; feature list → white pills
 with badge icon (one per feature); "real story" turn → thin glowing stretched word; dimensions → glass card
 with a measured line; price/positioning claim → bold keyword; CTA question → accent tag bubble.
+
+## 25-broll-car-montage-rhythm.mp4 - luxury-car B-roll beat montage (10.5 s, 720×1280 30 fps, music only)
+Reference for **how to cut B-roll into a rhythmic montage** (user: "do it on the B-rolls you have, put them
+together in one place in the middle of the main video, with rhythm and tempo").
+- **Content:** Rolls-Royce/Bentley in a dark showroom: details (Spirit of Ecstasy, badges, grille, wheels,
+  starlight headliner, cream seats, steering wheel, console knob) intercut with wide hero shots.
+- **No text, no narration.** Music bed with a steady pulse ≈97 BPM (onsets every ~0.61 s from 1.9 s);
+  ~2 s build, then the drop at ~2.5 s; −14 LUFS.
+- **Cutting:** ~20–25 shots. Cuts land on the beat, with half-beat double cuts on details (0.3 s),
+  1-beat shots (0.6 s) for most, a longer 1.2–2 s hold for the opening and the final hero shot.
+- **Transitions:** whip pans with heavy directional motion blur (2–4 frames), lens-twirl/swirl warps
+  with zoom blur, Dutch-angle roll rotations (±10–15°) in and out, zoom punch-ins on the beat.
+  Shots are almost never static: push-ins, roll, and speed ramps (fast into the cut, slow-mo on the hold).
+- **Grade:** dark and moody: crushed blacks, highlights rolled off, slightly desaturated, cool/teal
+  shadows with warm highlights, strong vignette, light grain.
+- **Weak points:** some twirls are over-strong and smear the subject; very little air — fine for 10 s.
+- **How I built it (car3 project, `montage.py` + `music.py`):** 16-beat grid at 97 BPM, shot list
+  (clip, in, speed, beats, transition, zoom/roll), OpenCV whip/twirl/rot/punch on ±3 frames around
+  cuts, the LUT grade above, synthesised beat (kick/clap/hats/sub drop/pad) + whooshes and hits at
+  the exact cut times, inserted after «از نزدیک ببینیدش» with the narration paused.
 
 ## 04–21 - Joseph's 18 reference reels (Joseph editing style)
 720×1280, 30 fps, 43–122 s each, English talking-head promos and explainers by the creator of reference 03.
