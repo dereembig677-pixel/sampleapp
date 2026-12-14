@@ -1,0 +1,3 @@
+Fonts not included (licensed): put Peyda-Black/Bold/SemiBold.ttf and Morabba-Light/Regular/Medium.ttf in fonts/ next to gfx.html.
+Pipeline: mask.py (rembg person matte) -> align.py (CTC word timings) -> node render.js <gfx> 30 642 [w] [n] -> composite.py <4K src> masks.npy <gfx> <frames> f0 f1 -> ffmpeg encode with voice-only audio (-14 LUFS).
+Style: reference 22 (not Joseph), gold accent instead of orange; no music / SFX per brief.

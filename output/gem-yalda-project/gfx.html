@@ -1,0 +1,179 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas><script>
+// Reference-22 style (warm glow kinetic type), gold accent. Two families: Peyda + Morabba.
+// render(t, layer) draws layer 'back' (behind the person matte) or 'front'; returns glass blur rects.
+const FONTS=[['Peyda','Peyda-Black.ttf',900],['Peyda','Peyda-Bold.ttf',700],['Peyda','Peyda-SemiBold.ttf',600],
+ ['Morabba','Morabba-Light.ttf',300],['Morabba','Morabba-Regular.ttf',400],['Morabba','Morabba-Medium.ttf',500]];
+window.ready=Promise.all(FONTS.map(([f,u,w])=>new FontFace(f,`url(fonts/${u})`,{weight:String(w)}).load().then(x=>document.fonts.add(x))));
+const C=document.getElementById('c'),X=C.getContext('2d'),W=1080,H=1920;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lin=(t,a,b)=>cl((t-a)/(b-a));
+const eo=p=>p>=1?1:1-Math.pow(2,-10*p), eio=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+const GOLD=['#FFF2B3','#FFD60A','#E8A900'], GLOWG='rgba(255,196,0,0.85)', GLOWW='rgba(255,255,255,0.6)';
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const oc=document.createElement('canvas'),O=oc.getContext('2d');
+// cut points (s)
+const C1=3.26,C2=5.995,P1=8.06,C3=12.36,P2=14.19,P3=16.76,END=99;
+
+function textImg(txt,font,size,fill,glow,stroke){ // returns offscreen canvas with styled text
+  O.font=`${font.w} ${size}px ${font.f}`; O.direction='rtl';
+  const w=Math.ceil(O.measureText(txt).width), pad=Math.ceil(size*0.9), cw=w+pad*2, ch=Math.ceil(size*2.4);
+  oc.width=cw; oc.height=ch; O.font=`${font.w} ${size}px ${font.f}`; O.direction='rtl'; O.textAlign='center'; O.textBaseline='middle';
+  const cx=cw/2, cy=ch/2;
+  let fs='#fff';
+  if(fill==='gold'){fs=O.createLinearGradient(0,cy-size*.55,0,cy+size*.5);fs.addColorStop(0,GOLD[0]);fs.addColorStop(.45,GOLD[1]);fs.addColorStop(1,GOLD[2]);}
+  else if(fill!=='white') fs=fill;
+  if(stroke!==undefined){ // outline draw-on (0..1) + fill amount
+    const [sp,fp]=stroke; O.lineWidth=Math.max(2,size*0.022); O.strokeStyle=GOLD[0];
+    O.shadowColor=GLOWG; O.shadowBlur=size*.25; O.setLineDash([sp*900,4000]); O.strokeText(txt,cx,cy); O.setLineDash([]);
+    if(fp>0){O.globalAlpha=fp; O.shadowBlur=size*.4; O.fillStyle=fs; O.fillText(txt,cx,cy); O.shadowBlur=0; O.fillText(txt,cx,cy); O.globalAlpha=1;}
+    return {c:oc,w,cw,ch};
+  }
+  if(glow!==false){ O.shadowColor='rgba(0,0,0,0.55)'; O.shadowBlur=size*.22; O.shadowOffsetY=size*.04; O.fillStyle=fs; O.fillText(txt,cx,cy);
+    O.shadowOffsetY=0; O.shadowColor=fill==='gold'?GLOWG:GLOWW; O.shadowBlur=size*(glow==='soft'?.18:.38); O.fillText(txt,cx,cy); }
+  O.shadowBlur=0; O.shadowColor='transparent'; O.fillStyle=fs; O.fillText(txt,cx,cy);
+  return {c:oc,w,cw,ch};
+}
+// RTL wipe + blur-to-sharp. anchor: 'c' centre, 'r' right edge at x, 'l' left edge at x
+function word(t,o){
+  const p=eo(lin(t,o.t0,o.t0+(o.d||.45))); if(p<=0||t>=(o.cut||END)) return;
+  const q=o.t1?eio(lin(t,o.t1,o.t1+(o.od||.3))):0; if(q>=1) return;
+  const im=textImg(o.txt,o.font,o.size,o.fill||'white',o.glow,o.stroke?o.stroke(t):undefined);
+  if(!o.stroke){ // wipe mask from right to left with soft edge
+    O.globalCompositeOperation='destination-in'; const fe=o.size*1.2, R=im.cw, x0=R-(im.cw+fe)*p;
+    const g=O.createLinearGradient(x0,0,x0+fe,0); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,1)');
+    O.fillStyle=g; O.fillRect(0,0,im.cw,im.ch); O.globalCompositeOperation='source-over';}
+  let x=o.x; if(o.a==='r') x=o.x-im.w/2; if(o.a==='l') x=o.x+im.w/2;
+  X.save(); const b=(1-p)*o.size*.09+q*14; if(b>.3) X.filter=`blur(${b.toFixed(1)}px)`;
+  X.globalAlpha=Math.min(1,p*1.6)*(1-q)*(o.alpha?o.alpha(t):1);
+  const dy=(1-p)*o.size*.12; X.drawImage(im.c,x-im.cw/2,o.y-im.ch/2+dy); X.restore();
+  return im.w;
+}
+function measure(txt,font,size){X.font=`${font.w} ${size}px ${font.f}`;return X.measureText(txt).width}
+const PB={f:'Peyda',w:900},PBo={f:'Peyda',w:700},MR={f:'Morabba',w:400},ML={f:'Morabba',w:300},MM={f:'Morabba',w:500};
+function rr(x,y,w,h,r){X.beginPath();X.roundRect(x,y,w,h,Math.min(r,h/2,w/2));}
+// capsule that grows from a thin line (width first, then height), collapses back on exit
+function capsule(t,o){
+  if(t<o.t0||t>=(o.cut||END)) return 0;
+  const a=eo(lin(t,o.t0,o.t0+.28)), b=eo(lin(t,o.t0+.16,o.t0+.42));
+  const q=o.t1?lin(t,o.t1,o.t1+.24):0; if(q>=1) return 0;
+  const qa=eio(lin(q,0,.55)), qb=eio(lin(q,.35,1)); // reverse: height then width
+  const hh=o.h(t), w=o.w*(0.04+.96*a)*(1-qb*.96), h=hh*(0.1+.9*b)*(1-qa*.9);
+  const x=o.x-w/2,y=o.y-h/2;
+  X.save(); X.globalAlpha=Math.min(1,a*3)*(1-qb);
+  X.shadowColor='rgba(0,0,0,0.38)';X.shadowBlur=34;X.shadowOffsetY=12;
+  let f=o.fill; if(f==='gold'){f=X.createLinearGradient(0,y,0,y+h);f.addColorStop(0,'#FFE36B');f.addColorStop(1,'#F2B600');}
+  rr(x,y,w,h,o.r||h/2); X.fillStyle=f; X.fill(); X.shadowColor='transparent';
+  const g=X.createLinearGradient(0,y,0,y+h); g.addColorStop(0,'rgba(255,255,255,0.55)'); g.addColorStop(.5,'rgba(255,255,255,0)');
+  X.fillStyle=g; X.fill(); X.lineWidth=2; X.strokeStyle='rgba(255,255,255,0.7)'; X.stroke();
+  if(o.pointer){X.beginPath();X.moveTo(o.x-16,y+h-1);X.lineTo(o.x,y+h+18*b*(1-qa));X.lineTo(o.x+16,y+h-1);X.closePath();X.fillStyle='#F2B600';X.fill();}
+  X.restore(); return b*(1-qa);
+}
+function diamond(cx,cy,s,col){ // line-art gem icon
+  X.save();X.translate(cx,cy);X.strokeStyle=col;X.lineWidth=s*.09;X.lineJoin='round';
+  X.beginPath();X.moveTo(-s*.5,-s*.18);X.lineTo(-s*.27,-s*.45);X.lineTo(s*.27,-s*.45);X.lineTo(s*.5,-s*.18);X.lineTo(0,s*.5);X.closePath();X.stroke();
+  X.beginPath();X.moveTo(-s*.5,-s*.18);X.lineTo(s*.5,-s*.18);X.moveTo(-s*.12,-s*.45);X.lineTo(-s*.2,-s*.18);X.lineTo(0,s*.5);X.lineTo(s*.2,-s*.18);X.lineTo(s*.12,-s*.45);X.stroke();X.restore();
+}
+function pin(cx,cy,s,col){X.save();X.translate(cx,cy);X.fillStyle=col;X.beginPath();X.arc(0,-s*.12,s*.36,Math.PI*.82,Math.PI*.18);X.lineTo(0,s*.5);X.closePath();X.fill();
+  X.globalCompositeOperation='destination-out';X.beginPath();X.arc(0,-s*.12,s*.14,0,7);X.fill();X.restore();}
+function badge(t,t0,cx,cy,cut){ if(t<t0||t>=cut) return; const p=eo(lin(t,t0,t0+.32)); const r=44*p;
+  X.save();X.shadowColor='rgba(255,190,0,0.7)';X.shadowBlur=26;const g=X.createLinearGradient(0,cy-r,0,cy+r);g.addColorStop(0,'#FFE680');g.addColorStop(1,'#F0B000');
+  X.fillStyle=g;X.beginPath();X.arc(cx,cy,r,0,7);X.fill();X.shadowColor='transparent';X.lineWidth=3;X.strokeStyle='rgba(255,255,255,0.85)';X.stroke();
+  if(p>.5){X.globalAlpha=lin(p,.5,1);diamond(cx,cy+2,46,'#fff');}X.restore();}
+function shade(t,on,off,amt=.5){ const a=Math.min(eo(lin(t,on,on+.25)),1-lin(t,off-.01,off))*amt; if(a<=0)return;
+  const g=X.createLinearGradient(0,0,0,900);g.addColorStop(0,`rgba(8,5,0,${a})`);g.addColorStop(.55,`rgba(8,5,0,${a*.6})`);g.addColorStop(1,'rgba(8,5,0,0)');
+  X.fillStyle=g;X.fillRect(0,0,W,900);}
+function ring(cx,cy,r,a0,a1,alpha){X.save();X.strokeStyle=`rgba(255,250,235,${alpha})`;X.lineWidth=2.2;X.beginPath();X.arc(cx,cy,r,a0,a1);X.stroke();X.restore();}
+
+function render(t,layer){
+  X.clearRect(0,0,W,H); X.filter='none'; const glass=[]; const back=layer==='back';
+  // ---------- G1  0 – C1 : stone pill + "free delivery" lockup ----------
+  if(back) shade(t,0,C1,.5);
+  if(!back){
+    const k=capsule(t,{t0:.08,cut:C1,x:490,y:1010,w:300,h:()=>118,fill:'rgba(255,255,255,0.96)'});
+    if(k>.6) word(t,{txt:'سنگ',font:PB,size:76,fill:'#161616',glow:false,x:490,y:1012,t0:.24,d:.35,cut:C1});
+    badge(t,.30,490,948,C1);
+    const hw=measure('رایگـــــان',PB,176);
+    word(t,{txt:'رایگـــــان',font:PB,size:176,fill:'gold',x:480,y:470,t0:.79,d:.5,cut:C1});
+    word(t,{txt:'ارسال',font:MR,size:70,x:480+hw/2-10,a:'r',y:320,t0:1.33,d:.4,cut:C1});
+    word(t,{txt:'تا پای پروژه',font:MR,size:64,x:480-hw/2+10,a:'l',y:608,t0:2.27,d:.45,cut:C1});
+  }
+  // ---------- G2  C1 – C2 : vertical glass cards + neon word behind head ----------
+  if(back) shade(t,C1,C2,.45);
+  if(t>=C1&&t<C2){
+    const cards=[['برش‌کاری',3.37,185,975,560],['ساب',4.15,345,1060,380]];
+    for(const [tx,t0,cx,cy,h] of cards){ const p=eo(lin(t,t0,t0+.45)); if(p<=0) continue;
+      const y=cy-h/2+(1-p)*340, x=cx-75;
+      if(back){ glass.push({x,y,w:150,h,r:38,a:Math.min(1,p*2)}); }
+      else{ X.save();X.globalAlpha=Math.min(1,p*2); if(p<.98)X.filter=`blur(${((1-p)*10).toFixed(1)}px)`;
+        rr(x,y,150,h,38);const g=X.createLinearGradient(x,y,x+150,y+h);g.addColorStop(0,'rgba(255,255,255,0.30)');g.addColorStop(1,'rgba(255,255,255,0.10)');
+        X.fillStyle=g;X.fill();X.lineWidth=2;X.strokeStyle='rgba(255,255,255,0.6)';X.stroke();
+        X.translate(cx,y+h/2);X.rotate(-Math.PI/2);X.font='700 88px Peyda';X.direction='rtl';X.textAlign='center';X.textBaseline='middle';
+        X.shadowColor='rgba(0,0,0,0.45)';X.shadowBlur=16;X.fillStyle='#fff';X.fillText(tx,0,4);X.restore(); }
+    }
+    if(back) word(t,{txt:'رایگـــــانه',font:ML,size:178,x:470,y:410,t0:5.12,d:.5,cut:C2});
+  }
+  // ---------- G3  C2 – P1 : 10% number lockup ----------
+  if(back) shade(t,C2,P1,.5);
+  if(!back&&t>=C2&&t<P1){
+    const n=Math.round(10*eio(lin(t,6.66,7.06)));
+    if(t>=6.66) word(t,{txt:fa(n)+'٪',font:PB,size:250,fill:'gold',x:560,a:'r',y:395,t0:6.66,d:.35,cut:P1});
+    word(t,{txt:'تخفیف',font:PBo,size:96,x:600,a:'l',y:345,t0:6.09,d:.45,cut:P1});
+    word(t,{txt:'ده درصدی',font:MR,size:64,x:600,a:'l',y:462,t0:6.68,d:.45,cut:P1});
+    const ap=eo(lin(t,7.02,7.4)); if(ap>0){X.save();X.strokeStyle=GOLD[1];X.shadowColor=GLOWG;X.shadowBlur=18;X.lineWidth=9;X.lineCap='round';
+      X.beginPath();X.arc(400,330,215,Math.PI*.68,Math.PI*.68-(Math.PI*.36)*ap,true);X.stroke();X.restore();}
+    word(t,{txt:'بهت میدن',font:MR,size:60,x:600,a:'l',y:560,t0:7.55,d:.4,cut:P1});
+  }
+  // ---------- G4  P1 – C3 : "options" neon → gold "Yalda night" redraw, behind head ----------
+  if(back) shade(t,P1,C3,.5);
+  if(t>=P1&&t<C3){
+    if(!back){
+      word(t,{txt:'همه‌ی این',font:MR,size:66,x:800,a:'r',y:292,t0:8.37,d:.4,t1:9.5,od:.22,cut:C3});
+      word(t,{txt:'فقط تا',font:PBo,size:72,x:800,a:'r',y:292,t0:9.58,d:.4,cut:C3});
+      const k=capsule(t,{t0:11.06,cut:C3,x:490,y:1250,w:600,h:()=>124,fill:'rgba(255,255,255,0.96)'});
+      if(k>.6) word(t,{txt:'قابل استفاده‌ست',font:PBo,size:62,fill:'#161616',glow:false,x:490,y:1252,t0:11.2,d:.45,cut:C3});
+    } else {
+      word(t,{txt:'آپشن‌هـــا',font:ML,size:180,x:480,y:440,t0:8.88,d:.5,t1:9.56,od:.35,cut:C3});
+      word(t,{txt:'شب یلـــــدا',font:PB,size:184,fill:'gold',x:480,y:440,t0:10.3,d:.01,cut:C3,
+        stroke:tt=>[eio(lin(tt,10.3,10.66)),eo(lin(tt,10.52,10.85))]});
+    }
+  }
+  // ---------- G5a  C3 – P2 : gold half-circle + search icon + text on rotating arc ----------
+  if(!back&&t>=C3&&t<P2){
+    const p=eo(lin(t,12.42,12.86)), R=500, cx=480, cy=1900+(1-p)*560;
+    X.save(); const g=X.createRadialGradient(cx,cy-R*.7,40,cx,cy,R);g.addColorStop(0,'#FFE27A');g.addColorStop(.55,'#F7C21A');g.addColorStop(1,'#C98A00');
+    X.shadowColor='rgba(255,190,0,0.45)';X.shadowBlur=60;X.fillStyle=g;X.beginPath();X.arc(cx,cy,R,0,7);X.fill();X.shadowColor='transparent';
+    X.lineWidth=3;X.strokeStyle='rgba(255,255,255,0.55)';X.stroke();X.lineWidth=1.6;X.strokeStyle=`rgba(255,245,215,${0.5*p})`;X.beginPath();X.arc(cx,cy,R+130,0,7);X.stroke();X.restore();
+    // magnifier
+    X.save();X.translate(cx,cy-R+175);X.strokeStyle='#fff';X.lineWidth=13;X.lineCap='round';X.beginPath();X.arc(-12,-12,52,0,7);X.stroke();
+    X.beginPath();X.moveTo(26,26);X.lineTo(66,66);X.stroke();X.restore();
+    // text on arc
+    const tp=eo(lin(t,12.5,12.95)); if(tp>0){
+      const s='کل ایرانم که بگردی', im=textImg(s,PBo,74,'white','soft');
+      const Rt=R+58, rot=-(t-12.5)*0.10+0.08, sw=im.cw;
+      X.save();X.globalAlpha=tp;
+      for(let x=0;x<sw;x+=2){const ang=-Math.PI/2+(x-sw/2)/Rt+rot; X.save();X.translate(cx+Math.cos(ang)*Rt,cy+Math.sin(ang)*Rt);X.rotate(ang+Math.PI/2);
+        X.drawImage(im.c,x,0,2,im.ch,-1,-im.ch/2,2.6,im.ch);X.restore();}
+      X.restore();}
+  }
+  // ---------- G5b  P2 – P3 : white two-line pill + thin rings ----------
+  if(!back&&t>=P2&&t<P3){
+    const rp=eo(lin(t,P2,P2+.6)), sp=(t-P2)*.12;
+    ring(1010,250,330,Math.PI*.5+sp,Math.PI*1.25+sp,.55*rp); ring(60,1560,360,-Math.PI*.5-sp,Math.PI*.2-sp,.45*rp);
+    const two=lin(t,15.62,15.9);
+    const k=capsule(t,{t0:14.2,cut:P3,x:490,y:990+two*46,w:800,h:tt=>140+92*eo(lin(tt,15.62,15.9)),fill:'rgba(255,255,255,0.96)'});
+    if(k>.6){word(t,{txt:'همچین شرایط و قیمتی',font:PBo,size:66,fill:'#161616',glow:false,x:490,y:990,t0:14.34,d:.5,cut:P3});
+      word(t,{txt:'نمی‌تونی پیدا بکنی',font:MM,size:56,fill:'#5a5a5a',glow:false,x:490,y:1078,t0:15.72,d:.45,cut:P3});}
+  }
+  // ---------- G6  P3 – end : brand tag, then "comment Yalda" ----------
+  if(back) shade(t,19.45,END,.5);
+  if(t>=P3){
+    if(!back){
+      const k=capsule(t,{t0:17.08,t1:19.48,x:520,y:1120,w:640,h:()=>122,r:30,fill:'gold',pointer:true});
+      if(k>.6){ X.save();X.globalAlpha=lin(k,.6,1); pin(800,1122,58,'#2B1D00'); X.restore();
+        word(t,{txt:'مجتمع سنگ خضائی',font:PBo,size:60,fill:'#2B1D00',glow:false,x:480,y:1123,t0:17.22,d:.45,t1:19.42,od:.08}); }
+      word(t,{txt:'پایین کامنت بنویس',font:MR,size:70,x:480,y:330,t0:19.58,d:.45});
+    } else word(t,{txt:'«یلـــــدا»',font:PB,size:205,fill:'gold',x:480,y:510,t0:20.36,d:.55});
+  }
+  return glass;
+}
+</script></body></html>
