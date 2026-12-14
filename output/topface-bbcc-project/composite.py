@@ -1,0 +1,42 @@
+# usage: composite.py <base 1080x1920 30fps video> <gfx dir> <out.mp4 (video only)> <f0> <f1>
+# Only geometry (zoom / punch-in) is applied to the footage: no colour or light changes.
+import sys, subprocess, cv2, numpy as np
+SRC, G, OUT, F0, F1 = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5])
+FPS, W, H = 30, 1080, 1920
+clamp = lambda v, a=0, b=1: max(a, min(b, v)); lin = lambda t, a, b: clamp((t - a) / (b - a))
+expoOut = lambda p: 1 if p >= 1 else 1 - 2 ** (-10 * p); sIO = lambda p: p * p * (3 - 2 * p)
+CUTS = [0.0, 92 / 30, 14.2167, 26.8667, 35.45, 99]
+def transform(img, z, c):
+    M = np.float32([[z, 0, c[0] - c[0] * z], [0, z, c[1] - c[1] * z]])
+    return cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+def zoomblur(img, amt, c, n=8):
+    if amt < 0.004: return img
+    acc = np.zeros(img.shape, np.float32)
+    for i in range(n): acc += transform(img, 1 + amt * i / (n - 1), c).astype(np.float32)
+    return (acc / n).astype(np.uint8)
+def cam(t):
+    # returns zoom, centre, zoom-blur amount
+    k = max(i for i, c in enumerate(CUTS) if c <= t + 1e-6); tt = t - CUTS[k]; dur = CUTS[k + 1] - CUTS[k]
+    if k == 0: return 1.0 + 0.045 * sIO(lin(tt, 0, dur)), (480, 900), 0
+    # punch-in transition: starts 12 % in, settles with expo ease-out, then a slow drift
+    z = 1.0 + 0.12 * (1 - expoOut(lin(tt, 0, 0.45))) + 0.035 * sIO(lin(tt, 0.45, dur))
+    return z, (540, 820), 0.07 * (1 - expoOut(lin(tt, 0, 0.30)))
+cap = cv2.VideoCapture(SRC); cap.set(cv2.CAP_PROP_POS_FRAMES, F0)
+enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
+                        '-c:v', 'libx264', '-crf', '14', '-preset', 'medium', '-pix_fmt', 'yuv420p', OUT], stdin=subprocess.PIPE)
+for f in range(F0, F1):
+    ok, fr = cap.read()
+    if not ok: break
+    t = f / FPS; z, c, zb = cam(t)
+    fr = transform(fr, z, c); fr = zoomblur(fr, zb, c)
+    n = f'{f:05d}'
+    m = cv2.imread(f'{G}/m_{n}.png', cv2.IMREAD_UNCHANGED)
+    if m is not None and m[..., 3].max() > 0:   # frosted-glass backdrop blur under the panels
+        a = (m[..., 3:4].astype(np.float32) / 255)
+        fr = (fr * (1 - a) + cv2.GaussianBlur(fr, (0, 0), 16) * a).astype(np.uint8)
+    g = cv2.imread(f'{G}/c_{n}.png', cv2.IMREAD_UNCHANGED)
+    if g is not None:
+        a = g[..., 3:4].astype(np.float32) / 255
+        fr = (fr * (1 - a) + g[..., :3] * a).astype(np.uint8)
+    enc.stdin.write(fr.tobytes())
+enc.stdin.close(); enc.wait()

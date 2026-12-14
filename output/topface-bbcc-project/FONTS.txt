@@ -1,0 +1,2 @@
+Fonts used (licensed, not committed): Morabba (Heavy, ExtraBold), Yekan Bakh NoEn (Bold, Black).
+Place them in fonts_local/ before rendering.

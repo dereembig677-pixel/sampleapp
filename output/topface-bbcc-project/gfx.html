@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:MH;src:url(fonts_local/508eb91b-Morabba-Heavy.ttf)}
+@font-face{font-family:MX;src:url(fonts_local/3d110a6e-Morabba-ExtraBold.ttf)}
+@font-face{font-family:YB;src:url(fonts_local/d20ce5fa-YekanBakhNoEn-Bold.ttf)}
+@font-face{font-family:YK;src:url(fonts_local/e7974e70-YekanBakhNoEn-Black.ttf)}
+body{margin:0;background:transparent}
+</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Topface BB/CC reel graphics. Two font families only: Morabba (display) + Yekan Bakh (captions).
+// Palette taken from the footage: BB tube rose-pink, CC tube champagne/gold, shelf magenta, white.
+const W=1080,H=1920,c=document.getElementById('c'),x=c.getContext('2d');
+const PAL={white:'#FFFFFF',rose1:'#FFE3EA',rose2:'#EE8FAD',gold1:'#FFF2DE',gold2:'#D2A673',mag:'#C93C93',
+  glass:'rgba(26,12,24,0.52)',rimRose:'rgba(255,196,214,0.55)',rimGold:'rgba(255,226,186,0.55)',rimW:'rgba(255,255,255,0.30)'};
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lin=(t,a,b)=>clamp((t-a)/(b-a));
+const expoOut=p=>p>=1?1:1-Math.pow(2,-10*p),expoIn=p=>p<=0?0:Math.pow(2,10*p-10),sIO=p=>p*p*(3-2*p);
+const img=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s});
+let BB,CC;
+window.ready=(async()=>{BB=await img('bb_cut.png');CC=await img('cc_cut.png');
+  for(const f of ['200px MH','100px MX','46px YB','46px YK'])await document.fonts.load(f,'بی‌بی کرم BB CC ۵');})();
+
+function rr(X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
+// enter/exit envelope: returns p (0..1) for reveal, and q (0..1) for exit
+function env(t,a,dur,b,bdur){return {p:expoOut(lin(t,a,a+dur)),q:b==null?0:expoIn(lin(t,b,b+bdur))}}
+let MASK=false;
+// frosted glass panel (backdrop blur is done by the compositor from the mask layer)
+function glass(X,Y,w,h,r,rim,a,blur=0){
+  if(a<=0.003)return;x.save();x.globalAlpha=a;if(blur>0.3)x.filter=`blur(${blur}px)`;
+  rr(X,Y,w,h,r);
+  if(MASK){x.fillStyle='#fff';x.fill();x.restore();return}
+  x.shadowColor='rgba(0,0,0,0.35)';x.shadowBlur=40;x.shadowOffsetY=12;x.fillStyle=PAL.glass;x.fill();
+  x.shadowColor='transparent';
+  const g=x.createLinearGradient(X,Y,X,Y+h);g.addColorStop(0,'rgba(255,255,255,0.10)');g.addColorStop(0.5,'rgba(255,255,255,0.0)');x.fillStyle=g;x.fill();
+  const s=x.createLinearGradient(X,Y,X+w,Y+h);s.addColorStop(0,rim);s.addColorStop(0.5,'rgba(255,255,255,0.10)');s.addColorStop(1,rim);
+  x.lineWidth=2.5;x.strokeStyle=s;x.stroke();x.restore();
+}
+// one word with blur-in reveal; col = fill (string) or [top,bottom] gradient; glow = tint colour at start
+function word(s,X,Y,font,col,p,{align='right',dir='rtl',glow='#ffffff',shadow=0.55,rise=16}={}){
+  if(MASK||p<=0.003)return;x.save();x.font=font;x.direction=dir;x.textAlign=align;x.textBaseline='alphabetic';
+  x.globalAlpha=clamp(p*1.4);const b=(1-p)*16;if(b>0.3)x.filter=`blur(${b}px)`;
+  const y=Y+(1-p)*rise;
+  x.shadowColor=`rgba(10,4,10,${shadow})`;x.shadowBlur=22;x.shadowOffsetY=4;
+  let fill=col;if(Array.isArray(col)){const m=x.measureText(s);const g=x.createLinearGradient(0,y-m.actualBoundingBoxAscent,0,y+m.actualBoundingBoxDescent);g.addColorStop(0,col[0]);g.addColorStop(1,col[1]);fill=g}
+  x.fillStyle=fill;x.fillText(s,X,y);
+  // tint-settle: a glow copy that fades out as the word lands
+  const k=1-lin(p,0.15,0.85);if(k>0.01){x.globalAlpha=k*0.9;x.shadowColor=glow;x.shadowBlur=30;x.shadowOffsetY=0;x.fillStyle=glow;x.fillText(s,X,y)}
+  x.restore();
+}
+// a centred RTL line whose words appear on their spoken times
+function line(words,cx,Y,font,col,t,opt={}){
+  x.save();x.font=font;x.direction='rtl';const sp=x.measureText(' ').width;
+  const ws=words.map(w=>x.measureText(w[0]).width);const tot=ws.reduce((a,b)=>a+b,0)+sp*(words.length-1);x.restore();
+  let px=cx+tot/2;
+  words.forEach((w,i)=>{const p=expoOut(lin(t,w[1]-0.04,w[1]+0.30));word(w[0],px,Y,font,w[2]||col,p,opt);px-=ws[i]+sp});
+  return tot;
+}
+function tw(s,font){x.save();x.font=font;const w=x.measureText(s).width;x.restore();return w}
+
+// ---------- scene 1 (0 - 3.05): "BB or CC?" two tiles ----------
+function tile(t,cx,cy,a,big,cols,rim,label,glow,xt){
+  const {p,q}=env(t,a,0.5,xt,0.14);if(p<=0)return;
+  const w=360,h=330,al=p*(1-q),bl=(1-p)*18+q*22,dy=(1-p)*40-q*30,sc=0.94+0.06*p;
+  x.save();x.translate(cx,cy+dy);x.scale(sc,sc);x.translate(-cx,-cy);
+  glass(cx-w/2,cy-h/2,w,h,40,rim,al,bl);
+  x.save();x.globalAlpha=1-q;if(q>0.01)x.filter=`blur(${q*22}px)`;
+  const bp=expoOut(lin(t,a+0.05,a+0.45));
+  word(big,cx,cy+30,'190px MH',cols,bp,{align:'center',dir:'ltr',glow,rise:24});
+  line(label.slice(0,2),cx,cy+96,'42px YB',PAL.white,t,{glow});
+  line(label.slice(2),cx,cy+142,'34px YB','rgba(255,255,255,0.78)',t,{glow});
+  x.restore();x.restore();
+}
+function scene1(t){
+  if(t>=3.05)return;const XT=2.90;
+  tile(t,285,1170,0.12,'BB',[PAL.rose1,PAL.rose2],PAL.rimRose,[['بی‌بی',0.20],['کرم',0.44],['تاپ‌فیس',0.82]],'#ffc4d6',XT);
+  tile(t,675,1170,1.52,'CC',[PAL.gold1,PAL.gold2],PAL.rimGold,[['سی‌سی',1.60],['کرم',1.89],['تاپ‌فیس؟',2.29]],'#ffe2b8',XT);
+  // "or" disc between the tiles
+  const {p,q}=env(t,1.40,0.4,XT,0.14);if(p>0){const r=46*(0.9+0.1*p),al=p*(1-q);
+    x.save();x.globalAlpha=al;if(q>0.01)x.filter=`blur(${q*20}px)`;x.beginPath();x.arc(480,1170,r,0,7);
+    if(MASK){x.fillStyle='#fff';x.fill()}else{x.fillStyle='rgba(26,12,24,0.78)';x.fill();x.lineWidth=2.5;x.strokeStyle=PAL.rimW;x.stroke()}x.restore();
+    word('یا',480,1185,'40px YK',PAL.white,expoOut(lin(t,1.44,1.74))*(1-q),{align:'center'});}
+}
+
+// ---------- scene 2 (3.05 - ): "BB cream" + floating tube ----------
+function tube(t,im,a,cx,cy,hgt,rot,glowCol){
+  const p=expoOut(lin(t,a,a+0.6));if(p<=0||MASK)return;
+  const s=hgt/im.height,w=im.width*s,fl=Math.sin((t-a)*1.6)*8;
+  x.save();x.globalAlpha=clamp(p*1.3);x.translate(cx,cy+(1-p)*260+fl);x.rotate((rot+(1-p)*-8+Math.sin((t-a)*1.1)*1.2)*Math.PI/180);
+  if(p<0.98)x.filter=`blur(${(1-p)*18}px)`;
+  x.shadowColor=glowCol;x.shadowBlur=70;x.drawImage(im,-w/2,-hgt/2,w,hgt);
+  x.shadowColor='rgba(0,0,0,0.35)';x.shadowBlur=30;x.shadowOffsetY=18;x.drawImage(im,-w/2,-hgt/2,w,hgt);x.restore();
+}
+function scene2(t){
+  if(t<3.05)return;
+  tube(t,BB,3.75,760,800,560,-9,'rgba(255,150,190,0.65)');
+  // keyword in a glass pill + brand line under it
+  const f='104px MX',kw=tw('بی‌بی کرم',f),pw=kw+110,{p}=env(t,3.58,0.45);
+  glass(480-pw/2,1180,pw,150,75,PAL.rimRose,p,(1-p)*18);
+  line([['بی‌بی',3.63],['کرم',3.93]],480,1290,f,[PAL.rose1,PAL.rose2],t,{glow:'#ffc4d6'});
+  line([['تاپ‌فیس',4.39]],480,1390,'46px YB',PAL.white,t,{glow:'#ffc4d6'});
+}
+function render(t,mask=false){MASK=mask;x.clearRect(0,0,W,H);scene1(t);scene2(t)}
+</script></body></html>
