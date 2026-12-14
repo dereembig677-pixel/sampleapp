@@ -28,10 +28,8 @@ function textImg(txt,font,size,fill,glow,stroke){ // returns offscreen canvas wi
     if(fp>0){O.globalAlpha=fp; O.shadowBlur=size*.4; O.fillStyle=fs; O.fillText(txt,cx,cy); O.shadowBlur=0; O.fillText(txt,cx,cy); O.globalAlpha=1;}
     return {c:oc,w,cw,ch};
   }
-  if(glow!==false){ // readable on bright, ungraded footage: soft dark halo + tight shadow, gold keeps a light glow
-    O.fillStyle=fs; O.shadowColor='rgba(20,12,0,0.55)'; O.shadowBlur=size*.45; O.fillText(txt,cx,cy); O.fillText(txt,cx,cy);
-    O.shadowColor='rgba(0,0,0,0.6)'; O.shadowBlur=size*.07; O.shadowOffsetY=size*.03; O.fillText(txt,cx,cy); O.shadowOffsetY=0;
-    if(fill==='gold'){ O.shadowColor=GLOWG; O.shadowBlur=size*.22; O.fillText(txt,cx,cy); } }
+  if(glow!==false){ O.shadowColor='rgba(0,0,0,0.55)'; O.shadowBlur=size*.22; O.shadowOffsetY=size*.04; O.fillStyle=fs; O.fillText(txt,cx,cy);
+    O.shadowOffsetY=0; O.shadowColor=fill==='gold'?GLOWG:GLOWW; O.shadowBlur=size*(glow==='soft'?.18:.38); O.fillText(txt,cx,cy); }
   O.shadowBlur=0; O.shadowColor='transparent'; O.fillStyle=fs; O.fillText(txt,cx,cy);
   return {c:oc,w,cw,ch};
 }
@@ -81,28 +79,75 @@ function badge(t,t0,cx,cy,cut){ if(t<t0||t>=cut) return; const p=eo(lin(t,t0,t0+
   X.save();X.shadowColor='rgba(236,176,72,0.6)';X.shadowBlur=26;const g=X.createLinearGradient(0,cy-r,0,cy+r);g.addColorStop(0,'#FFE3A0');g.addColorStop(1,'#D6A040');
   X.fillStyle=g;X.beginPath();X.arc(cx,cy,r,0,7);X.fill();X.shadowColor='transparent';X.lineWidth=3;X.strokeStyle='rgba(255,255,255,0.85)';X.stroke();
   if(p>.5){X.globalAlpha=lin(p,.5,1);diamond(cx,cy+2,46,'#fff');}X.restore();}
-function shade(t,on,off,amt=.5){ return; // footage is not darkened const a=Math.min(eo(lin(t,on,on+.25)),1-lin(t,off-.01,off))*amt; if(a<=0)return;
+function shade(t,on,off,amt=.5){ const a=Math.min(eo(lin(t,on,on+.25)),1-lin(t,off-.01,off))*amt; if(a<=0)return;
   const g=X.createLinearGradient(0,0,0,900);g.addColorStop(0,`rgba(8,5,0,${a})`);g.addColorStop(.55,`rgba(8,5,0,${a*.6})`);g.addColorStop(1,'rgba(8,5,0,0)');
   X.fillStyle=g;X.fillRect(0,0,W,900);}
 function ring(cx,cy,r,a0,a1,alpha){X.save();X.strokeStyle=`rgba(255,250,235,${alpha})`;X.lineWidth=2.2;X.beginPath();X.arc(cx,cy,r,a0,a1);X.stroke();X.restore();}
+
+// generic comment-field UI motion (no platform branding): field grows in, «یلدا» is typed with a caret, send tap
+function commentBox(t){
+  const T0=19.95, cx=540, cy=1135, Wd=840, Hd=128;
+  const a=eo(lin(t,T0,T0+.3)), b=eo(lin(t,T0+.14,T0+.42)); if(a<=0) return;
+  const w=Wd*(.06+.94*a), h=Hd*(.12+.88*b), x=cx-w/2, y=cy-h/2+(1-a)*40;
+  X.save(); X.globalAlpha=Math.min(1,a*3);
+  X.shadowColor='rgba(0,0,0,0.38)';X.shadowBlur=34;X.shadowOffsetY=12; rr(x,y,w,h,h/2); X.fillStyle='rgba(246,241,234,0.97)'; X.fill();
+  X.shadowColor='transparent'; X.lineWidth=2; X.strokeStyle='rgba(255,255,255,0.8)'; X.stroke();
+  if(b>.85){ const k=lin(b,.85,1); X.globalAlpha=k;
+    const R=cx+Wd/2, L=cx-Wd/2, my=cy;
+    // avatar (right, RTL) with a gold ring
+    X.beginPath();X.arc(R-66,my,38,0,7);const ag=X.createLinearGradient(0,my-38,0,my+38);ag.addColorStop(0,'#FFE3A0');ag.addColorStop(1,'#D9A23A');X.fillStyle=ag;X.fill();
+    diamond(R-66,my+2,40,'#fff');
+    // send button (left)
+    const tap=t>=21.0?Math.sin(Math.PI*lin(t,21.0,21.18)):0, sb=1-.14*tap;
+    X.save();X.translate(L+66,my);X.scale(sb,sb);
+    const typed=t>=20.85; X.beginPath();X.arc(0,0,42,0,7);
+    if(typed){const g=X.createLinearGradient(0,-42,0,42);g.addColorStop(0,'#FFE3A0');g.addColorStop(1,'#D9A23A');X.fillStyle=g;X.shadowColor='rgba(236,176,72,0.7)';X.shadowBlur=22*lin(t,20.85,21);} else X.fillStyle='#E4DCD1';
+    X.fill();X.shadowColor='transparent';
+    X.fillStyle=typed?'#2B1D00':'#9B9085';X.beginPath();X.moveTo(-17,-15);X.lineTo(19,0);X.lineTo(-17,15);X.lineTo(-10,0);X.closePath();X.fill(); // paper-plane arrow
+    X.restore();
+    // tap ripple + touch dot
+    if(t>=20.92){ const r=lin(t,21.0,21.35); X.save();X.strokeStyle=`rgba(255,255,255,${.9*(1-r)})`;X.lineWidth=4;
+      if(t>=21.0){X.beginPath();X.arc(L+66,my,42+60*eo(r),0,7);X.stroke();}
+      const d=lin(t,20.92,21.0)*(1-lin(t,21.18,21.3)); X.fillStyle=`rgba(255,255,255,${.75*d})`;X.beginPath();X.arc(L+70,my+6,30,0,7);X.fill();X.restore(); }
+    // text area: right edge after avatar
+    const tx=R-122, letters=['ی','یل','یلد','یلدا'], times=[20.45,20.58,20.7,20.8];
+    let n=0; for(let i=0;i<4;i++) if(t>=times[i]) n=i+1;
+    X.direction='rtl';X.textAlign='right';X.textBaseline='middle';
+    let cxr=tx;
+    if(n===0){ X.font='400 50px Morabba';X.fillStyle='#9B9085';X.fillText('یه کامنت بنویس…',tx,my+3); }
+    else { const s=letters[n-1]; X.font='900 66px Peyda';X.fillStyle='#1E1A16';
+      const sent=lin(t,21.08,21.3); X.globalAlpha=k*(1-sent); X.fillText(s,tx,my+3-sent*30); X.globalAlpha=k; cxr=tx-X.measureText(s).width-8; }
+    // caret: blinks while idle, solid while typing
+    const typing=t>=20.4&&t<20.95, on=typing||Math.floor((t-T0)*2.4)%2===0;
+    if(on&&t<21.08){X.fillStyle='#D9A23A';X.fillRect(cxr-3,my-34,5,68);}
+  }
+  X.restore();
+  // posted bubble: «یلدا» lifts off the field into a small gold comment bubble above it
+  if(t>=21.08){ const q=eo(lin(t,21.08,21.38));
+    const bw=250,bh=104,bx=cx+Wd/2-bw-30,by=cy-Hd/2-40-bh-q*30;
+    X.save();X.globalAlpha=q;X.shadowColor='rgba(0,0,0,0.35)';X.shadowBlur=26;X.shadowOffsetY=10;rr(bx,by,bw,bh,bh/2);
+    const g=X.createLinearGradient(0,by,0,by+bh);g.addColorStop(0,'#FFE3A0');g.addColorStop(1,'#D9A23A');X.fillStyle=g;X.fill();X.shadowColor='transparent';
+    X.lineWidth=2;X.strokeStyle='rgba(255,255,255,0.75)';X.stroke();
+    X.font='900 60px Peyda';X.direction='rtl';X.textAlign='center';X.textBaseline='middle';X.fillStyle='#2B1D00';X.fillText('یلدا',bx+bw/2,by+bh/2+3);X.restore(); }
+}
 
 function render(t,layer){
   X.clearRect(0,0,W,H); X.filter='none'; const glass=[]; const back=layer==='back';
   // ---------- G1  0 – C1 : stone pill + "free delivery" lockup ----------
   if(back) shade(t,0,C1,.5);
   if(!back){
-    const k=capsule(t,{t0:.08,cut:C1,x:490,y:1010,w:300,h:()=>118,fill:'rgba(246,241,234,0.97)'});
-    if(k>.6) word(t,{txt:'سنگ',font:PB,size:76,fill:'#1E1A16',glow:false,x:490,y:1012,t0:.24,d:.35,cut:C1});
-    badge(t,.30,490,948,C1);
+    const k=capsule(t,{t0:.08,cut:C1,x:540,y:1010,w:300,h:()=>118,fill:'rgba(246,241,234,0.97)'});
+    if(k>.6) word(t,{txt:'سنگ',font:PB,size:76,fill:'#1E1A16',glow:false,x:540,y:1012,t0:.24,d:.35,cut:C1});
+    badge(t,.30,540,948,C1);
     const hw=measure('رایگـــــان',PB,176);
-    word(t,{txt:'رایگـــــان',font:PB,size:176,fill:'gold',x:480,y:470,t0:.79,d:.5,cut:C1});
-    word(t,{txt:'ارسال',font:MR,size:70,x:480+hw/2-10,a:'r',y:320,t0:1.33,d:.4,cut:C1});
-    word(t,{txt:'تا پای پروژه',font:MR,size:64,x:480-hw/2+10,a:'l',y:608,t0:2.27,d:.45,cut:C1});
+    word(t,{txt:'رایگـــــان',font:PB,size:176,fill:'gold',x:540,y:470,t0:.79,d:.5,cut:C1});
+    word(t,{txt:'ارسال',font:MR,size:70,x:540+hw/2-10,a:'r',y:320,t0:1.33,d:.4,cut:C1});
+    word(t,{txt:'تا پای پروژه',font:MR,size:64,x:540-hw/2+10,a:'l',y:608,t0:2.27,d:.45,cut:C1});
   }
   // ---------- G2  C1 – C2 : vertical glass cards + neon word behind head ----------
   if(back) shade(t,C1,C2,.45);
   if(t>=C1&&t<C2){
-    const cards=[['برش‌کاری',3.37,185,975,560],['ساب',4.15,345,1060,380]];
+    const cards=[['برش‌کاری',3.37,170,930,560],['ساب',4.15,910,1010,380]];
     for(const [tx,t0,cx,cy,h] of cards){ const p=eo(lin(t,t0,t0+.45)); if(p<=0) continue;
       const y=cy-h/2+(1-p)*340, x=cx-75;
       if(back){ glass.push({x,y,w:150,h,r:38,a:Math.min(1,p*2)}); }
@@ -112,7 +157,7 @@ function render(t,layer){
         X.translate(cx,y+h/2);X.rotate(-Math.PI/2);X.font='700 88px Peyda';X.direction='rtl';X.textAlign='center';X.textBaseline='middle';
         X.shadowColor='rgba(0,0,0,0.45)';X.shadowBlur=16;X.fillStyle='#fff';X.fillText(tx,0,4);X.restore(); }
     }
-    if(back) word(t,{txt:'رایگـــــانه',font:ML,size:178,x:470,y:410,t0:5.12,d:.5,cut:C2});
+    if(back) word(t,{txt:'رایگـــــانه',font:ML,size:178,x:540,y:410,t0:5.12,d:.5,cut:C2});
   }
   // ---------- G3  C2 – P1 : 10% number lockup ----------
   if(back) shade(t,C2,P1,.5);
@@ -129,24 +174,24 @@ function render(t,layer){
   if(back) shade(t,P1,C3,.5);
   if(t>=P1&&t<C3){
     if(!back){
-      word(t,{txt:'همه‌ی این',font:MR,size:66,x:800,a:'r',y:292,t0:8.37,d:.4,t1:9.5,od:.22,cut:C3});
-      word(t,{txt:'فقط تا',font:PBo,size:72,x:800,a:'r',y:292,t0:9.58,d:.4,cut:C3});
-      const k=capsule(t,{t0:11.06,cut:C3,x:490,y:1250,w:600,h:()=>124,fill:'rgba(246,241,234,0.97)'});
-      if(k>.6) word(t,{txt:'قابل استفاده‌ست',font:PBo,size:62,fill:'#1E1A16',glow:false,x:490,y:1252,t0:11.2,d:.45,cut:C3});
+      word(t,{txt:'همه‌ی این',font:MR,size:66,x:540,y:292,t0:8.37,d:.4,t1:9.5,od:.22,cut:C3});
+      word(t,{txt:'فقط تا',font:PBo,size:72,x:540,y:292,t0:9.58,d:.4,cut:C3});
+      const k=capsule(t,{t0:11.06,cut:C3,x:540,y:1150,w:600,h:()=>124,fill:'rgba(246,241,234,0.97)'});
+      if(k>.6) word(t,{txt:'قابل استفاده‌ست',font:PBo,size:62,fill:'#1E1A16',glow:false,x:540,y:1152,t0:11.2,d:.45,cut:C3});
     } else {
-      word(t,{txt:'آپشن‌هـــا',font:ML,size:180,x:480,y:440,t0:8.88,d:.5,t1:9.56,od:.35,cut:C3});
-      word(t,{txt:'شب یلـــــدا',font:PB,size:184,fill:'gold',x:480,y:440,t0:10.3,d:.01,cut:C3,
+      word(t,{txt:'آپشن‌هـــا',font:ML,size:180,x:540,y:440,t0:8.88,d:.5,t1:9.56,od:.35,cut:C3});
+      word(t,{txt:'شب یلـــــدا',font:PB,size:184,fill:'gold',x:540,y:440,t0:10.3,d:.01,cut:C3,
         stroke:tt=>[eio(lin(tt,10.3,10.66)),eo(lin(tt,10.52,10.85))]});
     }
   }
   // ---------- G5a  C3 – P2 : gold half-circle + search icon + text on rotating arc ----------
   if(!back&&t>=C3&&t<P2){
-    const p=eo(lin(t,12.42,12.86)), R=500, cx=480, cy=1900+(1-p)*560;
+    const p=eo(lin(t,12.42,12.86)), R=500, cx=540, cy=1720+(1-p)*620;
     X.save(); const g=X.createRadialGradient(cx,cy-R*.7,40,cx,cy,R);g.addColorStop(0,'#FFE7A0');g.addColorStop(.55,'#F2C14E');g.addColorStop(1,'#B9842A');
     X.shadowColor='rgba(210,150,50,0.45)';X.shadowBlur=60;X.fillStyle=g;X.beginPath();X.arc(cx,cy,R,0,7);X.fill();X.shadowColor='transparent';
     X.lineWidth=3;X.strokeStyle='rgba(255,255,255,0.55)';X.stroke();X.lineWidth=1.6;X.strokeStyle=`rgba(255,245,215,${0.5*p})`;X.beginPath();X.arc(cx,cy,R+130,0,7);X.stroke();X.restore();
     // magnifier
-    X.save();X.translate(cx,cy-R+175);X.strokeStyle='#fff';X.lineWidth=13;X.lineCap='round';X.beginPath();X.arc(-12,-12,52,0,7);X.stroke();
+    X.save();X.translate(cx,cy-R+150);X.strokeStyle='#fff';X.lineWidth=13;X.lineCap='round';X.beginPath();X.arc(-12,-12,52,0,7);X.stroke();
     X.beginPath();X.moveTo(26,26);X.lineTo(66,66);X.stroke();X.restore();
     // text on arc
     const tp=eo(lin(t,12.5,12.95)); if(tp>0){
@@ -162,19 +207,20 @@ function render(t,layer){
     const rp=eo(lin(t,P2,P2+.6)), sp=(t-P2)*.12;
     ring(1010,250,330,Math.PI*.5+sp,Math.PI*1.25+sp,.55*rp); ring(60,1560,360,-Math.PI*.5-sp,Math.PI*.2-sp,.45*rp);
     const two=lin(t,15.62,15.9);
-    const k=capsule(t,{t0:14.2,cut:P3,x:490,y:990+two*46,w:800,h:tt=>140+92*eo(lin(tt,15.62,15.9)),fill:'rgba(246,241,234,0.97)'});
-    if(k>.6){word(t,{txt:'همچین شرایط و قیمتی',font:PBo,size:66,fill:'#1E1A16',glow:false,x:490,y:990,t0:14.34,d:.5,cut:P3});
-      word(t,{txt:'نمی‌تونی پیدا بکنی',font:MM,size:56,fill:'#6B6259',glow:false,x:490,y:1078,t0:15.72,d:.45,cut:P3});}
+    const k=capsule(t,{t0:14.2,cut:P3,x:540,y:990+two*46,w:800,h:tt=>140+92*eo(lin(tt,15.62,15.9)),fill:'rgba(246,241,234,0.97)'});
+    if(k>.6){word(t,{txt:'همچین شرایط و قیمتی',font:PBo,size:66,fill:'#1E1A16',glow:false,x:540,y:990,t0:14.34,d:.5,cut:P3});
+      word(t,{txt:'نمی‌تونی پیدا بکنی',font:MM,size:56,fill:'#6B6259',glow:false,x:540,y:1078,t0:15.72,d:.45,cut:P3});}
   }
   // ---------- G6  P3 – end : brand tag, then "comment Yalda" ----------
   if(back) shade(t,19.45,END,.5);
   if(t>=P3){
     if(!back){
-      const k=capsule(t,{t0:17.08,t1:19.48,x:520,y:1120,w:640,h:()=>122,r:30,fill:'gold',pointer:true});
-      if(k>.6){ X.save();X.globalAlpha=lin(k,.6,1); pin(800,1122,58,'#2B1D00'); X.restore();
-        word(t,{txt:'مجتمع سنگ خضائی',font:PBo,size:60,fill:'#2B1D00',glow:false,x:480,y:1123,t0:17.22,d:.45,t1:19.42,od:.08}); }
-      word(t,{txt:'پایین کامنت بنویس',font:MR,size:70,x:480,y:330,t0:19.58,d:.45});
-    } else word(t,{txt:'«یلـــــدا»',font:PB,size:205,fill:'gold',x:480,y:510,t0:20.36,d:.55});
+      const k=capsule(t,{t0:17.08,t1:19.48,x:540,y:1120,w:640,h:()=>122,r:30,fill:'gold',pointer:true});
+      if(k>.6){ X.save();X.globalAlpha=lin(k,.6,1); pin(820,1122,58,'#2B1D00'); X.restore();
+        word(t,{txt:'مجتمع سنگ خضائی',font:PBo,size:60,fill:'#2B1D00',glow:false,x:500,y:1123,t0:17.22,d:.45,t1:19.42,od:.08}); }
+      word(t,{txt:'پایین کامنت بنویس',font:MR,size:70,x:540,y:330,t0:19.58,d:.45});
+      commentBox(t);
+    }
   }
   return glass;
 }

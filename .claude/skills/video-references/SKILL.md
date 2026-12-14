@@ -16,13 +16,16 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 ## The user's standing preferences (learned from feedback)
 - **Text colours: white and yellow only** (yellow `#FFD60A`). No neon, no red/green/cyan text.
   **Exception - Joseph editing style:** text is **white + blue** (blue highlights), not yellow.
-- **Never re-grade the footage**: keep the video's own colour exactly as shot - no LUT/colour grade, no darkening,
-  no vignette, no grain, no dark gradients over the picture - unless the user asks. Make text readable with the
-  text's own soft dark halo + tight shadow instead (gem/stone Yalda edit: the user rejected a darker grade).
+- **Colour grade: ask, don't assume**. For the gem/stone Yalda edit the user first said the darker grade changed
+  the footage too much, then chose the darker warm-graded version as final. So don't grade silently: if you
+  grade, show both (graded vs as shot) or ask which one they want.
 - **On muted / earthy footage, warm the yellow up**: the user approved a softer stone-gold instead of pure
   `#FFD60A` (gradient `#FFE7A0` → `#F2C14E` → `#C9922A`, glow `rgba(236,176,72,.8)`) and warm off-white
   boxes `#F6F1EA` instead of pure white, so graphics match a low-saturation scene (gem/stone Yalda edit).
   Measure the footage palette (k-means, graphics masked out) before choosing accent saturation.
+- **Instagram Reels: centre graphics on x=540** and keep them inside the IG safe zone: x 65–1015, y 270–1250
+  (6% sides, top 14%, bottom 35% clear). The user called graphics centred at x≈480 (Shorts centre) "crooked".
+  A lockup made of two halves (number + words) is centred as a group, not by its anchor point.
 - **Respect the YouTube Shorts safe zone** (1080×1920): keep all text inside x 60–900, y 250–1420
   (clear of the header, right-hand action buttons, and the title/description area at the bottom).
 - **Motion must look professional, not template-like**: blur-to-sharp reveals, expo ease-out,
