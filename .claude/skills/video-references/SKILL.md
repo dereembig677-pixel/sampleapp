@@ -31,7 +31,10 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
 - Joseph style is opt-in only: when the user says "don't use Joseph", use the non-Joseph references
-  (01, 02, 22) and the white + yellow rules above.
+  (01, 02, 22–24) and the white + yellow rules above.
+- **Exception - accent colours from the footage:** when the user asks for text/motion colours to follow the
+  video's palette (e.g. the Topface reel), sample the accent from the set/products instead of yellow.
+  Never change the footage's own colour or light in that case.
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital
@@ -116,6 +119,52 @@ medium close-up 3.8–8.1 s, wide 8.1–11.8 s), all digital punch-ins on the sa
   reveal tint clashes slightly with the red/orange set; whole ad has no breathing room (wall-to-wall text).
 - **Take from it:** short line + huge stretched keyword, glass pill with icon for labels/lists, blur-and-tint
   settle reveal, icon rows for platforms, 3D blobs in the brand colour, punch-in cuts every ~4 s, CTA icon.
+
+## 23-arabic-teal-studio-neon-search-card.mp4 - NOT Joseph style (22.5 s, 720×1280, 30 fps, Levantine Arabic)
+Agency promo (Epopée, personal branding for doctors). Woman in a cream suit in a teal/cyan seamless studio,
+desk with stethoscope and camera. Wide and medium shots of one take, a cut every 2–2.5 s
+(cuts at 4.9, 6.7, 9.0, 11.5, 13.5, 15.5, 21.6 s). Measured -14.4 LUFS.
+- **Accent colour = the set's colour** (cyan/teal). Text: white + cyan only, plus one orange element at the end.
+- **Neon keyword:** keyword (المريض, خبرتـــك, هاد المحتوى) in cyan with a glowing outline/soft glow, at head or chest
+  height; a thin **glowing hexagon outline** draws itself behind the speaker's head and later fades.
+- **Two-tier lines:** big neon keyword + small white line under it; sometimes the small line sits on a
+  **solid cyan highlight bar** (text knocked out on a bar), revealed left→right.
+- **UI mock-ups from the script:** a white rounded card with "لحتى يعرف | شو تعريف السكري" (bold dark text, light
+  top line, small cyan "?" badge on the top edge); a **Google search bar card** where the query types itself and a
+  **magnifier** slides across it.
+- **Ghost typography:** huge outlined number "100" (thin stroke, low opacity) behind a neon word; giant outlined
+  "personal brand" words placed **behind the speaker's head** (matte) at the brand moment.
+- **Kashida stretching** on keywords (خبرتـــــك، بيبنـــي عليـــه) to make them wide and calm.
+- **Wipes:** a **white disc rises from the bottom** carrying a two-tier line (circle wipe); a **curved teal wave
+  panel** sweeps in from the side and becomes the brand card (ÉPOPÉE + small Arabic line under it).
+- **End:** orange Instagram-handle pill shaped like a speech bubble (icon + epopee.ae).
+- **Motion:** blur-in / fade, slow scale settles, word-by-word reveals, typing; no bounce. Plain beats (no
+  graphics) between designed ones give breathing room.
+- **Weak points:** some neon text on the light-grey part of the wall has low contrast; the hexagon reads as a
+  generic template; Latin "personal brand" ghost text is hard to read.
+
+## 24-arabic-warm-lounge-orange-pills-arc.mp4 - NOT Joseph style (17.3 s, 720×1280, 30 fps, Levantine Arabic)
+Same agency, a different look: woman in black on a cream armchair, dark warm lounge, plants, warm practicals.
+Cuts at 4.9, 10.5, 13.4 s, plus punch-ins. Measured -14.5 LUFS.
+- **Accent colour = the set's warm lamp light** (orange gradient `#F7B27A`→`#E8743B`), with white and dark text.
+- **Counter title:** "بعد 20 سنة" - the big number counts up in orange gradient with a glow; a small two-line
+  label beside it; **thin concentric circle rings** expand behind it.
+- **White pill + icon badge:** "الطب" in a white rounded pill with dark heavy text and a small orange circle
+  badge (+ icon) on the top edge. A second, two-tier white pill: bold dark title + light grey small line.
+- **B-roll collage:** a faded mosaic of thumbnails fills the top half behind the title (screen-like overlay).
+- **Vertical words** (معلومات، مدرسة) rotated 90° in frosted-glass rounded tiles along the left/right edges,
+  sliding in.
+- **Weight contrast:** a huge **thin/light** word (طريقـــة, kashida) with a small **bold** line under it.
+- **Arc text + rising semicircle:** an orange semicircle rises from the bottom with a white book icon; the line
+  "ما بتنعطى بالكتب" is set along its arc and rotates in.
+- **Decoration:** thin light circle outlines drifting in the corners; soft vignette from the set itself.
+- **End:** orange Instagram-handle pill (same as ref 23) under a heavy title "لاسم" with a small line.
+- **Weak points:** the collage top half is busy and dims the speaker; vertical text is slow to read;
+  arc text is cropped by the frame edge.
+
+**Shared system of 22–24 (one agency's house style):** the accent colour is always sampled from the set;
+one keyword per beat in a two-tier lockup (big + small, heavy vs light); kashida on keywords; pills/cards with
+an icon; one ghost/outline element behind the speaker; circle/curve wipes; an orange CTA pill at the end.
 
 ## 04–21 - Joseph's 18 reference reels (Joseph editing style)
 720×1280, 30 fps, 43–122 s each, English talking-head promos and explainers by the creator of reference 03.
