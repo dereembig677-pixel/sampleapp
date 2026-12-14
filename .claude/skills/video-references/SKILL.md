@@ -30,6 +30,8 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- Joseph style is opt-in only: when the user says "don't use Joseph", use the non-Joseph references
+  (01, 02, 22) and the white + yellow rules above.
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital
@@ -74,6 +76,46 @@ ONLY Claude" (cropped out of the 16:9 video, 15:49–16:42). Also saved: the who
 - Weak points: springy overshoot and green/blue text clash with this user's white+yellow / no-bounce
   preferences; text sometimes small for phone viewing; very dense SFX can feel busy; ends abruptly
   with no CTA.
+
+## 22-arabic-red-set-glass-pill-agency-ad.mp4 - NOT Joseph style (11.8 s, 720×1280, 30 fps, Iraqi Arabic)
+A tight 12-second agency ad ("Magic Frame": "Doctor, don't worry about content, filming, promotion -
+we handle your social media, you focus on your patients - message us now"). One talking head on a stool,
+red studio with window-blind light shadows, a palm on the right; **three framings** (wide 0–3.8 s,
+medium close-up 3.8–8.1 s, wide 8.1–11.8 s), all digital punch-ins on the same take.
+- **Storytelling:** problem/audience → relief → offer → benefit → CTA in 5 spoken lines, ~2.3 s each.
+  Opens straight on the target word "دكتور" (calls out the viewer), ends on "راسلنا هسه" + a chat icon.
+  One caption line per spoken line; each scene keeps its text on screen until the next cut.
+- **Caption system (two tiers, centred on the chest, y ≈ 0.43–0.55 of the frame height):**
+  small regular white line (setup) + big **extra-bold white keyword** under it (payoff), tight leading.
+  Keywords use **kashida stretching** (ماجيـــك فريـــم، السوشيـــال ميديـــا، راسلنـــا) so they're wide
+  and heavy. Small line sits above the keyword, both centred.
+- **Glass pills:** keywords that are a "list" or the "label" go in a **frosted glass pill** (dark
+  translucent fill, thin light rim, outer glow), with a small line icon to the side:
+  دكتور = **orange-gradient text** + stethoscope icon + orange icon motifs coming out of the pill's corners;
+  المحتوى / التصوير / الترويج = three pills stacked at the **top of the frame** (above the head), each with
+  an icon, popping one per spoken word; مراجعيك / عيادتك = two small pills stacked under the line,
+  with peach-orange text.
+- **Text motion:** every element **arrives blue/cool-tinted and blurred, then settles to its final colour**
+  (a blue light sweep runs through the pill/word, ~6–8 frames), soft fade + blur-in, no bounce.
+  Small lines reveal word by word in speaking order (right-to-left). Keyword comes in ~1–2 frames after the
+  small line finishes. Exits: none - text holds until the hard cut.
+- **Icon rows:** "السوشيال ميديا" gets a row of 5 glowing app icons (Facebook, TikTok, Instagram,
+  YouTube, Snapchat) under the keyword, popping in one by one (~2 frames apart) with a glow.
+  The CTA gets one round chat-bubble icon under "راسلنا هسه".
+- **3D motion graphics:** glossy pink/coral 3D blobs (rounded puzzle-piece / star shapes) float in the
+  corners - bottom-left, top-right, behind the speaker - slowly drifting and rotating; in the close-up
+  a large soft-edged one sits behind his shoulder. Same colour family as the set, so it reads as one world.
+- **Transitions:** hard cut + **scale punch-in with heavy blur that clears in ~5 frames** (cut at 3.83 s),
+  hard cut to the wide with a slight blur-in (8.1 s). A warm orange light leak/flare streaks across the
+  frame during the first frames after the cut.
+- **Grade:** saturated red background, skin kept natural, blacks deep; slight vignette; light shadows on the
+  wall add depth. Text shadows are soft and dark so white stays readable on red.
+- **Sound:** continuous upbeat music bed under the voice, no silences; integrated -14.5 LUFS.
+- **Weak points:** the top pills sit over the head/hairline and partly in the Shorts header zone;
+  small lines are thin and small for phone viewing; some pills overlap the face/collar; the cool-blue
+  reveal tint clashes slightly with the red/orange set; whole ad has no breathing room (wall-to-wall text).
+- **Take from it:** short line + huge stretched keyword, glass pill with icon for labels/lists, blur-and-tint
+  settle reveal, icon rows for platforms, 3D blobs in the brand colour, punch-in cuts every ~4 s, CTA icon.
 
 ## 04–21 - Joseph's 18 reference reels (Joseph editing style)
 720×1280, 30 fps, 43–122 s each, English talking-head promos and explainers by the creator of reference 03.
