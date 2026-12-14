@@ -1,0 +1,4 @@
+# licensed fonts used by render projects - never commit
+output/*/fonts/
+*.ttf
+*.otf
