@@ -30,6 +30,8 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- The user saves non-Joseph references too (e.g. 22): when they say "don't use Joseph", study and reuse that
+  reference's own style, not the `joseph-editing-style` rulebook.
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital
@@ -105,3 +107,37 @@ The combined rules are in `joseph-editing-style/SKILL.md` section 9. Headline fi
 | 19 | `19-joseph-claude-replicates-my-style.mp4` | [breakdown](../joseph-editing-style/breakdowns/16-claude-replicates-my-style.md) |
 | 20 | `20-joseph-282k-secret-program-offer.mp4` | [breakdown](../joseph-editing-style/breakdowns/17-282k-secret-program-offer.md) |
 | 21 | `21-joseph-purple-set-guarantee-plan.mp4` | [breakdown](../joseph-editing-style/breakdowns/18-purple-set-guarantee-plan.md) |
+
+## 22-arabic-warm-orange-kashida-glow-text.mp4 (17.3 s, 720×1280, 30 fps, Arabic) - NOT Joseph style
+Female speaker in a black suit on a cream armchair, dark warm studio (hanging lights, plants, wooden floor),
+**one locked-off wide take** with no punch-ins or cuts; all the change comes from graphics, a new beat every 2–3 s.
+The user explicitly said this is *not* to be edited in the Joseph style.
+- **Colour system:** warm orange `≈#F08A4B`→peach gradient as the only accent, white as the second colour,
+  matching the warm tungsten set. Graphics glow softly as if lit by the room.
+- **Signature type:** big Arabic keyword with a **kashida-stretched middle** (طريقـــــة, مواقفـــ, خبرتـــك,
+  لاسـم): the stretched line is a hairline, so the word reads as a title with a built-in underline. Small
+  secondary words sit tucked into the gap above/below the stretch (بالتفكير / بالتشخيص, علمتك اشياء, بيعيش … اونلاين).
+  White or orange fill with a soft outer glow, placed **above the head or across the chest**.
+- **Text motion:** blur-to-sharp + fade, letters revealed right to left (RTL wipe); secondary words pop in
+  one after another 4–8 frames later; exit is a soft blur-out. No bounce.
+- **Number counter:** "بعد 20 سنة": the number counts 2→20 with a thin rotating arc/ring and orange
+  radial glow behind the head, then settles as a static orange gradient number with a small white label.
+- **Pill labels:** white rounded pill with dark text plus a small orange circular "+" icon on top (الطب);
+  a two-line white pill caption (هذا هو المحتوى / smaller grey line) that wipes in from an empty pill.
+  Instagram handle as an orange speech-bubble tag (icon + epopee.ae) that grows out of the hands.
+- **Collage / B-roll:** during the "20 years / medicine / school / information" list, the background wall
+  fills with a grid of dimmed creator-video thumbnails (low opacity, warm-tinted) and **frosted-glass
+  rounded panels** slide up from the bottom/right carrying vertical rotated words (معلومات, مدرسة).
+- **Big graphic beat:** a huge orange semicircle rises from the bottom carrying a white line-art book icon,
+  with the line ما بتنعطا بالكتب ("can't be learned from books") **curved along the arc**, rotating in.
+  Thin hairline orange circles drift in the corners afterwards as ambient decoration.
+- **Transitions:** one **2-frame inverted/negative flash** (4.87 s) to wipe the busy collage and return to the
+  clean wide shot; everything else is graphics in/out over the continuous shot.
+- **Storytelling:** hook with a number (20 years) → list of what she studied (medicine, school, information)
+  → contrast/turn ("a way of thinking/diagnosing", "situations taught me things that books can't") →
+  value (this content teaches people) → CTA (Instagram handle) → payoff ("your expertise lets your name live
+  online"). One graphic per idea, each tied to a keyword.
+- **Sound:** voice + light music bed, soft whooshes on graphic entrances; -14.5 LUFS integrated.
+- **Weak points:** the collage section is crowded and the glass panels clash with the pill; some secondary
+  text is too small for a phone; the text above the head sits outside the Shorts safe zone (y < 250 in 1080p);
+  orange text breaks this user's white+yellow rule (swap orange → yellow `#FFD60A` when reusing it); no ending beat.
