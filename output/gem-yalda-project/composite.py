@@ -71,7 +71,7 @@ for i in range(F0, F1):
     src = np.frombuffer(raw, np.uint8).reshape(SH, SW, 3); t = i / FPS
     z, cx, cy = cam(t, i); bx, by, bw, bh = box(z, cx, cy)
     fr = cv2.resize(src[int(by * 2):int((by + bh) * 2), int(bx * 2):int((bx + bw) * 2)], (W, H), interpolation=cv2.INTER_AREA)
-    fr = grade(fr).astype(np.float32)
+    fr = fr.astype(np.float32)               # footage colour left exactly as shot
     mk = M[min(i, N - 1)].astype(np.float32)
     mk = cv2.resize(mk[int(by / 3):int((by + bh) / 3), int(bx / 3):int((bx + bw) / 3)], (W, H), interpolation=cv2.INTER_CUBIC)
     mk = cv2.GaussianBlur(np.clip((mk - 60) / 140, 0, 1), (0, 0), 1.6)[..., None]
@@ -84,7 +84,7 @@ for i in range(F0, F1):
     out = over(out, back)
     out = out * (1 - mk) + fr * mk            # person stays in front of the 'back' layer
     out = over(out, front)
-    out = np.clip(out * VIG + rng.normal(0, 2.0, (H, W, 1)), 0, 255).astype(np.uint8)
+    out = np.clip(out, 0, 255).astype(np.uint8)   # no vignette / grain
     if i in INVERT: out = 255 - out
     cv2.imwrite(f'{O}/{nm}.jpg', out, [cv2.IMWRITE_JPEG_QUALITY, 95])
 pr.kill()

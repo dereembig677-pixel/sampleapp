@@ -28,8 +28,10 @@ function textImg(txt,font,size,fill,glow,stroke){ // returns offscreen canvas wi
     if(fp>0){O.globalAlpha=fp; O.shadowBlur=size*.4; O.fillStyle=fs; O.fillText(txt,cx,cy); O.shadowBlur=0; O.fillText(txt,cx,cy); O.globalAlpha=1;}
     return {c:oc,w,cw,ch};
   }
-  if(glow!==false){ O.shadowColor='rgba(0,0,0,0.55)'; O.shadowBlur=size*.22; O.shadowOffsetY=size*.04; O.fillStyle=fs; O.fillText(txt,cx,cy);
-    O.shadowOffsetY=0; O.shadowColor=fill==='gold'?GLOWG:GLOWW; O.shadowBlur=size*(glow==='soft'?.18:.38); O.fillText(txt,cx,cy); }
+  if(glow!==false){ // readable on bright, ungraded footage: soft dark halo + tight shadow, gold keeps a light glow
+    O.fillStyle=fs; O.shadowColor='rgba(20,12,0,0.55)'; O.shadowBlur=size*.45; O.fillText(txt,cx,cy); O.fillText(txt,cx,cy);
+    O.shadowColor='rgba(0,0,0,0.6)'; O.shadowBlur=size*.07; O.shadowOffsetY=size*.03; O.fillText(txt,cx,cy); O.shadowOffsetY=0;
+    if(fill==='gold'){ O.shadowColor=GLOWG; O.shadowBlur=size*.22; O.fillText(txt,cx,cy); } }
   O.shadowBlur=0; O.shadowColor='transparent'; O.fillStyle=fs; O.fillText(txt,cx,cy);
   return {c:oc,w,cw,ch};
 }
@@ -79,7 +81,7 @@ function badge(t,t0,cx,cy,cut){ if(t<t0||t>=cut) return; const p=eo(lin(t,t0,t0+
   X.save();X.shadowColor='rgba(236,176,72,0.6)';X.shadowBlur=26;const g=X.createLinearGradient(0,cy-r,0,cy+r);g.addColorStop(0,'#FFE3A0');g.addColorStop(1,'#D6A040');
   X.fillStyle=g;X.beginPath();X.arc(cx,cy,r,0,7);X.fill();X.shadowColor='transparent';X.lineWidth=3;X.strokeStyle='rgba(255,255,255,0.85)';X.stroke();
   if(p>.5){X.globalAlpha=lin(p,.5,1);diamond(cx,cy+2,46,'#fff');}X.restore();}
-function shade(t,on,off,amt=.5){ const a=Math.min(eo(lin(t,on,on+.25)),1-lin(t,off-.01,off))*amt; if(a<=0)return;
+function shade(t,on,off,amt=.5){ return; // footage is not darkened const a=Math.min(eo(lin(t,on,on+.25)),1-lin(t,off-.01,off))*amt; if(a<=0)return;
   const g=X.createLinearGradient(0,0,0,900);g.addColorStop(0,`rgba(8,5,0,${a})`);g.addColorStop(.55,`rgba(8,5,0,${a*.6})`);g.addColorStop(1,'rgba(8,5,0,0)');
   X.fillStyle=g;X.fillRect(0,0,W,900);}
 function ring(cx,cy,r,a0,a1,alpha){X.save();X.strokeStyle=`rgba(255,250,235,${alpha})`;X.lineWidth=2.2;X.beginPath();X.arc(cx,cy,r,a0,a1);X.stroke();X.restore();}
