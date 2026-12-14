@@ -62,7 +62,7 @@ function pill(t,o){const {cx,cy,txt,s=78,tin,tout,icon,sub,subIn,subS=36}=o;
   ctx.save(); font('PeydaBlack',s,'center'); const tw=ctx.measureText(txt).width;
   font('MorMed',subS,'center'); const sw=sub?ctx.measureText(sub).width:0;
   const ps=sub?eo(prog(t,subIn,0.4)):0;
-  const pw=Math.max(tw,sw*ps)+s*0.9, ph=s*1.25+ps*subS*1.4;
+  const pw=Math.max(tw,sw*ps)+s*1.3, ph=s*1.36+ps*subS*1.4;
   const sc=(0.7+0.3*bo(p))*(1-0.3*q); ctx.translate(cx,cy); ctx.scale(sc,sc); ctx.globalAlpha=1-q;
   const w=pw*eo(prog(t,tin,0.35)), x=-w/2, y=-s*0.62;
   // outer glass
@@ -184,16 +184,16 @@ const remoteIcon=ico(()=>{rr(-9,-18,18,36,6); ctx.stroke(); ctx.beginPath(); ctx
 const bigRemote=(x,y,k)=>{ctx.save(); ctx.translate(x,y); ctx.scale(k*3.2,k*3.2); ctx.strokeStyle=CREAM; ctx.fillStyle=CREAM; ctx.lineWidth=2.4; rr(-14,-28,28,56,9); ctx.stroke(); ctx.beginPath(); ctx.arc(0,-14,4,0,7); ctx.fill(); ctx.beginPath(); ctx.arc(0,0,4,0,7); ctx.fill(); font('PeydaBlack',14,'center'); ctx.direction='ltr'; ctx.fillText('P',0,20); ctx.restore();};
 
 // ---- dark glass spec panel: rows reveal one by one (number + label)
-function specStack(t,o){const {x,y,w=520,rows,tin,tout,rowH=118}=o; const [p,q]=inout(t,tin,tout,0.4,0.25); if(p<=0||q>=1) return;
-  const n=rows.filter(r=>t>=r.t).length; const hh=Math.max(1,n)*rowH+40;
-  ctx.save(); ctx.globalAlpha=1-q; const xx=x+(1-p)*80;
-  rr(xx-w,y,w,hh,34); ctx.fillStyle='rgba(31,30,39,.58)'; ctx.fill(); ctx.strokeStyle='rgba(242,239,232,.35)'; ctx.lineWidth=2; ctx.stroke();
-  GLASS.push(()=>{rr(xx-w,y,w,hh,34)});
-  rows.forEach((r,k)=>{const pr=eo(prog(t,r.t,0.4)); if(pr<=0) return; const ry=y+20+k*rowH+rowH*0.62;
+function specStack(t,o){const {x,y,w=520,rows,tin,tout,rowH=118,vs=70,ls=38}=o; const [p,q]=inout(t,tin,tout,0.4,0.25); if(p<=0||q>=1) return;
+  const n=rows.filter(r=>t>=r.t).length; const hh=Math.max(1,n)*rowH+34;
+  ctx.save(); ctx.globalAlpha=1-q; const xx=x+(1-p)*60;
+  rr(xx-w,y,w,hh,28); ctx.fillStyle='rgba(31,30,39,.58)'; ctx.fill(); ctx.strokeStyle='rgba(242,239,232,.35)'; ctx.lineWidth=2; ctx.stroke();
+  GLASS.push(()=>{rr(xx-w,y,w,hh,28)});
+  rows.forEach((r,k)=>{const pr=eo(prog(t,r.t,0.4)); if(pr<=0) return; const ry=y+17+k*rowH+rowH*0.64;
     ctx.save(); ctx.globalAlpha=(1-q)*pr; ctx.filter=pr<0.95?`blur(${((1-pr)*8).toFixed(1)}px)`:'none';
-    font('PeydaBlack',r.s||70,'right'); ctx.fillStyle=creamGrad(ry-60,ry); const v=r.v(t); ctx.fillText(v,xx-36,ry); const vw=ctx.measureText(v).width;
-    font('MorMed',38,'right'); ctx.fillStyle=STONE; ctx.fillText(r.l,xx-36-vw-18,ry-4);
-    if(k<n-1){ctx.globalAlpha=(1-q)*0.3; ctx.fillStyle=CREAM; ctx.fillRect(xx-w+30,y+20+(k+1)*rowH,w-60,1.5);} ctx.restore();});
+    font('PeydaBlack',r.s||vs,'right'); ctx.fillStyle=creamGrad(ry-60,ry); const v=r.v(t); ctx.fillText(v,xx-30,ry); const vw=ctx.measureText(v).width;
+    font('MorMed',ls,'right'); ctx.fillStyle=STONE; ctx.fillText(r.l,xx-30-vw-14,ry-3);
+    if(k<n-1){ctx.globalAlpha=(1-q)*0.3; ctx.fillStyle=CREAM; ctx.fillRect(xx-w+30,y+17+(k+1)*rowH,w-60,1.5);} ctx.restore();});
   ctx.restore();}
 // ---- glass segmented control (drive modes)
 function chips(t,o){const {cx,cy,items,tin,tout,act}=o; const [p,q]=inout(t,tin,tout,0.45,0.25); if(p<=0||q>=1) return;
@@ -224,68 +224,68 @@ function render(t,layer){
   scrim(t,540,1120,520,200,S(18.4),S(20.4),0.5);
   keyword(t,{x:540,y:1180,txt:'طراحـــی',s:170,tin:S(18.45),tout:S(20.45)});
   line(t,'بیشتر شبیه یک',880,300,{f:'MorBold',s:46,tin:S(20.55),tout:S(24.9)});
-  thinWord(t,{x:540,y:420,txt:'کانســـپت',s:180,tin:S(22.05),tout:S(24.9)});
-  line(t,'کراس‌اوور',250,510,{f:'MorBold',s:54,tin:S(21.6),tout:S(24.9),al:'center'});
-  pill(t,{cx:540,cy:1300,txt:'واقعاً همین‌جوریه',s:66,tin:S(23.85),tout:S(25.1)});
+  thinWord(t,{x:540,y:420,txt:'کانســـپت',s:180,tin:S(22.25),tout:S(24.9)});
+  line(t,'کراس‌اوور',250,510,{f:'MorBold',s:54,tin:S(21.7),tout:S(24.9),al:'center'});
+  pill(t,{cx:540,cy:1300,txt:'واقعاً همین‌جوریه',s:66,tin:S(24.0),tout:S(25.1)});
   // E UNI-T
-  pill(t,{cx:540,cy:620,txt:'چانگان UNI-T',s:80,tin:S(25.25),tout:S(27.6),icon:carIcon});
+  pill(t,{cx:540,cy:620,txt:'چانگان UNI-T',s:80,tin:S(25.6),tout:S(27.6),icon:carIcon});
   scrim(t,640,640,520,230,S(27.7),S(36.1),0.55);
   line(t,'اولین محصول خانواده‌ی UNI',880,560,{f:'MorBold',s:48,tin:S(27.75),tout:S(33.6)});
   line(t,'در زمان عرضه',880,630,{s:42,tin:S(30.4),tout:S(33.6)});
   counter(t,{x:900,y:640,s:150,labS:44,tin:S(33.7),tout:S(36.15),val:t=>fn(Math.round(68000*eo(prog(t,S(33.85),0.8)))),lab1:t=>'دستگاه',lab2:'در کمتر از ۷ ماه'});
   // F engine spec stack
-  specStack(t,{x:960,y:1010,w:600,tin:S(37.3),tout:S(45.55),rows:[
+  specStack(t,{x:900,y:470,w:430,rowH:88,vs:54,ls:29,tin:S(37.3),tout:S(45.55),rows:[
     {t:S(37.35),v:t=>fa('1.5'),l:'لیتری توربو'},
-    {t:S(39.05),v:t=>fa(Math.round(180*eo(prog(t,S(39.05),0.6)))),l:'اسب بخار'},
-    {t:S(40.85),v:t=>fa(Math.round(300*eo(prog(t,S(40.85),0.6)))),l:'نیوتن‌متر گشتاور'},
+    {t:S(39.2),v:t=>fa(Math.round(180*eo(prog(t,S(39.2),0.6)))),l:'اسب بخار'},
+    {t:S(41.05),v:t=>fa(Math.round(300*eo(prog(t,S(41.05),0.6)))),l:'نیوتن‌متر گشتاور'},
     {t:S(43.05),v:t=>fa(7),l:'سرعته دوکلاچه‌ی تر'}]});
   // G quality (orbit)
   counter(t,{x:780,y:640,s:170,labS:46,tin:S(46.7),tout:S(48.05),val:t=>fa(2026),lab1:t=>'مدل',lab2:'وارداتی'});
-  scrim(t,540,1130,520,220,S(48.1),S(49.55),0.5);
-  keyword(t,{x:540,y:1180,txt:'کیفیتـــش',s:160,tin:S(48.15),tout:S(49.6),sub:'واقعاً خوبه',subIn:S(48.85)});
-  pill(t,{cx:540,cy:1200,txt:'از نزدیک ببینیدش',s:70,tin:S(49.7),tout:S(51.45)});
+  scrim(t,540,1130,520,220,S(48.25),S(49.55),0.5);
+  keyword(t,{x:540,y:1180,txt:'کیفیتـــش',s:160,tin:S(48.3),tout:S(49.6),sub:'واقعاً خوبه',subIn:S(49.0)});
+  pill(t,{cx:540,cy:1200,txt:'از نزدیک ببینیدش',s:70,tin:S(49.85),tout:S(51.45)});
   // H cabin (dashboard b-roll)
   scrim(t,620,380,560,220,S(54.0),S(58.4),0.6);
   line(t,'فضای داخل',880,300,{f:'MorBold',s:46,tin:S(54.1),tout:S(58.45)});
-  thinWord(t,{x:540,y:420,txt:'کابـــین',s:190,tin:S(54.9),tout:S(58.45)});
-  pill(t,{cx:540,cy:1300,txt:'دو مانیتور ۱۰ اینچی',s:66,tin:S(56.15),tout:S(58.45),sub:'به‌هم‌پیوسته',subIn:S(57.45)});
+  thinWord(t,{x:540,y:420,txt:'کابـــین',s:190,tin:S(55.05),tout:S(58.45)});
+  pill(t,{cx:540,cy:1300,txt:'دو مانیتور ۱۰ اینچی',s:66,tin:S(56.3),tout:S(58.45),sub:'به‌هم‌پیوسته',subIn:S(57.75)});
   // I features (roof, seats, radar)
-  pill(t,{cx:540,cy:1250,txt:'سقف پانورامای یه‌تیکه',s:66,tin:S(58.65),tout:S(60.75),icon:roofIcon});
-  pill(t,{cx:540,cy:1250,txt:'صندلی اسپرت برقی',s:66,tin:S(60.85),tout:S(64.8),icon:seatIcon,sub:'گرم‌کن و سردکن',subIn:S(63.15)});
-  pill(t,{cx:540,cy:1300,txt:'رادار جلو',s:66,tin:S(64.9),tout:S(67.1),icon:radarIcon,sub:'کمک بین خطوط',subIn:S(65.95)});
+  pill(t,{cx:540,cy:1250,txt:'سقف پانورامای یه‌تیکه',s:66,tin:S(58.9),tout:S(61.0),icon:roofIcon});
+  pill(t,{cx:540,cy:1250,txt:'صندلی اسپرت برقی',s:66,tin:S(61.1),tout:S(65.1),icon:seatIcon,sub:'گرم‌کن و سردکن',subIn:S(63.35)});
+  pill(t,{cx:540,cy:1300,txt:'رادار جلو',s:66,tin:S(65.2),tout:S(67.15),icon:radarIcon,sub:'کمک بین خطوط',subIn:S(66.05)});
   // J 360 camera + drive modes
-  counter(t,{x:900,y:560,s:170,labS:46,tin:S(67.85),tout:S(70.3),val:t=>fa(Math.round(360*eo(prog(t,S(67.95),0.7)))),lab1:t=>'درجه',lab2:'دوربین'});
-  line(t,'مُد رانندگی',540,1268,{f:'MorBold',s:46,tin:S(70.55),tout:S(74.85),al:'center'});
-  chips(t,{cx:540,cy:1360,items:['اکو','نرمال','اسپرت'],tin:S(70.6),tout:S(74.85),act:[S(72.65),S(73.15),S(73.75)]});
+  counter(t,{x:900,y:560,s:170,labS:46,tin:S(67.95),tout:S(70.3),val:t=>fa(Math.round(360*eo(prog(t,S(68.35),0.7)))),lab1:t=>'درجه',lab2:'دوربین'});
+  line(t,'مُد رانندگی',540,1268,{f:'MorBold',s:46,tin:S(71.05),tout:S(74.85),al:'center'});
+  chips(t,{cx:540,cy:1360,items:['اکو','نرمال','اسپرت'],tin:S(71.1),tout:S(74.85),act:[S(72.9),S(73.3),S(74.15)]});
   // K steering
-  pill(t,{cx:540,cy:1300,txt:'فرمون ته‌تخت خوش‌دست',s:64,tin:S(75.3),tout:S(77.9),icon:carIcon});
-  keyword(t,{x:540,y:1240,txt:'باحالـــه',s:170,tin:S(78.35),tout:S(79.55)});
+  pill(t,{cx:540,cy:1300,txt:'فرمون ته‌تخت خوش‌دست',s:64,tin:S(75.3),tout:S(78.9),icon:carIcon});
+  keyword(t,{x:540,y:1240,txt:'باحالـــه',s:170,tin:S(79.2),tout:S(79.68)});
   // L gear lever, speakers, smart park
-  pill(t,{cx:540,cy:1300,txt:'لیور دنده',s:70,tin:S(81.15),tout:S(83.5)});
-  counter(t,{x:820,y:700,s:220,labS:50,tin:S(84.6),tout:S(85.65),val:t=>fa(8),lab1:t=>'بلندگو',lab2:'سیستم صوتی'});
-  pill(t,{cx:540,cy:1250,txt:'پارک هوشمند',s:74,tin:S(85.7),tout:S(87.6),icon:pIcon});
+  pill(t,{cx:540,cy:1300,txt:'لیور دنده',s:70,tin:S(81.45),tout:S(83.5)});
+  counter(t,{x:820,y:700,s:220,labS:50,tin:S(84.7),tout:S(86.25),val:t=>fa(8),lab1:t=>'بلندگو',lab2:'سیستم صوتی'});
+  pill(t,{cx:540,cy:1250,txt:'پارک هوشمند',s:74,tin:S(86.3),tout:S(87.85),icon:pIcon});
   // M remote park wheel
-  wheel(t,{cx:540,cy:1800,R:360,txt:'پارک با ریموت  •  ',tin:S(88.5),tout:S(92.75),icon:bigRemote,ik:1});
+  wheel(t,{cx:540,cy:1800,R:360,txt:'پارک با ریموت  •  ',tin:S(88.6),tout:S(92.75),icon:bigRemote,ik:1});
   pill(t,{cx:540,cy:1150,txt:'دیگه چی می‌خواید؟',s:66,tin:S(92.85),tout:S(93.85),icon:qIcon});
   // N wheels / tyres / FWD
-  scrim(t,560,560,380,200,S(96.2),S(103.6),0.5);
-  counter(t,{x:640,y:620,s:200,labS:50,tin:S(96.3),tout:S(103.7),val:t=>fa(Math.round(20*eo(prog(t,S(96.35),0.5)))),lab1:t=>'اینچ',lab2:'رینگ'});
-  pill(t,{cx:540,cy:1250,txt:'تایر کانتیننتال',s:66,tin:S(101.55),tout:S(103.7),icon:rimIcon});
-  line(t,'دیفرانسیل جلو',540,1390,{f:'MorBold',s:46,tin:S(102.8),tout:S(103.7),al:'center'});
+  scrim(t,560,560,380,200,S(100.3),S(103.6),0.5);
+  counter(t,{x:640,y:620,s:200,labS:50,tin:S(100.35),tout:S(103.7),val:t=>fa(Math.round(20*eo(prog(t,S(100.75),0.5)))),lab1:t=>'اینچ',lab2:'رینگ'});
+  pill(t,{cx:540,cy:1250,txt:'تایر کانتیننتال',s:66,tin:S(101.35),tout:S(103.7),icon:rimIcon});
+  line(t,'دیفرانسیل جلو',540,1390,{f:'MorBold',s:46,tin:S(102.95),tout:S(103.7),al:'center'});
   // O service / warranty (exhaust b-roll) -> big workshop
-  vcard(t,{x:715,txt:'خدمات',tin:S(103.9),tout:S(107.1),yEnd:1400,h:560});
-  vcard(t,{x:195,txt:'گارانتی',tin:S(104.95),tout:S(107.1),yEnd:1400,h:560});
-  tag(t,{cx:540,cy:1300,txt:'آریان موتور',tin:S(107.0),tout:S(108.6),k:1.3,icon:wrenchIcon});
+  vcard(t,{x:715,txt:'خدمات',tin:S(104.3),tout:S(107.1),yEnd:1400,h:560});
+  vcard(t,{x:195,txt:'گارانتی',tin:S(105.15),tout:S(107.1),yEnd:1400,h:560});
+  tag(t,{cx:540,cy:1300,txt:'آریان موتور',tin:S(107.1),tout:S(108.6),k:1.3,icon:wrenchIcon});
   scrim(t,620,400,580,240,S(108.9),S(115.5),0.6);
-  line(t,'مجموعه‌ی تجارت خودرو خسروانی',880,300,{f:'MorBold',s:44,tin:S(109.0),tout:S(115.6)});
-  thinWord(t,{x:540,y:430,txt:'تعمیرگاه',s:190,tin:S(112.4),tout:S(115.6)});
-  line(t,'خیلی بزرگ',300,520,{f:'MorBold',s:54,tin:S(113.0),tout:S(115.6),al:'center'});
+  line(t,'مجموعه‌ی تجارت خودرو خسروانی',880,300,{f:'MorBold',s:44,tin:S(109.2),tout:S(115.6)});
+  thinWord(t,{x:540,y:430,txt:'تعمیرگاه',s:190,tin:S(112.5),tout:S(115.6)});
+  line(t,'خیلی بزرگ',300,520,{f:'MorBold',s:54,tin:S(113.1),tout:S(115.6),al:'center'});
   // P installments recap + caption
-  scrim(t,540,1140,560,240,S(118.1),S(122.2),0.55);
-  keyword(t,{x:540,y:1180,txt:'اقســـاطی',s:170,tin:S(118.2),tout:S(122.3),sub:'مختص تجارت خودرو خسروانی',subIn:S(119.0)});
-  pill(t,{cx:540,cy:1200,txt:'اطلاعات بیشتر',s:70,tin:S(122.45),tout:S(125.15),sub:'کپشن رو بخونید',subIn:S(123.75)});
+  scrim(t,540,1140,560,240,S(118.3),S(122.2),0.55);
+  keyword(t,{x:540,y:1180,txt:'اقســـاطی',s:170,tin:S(118.4),tout:S(122.3),sub:'مختص تجارت خودرو خسروانی',subIn:S(119.25)});
+  pill(t,{cx:540,cy:1200,txt:'اطلاعات بیشتر',s:70,tin:S(122.6),tout:S(125.15),sub:'کپشن رو بخونید',subIn:S(123.95)});
   // Q CTA question
-  tag(t,{cx:540,cy:1220,txt:'نظرتون درموردش چیه؟',tin:S(125.25),k:1.45,icon:qIcon});
+  tag(t,{cx:540,cy:1220,txt:'نظرتون درموردش چیه؟',tin:S(125.9),k:1.45,icon:qIcon});
 }
 window.render=render; window.setCam=c=>{CAM=c}; window.setMap=m=>{AMAP=m};
 window.ready=Promise.all([document.fonts.load('100px PeydaBlack'),document.fonts.load('100px PeydaThin'),document.fonts.load('40px MorMed'),document.fonts.load('40px MorBold')]);
