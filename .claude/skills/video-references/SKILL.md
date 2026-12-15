@@ -105,3 +105,54 @@ The combined rules are in `joseph-editing-style/SKILL.md` section 9. Headline fi
 | 19 | `19-joseph-claude-replicates-my-style.mp4` | [breakdown](../joseph-editing-style/breakdowns/16-claude-replicates-my-style.md) |
 | 20 | `20-joseph-282k-secret-program-offer.mp4` | [breakdown](../joseph-editing-style/breakdowns/17-282k-secret-program-offer.md) |
 | 21 | `21-joseph-purple-set-guarantee-plan.mp4` | [breakdown](../joseph-editing-style/breakdowns/18-purple-set-guarantee-plan.md) |
+
+## 22-persian-neon-glow-captions-blue-studio.mp4 (73 s, 720×1280, 30 fps, Persian) - NOT Joseph style
+Persian motivational talking head ("success = consistent *correct* action, analyse it day by day").
+One locked-off medium shot: speaker in black tee on a gaming chair, saturated blue back wall, one warm
+globe practical top-left, dark foreground. **No B-roll, no full-screen scenes**: 100 % of the storytelling
+is captions + small icons + background glows layered on the A-roll. The user explicitly asked to learn
+it without Joseph.
+- **Caption system (the core of the style):** centred block on the chest, y ≈ 520–720 of 1280
+  (≈ 800–1100 on 1080×1920). 2–3 tiers per beat:
+  1. small white setup line (regular/bold sans, soft white glow);
+  2. **big extra-bold key line in neon red `#FF2A3A` (danger, mistake, failure) or neon cyan `#2EC8FF`
+     (correct, solution)** with a strong outer glow of the same colour + slight dark shadow;
+  3. small white/grey tail line, sometimes a handwritten script word underneath (English "successful",
+     Persian handwritten note in green neon = advice/positive).
+  Lines stack and accumulate during a sentence (up to 4 lines), then the whole block clears on the
+  next idea. Kashida stretch (ـــ) used for emphasis: «میخــوام», «تــلاش», «آنالیـــز», «بـــه ایـــن سادگی».
+- **Text motion:** word-by-word reveal right-to-left, each word fades in from ~0 with a light blur and
+  a 2–3 frame white glow bloom (≈ 3–4 frames per word). Emphasis words get a **horizontal motion-blur /
+  chromatic smear glitch** (2–4 frames) as they lock in. Exits: hard cut or quick blur-out. No bounce.
+- **Pills / chips:** glossy rounded pills (blue gradient, white text) for key nouns («استمرار», «تلاش»);
+  an outlined **glass pill draws its stroke first, then fills with red text** («بنانو، سیگاری انتخاب کن»);
+  checklist chips: dark glass pill + red ✕ / green ✓ badge («آنالیز کردن ✕», «استمرار داشتن ✓»).
+- **Icons & mini-graphics (≈ 1 every 3–5 s, all small, under/beside the text):** blue brick rows that
+  stack up for "building a wall"; 3D emoji-style icons (thumbs up/down, map pin, sun, calendar whose
+  days get ticked, walking-man / treadmill in a glass pill, row of orange app-style task icons popping
+  in one by one, a hand cursor clicking a glossy blue button); a glass progress bar whose fill runs red
+  under a walking figure.
+- **Background-layer graphics (behind the speaker, on the blue wall):** huge neon outline words/numbers
+  drawn as signage behind the head — red «100%», gold «SUCCESS», red «ERROR RATE» (outline font with
+  glow, behind the person = speaker matte); pixel-grid colour glows that wash in (red for bad, green for
+  good, yellow for "success"); a tall rounded side card «درصد خطا» that slides in from the left
+  edge red then **flips to green**.
+- **Transitions / effects:** full-frame **yellow light-leak / flash** (≈ 6 frames) at section changes
+  (4.2 s, ~53 s, ~63 s); opening is a 2-frame inverted/white flash into the hook; digital punch-ins and
+  a **zoom-blur whip** on an energetic gesture (≈ 9.8 s); occasional brief darken + vignette to refocus.
+  Scene-change detector finds cuts every 3–10 s (jump cuts hidden by zooms/flashes).
+- **Storytelling:** hook question (“I want to know who said effort/consistency = success?”) →
+  myth-bust (“doing the right thing in the wrong place / wrong thing in the right place → 100 %
+  failure”) → analogy (wall + bricks: look at the structure, analyse each row) → business application
+  (analyse ✕ vs keep going ✓) → offer/advice (every 1 month, take a full day off, focus 100 %, review
+  everything you did) → payoff ("success happens overnight, but you don't know how many mornings
+  came before that night") → closing ("to me you must be like that builder — bring your error rate
+  down"). Colour = meaning: red = wrong, cyan/green = right, yellow = success/energy.
+- **Sound:** music bed + whooshes/pops on graphic beats; integrated loudness ≈ **-14.1 LUFS**.
+- **Weak points:** red/cyan/green neon text breaks this user's white+yellow rule (translate to white +
+  yellow `#FFD60A` key lines if reused, keep red only for ✕ badges); some captions overlap hands or sit
+  slightly low for the Shorts safe zone; very glowy/thin script text is hard to read on phone; glitch
+  smear and pixel-grid washes can feel template-like if overused; ends on a caption with no clear CTA.
+- **What to take:** tiered accumulating captions on the chest, kashida emphasis, colour-coded meaning,
+  glass pills that draw on, small 3D icons synced to nouns, giant neon keyword *behind* the speaker,
+  light-leak flash between sections — a full style built with zero B-roll.
