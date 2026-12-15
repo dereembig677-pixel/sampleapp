@@ -139,7 +139,7 @@ function icon(c,type,x,y,s,pop){
   c.fill(P,'evenodd');c.shadowColor='transparent';c.stroke(P);c.restore();
 }
 // ---- spark burst on neon ignition: 14 warm particles fly out and fade (0.7 s)
-function sparks(t,t0,cx,cy,rx,ry,n=14,seed=1){
+function sparks(t,t0,cx,cy,rx,ry,n=14,seed=1){return; // removed in v4 (user: unnecessary animation)
   const p=(t-t0)/0.7;if(p<0||p>1)return;ctx.save();ctx.globalCompositeOperation='lighter';
   for(let i=0;i<n;i++){const a=rnd(seed*31+i)*Math.PI*2,sp=.55+.6*rnd(seed*17+i),e=eOut(p);
     const x=cx+Math.cos(a)*rx*(.45+sp*e),y=cy+Math.sin(a)*ry*(.45+sp*e)-20*p*p,r=2+3*rnd(seed*7+i);
@@ -147,14 +147,14 @@ function sparks(t,t0,cx,cy,rx,ry,n=14,seed=1){
     ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*4,0,7);ctx.fill()}
   ctx.restore()}
 // ---- ambient warm bokeh drifting in the margins (keeps every frame alive)
-function bokeh(t,a){if(a<=0)return;ctx.save();ctx.globalCompositeOperation='lighter';
+function bokeh(t,a){return; // removed in v4if(a<=0)return;ctx.save();ctx.globalCompositeOperation='lighter';
   for(let i=0;i<12;i++){const side=i%2?1:-1;const x=(side<0?70+120*rnd(i):820+120*rnd(i))+18*Math.sin(t*.6+i);
     const y=300+((rnd(i+50)*1150-t*(18+14*rnd(i+9)))%1150+1150)%1150;const r=5+9*rnd(i+3);
     const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(255,200,110,${.22*a})`);g.addColorStop(1,'rgba(255,170,60,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
   ctx.restore()}
 // ---- thin progress bar (Instagram safe zone top edge): tells the viewer how short the video is
 const T_TOTAL=24.0;
-function progressBar(t){const a=eOut(prog(t,0.05,8*F));if(a<=0)return;const x0=64,x1=936,y=236,w=(x1-x0)*clamp(t/T_TOTAL);
+function progressBar(t){return; // removed in v4 (user: no top timeline)const a=eOut(prog(t,0.05,8*F));if(a<=0)return;const x0=64,x1=936,y=236,w=(x1-x0)*clamp(t/T_TOTAL);
   ctx.save();ctx.globalAlpha=a;rr(ctx,x0,y-3,x1-x0,6,3);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fill();
   const g=ctx.createLinearGradient(x1,0,x0,0);g.addColorStop(0,N_TOP);g.addColorStop(1,N_BOT);rr(ctx,x1-w,y-3,Math.max(w,6),6,3);ctx.shadowColor=HALO+'.9)';ctx.shadowBlur=10;ctx.fillStyle=g;ctx.fill();ctx.restore()}
 // ---- clock ring that sweeps once around «۴۸»
@@ -166,7 +166,7 @@ function clockRing(t,t0,cx,cy,r){const p=eInOut(prog(t,t0,1.0));const a=eOut(pro
   if(p>0&&p<1){const an=-Math.PI/2-p*Math.PI*2;ctx.fillStyle='#FFF4D6';ctx.shadowColor=HALO+'1)';ctx.shadowBlur=20;ctx.beginPath();ctx.arc(Math.cos(an)*(r+10),Math.sin(an)*(r+10),8,0,7);ctx.fill()}
   ctx.restore()}
 // ---- rising mini chart sticker (best price)
-function chartSticker(t,t0,cx,cy){const pop=prog(t,t0,8*F);if(pop<=0)return;const d=eInOut(prog(t,t0+4*F,0.6));
+function chartSticker(t,t0,cx,cy){return; // removed in v4const pop=prog(t,t0,8*F);if(pop<=0)return;const d=eInOut(prog(t,t0+4*F,0.6));
   ctx.save();ctx.translate(cx,cy);const sc=lerp(.5,1,eOut5(pop));ctx.scale(sc,sc);ctx.globalAlpha=clamp(pop*2.5);
   pill(ctx,0,0,150,96,1,null);const pts=[[-50,22],[-22,2],[2,12],[46,-26]];ctx.lineCap='round';ctx.lineJoin='round';
   ctx.beginPath();let L=pts.length-1,k=d*L;ctx.moveTo(...pts[0]);for(let i=1;i<=L;i++){if(i<=k)ctx.lineTo(...pts[i]);else{const f=k-(i-1);if(f>0)ctx.lineTo(lerp(pts[i-1][0],pts[i][0],f),lerp(pts[i-1][1],pts[i][1],f));break}}

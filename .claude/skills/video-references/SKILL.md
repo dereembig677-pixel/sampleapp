@@ -17,7 +17,7 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - **Text colours: white and yellow only** (yellow `#FFD60A`). No neon, no red/green/cyan text.
   **Exception - Joseph editing style:** text is **white + blue** (blue highlights), not yellow.
 - **Use the Instagram Reels safe zone as the criterion** (user, Dec 2026; replaces the YouTube rule): on 1080×1920 keep all text and key graphics inside x 60–940, y 220–1500 (top 220 px = Reels header, bottom 420 px = caption/username/audio, right 140 px = like/comment/share column). Check every QC still against this box.
-- **Retention density** (user, Dec 2026): the user wants edits "a bit more crowded" - something new every ~0.5-1 s: a sticker/icon per key word, spark bursts on neon words, a thin top progress bar, ambient bokeh, slow continuous push-in, pops/ticks SFX, and an active ending (CTA + example comments) that fills to the last frame. Never cut the ending short.
+- **Retention density, but no clutter** (user, Dec 2026): "a bit more crowded" means meaningful extras only - an icon/sticker tied to a key word, a clock ring for a time claim, an active ending (CTA + labelled example comments) that runs to the last frame. The user REJECTED as unnecessary: top progress bar/timeline, spark bursts, ambient bokeh particles, decorative mini-chart stickers, and sound effects (pops/ticks/dings/whooshes/impacts) - keep the mix to voice + music only unless asked. Never cut the ending short.
 - **Motion must look professional, not template-like**: blur-to-sharp reveals, expo ease-out,
   directional motion blur on moving elements. No springy/bouncy overshoot, no camera shake,
   no gimmick widgets (crack lines, X stamps, padlocks, power meters, thermometers, badges).

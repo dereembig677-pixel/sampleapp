@@ -41,11 +41,11 @@ def whoosh(d, up=True):
     return onepole(nz, 2500) * e
 def click(): n = int(.08 * SR); tt = np.arange(n) / SR; return (rng.standard_normal(n) * np.exp(-tt * 120) + np.sin(2 * np.pi * 1800 * tt) * np.exp(-tt * 60) * .5)
 def shimmer(d): n = int(d * SR); tt = np.arange(n) / SR; return sum(np.sin(2 * np.pi * f * tt) for f in (2093, 2637, 3136)) * np.exp(-tt * 3) / 3
-put(impact(), 0.86, .9); put(impact(), 9.32, .8); put(impact(), 17.66, .7)
-put(click(), 7.633, .5); put(click(), 10.767, .5)
-put(whoosh(.35, False), 16.46, .35); put(whoosh(.35, False), 16.96, .35)
-put(whoosh(.45), 18.40, .5); put(shimmer(.8), 18.83, .35)
-put(whoosh(.25, False), 21.70, .45)
+# put(impact(), 0.86, .9); put(impact(), 9.32, .8); put(impact(), 17.66, .7)
+# put(click(), 7.633, .5); put(click(), 10.767, .5)
+# put(whoosh(.35, False), 16.46, .35); put(whoosh(.35, False), 16.96, .35)
+# put(whoosh(.45), 18.40, .5); put(shimmer(.8), 18.83, .35)
+# put(whoosh(.25, False), 21.70, .45)
 # v3: retention pass - a soft pop for every sticker, ticks for the clock ring, dings for the example comments, end hit
 def pop(f=900):
     n = int(.12 * SR); tt = np.arange(n) / SR
@@ -54,11 +54,11 @@ def tick(): n = int(.03 * SR); tt = np.arange(n) / SR; return np.sin(2 * np.pi *
 def ding(f=1318.5):
     n = int(.6 * SR); tt = np.arange(n) / SR
     return (np.sin(2 * np.pi * f * tt) + .4 * np.sin(2 * np.pi * 2 * f * tt)) * np.exp(-tt * 7)
-for at in (0.36, 1.02, 1.86, 5.40, 5.60, 9.80, 13.00, 15.20, 15.86, 20.24, 20.74, 21.96): put(pop(), at, .28)
-for k in range(9): put(tick(), 9.30 + k * .125, .18)
-put(tick(), 12.92, .3); put(tick(), 13.05, .3)
-put(whoosh(.3, False), 6.30, .3); put(whoosh(.3, False), 11.40, .3); put(whoosh(.3, False), 12.22, .3)
-for k, at in enumerate((22.95, 23.25, 23.55)): put(ding(1318.5 * (1.122 ** k)), at, .22)
-put(impact(), 22.30, .35); put(shimmer(1.2), 22.30, .25)
+# for at in (0.36, 1.02, 1.86, 5.40, 5.60, 9.80, 13.00, 15.20, 15.86, 20.24, 20.74, 21.96): put(pop(), at, .28)
+# for k in range(9): put(tick(), 9.30 + k * .125, .18)
+# put(tick(), 12.92, .3); put(tick(), 13.05, .3)
+# put(whoosh(.3, False), 6.30, .3); put(whoosh(.3, False), 11.40, .3); put(whoosh(.3, False), 12.22, .3)
+# for k, at in enumerate((22.95, 23.25, 23.55)): put(ding(1318.5 * (1.122 ** k)), at, .22)
+# put(impact(), 22.30, .35); put(shimmer(1.2), 22.30, .25)
 sfx /= max(1e-6, np.abs(sfx).max()); W.write(f'{out}/sfx.wav', SR, (sfx * .9 * 32767).astype(np.int16))
 print('ok')
