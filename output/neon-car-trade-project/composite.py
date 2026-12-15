@@ -13,7 +13,7 @@ import sys, json, subprocess, numpy as np, cv2
 from scipy.ndimage import gaussian_filter1d, median_filter
 
 RAW, TRACK, GFX, OUT = sys.argv[1:5]
-T_END = float(sys.argv[5]) if len(sys.argv) > 5 else 23.2
+T_END = float(sys.argv[5]) if len(sys.argv) > 5 else 24.0
 FPS = 60; W, H = 1080, 1920; SW, SH = 2160, 3840; PX = 6.0   # proxy(360x640, 30 fps) -> source scale
 N = int(round(T_END * FPS))
 
@@ -77,6 +77,10 @@ def zoom(t):
     if 15.62 <= t < 16.433: return ramp(t, 15.62, 0.30, 1.0, 1.22)
     if t >= 21.80: return ramp(t, 21.80 + 1 / FPS, 0.5, 1.32, 1.18)   # snap zoom then ease out, held to the end
     return 1.0
+def drift(t):
+    """slow continuous push-in (+4% over each shot) so the picture is never static"""
+    j = shot_of(t); a = CUTS[j]; b = min(CUTS[j + 1], T_END)
+    return 1 + 0.04 * min(max((t - a) / max(b - a, 1e-3), 0), 1)
 SNAP = {int(round(21.80 * FPS)), int(round(21.80 * FPS)) + 1}
 
 def crop(src, s, ax_src, ay_src, ax_out, ay_out):
@@ -101,7 +105,7 @@ if __name__ == '__main__':
         if len(buf) < SW * SH * 3: break
         src = np.frombuffer(buf, np.uint8).reshape(SH, SW, 3)
         t = i / FPS
-        s0, pcx, pty = track_at(t); z = zoom(t); s = min(s0 * z, S_MAX)
+        s0, pcx, pty = track_at(t); z = zoom(t) * drift(t); s = min(s0 * z, S_MAX)
         ax_src, ay_src = pcx, pty + 0.07 * (TARGET_H / s0)        # face point, just below the head top
         ax_out, ay_out = PERSON_X, HEAD_Y + 0.07 * TARGET_H
         frame, x0 = crop(src, s, ax_src, ay_src, ax_out, ay_out)

@@ -18,7 +18,7 @@ faster-whisper, PyTorch). For Persian subtitle alignment also `pip install trans
 
 ## 1. Load the skills, in this order
 1. **video-references** — ALWAYS first: the user's saved references and standing style preferences
-   (white + yellow text only, YouTube safe zone, professional motion, exact subtitle sync).
+   (white + yellow text only, Instagram Reels safe zone x 60–940, y 220–1500, professional motion, exact subtitle sync).
 2. **graphic-design-principles** — the user's design guide: hierarchy, one focal point, 60-30-10 colour,
    type scale, 8-pt spacing, safe zone, and its pre-delivery checklist (run it in QC).
 3. **whisper-transcribe** — speech to text with word timings.
