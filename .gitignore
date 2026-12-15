@@ -1,0 +1,7 @@
+# licensed fonts - never commit
+*.ttf
+*.otf
+output/**/fonts/
+# render scratch
+output/**/frames/
+output/**/gfx/
