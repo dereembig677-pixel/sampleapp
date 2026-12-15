@@ -16,3 +16,9 @@ No colour grading, no music, no SFX: the original audio is copied unchanged.
 - Studio/team pages use the palette of `studio-palette-reference.png` (`studio_pal.json`): off-white glow, white disc + thin ring dial.
 - `hand3.png` – the user's hand sticker (cut out from yellow); `hand3.js` is generated from it (base64) for the canvas.
 - `python3 composite2.py render out.mp4 ov2`
+
+## v3 (output/raviral-three-customers-v3.mp4, 38.3 s)
+- Studio tour compressed from 20.8 s to 6.27 s: five rooms (source frames 285/429/597/675/804, ~1.25 s each, 6-frame crossfades). Everything after moves 14.5 s earlier; audio cut the same way.
+- Studio/team pages: palette from the studio footage (slate teal, wine, beige) + coral accent (`studio_pal.json`).
+- CTA block lowered/zoom capped so nothing covers the face.
+- `node rend3.js ov3 0 1149` (output-frame -> logical-time map), then `python3 composite3.py render3 out.mp4`.
