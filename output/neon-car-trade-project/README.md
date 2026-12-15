@@ -11,7 +11,9 @@ Raw footage: Drive file `lv_0_20261215061526.mp4` (4K 60 fps, 24.1 s).
    corrected transcript; word start times are used in `gfx.html`.
 2. `pmask.py proxy.mp4 pmask u2net_human_seg` - person masks on a 360x640 proxy -> `track.json` (head top, height, x).
 3. `node render_gfx.js gfx 0 23.2 0.0333333333 <worker> 4` - graphics layer (deterministic `render(t)` in `gfx.html`).
-4. `composite.py raw.mp4 track.json gfx video.mp4 23.2` - person-tracked reframe (knee-up), punch-in system, grade, graphics.
+4. `composite.py raw.mp4 track.json gfx video.mp4 23.2` - 60 fps reframe: one smooth scale curve per shot (no shake), head top fixed at y=300 so text sits on the chest, max 1.15x base / 1.5x with punch-ins, Lanczos/area resampling, no grade or sharpening, CRF 15; graphics follow the speaker sideways.
+
+v2 notes (after review): graphics rendered at 60 fps (`node render_gfx.js gfx 0 23.2 0.0166667 w 4`), neon recoloured to warm amber-gold taken from the footage (caramel shirt, cool grey cars), word entrances = fade + rise + blur-to-sharp with motion trail, soft neon ignition, 8-ghost motion blur on fly-ins, comment bubble sized from the text with a gap to the icon and the arrow below.
 5. `make_audio.py <dir> 23.2` - synthesised 112 BPM bed + sparse SFX; mixed with ffmpeg (voice compressed,
    bed -23 dB with sidechain ducking, SFX -13 dB), -14 LUFS.
 
