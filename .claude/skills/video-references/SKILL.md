@@ -30,6 +30,8 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- When the user says **"Don't use Joseph"** for a reference, analyse and apply it as its own style - do not
+  mix in Joseph rules. For before/after showcase videos, study **only the AFTER (edited) card**.
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital
@@ -105,3 +107,58 @@ The combined rules are in `joseph-editing-style/SKILL.md` section 9. Headline fi
 | 19 | `19-joseph-claude-replicates-my-style.mp4` | [breakdown](../joseph-editing-style/breakdowns/16-claude-replicates-my-style.md) |
 | 20 | `20-joseph-282k-secret-program-offer.mp4` | [breakdown](../joseph-editing-style/breakdowns/17-282k-secret-program-offer.md) |
 | 21 | `21-joseph-purple-set-guarantee-plan.mp4` | [breakdown](../joseph-editing-style/breakdowns/18-purple-set-guarantee-plan.md) |
+
+## 22-persian-neon-blue-glow-explainer.mp4 - NOT Joseph style (51 s, 720×1280, Persian)
+A before/after showcase post (white→purple gradient frame, B&W "BEFORE" card, colour "AFTER" card,
+editor tag pill). **Only the AFTER card is the reference** - a cropped copy is saved as
+`22-….after-crop.mp4` (400×732). Persian woman, black T-shirt, seated in front of a window with blurred
+palms/cars; a service pitch for a business app ("365": products, services, a business, online presence).
+One continuous take, no cuts: variety comes from digital punch-ins every ~3–6 s (medium ↔ close,
+a big close-up at the closing line ~46.7 s) and from a graphic on nearly every sentence. -14.1 LUFS.
+
+**Colour/look:** colour-graded footage kept natural and slightly cool; the whole graphics system is
+**electric blue neon** (`#2F6BFF`-ish core, cyan-white inner highlight, wide soft blue bloom) + white.
+Black T-shirt is used as the "screen": almost all graphics sit on the chest, y ≈ 45–75 % of frame,
+never over the face.
+
+**Text tiers (3 kinds, chosen by line importance):**
+1. *Plain subtitle* - small white bold Persian sans, single line, 2–4 words, on the chest; often with a
+   thin dark translucent **glass pill** behind it (rounded, light top-edge highlight). Reveal: word by
+   word / right-to-left wipe with slight blur; a light **sheen sweep** crosses the pill once.
+2. *Neon keyword block* - the key word huge (2–3× subtitle) in a heavy display Persian font with a
+   **neon-tube outline + blue glow**, kashida-stretched letters (راه حـــل, جمـــع), with small white words
+   stacked around it in an interlock (small kicker above, small tail below: «یجا / جمع / شده»,
+   «با / هزینه / خیلی کمتر از / اجاره مغازه», «حضورتو / آنلاین / کنی»). Reveal: glow flicker-on,
+   blur→sharp, letters drawn in; exit: dissolve to blue haze/blur (not a hard cut).
+3. *Glowing-underline line* - a white phrase with a second line written in blue glowing script beneath it,
+   sometimes **curved along an arc** under the chin («که با قابلیت های / هوش مصنوعی»).
+
+**Motion graphics (each one illustrates the exact sentence):**
+- *Stacked checklist pills* (8–14 s): problems listed one by one - each glass pill + small 3D-blue icon
+  (gears, worker, shop, handshake) flies in from lower-left with motion blur and tilt, then snaps into a
+  neat right-aligned stack; when the list is done the whole stack **shatters/flashes out** and the big
+  **"365"** neon number takes its place.
+- *Neon number* "365" in outlined serif with glow, the following word written over it.
+- *Triangle diagram* (20–23 s): "365" in the centre, white lines draw themselves to three corners,
+  labels (محصول / خدمات / کسبوکار) with small 3D icons pop in per spoken word.
+- *Numbered option circles* 1–6 (glass, green fill on the active one) with a **magnifying glass** that
+  slides across and scans them, landing on 6 = "best choice"; green lens flare; dots collapse out.
+- *Phone mock-up* (red iPhone with an app UI) slides up from the left edge beside the neon text.
+- *Glass bubbles* (40–44 s): three frosted spheres with neon text + blue icon (محصولات و خدمات /
+  وبسایت اختصاصی / پیدا کردن مشتری) float in one by one and bob gently; bubbles pop out.
+
+**Transitions between beats:** no hard cuts; graphics hand off with blur-dissolves, glow bursts and
+punch-in zooms on the footage timed to the start of a new idea.
+
+**Storytelling:** problem → solution structure. Hook ("now let me tell you…") → "the solution to all
+these problems" → list of problems (stacked pills) → one app solves it (365) → what it covers (triangle) →
+AI helps you compare options (magnifier) → cheaper than renting a shop → get online (phone) → three
+benefits (bubbles) → "you don't need to go anywhere, everything in one place" (close-up close).
+Each visual appears on the word it illustrates and stays only while that idea is spoken.
+
+**Sound:** voice up front, light music bed, whooshes/pops on graphic entries; loud master (-14 LUFS).
+
+**Weak points:** blue neon on a black shirt sometimes loses contrast and becomes hard to read at phone
+size; curved/arc text and kashida-stretched words are hard to read; neon-only colour (no yellow) and
+glow-heavy look conflicts with the user's white+yellow preference - adapt the accent colour if needed;
+a few small labels sit low near the bottom UI zone; graphics density is high in the middle third.
