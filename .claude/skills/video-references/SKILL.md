@@ -109,6 +109,8 @@ The combined rules are in `joseph-editing-style/SKILL.md` section 9. Headline fi
 | 21 | `21-joseph-purple-set-guarantee-plan.mp4` | [breakdown](../joseph-editing-style/breakdowns/18-purple-set-guarantee-plan.md) |
 
 ## 22-persian-neon-blue-glow-explainer.mp4 - NOT Joseph style (51 s, 720×1280, Persian)
+**Full frame-by-frame reverse-engineering + 28 reusable rules: the `neon-glow-style` skill**
+([SKILL.md](../neon-glow-style/SKILL.md), [breakdown.md](../neon-glow-style/breakdown.md)). The summary below is the first pass.
 A before/after showcase post (white→purple gradient frame, B&W "BEFORE" card, colour "AFTER" card,
 editor tag pill). **Only the AFTER card is the reference** - a cropped copy is saved as
 `22-….after-crop.mp4` (400×732). Persian woman, black T-shirt, seated in front of a window with blurred
