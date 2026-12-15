@@ -58,8 +58,20 @@ def over(img,ov,keep=None):
     a=ov[...,3:4].astype(np.float32)/255
     if keep is not None: a=a*(1-keep[...,None])
     return (img.astype(np.float32)*(1-a)+ov[...,:3].astype(np.float32)*a).astype(np.uint8)
+LEAKS=[(20.30,0,(71,59,255)),(23.52,W,(71,59,255)),(26.68,0,(106,196,247)),(2.54,W,(106,196,247))]
+def leaks(img,t):
+    L=None
+    for t0,x,col in LEAKS:
+        a=clamp((t-t0)/0.12)*(1-clamp((t-t0-0.12)/0.5))
+        if a<=0: continue
+        yy,xx=np.mgrid[0:H:8,0:W:8].astype(np.float32)
+        g=np.exp(-(((xx-x)**2)/(2*380**2)+((yy-900)**2)/(2*700**2)))[...,None]*np.array(col,np.float32)*0.8*a
+        L=g if L is None else L+g
+    if L is None: return img
+    l=cv2.resize(L,(W,H),interpolation=cv2.INTER_LINEAR)/255; f=img.astype(np.float32)/255
+    return ((1-(1-f)*(1-l))*255).astype(np.uint8)
 def compose(src,i,front,back):
-    t=i/FPS; img=talking(src,i,t)
+    t=i/FPS; img=leaks(talking(src,i,t),t)
     if back is not None: img=over(img,back,load_mask(i,t))
     if front is not None: img=over(img,front)
     return img
