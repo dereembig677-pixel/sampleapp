@@ -1,0 +1,7 @@
+Footage: the client's own clip (not committed).
+Music: "Life is a Dream" by Michael Ramir C. - Mixkit #837, Mixkit Free Music licence. Used from 16.535 s so
+  downbeats land on the punch-in (1.10 s) and the pull-back (3.09 s).
+SFX (Mixkit Free SFX licence, via the ghost-editor library): whoosh-cine, shutter, click, send-swoosh, whoosh-2, tick;
+  cc0-whoosh-reverse (CC0). Raw sound files are not committed (no redistribution as-is).
+Fonts: Morabba (licensed, NOT committed - put Morabba-<Weight>.ttf into fonts/); Anton (SIL OFL) included.
+Person matte: rembg u2net_human_seg (MIT). Word timing: wav2vec2-large-xlsr-53-persian CTC alignment.

@@ -1,0 +1,10 @@
+fonts/Morabba-*
+raw.mp4
+frames/
+matte_raw/
+gfx/
+renders/
+audio/*.wav
+audio/*.mp3
+matte_*.log
+__pycache__/

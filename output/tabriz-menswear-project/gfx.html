@@ -1,0 +1,185 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// "Lookbook" style graphics for the Tabriz menswear hook (own style, not Joseph, not ref 22).
+// render(t, layer, f): t = output seconds, layer 'back' (behind the people) or 'front', f = output frame.
+// Words (CTC): داخل 0.04 | تبریز 0.48 | لباس 1.10 | شیک 1.49 | و 1.99 | مردانه 2.29 | از 3.09 | کجا 3.42 | بخریم 3.92
+const C = document.getElementById('c'), X = C.getContext('2d', {willReadFrequently: true}), W = 1080, H = 1920;
+const Y = '#FFD400';
+const fonts = [['MB','Morabba-Black'],['MH','Morabba-Heavy'],['MX','Morabba-ExtraBold'],['ML','Morabba-Light'],['AN','Anton-Regular']];
+let ANCHOR = {};
+window.ready = Promise.all([
+  ...fonts.map(([n,f]) => new FontFace(n, `url(fonts/${f}.ttf)`).load().then(ff => document.fonts.add(ff))),
+  fetch('anchor.json').then(r => r.json()).then(j => ANCHOR = j),
+]);
+const clamp = (v,a=0,b=1) => Math.min(b, Math.max(a, v));
+const lin = (t,a,b) => clamp((t-a)/(b-a));
+const expo = p => p >= 1 ? 1 : 1 - Math.pow(2, -10*p);
+const ease = (t,a,b) => expo(lin(t,a,b));
+const easeIO = p => p < 0.5 ? 4*p*p*p : 1 - Math.pow(-2*p+2, 3)/2;
+const AX = 500;                 // text axis (centre of the Shorts safe zone x 60-900)
+const L1 = 1158, L2 = 1298;     // light line / bold line
+
+function mw(txt, size, font){ X.font = `${size}px ${font}`; return X.measureText(txt).width; }
+// exit: blur + lift + fade over 0.12 s starting at te
+function exitP(t, te){ return te ? 1 - ease(t, te, te + 0.12) : 1; }
+
+function light(t, txt, x, y, size, t0, te, o={}){
+  const p = ease(t, t0, t0 + 0.26), q = exitP(t, te); if (p <= 0 || q <= 0) return;
+  X.save(); X.font = `${size}px ML`; X.textAlign = o.align || 'center'; X.textBaseline = 'middle'; X.direction = 'rtl';
+  X.globalAlpha = p*q; const b = (1-p)*14 + (1-q)*14; if (b > 0.3) X.filter = `blur(${b}px)`;
+  const yy = y + (1-p)*22 - (1-q)*26;
+  X.shadowColor = 'rgba(0,0,0,0.75)'; X.shadowBlur = 26; X.shadowOffsetY = 4; X.fillStyle = '#fff'; X.fillText(txt, x, yy);
+  X.restore();
+}
+function bold(t, txt, x, y, size, t0, te, o={}){
+  // big white word. mode 'blur' (blur-to-sharp rise) or 'wipe' (RTL wipe led by a thin yellow line)
+  const dur = o.mode === 'wipe' ? 0.34 : 0.22;
+  const p = ease(t, t0, t0 + dur), q = exitP(t, te); if (p <= 0 || q <= 0) return;
+  X.save(); X.font = `${size}px MB`; X.textAlign = o.align || 'center'; X.textBaseline = 'middle'; X.direction = 'rtl';
+  const w = X.measureText(txt).width, left = (o.align === 'right') ? x - w : (o.align === 'left' ? x : x - w/2);
+  X.globalAlpha = q; const b = (o.mode === 'wipe' ? 0 : (1-p)*18) + (1-q)*16; if (b > 0.3) X.filter = `blur(${b}px)`;
+  const yy = y + (o.mode === 'wipe' ? 0 : (1-p)*26) - (1-q)*30;
+  if (o.mode === 'wipe'){ X.save(); X.beginPath(); X.rect(left + w*(1-p) - 30, yy - size, w + 60, size*2); X.clip(); }
+  else X.globalAlpha = p*q;
+  X.fillStyle = '#000'; X.shadowColor = 'rgba(0,0,0,0.7)'; X.shadowBlur = 50; X.shadowOffsetY = 8; X.fillText(txt, x, yy);
+  X.shadowColor = 'rgba(0,0,0,0.55)'; X.shadowBlur = 12; X.shadowOffsetY = 4;
+  const g = X.createLinearGradient(0, yy - size*0.45, 0, yy + size*0.45); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#d9d9d9');
+  X.fillStyle = g; X.fillText(txt, x, yy);
+  if (o.mode === 'wipe'){
+    X.restore();
+    if (p < 1){ const lx = left + w*(1-p) - 18; X.shadowColor = 'rgba(255,212,0,0.9)'; X.shadowBlur = 16; X.fillStyle = Y;
+      X.globalAlpha = q*(1 - lin(p, 0.85, 1)); X.fillRect(lx, yy - size*0.55, 5, size*1.1); }
+  }
+  X.restore();
+  return w;
+}
+// giant Latin word behind the people: letters rise out of a mask line, alpha fades toward the bottom
+function giant(t, txt, cx, cy, size, t0, stagger, te){
+  const q = exitP(t, te); if (q <= 0 || t < t0) return;
+  X.save(); X.font = `${size}px AN`; X.textBaseline = 'alphabetic';
+  const chars = [...txt], track = size*0.04, ws = chars.map(c => X.measureText(c).width);
+  const total = ws.reduce((a,b)=>a+b,0) + track*(chars.length-1); let x = cx - total/2; const base = cy + size*0.43;
+  X.beginPath(); X.rect(0, 0, W, base + 4); X.clip();
+  X.globalAlpha = q;
+  chars.forEach((ch, i) => {
+    const p = ease(t, t0 + i*stagger, t0 + i*stagger + 0.42);
+    if (p > 0){
+      const dy = (1-p)*size*0.95 - (1-q)*40;
+      const g = X.createLinearGradient(0, base - size*0.86 + dy, 0, base + dy);
+      g.addColorStop(0, 'rgba(255,255,255,0.92)'); g.addColorStop(0.7, 'rgba(255,255,255,0.55)'); g.addColorStop(1, 'rgba(255,255,255,0.12)');
+      X.fillStyle = g; X.fillText(ch, x, base + dy);
+    }
+    x += ws[i] + track;
+  });
+  X.restore();
+}
+// location pin: outline draws (trim path), then fills yellow
+function pin(t, x, y, s, t0, te){
+  const p = lin(t, t0, t0 + 0.3), q = exitP(t, te); if (p <= 0 || q <= 0) return;
+  X.save(); X.translate(x, y + (1-ease(t, t0, t0+0.3))*-30); X.globalAlpha = q;
+  const path = () => { X.beginPath(); X.moveTo(0, s*0.5); X.bezierCurveTo(-s*0.18, s*0.12, -s*0.42, -s*0.08, -s*0.42, -s*0.3);
+    X.arc(0, -s*0.3, s*0.42, Math.PI, 0); X.bezierCurveTo(s*0.42, -s*0.08, s*0.18, s*0.12, 0, s*0.5); X.closePath(); };
+  path(); X.shadowColor = 'rgba(0,0,0,0.6)'; X.shadowBlur = 20;
+  const per = s*3.2; X.setLineDash([per*easeIO(p), per]); X.lineWidth = 5; X.strokeStyle = Y; X.stroke(); X.setLineDash([]);
+  const f = lin(t, t0 + 0.2, t0 + 0.36);
+  if (f > 0){ X.globalAlpha = q*f; X.fillStyle = Y; X.shadowColor = 'rgba(255,212,0,0.6)'; X.shadowBlur = 24; X.fill();
+    X.shadowBlur = 0; X.fillStyle = '#1a1400'; X.beginPath(); X.arc(0, -s*0.3, s*0.15, 0, Math.PI*2); X.fill(); }
+  X.restore();
+}
+// clothing hang-tag tied to the coat button by a thin string
+function tag(t, f, txt, hx, hy, w, h, t0, te){
+  const q = exitP(t, te); if (q <= 0 || t < t0) return;
+  const an = ANCHOR[String(f)];
+  const sp = ease(t, t0, t0 + 0.2);               // string draws from the button down to the hole
+  X.save(); X.globalAlpha = q;
+  if (an){
+    const ex = an[0] + (hx - an[0])*sp, ey = an[1] + (hy - an[1])*sp;
+    X.strokeStyle = 'rgba(255,255,255,0.95)'; X.lineWidth = 2.5; X.shadowColor = 'rgba(0,0,0,0.6)'; X.shadowBlur = 8;
+    X.beginPath(); X.moveTo(an[0], an[1]); X.quadraticCurveTo((an[0]+ex)/2 + 18, (an[1]+ey)/2, ex, ey); X.stroke();
+    X.fillStyle = '#fff'; X.beginPath(); X.arc(an[0], an[1], 6, 0, Math.PI*2); X.fill();
+  }
+  const p = ease(t, t0 + 0.12, t0 + 0.5); if (p <= 0){ X.restore(); return; }
+  X.translate(hx, hy); X.rotate((-9 + 6*p) * Math.PI/180); X.scale(0.9 + 0.1*p, 0.9 + 0.1*p); X.globalAlpha = q*clamp(p*1.6);
+  if (p < 1) X.filter = `blur(${(1-p)*8}px)`;
+  // tag body extends to the LEFT of the hole (RTL reading: string on the right)
+  const r = h*0.22, cut = h*0.32, x0 = -w + 22, y0 = -h/2;
+  X.beginPath(); X.moveTo(x0 + r, y0); X.lineTo(22 - cut, y0); X.lineTo(22, y0 + cut); X.lineTo(22, y0 + h - cut); X.lineTo(22 - cut, y0 + h);
+  X.lineTo(x0 + r, y0 + h); X.arcTo(x0, y0 + h, x0, y0 + h - r, r); X.lineTo(x0, y0 + r); X.arcTo(x0, y0, x0 + r, y0, r); X.closePath();
+  X.shadowColor = 'rgba(0,0,0,0.55)'; X.shadowBlur = 30; X.shadowOffsetY = 10;
+  const g = X.createLinearGradient(0, y0, 0, y0 + h); g.addColorStop(0, '#FFE24A'); g.addColorStop(1, '#F2C200'); X.fillStyle = g; X.fill();
+  X.shadowColor = 'transparent'; X.save(); X.clip(); X.fillStyle = 'rgba(255,255,255,0.22)'; X.fillRect(x0, y0, w, h*0.4); X.restore();
+  X.globalCompositeOperation = 'destination-out'; X.beginPath(); X.arc(0, 0, h*0.11, 0, Math.PI*2); X.fill(); X.globalCompositeOperation = 'source-over';
+  X.strokeStyle = 'rgba(60,40,0,0.6)'; X.lineWidth = 2; X.beginPath(); X.arc(0, 0, h*0.11 + 3, 0, Math.PI*2); X.stroke();
+  X.font = `${Math.round(h*0.56)}px MB`; X.textAlign = 'center'; X.textBaseline = 'middle'; X.direction = 'rtl'; X.fillStyle = '#141414';
+  X.fillText(txt, x0 + (w - 22 - h*0.22)/2, h*0.04);
+  X.restore();
+}
+// lookbook corner brackets
+function brackets(t, x0, y0, x1, y1, t0, te){
+  const p = ease(t, t0, t0 + 0.35), q = exitP(t, te); if (p <= 0 || q <= 0) return;
+  const k = 1.08 - 0.08*p, cx = (x0+x1)/2, cy = (y0+y1)/2, L = 54;
+  X.save(); X.translate(cx, cy); X.scale(k, k); X.translate(-cx, -cy); X.globalAlpha = 0.85*p*q;
+  X.strokeStyle = '#fff'; X.lineWidth = 3; X.shadowColor = 'rgba(0,0,0,0.5)'; X.shadowBlur = 8; X.lineCap = 'square';
+  [[x0,y0,1,1],[x1,y0,-1,1],[x0,y1,1,-1],[x1,y1,-1,-1]].forEach(([x,y,sx,sy]) => { X.beginPath(); X.moveTo(x, y + sy*L); X.lineTo(x, y); X.lineTo(x + sx*L, y); X.stroke(); });
+  X.restore();
+}
+// yellow question mark: wiped in from the top, soft glow breathing
+function qmark(t, x, y, size, t0){
+  const p = ease(t, t0, t0 + 0.3); if (p <= 0) return;
+  X.save(); X.font = `${size}px MB`; X.textAlign = 'center'; X.textBaseline = 'middle'; X.direction = 'rtl';
+  X.beginPath(); X.rect(x - size, y - size*0.75, size*2, size*1.5*p + 2); X.clip();
+  const glow = 20 + 14*Math.sin(Math.max(0, t - t0 - 0.3)*4.2)**2;
+  X.shadowColor = 'rgba(0,0,0,0.65)'; X.shadowBlur = 30; X.shadowOffsetY = 6; X.fillStyle = Y; X.fillText('؟', x, y);
+  X.shadowColor = 'rgba(255,212,0,0.85)'; X.shadowBlur = glow; X.shadowOffsetY = 0; X.fillText('؟', x, y);
+  X.restore();
+}
+function scrim(a){
+  if (a <= 0) return;
+  const g = X.createLinearGradient(0, 930, 0, 1920);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.35, `rgba(0,0,0,${0.42*a})`); g.addColorStop(1, `rgba(0,0,0,${0.62*a})`);
+  X.fillStyle = g; X.fillRect(0, 930, W, 990);
+}
+
+// ================= TIMELINE (output seconds) =================
+function render(t, layer, f){
+  X.clearRect(0, 0, W, H);
+  if (layer === 'back'){
+    giant(t, 'TABRIZ', 500, 410, 290, 0.40, 0.045, 1.04);           // behind the heads, wide shot A
+    giant(t, 'TABRIZ', 500, 410, 290, 3.16, 0.035, null);           // returns with the pull-back
+    return;
+  }
+  scrim(ease(t, 0, 0.3));
+  // A 0.00-1.10  «داخل» / «تبریز» + pin
+  light(t, 'داخل', AX, L1, 78, 0.04, 1.02);
+  const wT = bold(t, 'تبریز', AX, L2, 196, 0.48, 1.02);
+  if (t >= 0.48) { X.font = '196px MB'; const w = X.measureText('تبریز').width; pin(t, AX - w/2 - 58, L2 - 22, 78, 0.62, 1.02); }
+  // B 1.10-3.09  close-up on the man: brackets, «لباس» + tag «شیک», «و مردانه» (wipe)
+  brackets(t, 262, 170, 880, 1050, 1.12, 3.0);
+  { // line 1 (RTL): «لباس» then the tag; line 2: «و» then «مردانه» — both centred on AX
+    const wl = mw('لباس', 84, 'ML'), tw = 300, gap = 26, tot = wl + gap + tw, r = AX + tot/2;
+    light(t, 'لباس', r, L1, 84, 1.10, 3.0, {align: 'right'});
+    tag(t, f, 'شیک', r - wl - gap - 22, L1 + 4, tw, 112, 1.42, 3.0);
+    const wv = mw('و', 84, 'ML'), wm = mw('مردانه', 196, 'MB'), g2 = 8, t2 = wv + g2 + wm, r2 = AX + t2/2;
+    light(t, 'و', r2, L2 + 8, 84, 1.99, 3.0, {align: 'right'});
+    bold(t, 'مردانه', r2 - wv - g2, L2, 196, 2.26, 3.0, {mode: 'wipe', align: 'right'});
+  }
+  // C 3.09-end  «از کجا» / «بخریم؟»
+  light(t, 'از کجا', AX, L1, 84, 3.09, null);
+  bold(t, 'بخریم', AX + 40, L2, 196, 3.90, null);
+  if (t >= 3.9){ X.font = '196px MB'; const w = X.measureText('بخریم').width; qmark(t, AX + 40 - w/2 - 62, L2 - 6, 210, 4.12); }
+}
+function renderMB(samples, layer, f){
+  if (samples.length === 1){ render(samples[0], layer, f); return; }
+  const acc = new Float32Array(W*H*4);
+  for (const s of samples){
+    render(s, layer, f); const d = X.getImageData(0, 0, W, H).data;
+    for (let i = 0; i < d.length; i += 4){ const a = d[i+3]; if (!a) continue; acc[i] += d[i]*a; acc[i+1] += d[i+1]*a; acc[i+2] += d[i+2]*a; acc[i+3] += a; }
+  }
+  const out = X.createImageData(W, H), o = out.data, n = samples.length;
+  for (let i = 0; i < o.length; i += 4){ const a = acc[i+3]; if (!a) continue; o[i] = acc[i]/a; o[i+1] = acc[i+1]/a; o[i+2] = acc[i+2]/a; o[i+3] = a/n; }
+  X.putImageData(out, 0, 0);
+}
+window.render = render; window.renderMB = renderMB;
+</script></body></html>
