@@ -30,6 +30,10 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- **Premium = restraint** (refs 22–26): two-tier captions (light context line + heavy keyword), text on the
+  footage with a soft shadow rather than boxes, one big number behind the subject for stats, max two fonts,
+  smooth blur-in / blur-out with no bounce. Ads: **no colour or light grading of the footage** unless asked.
+- When the user asks for an asset that can't be sourced, give a ChatGPT image prompt for it (never Gemini).
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital
@@ -105,3 +109,52 @@ The combined rules are in `joseph-editing-style/SKILL.md` section 9. Headline fi
 | 19 | `19-joseph-claude-replicates-my-style.mp4` | [breakdown](../joseph-editing-style/breakdowns/16-claude-replicates-my-style.md) |
 | 20 | `20-joseph-282k-secret-program-offer.mp4` | [breakdown](../joseph-editing-style/breakdowns/17-282k-secret-program-offer.md) |
 | 21 | `21-joseph-purple-set-guarantee-plan.mp4` | [breakdown](../joseph-editing-style/breakdowns/18-purple-set-guarantee-plan.md) |
+
+## 22–26 - Persian/Arabic premium talking-head reels (given for the furniture-store ad, Dec 2026)
+The user said "if you don't have an idea for a premium edit, use these references". All 720×1280,
+25–30 fps, loudness about -14 LUFS. What they share, and what counts as "premium" for this user:
+- **Two-tier captions**, centred near chest height: a small light or regular line (context), then a
+  **big heavy keyword line** right under it, tightly leaded. The keyword is yellow/orange or white with a
+  soft glow. No pill: the text sits on the footage with a **soft dark drop shadow / glow** so it reads on
+  bright backgrounds.
+- **Huge numerals or keywords behind the subject** (person matted in front): years, step numbers 1-2-3,
+  "200", "5 سال گذشته". The number is the focal point, with a small label beside it.
+- Motion: blur-to-sharp reveals, words pushed in with soft scale, zoom-blur / defocus transitions between
+  beats, a blurred opening frame that snaps into focus. No bounce.
+- Keyword ≈ every 1–2 s, so captions change rhythm between plain lines and designed blocks.
+
+### 22-persian-photographer-big-numbers-behind-subject.mp4 (21 s, outdoor, Persian)
+Photographer intro filmed walking or sitting outdoors in daylight. A giant "10"/"5"/"200" sits behind his
+body (matte), a red circle behind the head on the intro, and «IMAN» typed along a curve. Text runs vertical
+or on curves («توی این سال‌ها»), and a collage of photos fans out behind him on «سبک‌های عکاسی».
+Last title «داستان / عوض بشه»: yellow heavy keyword over a white light line, soft drop shadow, top of
+frame. Ends on a black end card with a small wordmark logo (2 s).
+Weak points: too many treatments (red circle, curved text, 3D numbers, glitch-coloured flash at 11 s)
+for one short piece; the bright sky lowers contrast for the white text.
+
+### 23-persian-blue-set-neon-two-tier-captions.mp4 (73 s, studio, Persian)
+Seated talking head, dark set with blue backlight and warm practical bulbs. Captions in two tiers
+(white small line + red/blue neon heavy line), checklist chips with ✓/✗, small 3D icons (calendar, walking
+man, thumbs-up), progress bar, "100 %" glow, bricks-wall icon metaphor. Blur and white-flash transitions.
+Weak points: neon red + cyan + green at once is busy; some neon text is hard to read.
+
+### 24-persian-blue-set-3d-numbers-brand-tips.mp4 (43 s, studio, Persian)
+Same creator style: big glossy 3D numerals 1/2/3 behind the subject on the right, 3D camera and icons
+floating, two-tier captions (yellow/red heavy keyword + small white line), Instagram profile card at the
+end as a CTA, defocus transition between points.
+
+### 25-persian-camera-tips-blur-intro-glow-captions.mp4 (24 s, studio, Persian)
+Opens defocused and desaturated, snaps into focus on the hook. Two-tier captions: small white context
+line «اگه قبل…» + large orange glowing keyword «خرید دوربینت» with a camera icon; numbered points
+«۱ ۲ ۳» in a thin circle before the keyword. Zoom-blur transitions. Ends with a top-left title
+«کلمه / دوربین» + small tag pill «رو بفرست» (comment CTA).
+
+### 26-arabic-red-set-glass-pill-labels.mp4 (12 s, studio, Arabic)
+Red studio with shadow pattern and big soft 3D shapes. Glass pills with small icons stack as a menu;
+two-tier captions with an orange-glow keyword; social-media icons row; ends on a "message us" CTA with
+a chat icon.
+
+**Takeaways to use:** two-tier caption system (light context + heavy keyword, white + yellow),
+soft shadow instead of boxes on bright footage, one big number behind the subject for a stat,
+blur-to-sharp in and blur-out exits, a clean end card with logo/CTA. **Avoid** stacking many neon
+colours and gimmicky 3D icons.
