@@ -1,0 +1,154 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:MorM;src:url(../fonts/fc14c258-Morabba-Medium.ttf)}
+@font-face{font-family:MorB;src:url(../fonts/8b38b7df-Morabba-Bold.ttf)}
+@font-face{font-family:MorK;src:url(../fonts/98513adf-Morabba-Black.ttf)}
+body{margin:0;background:transparent}canvas{display:block}
+</style></head><body>
+<canvas id="front" width="1080" height="1920"></canvas><canvas id="back" width="1080" height="1920"></canvas>
+<script>
+const W=1080,H=1920,FPS=60;
+const WHITE='#FFFFFF', YEL='#FFCF3A', ESP='#1C1410';
+let DATA=null;
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const eOutExpo=p=>{p=clamp(p);return p>=1?1:1-Math.pow(2,-10*p)};
+const eInCub=p=>{p=clamp(p);return p*p*p};
+const eIO=p=>{p=clamp(p);return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2};
+const SHADOW='rgba(16,9,4,0.62)';
+// ---- caption chunks: [tStart(out-of-previous), tEnd, small words [[w,t]], heavy words [[w,t,color]]]
+const CH=[
+ [1.44, [['طراحی‌های',0.00]], [['خاص',0.84,YEL]]],
+ [4.55, [['و',1.76],['کیفیتی',1.92],['که',2.60],['از',2.74],['نزدیک',2.94]], [['عاشقش',3.50,YEL],['می‌شی',4.25,YEL]]],
+ [6.38, [['فقط',5.09],['یه',5.43]], [['هشدار',5.55,YEL],['کوچیک!',6.03,WHITE]]],
+ [8.03, [['ممکنه',6.45],['بعد',6.87],['از',7.09]], [['دیدن',7.21,WHITE],['مبلامون',7.61,YEL]]],
+ [9.78, [['دیگه',8.09],['مبل',8.35],['قبلیت',8.73]], [['به',9.15,YEL],['چشمت',9.29,YEL],['نیاد!',9.61,YEL]]],
+ [10.98,[['ما',10.24],['اینجا',10.38],['با…',10.90]], []],
+ [14.02,[], [['و',12.50,WHITE],['کف',12.70,YEL],['قیمت',13.10,YEL],['بازار',13.60,WHITE]]],
+ [16.80,[['اومدیم',14.08],['که',14.54],['به',14.66],['خونه‌ت',14.80],['یه',15.22]], [['تغییر',15.34,YEL],['اساسی',15.86,YEL],['بدیم',16.42,WHITE]]],
+];
+const SMALL={font:'MorM',size:58,base:1192}, HEAVY={font:'MorK',size:116,base:1318};
+const MAXW=720, CX=540;
+function wordAnim(t,t0,tEnd){
+  const p=(t-(t0-0.05))/0.40; if(p<=0) return null;
+  const e=eOutExpo(p); const q=eInCub((t-tEnd)/0.26);
+  if(q>=1) return null;
+  return {a:e*(1-q), blur:(1-e)*13+q*11, dy:(1-e)*24-q*16, s:1-(1-e)*0.04};
+}
+function drawLine(ctx,words,spec,t,tEnd,defColor){
+  if(!words.length) return;
+  let size=spec.size; ctx.font=`${size}px ${spec.font}`;
+  const sp=()=>ctx.measureText(' ').width*1.3;
+  let ws=words.map(w=>ctx.measureText(w[0]).width);
+  let total=ws.reduce((a,b)=>a+b,0)+sp()*(words.length-1);
+  if(total>MAXW){ size=Math.floor(size*MAXW/total); ctx.font=`${size}px ${spec.font}`;
+    ws=words.map(w=>ctx.measureText(w[0]).width); total=ws.reduce((a,b)=>a+b,0)+sp()*(words.length-1);}
+  let xr=CX+total/2;
+  words.forEach((w,i)=>{
+    const an=wordAnim(t,w[1],tEnd);
+    if(an){
+      ctx.save(); ctx.globalAlpha=an.a; ctx.filter=an.blur>0.3?`blur(${an.blur.toFixed(2)}px)`:'none';
+      const cx=xr-ws[i]/2, cy=spec.base-size*0.3+an.dy;
+      ctx.translate(cx,cy); ctx.scale(an.s,an.s); ctx.translate(-cx,-cy);
+      ctx.font=`${size}px ${spec.font}`; ctx.textAlign='right'; ctx.direction='rtl';
+      ctx.shadowColor=SHADOW; ctx.shadowBlur=26; ctx.shadowOffsetY=4;
+      ctx.fillStyle=w[2]||defColor; ctx.fillText(w[0],xr,spec.base+an.dy);
+      ctx.shadowColor='rgba(16,9,4,0.35)'; ctx.shadowBlur=8; ctx.shadowOffsetY=2;
+      ctx.fillText(w[0],xr,spec.base+an.dy);
+      ctx.restore();
+    }
+    xr-=ws[i]+sp();
+  });
+}
+function captions(ctx,t){
+  let prevEnd=-1;
+  for(const [tEnd,sm,hv] of CH){
+    const tStart=sm.length?sm[0][1]:hv[0][1];
+    if(t>=tStart-0.1 && t<tEnd+0.3){ drawLine(ctx,sm,SMALL,t,tEnd,WHITE); drawLine(ctx,hv,HEAVY,t,tEnd,WHITE); }
+  }
+}
+// ---- product callouts (tracked)
+const CALL=[{key:'sofa2',t0:2.15,t1:4.40,label:'مبل کلاسیک',len:200},
+            {key:'sofa3',t0:5.35,t1:8.10,label:'مبل راحتی',len:210}];
+function callouts(ctx,t,f){
+  for(const c of CALL){
+    if(t<c.t0-0.01||t>c.t1+0.5) continue;
+    const P=DATA.call[c.key][f]; if(!P) continue;
+    const [x,y]=P;
+    const pin=eOutExpo((t-c.t0)/0.45), pl=eIO((t-c.t0-0.12)/0.5), plab=eOutExpo((t-c.t0-0.42)/0.5);
+    const out=eIO((t-c.t1)/0.45);
+    ctx.save(); ctx.shadowColor='rgba(16,9,4,0.45)'; ctx.shadowBlur=10;
+    // dot
+    const da=pin*(1-out);
+    if(da>0){ctx.globalAlpha=da; ctx.beginPath(); ctx.arc(x,y,13*pin,0,7); ctx.strokeStyle=YEL; ctx.lineWidth=2.5; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x,y,5.5,0,7); ctx.fillStyle=WHITE; ctx.fill();}
+    // line grows up, retracts downwards on exit
+    const top=y-16-c.len*pl, bot=y-16-c.len*out*0.999;
+    if(pl>0 && top<bot){ctx.globalAlpha=1-out*0.3; ctx.beginPath(); ctx.moveTo(x,bot); ctx.lineTo(x,top);
+      ctx.strokeStyle='rgba(255,255,255,0.92)'; ctx.lineWidth=2.5; ctx.stroke();}
+    // label: left-aligned on the line, revealed with blur, small yellow tick under it
+    const la=plab*(1-eIO((t-c.t1+0.1)/0.35));
+    if(la>0){ ctx.globalAlpha=la; ctx.filter=`blur(${((1-plab)*10+ (1-la)*0) .toFixed(2)}px)`;
+      ctx.font='50px MorB'; ctx.direction='rtl'; ctx.textAlign='left'; ctx.fillStyle=WHITE;
+      ctx.shadowColor=SHADOW; ctx.shadowBlur=22; ctx.shadowOffsetY=3;
+      const ly=y-16-c.len-18+(1-plab)*14; const lx=x-4;
+      ctx.fillText(c.label,lx,ly);
+      const lw=ctx.measureText(c.label).width; ctx.shadowBlur=0; ctx.fillStyle=YEL;
+      ctx.fillRect(lx+4,ly+14,Math.min(lw,lw*plab),3);
+    }
+    ctx.restore();
+  }
+}
+// ---- 30-years block. back layer: huge number (behind subject). front: labels
+const NUM={t0:11.50,t1:14.05};
+const NB={size:330,right:900,base:820};
+function numMetrics(ctx){ctx.font=`${NB.size}px MorK`; return ctx.measureText('۳۰').width;}
+function numberBack(ctx,t){
+  if(t<NUM.t0-0.1||t>NUM.t1+0.6) return;
+  const e=eOutExpo((t-NUM.t0+0.04)/0.7), q=eInCub((t-NUM.t1)/0.45);
+  if(e<=0||q>=1) return;
+  const nw=numMetrics(ctx);
+  ctx.save(); ctx.globalAlpha=e*(1-q); ctx.filter=`blur(${((1-e)*28+q*20).toFixed(2)}px)`;
+  const s=1.12-0.12*e+0.05*q, cx=NB.right-nw/2, cy=NB.base-NB.size*0.35; ctx.translate(cx,cy); ctx.scale(s,s); ctx.translate(-cx,-cy);
+  ctx.font=`${NB.size}px MorK`; ctx.textAlign='right'; ctx.direction='rtl'; ctx.fillStyle=YEL;
+  ctx.shadowColor='rgba(16,9,4,0.45)'; ctx.shadowBlur=40; ctx.shadowOffsetY=6;
+  ctx.fillText('۳۰',NB.right,NB.base); ctx.restore();
+}
+function numberFront(ctx,t){
+  if(t<10.9||t>NUM.t1+0.6) return;
+  const nw=numMetrics(ctx); const xr=NB.right-nw-28;
+  const items=[['بیش از',11.06,'MorM',56,NB.base-212,WHITE],['سال',11.74,'MorK',94,NB.base-106,WHITE],['سابقه',12.00,'MorK',94,NB.base,WHITE]];
+  for(const [txt,t0,font,size,base,col] of items){
+    const an=wordAnim(t,t0,NUM.t1+0.05); if(!an) continue;
+    ctx.save(); ctx.globalAlpha=an.a; ctx.filter=an.blur>0.3?`blur(${an.blur.toFixed(2)}px)`:'none';
+    ctx.font=`${size}px ${font}`; ctx.textAlign='right'; ctx.direction='rtl'; ctx.fillStyle=col;
+    ctx.shadowColor=SHADOW; ctx.shadowBlur=26; ctx.shadowOffsetY=4;
+    ctx.fillText(txt,xr,base+an.dy); ctx.restore();
+  }
+}
+window.dbgNum=()=>{const c=document.getElementById('front').getContext('2d');return numMetrics(c);};
+// ---- end card
+const END0=16.95;
+function endCard(ctx,t){
+  if(t<END0) return;
+  const w=eIO((t-END0-0.15)/0.55); // panel wipe up
+  if(w>0){ const top=H*(1-w)-80;
+    const g=ctx.createLinearGradient(0,top,0,top+80); g.addColorStop(0,'rgba(28,20,16,0)'); g.addColorStop(1,'rgba(28,20,16,1)');
+    ctx.fillStyle=g; ctx.fillRect(0,top,W,80); ctx.fillStyle=ESP; ctx.fillRect(0,top+80,W,H); }
+  const L=[['برای دیدن از نزدیک',END0+0.40,'MorM',58,880,WHITE],['به شوروم ما',END0+0.56,'MorK',120,1010,WHITE],['سر بزنید',END0+0.72,'MorK',120,1140,YEL]];
+  for(const [txt,t0,font,size,base,col] of L){
+    const an=wordAnim(t,t0,99); if(!an) continue;
+    ctx.save(); ctx.globalAlpha=an.a; ctx.filter=an.blur>0.3?`blur(${an.blur.toFixed(2)}px)`:'none';
+    ctx.font=`${size}px ${font}`; ctx.textAlign='center'; ctx.direction='rtl'; ctx.fillStyle=col; ctx.fillText(txt,540,base+an.dy); ctx.restore();
+  }
+  const lp=eIO((t-END0-0.95)/0.6); if(lp>0){ctx.fillStyle=YEL; ctx.fillRect(540-90*lp,1196,180*lp,4);}
+}
+window.renderFrame=function(i){
+  const t=i/FPS, f=Math.min(i,DATA.SRC_N-1);
+  const fc=document.getElementById('front').getContext('2d'), bc=document.getElementById('back').getContext('2d');
+  fc.clearRect(0,0,W,H); bc.clearRect(0,0,W,H);
+  numberBack(bc,t);
+  if(t<END0+0.7){ captions(fc,t); callouts(fc,t,f); numberFront(fc,t); }
+  endCard(fc,t);
+  return [document.getElementById('front').toDataURL('image/png'), document.getElementById('back').toDataURL('image/png')];
+};
+window.setData=d=>{DATA=d};
+</script></body></html>

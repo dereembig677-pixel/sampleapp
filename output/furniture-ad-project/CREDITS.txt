@@ -1,0 +1,10 @@
+Furniture store ad edit (Dec 2026)
+Source footage: client video lv_0_20261216090240.mp4 (Google Drive), 4K HEVC 60 fps, rotated to 9:16.
+Music: "Close Up" by Michael Ramir C. - Mixkit Stock Music Free License (https://mixkit.co, track 1167)
+SFX: Mixkit "Air woosh" (1489), "Classic click" (1117) - Mixkit Sound Effects Free License
+Fonts: Morabba (Medium, Bold, Black) - user-supplied, licensed, NOT committed.
+Editing ideas: Pinterest / design-source research (fixed product tags, leader-line callouts, editorial end card)
+and the user's references 22-26 (two-tier captions, big number behind the subject, blur-in/blur-out).
+Pipeline: Whisper large-v3 -> CTC force-align (wav2vec2 Persian) -> Playwright canvas graphics (gfx.html)
+-> OpenCV compositor (comp.py: push-ins, zoom-through cuts, rembg matte for the number) -> ffmpeg mix, -14 LUFS.
+No colour or light grading applied to the footage.
