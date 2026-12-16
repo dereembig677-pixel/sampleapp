@@ -30,6 +30,8 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- When the user gives a new reference and says to treat it as an independent style, analyse and reproduce it
+  on its own: do not mix in Joseph's style or any other reference unless asked (ref 22).
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital
@@ -105,3 +107,21 @@ The combined rules are in `joseph-editing-style/SKILL.md` section 9. Headline fi
 | 19 | `19-joseph-claude-replicates-my-style.mp4` | [breakdown](../joseph-editing-style/breakdowns/16-claude-replicates-my-style.md) |
 | 20 | `20-joseph-282k-secret-program-offer.mp4` | [breakdown](../joseph-editing-style/breakdowns/17-282k-secret-program-offer.md) |
 | 21 | `21-joseph-purple-set-guarantee-plan.mp4` | [breakdown](../joseph-editing-style/breakdowns/18-purple-set-guarantee-plan.md) |
+
+## 22-yellow-pixel-reveal-factory-promo.mp4 - standalone style, never mix (13 s, 720×1280, 25 fps, Persian)
+An editor's Before/After showcase. Only the **edited video on the phone screen** was analysed; the hand,
+the mockup and the "Before" panel are packaging. A Persian product/USP promo for a plastic-bag factory (BARMAN پلاست).
+Full frame-by-frame breakdown, timeline and rules: `references/22-yellow-pixel-reveal-factory-promo.breakdown.md`
+(stills of every text design: `22-….stills.jpg`). Headline findings:
+- One accent colour, saturated yellow (≈`#F0D200`), on a warm amber grade. White heavy Persian keyword (white→grey
+  gradient, soft dark shadow) sits on the chest. Each keyword has a small yellow companion: a typed kicker,
+  a pill, or a thin yellow bar with black text.
+- Signature devices: a **glowing 8-bit yellow pixel blob** that breaks up leftward and leaves the word or image
+  (about 0.5 s); **white flashes** (1 frame white + 2 frames at 50 %, or a white subject silhouette); **giant 3D
+  yellow Latin words behind the subject** (IRAN, BARMAN), built letter by letter 2–3 frames apart; a yellow
+  trim-path stroke that travels around the subject's outline; product cards that slide in from the right one by one.
+- Each USP is its own block of 1.5–3 s: the keyword lands first, then a context layer about 1 s later. Text never
+  animates out; it leaves on the flash or cut. Punch-ins of about 115 %, no shake, no bounce.
+- Music only (no intelligible speech). Snare every 1.62 s (about 74/148 BPM). Flashes, cuts and reveals land on or
+  just after the beats.
+- Weak points: tiny secondary text, and an ending held about 2 s with no CTA.
