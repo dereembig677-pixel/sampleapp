@@ -14,6 +14,8 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 **Take inspiration, don't copy** — the user explicitly asked for this.
 
 ## The user's standing preferences (learned from feedback)
+- **Never change the footage colour.** No colour grade, LUT, tint (warm or cool), saturation change or
+  vignette on the client's footage unless the user asks for it. Keep the original colours; graphics only.
 - **Text colours: white and yellow only** (yellow `#FFD60A`). No neon, no red/green/cyan text.
   **Exception - Joseph editing style:** text is **white + blue** (blue highlights), not yellow.
 - **Respect the YouTube Shorts safe zone** (1080×1920): keep all text inside x 60–900, y 250–1420

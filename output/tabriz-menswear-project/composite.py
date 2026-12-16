@@ -42,6 +42,7 @@ LUT = [(np.clip(S + 0.035 * sh - 0.02 * hi, 0, 1) * 255).astype(np.uint8),   # B
 _vy, _vx = np.mgrid[0:H, 0:W]
 VIG = (1 - 0.30 * np.clip(((_vx - W / 2) / (W * 0.78)) ** 2 + ((_vy - H / 2) / (H * 0.72)) ** 2, 0, 1)).astype(np.float32)[..., None]
 def grade(img):
+    return img          # the user wants the original colours: no LUT, no saturation change, no vignette
     u = np.clip(img, 0, 255).astype(np.uint8)
     out = cv2.merge([cv2.LUT(c, l) for c, l in zip(cv2.split(u), LUT)]).astype(np.float32)
     g = cv2.cvtColor(out.astype(np.uint8), cv2.COLOR_BGR2GRAY).astype(np.float32)[..., None]
