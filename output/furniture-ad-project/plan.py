@@ -24,3 +24,15 @@ def zoom(f):
     return z,CENTERS[i],blur
 def to_out(pt,f):
     z,c,_=zoom(f); return (c[0]+z*(pt[0]*K0-c[0]), c[1]+z*(pt[1]*K0-c[1]))
+
+# ---- v2: zoom punches on keywords (time, amount); reset at each cut
+PUNCHES=[(0.80,0.045),(3.48,0.035),(5.55,0.035),(7.61,0.03),(9.15,0.04),(11.50,0.05),(12.70,0.03),(15.34,0.04)]
+def punch(f):
+    t=f/FPS; i=shot_of(int(f)); a=CUTS[i]/FPS; z=1.0; mb=0.0
+    for t0,amt in PUNCHES:
+        if a<=t0<=t:
+            p=(t-t0)/0.32; z*=1+amt*(1-(1-min(p,1))**4)
+            if p<1: mb=max(mb,(1-p)*0.7)
+    return z,mb
+def to_out(pt,f):
+    z,c,_=zoom(f); z*=punch(f)[0]; return (c[0]+z*(pt[0]*K0-c[0]), c[1]+z*(pt[1]*K0-c[1]))

@@ -1,0 +1,139 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:MorM;src:url(../fonts/fc14c258-Morabba-Medium.ttf)}
+@font-face{font-family:MorB;src:url(../fonts/8b38b7df-Morabba-Bold.ttf)}
+@font-face{font-family:MorX;src:url(../fonts/0f41cfc1-Morabba-ExtraBold.ttf)}
+@font-face{font-family:MorK;src:url(../fonts/98513adf-Morabba-Black.ttf)}
+body{margin:0;background:transparent}canvas{display:block}
+</style></head><body>
+<canvas id="front" width="1080" height="1920"></canvas><canvas id="back" width="1080" height="1920"></canvas><canvas id="frost" width="1080" height="1920"></canvas>
+<script>
+const W=1080,H=1920,FPS=60;
+const WHITE='#FFFFFF', YEL='#FFCF3A', WAL='rgba(58,36,23,0.90)';
+let DATA=null;
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const eOutExpo=p=>{p=clamp(p);return p>=1?1:1-Math.pow(2,-10*p)};
+const eOut3=p=>{p=clamp(p);return 1-Math.pow(1-p,3)};
+const eIn3=p=>{p=clamp(p);return p*p*p};
+const eIO=p=>{p=clamp(p);return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2};
+const SH='rgba(14,8,3,0.60)';
+function font(ctx,f,s){ctx.font=`${s}px ${f}`;}
+function txt(ctx,s,x,y,o){ // o: font,size,color,align,glow,shadow
+  font(ctx,o.font,o.size); ctx.textAlign=o.align||'center'; ctx.direction='rtl';
+  ctx.shadowColor=o.shadow||SH; ctx.shadowBlur=o.shBlur||28; ctx.shadowOffsetY=o.shY??5; ctx.fillStyle=o.color;
+  ctx.fillText(s,x,y);
+  if(o.glow){ ctx.shadowColor=o.glow; ctx.shadowBlur=o.glowBlur||34; ctx.shadowOffsetY=0; ctx.globalAlpha*=0.9; ctx.fillText(s,x,y); }
+  ctx.shadowColor='rgba(0,0,0,0)';
+}
+function measure(ctx,s,f,size){font(ctx,f,size);return ctx.measureText(s).width;}
+// ---- primitive 1: context line typed onto a walnut bar that wipes right->left
+function barLine(ctx,fr,words,t,tEnd,o){
+  // words: [[w,t]], o: cx,base,size
+  const size=o.size, sp=measure(ctx,' ','MorB',size)*1.25;
+  const ws=words.map(w=>measure(ctx,w[0],'MorB',size)); const tw=ws.reduce((a,b)=>a+b,0)+sp*(words.length-1);
+  const padX=26, bh=size*1.42, x1=o.cx+tw/2+padX, x0=o.cx-tw/2-padX, y0=o.base-size*0.98;
+  const t0=words[0][1]-0.08;
+  const pb=eIO((t-t0)/0.40), out=eIn3((t-tEnd)/0.30);
+  if(pb<=0||out>=1) return;
+  ctx.save(); ctx.globalAlpha=1-out;
+  const right=x1, left=x1-(x1-x0)*pb, leftOut=left+(x1-x0)*0, rOut=x1-(x1-x0)*eIO((t-tEnd)/0.30);
+  const L=left, R=Math.max(L,rOut);
+  if(R-L>2){ ctx.beginPath(); ctx.roundRect(L,y0,R-L,bh,12); ctx.fillStyle=WAL; ctx.shadowColor='rgba(0,0,0,0.25)'; ctx.shadowBlur=18; ctx.fill(); ctx.shadowBlur=0;
+    // thin yellow edge at the start of the bar
+    ctx.fillStyle=YEL; ctx.fillRect(R-5,y0,5,bh); }
+  ctx.beginPath(); ctx.rect(L,y0-20,R-L,bh+40); ctx.clip();
+  let xr=o.cx+tw/2;
+  words.forEach((w,i)=>{
+    const p=eOut3((t-w[1]+0.04)/0.22);
+    if(p>0){ ctx.save(); ctx.globalAlpha*=p; ctx.filter=p<1?`blur(${((1-p)*6).toFixed(2)}px)`:'none';
+      txt(ctx,w[0],xr+(1-p)*18,o.base,{font:'MorB',size,color:WHITE,align:'right',shBlur:0,shY:0,shadow:'rgba(0,0,0,0)'}); ctx.restore(); }
+    xr-=ws[i]+sp; });
+  ctx.restore();
+}
+// ---- primitive 2: keyword line sliding in from the right with a motion trail, glow on yellow words
+function slideWord(ctx,s,xr,base,t,t0,tEnd,o,dist=150){
+  const p=(t-t0+0.03)/0.42; if(p<=0) return; const e=eOutExpo(p);
+  const q=eIn3((t-tEnd)/0.30); if(q>=1) return;
+  const dx=(1-e)*dist - q*90, a=Math.min(1,e*1.4)*(1-q), bl=(1-e)*10+q*12;
+  const w=measure(ctx,s,o.font,o.size);
+  ctx.save();
+  // clip reveal from the right
+  const rev=eOut3(p*1.3); ctx.beginPath(); ctx.rect(xr-w*rev-40+dx, base-o.size*1.4, w*rev+80, o.size*2); ctx.clip();
+  for(let k=4;k>=1;k--){ const v=(1-e)*(dist/150); if(v<0.02) break;   // trail behind (to the right)
+    ctx.save(); ctx.globalAlpha=a*0.16*(1-k/5)*Math.min(1,v*3); ctx.filter=`blur(${(3+k*2)}px)`;
+    txt(ctx,s,xr+dx+k*v*40,base,{...o,shBlur:0,shY:0,shadow:'rgba(0,0,0,0)',glow:null}); ctx.restore(); }
+  ctx.globalAlpha=a; ctx.filter=bl>0.3?`blur(${bl.toFixed(2)}px)`:'none';
+  txt(ctx,s,xr+dx,base,o); ctx.restore();
+}
+function heavyLine(ctx,words,t,tEnd,o){ // words [[w,t,color]]
+  const sp=measure(ctx,' ',o.font,o.size)*1.25; let size=o.size;
+  let ws=words.map(w=>measure(ctx,w[0],o.font,size)); let tw=ws.reduce((a,b)=>a+b,0)+sp*(words.length-1);
+  if(tw>760){size=Math.floor(size*760/tw); ws=words.map(w=>measure(ctx,w[0],o.font,size)); tw=ws.reduce((a,b)=>a+b,0)+sp*(words.length-1);}
+  let xr=o.cx+tw/2;
+  words.forEach((w,i)=>{ const yel=w[2]===YEL;
+    slideWord(ctx,w[0],xr,o.base,t,w[1],tEnd,{font:o.font,size,color:w[2],align:'right',glow:yel?'rgba(255,190,40,0.55)':null,glowBlur:38}, i===0?150:28);
+    xr-=ws[i]+sp; });
+}
+// ---- primitive 3: giant word behind the subject
+function giant(ctx,s,cx,base,t,t0,tEnd,o){
+  const p=(t-t0+0.03)/0.55; if(p<=0) return; const e=eOutExpo(p); const q=eIO((t-tEnd)/0.32); if(q>=1) return;
+  ctx.save(); ctx.globalAlpha=Math.min(1,e*1.3)*(1-q); const bl=(1-e)*26+q*22; ctx.filter=bl>0.3?`blur(${bl.toFixed(2)}px)`:'none';
+  const sc=1.12-0.12*e+0.08*q; const cy=base-o.size*0.35; ctx.translate(cx,cy); ctx.scale(sc,sc); ctx.translate(-cx,-cy);
+  txt(ctx,s,cx,base,{font:o.font,size:o.size,color:o.color,align:'center',shBlur:46,shY:8,shadow:'rgba(14,8,3,0.55)',glow:o.glow,glowBlur:60});
+  ctx.restore();
+}
+// ---- primitive 4: small word above a giant word: mask wipe + slide
+function kicker(ctx,s,cx,base,t,t0,tEnd,o){
+  const p=(t-t0+0.03)/0.45; if(p<=0) return; const e=eOutExpo(p); const q=eIn3((t-tEnd)/0.28); if(q>=1) return;
+  const w=measure(ctx,s,o.font,o.size);
+  ctx.save(); ctx.globalAlpha=(1-q); ctx.beginPath(); ctx.rect(cx+w/2+20-(w+40)*eOut3(p*1.2), base-o.size*1.3, (w+40)*eOut3(p*1.2), o.size*1.9); ctx.clip();
+  ctx.filter=(q*10+(1-e)*6)>0.3?`blur(${(q*10+(1-e)*6).toFixed(2)}px)`:'none';
+  txt(ctx,s,cx+(1-e)*60,base-q*20,{font:o.font,size:o.size,color:o.color||WHITE,align:'center'}); ctx.restore();
+}
+// ---- primitive 5: frosted-glass product tag with leader line (tracked)
+function glassTag(ctx,fctx,P,label,t,t0,t1){
+  if(!P||t<t0-0.01||t>t1+0.6) return; const [x,y]=P;
+  const pin=eOutExpo((t-t0)/0.5), pl=eIO((t-t0-0.10)/0.45), pt=eOutExpo((t-t0-0.38)/0.55), out=eIO((t-t1)/0.45);
+  const len=190, size=44, tw=measure(ctx,label,'MorB',size), pw=tw+92, ph=78, px=x-30, py=y-len-ph-6;
+  ctx.save();
+  // pulse ring + dot
+  const da=pin*(1-out); if(da>0){ ctx.globalAlpha=da;
+    const ring=((t-t0)%1.4)/1.4; ctx.beginPath(); ctx.arc(x,y,10+ring*22,0,7); ctx.strokeStyle=`rgba(255,207,58,${(1-ring)*0.8})`; ctx.lineWidth=2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x,y,9,0,7); ctx.fillStyle=YEL; ctx.shadowColor='rgba(255,190,40,0.8)'; ctx.shadowBlur=16; ctx.fill(); ctx.shadowBlur=0;
+    ctx.beginPath(); ctx.arc(x,y,3.5,0,7); ctx.fillStyle=WHITE; ctx.fill(); }
+  // line
+  const top=y-12-len*pl, bot=y-12-len*out;
+  if(pl>0&&top<bot){ ctx.globalAlpha=1; const g=ctx.createLinearGradient(0,bot,0,top); g.addColorStop(0,'rgba(255,207,58,0.95)'); g.addColorStop(1,'rgba(255,255,255,0.9)');
+    ctx.beginPath(); ctx.moveTo(x,bot); ctx.lineTo(x,top); ctx.strokeStyle=g; ctx.lineWidth=2.5; ctx.stroke(); }
+  // glass pill grows from the line
+  const pa=pt*(1-eIO((t-t1+0.15)/0.35));
+  if(pa>0){ const wNow=ph+(pw-ph)*eOut3((t-t0-0.38)/0.5);
+    ctx.globalAlpha=pa; ctx.beginPath(); ctx.roundRect(px,py,wNow,ph,ph/2);
+    ctx.fillStyle='rgba(255,255,255,0.16)'; ctx.fill(); ctx.strokeStyle='rgba(255,255,255,0.55)'; ctx.lineWidth=2; ctx.stroke();
+    fctx.globalAlpha=pa; fctx.beginPath(); fctx.roundRect(px,py,wNow,ph,ph/2); fctx.fillStyle='#fff'; fctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.roundRect(px,py,wNow,ph,ph/2); ctx.clip();
+    ctx.beginPath(); ctx.arc(px+wNow-36,py+ph/2,8,0,7); ctx.fillStyle=YEL; ctx.fill();
+    const tp=eOut3((t-t0-0.55)/0.4); ctx.globalAlpha=pa*tp; ctx.filter=`blur(${((1-tp)*6).toFixed(2)}px)`;
+    txt(ctx,label,px+wNow-60+(1-tp)*16,py+ph/2+16,{font:'MorB',size,color:WHITE,align:'right',shBlur:10,shY:2,shadow:'rgba(0,0,0,0.35)'});
+    ctx.restore(); }
+  ctx.restore();
+}
+// ================= TIMELINE (0–5 s preview section) =================
+const CAP={cx:540, smallBase:1188, heavyBase:1322, small:50, heavy:122};
+function scene(fc,bc,xc,t,f){
+  // shot 1: kicker + giant «خـــاص» behind her
+  kicker(fc,'طراحی‌های',540,372,t,0.00,1.46,{font:'MorX',size:76});
+  giant(bc,'خــاص',490,660,t,0.80,1.46,{font:'MorK',size:300,color:YEL,glow:'rgba(255,186,30,0.45)'});
+  // shot 2: walnut bar context line + sliding keywords + glass tag
+  barLine(fc,null,[['و',1.80],['کیفیتی',1.94],['که',2.60],['از',2.74],['نزدیک',2.94]],t,4.50,{cx:CAP.cx,base:CAP.smallBase,size:CAP.small});
+  heavyLine(fc,[['عاشقش',3.48,YEL],['می‌شی',4.22,YEL]],t,4.50,{cx:CAP.cx,base:CAP.heavyBase,font:'MorK',size:CAP.heavy});
+  glassTag(fc,xc,DATA.call.sofa2[f],'مبل کلاسیک',t,2.10,4.30);
+}
+window.renderFrame=function(i){
+  const t=i/FPS, f=Math.min(i,DATA.SRC_N-1);
+  const fc=document.getElementById('front').getContext('2d'), bc=document.getElementById('back').getContext('2d'), xc=document.getElementById('frost').getContext('2d');
+  for(const c of [fc,bc,xc]){c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.filter='none';c.clearRect(0,0,W,H);}
+  scene(fc,bc,xc,t,f);
+  return ['front','back','frost'].map(id=>document.getElementById(id).toDataURL('image/png'));
+};
+window.setData=d=>{DATA=d};
+</script></body></html>
