@@ -1,0 +1,2 @@
+Morabba (Black, Heavy, ExtraBold, Bold, Light) is licensed and NOT committed: put Morabba-<Weight>.ttf into fonts/.
+Anton-Regular.ttf (OFL) is included.

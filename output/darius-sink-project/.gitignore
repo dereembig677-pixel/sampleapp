@@ -1,0 +1,11 @@
+fonts/Morabba-*
+frames/
+matte_raw/
+matte/
+gfx/
+renders/parts/
+renders/test5_video.mp4
+audio/*.wav
+matte_*.log
+__pycache__/
+renders/*.mp4
