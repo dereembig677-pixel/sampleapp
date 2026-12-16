@@ -1,3 +1,7 @@
-Music: "Trapanomics" - Mixkit (mixkit.co/free-stock-music), Mixkit Free License. Used from 12.75 s.
+Music: "Trapanomics" - Mixkit (mixkit.co/free-stock-music), Mixkit Free License.
+  Used from 12.75 s; at 38.01 s it jumps back 8 bars (12.8 s) to fit the 35.17 s edit.
 SFX (Mixkit Free License): 1440 Camera digital shutter, 1022 Intro text glitch, 1491 whoosh.
-Font: Anton by Vernon Adams, SIL Open Font License (fonts/Anton-OFL is on fonts.google.com).
+Font: Anton by Vernon Adams, SIL Open Font License (fonts.google.com/specimen/Anton).
+Map: Iran outline from world-atlas countries-50m.json (Natural Earth, public domain), smoothed.
+Card photos (assets/*.jpg): crops of the client's own raw footage.
+Person matte: rembg u2net_human_seg (MIT). Word timing: wav2vec2-large-xlsr-53-persian (Apache-2.0) CTC alignment.

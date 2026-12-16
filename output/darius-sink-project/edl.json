@@ -1,10 +1,26 @@
 {
+ "note": "segments are source ranges in order; output time is their concatenation (audio). zoom 1.0 = full 1296x2304 frame. vlead: the picture cut comes this many seconds before the audio cut (J-cut; negative = L-cut), so picture cuts land exactly on the cuts already in the raw clip (14.667, 21.30, 28.267).",
  "segments": [
-  {"out": 0.0, "dur": 0.9, "src": 0.0, "zoom": [1.0, 1.03], "center": [0.5, 0.45]},
-  {"out": 0.9, "dur": 3.0, "src": 0.9, "zoom": [1.10, 1.13], "center": [0.53, 0.47]},
-  {"out": 3.9, "dur": 1.45, "src": 3.9, "zoom": [1.0, 1.03], "center": [0.5, 0.5]}
+  {"src": 0.00,  "end": 0.90,  "zoom": [1.00, 1.03], "center": [0.50, 0.45]},
+  {"src": 0.90,  "end": 3.90,  "zoom": [1.10, 1.13], "center": [0.53, 0.47]},
+  {"src": 3.90,  "end": 7.90,  "zoom": [1.00, 1.03], "center": [0.50, 0.50]},
+  {"src": 8.42,  "end": 14.80, "zoom": [1.06, 1.12], "center": [0.50, 0.50]},
+  {"src": 15.08, "end": 16.75, "zoom": [1.00, 1.05], "center": [0.50, 0.50], "vlead": 0.133},
+  {"src": 16.75, "end": 17.95, "zoom": [1.42, 1.46], "center": [0.55, 0.30]},
+  {"src": 17.95, "end": 20.02, "zoom": [1.00, 1.05], "center": [0.50, 0.50]},
+  {"src": 20.02, "end": 20.95, "zoom": [1.15, 1.18], "center": [0.50, 0.50]},
+  {"src": 21.18, "end": 28.267, "zoom": [1.04, 1.12], "center": [0.50, 0.50], "vlead": -0.12},
+  {"src": 28.267, "end": 30.36, "zoom": [1.00, 1.03], "center": [0.50, 0.45]},
+  {"src": 30.36, "end": 36.20, "zoom": [1.08, 1.14], "center": [0.50, 0.45]}
  ],
- "floods": [{"t0": 2.40, "t1": 3.9, "dur": 0.3, "y_full": 0.30, "y_end": 0.58}],
- "outlines": [{"t0": 0.10, "t1": 0.66}, {"t0": 3.95, "t1": 4.5}],
- "flashes": [{"t": 0.0, "kind": "flicker"}, {"t": 0.9, "kind": "white"}, {"t": 3.9, "kind": "sil"}]
+ "flashes": [{"src": 0.0, "kind": "flicker"}, {"src": 0.90, "kind": "white"}, {"src": 3.90, "kind": "sil"},
+             {"src": 8.42, "kind": "white"}, {"src": 14.947, "kind": "white"}, {"src": 21.30, "kind": "white"},
+             {"src": 28.267, "kind": "white"}, {"src": 30.36, "kind": "sil"}],
+ "outlines": [{"src0": 0.10, "src1": 0.66}, {"src0": 3.95, "src1": 4.50}, {"src0": 28.31, "src1": 28.86}, {"src0": 30.40, "src1": 30.95}],
+ "floods": [{"src0": 2.40, "src1": 3.90, "dur": 0.30, "y_full": 0.30, "y_end": 0.58},
+            {"src0": 6.20, "src1": 7.90, "dur": 0.30, "y_full": 0.42, "y_end": 0.64},
+            {"src0": 28.30, "src1": 30.36, "dur": 0.30, "y_full": 0.32, "y_end": 0.60}],
+ "blobs": [0.0, 5.40, 11.50, 20.02, 23.06, 27.42],
+ "giants": [2.58, 6.30, 28.62],
+ "cards": [12.17, 12.87, 23.28, 24.54, 26.56]
 }

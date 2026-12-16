@@ -9,3 +9,6 @@ audio/*.wav
 matte_*.log
 __pycache__/
 renders/*.mp4
+renders/check/
+renders/*.log
+ext.log
