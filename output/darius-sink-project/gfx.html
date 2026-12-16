@@ -199,6 +199,43 @@ function highlight(t, f, t0, t1){
   X.restore();
 }
 
+// ---------- final call to action (own look: dimmed frame, white 3D caps + tilted yellow sticker) ----------
+const CTA0 = 35.19;     // source time of output frame 1025 = last second of the reel
+function cta(t, t0){
+  const d = ease(t, t0, t0 + 0.15);
+  X.fillStyle = `rgba(0,0,0,${0.5*d})`; X.fillRect(0, 0, W, H);
+  // COMMENT: white Anton capitals with a deep yellow extrusion, letters snap up one after another
+  const word = 'COMMENT', size = 196, cy = 845, cx = MX0;
+  X.save(); X.font = `${size}px AN`; X.textBaseline = 'alphabetic';
+  const chars = [...word], tr = size*0.03, ws = chars.map(c => X.measureText(c).width);
+  let x = cx - (ws.reduce((a,b)=>a+b,0) + tr*(chars.length-1))/2; const base = cy + size*0.36;
+  chars.forEach((ch, i) => {
+    const p = ease(t, t0 + 0.02 + i*0.025, t0 + 0.24 + i*0.025);
+    if (p > 0){
+      X.save(); X.globalAlpha = p; X.translate(x, base + (1-p)*60); if (p < 1) X.filter = `blur(${(1-p)*10}px)`;
+      for (let k = 12; k >= 1; k--){ X.fillStyle = k > 6 ? '#7a5a00' : '#E0A800'; X.fillText(ch, k*0.6, k); }
+      X.shadowColor = 'rgba(0,0,0,0.5)'; X.shadowBlur = 24; X.fillStyle = '#fff'; X.fillText(ch, 0, 0);
+      X.restore();
+    }
+    x += ws[i] + tr;
+  });
+  X.restore();
+  // «سینک» sticker: tilted yellow box punches in (scale down to 1, no bounce), glow breathes
+  const p = ease(t, t0 + 0.2, t0 + 0.42); if (p > 0){
+    const txt = '«سینک»', fs = 150; X.save(); X.font = `${fs}px MB`; X.direction = 'rtl';
+    const tw = X.measureText(txt).width, bw = tw + 110, bh = 210, by = 1090;
+    X.translate(MX0, by); X.rotate(-4*Math.PI/180); const sc = 1.35 - 0.35*p; X.scale(sc, sc); X.globalAlpha = clamp(p*1.5);
+    const glow = 30 + 22*Math.sin(Math.max(0, t - t0 - 0.42)*7)**2;
+    X.shadowColor = 'rgba(255,212,0,0.9)'; X.shadowBlur = glow;
+    const g = X.createLinearGradient(0, -bh/2, 0, bh/2); g.addColorStop(0, '#FFE84D'); g.addColorStop(1, '#F2BF00');
+    X.fillStyle = g; rrect(-bw/2, -bh/2, bw, bh, 34); X.fill();
+    X.shadowBlur = 0; X.lineWidth = 6; X.strokeStyle = '#111'; X.stroke();
+    X.fillStyle = '#111'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText(txt, 0, 8);
+    X.restore();
+  }
+  chevron(t, MX0, 1330, 13, t0 + 0.35);
+}
+
 // ================= TIMELINE (source seconds) =================
 const MX0 = 520, MY = 1010;   // text axis 520: everything stays inside the Shorts safe zone x 60-900
 function render(t, layer, f){
@@ -279,6 +316,7 @@ function render(t, layer, f){
     mainWord(t, 'ارسال', MX0, MY, 210, 29.38);
   }
   // K 30.36–end  CTA: pill «این پایین» → main «بنویسید» → bar «قیمت و مشخصات کامل» → «براتون می‌فرستم»
+  if (t >= CTA0){ cta(t, CTA0); return; }      // last second: eye-catching COMMENT «سینک» call to action
   if (t >= 30.36){
     bar(t, 'این پایین', MX0 + 150, MY - 150, 82, 30.4, 30.5, 30.5, 30.85, {size: 54, font: 'MX'});
     mainWord(t, 'بنویسید', MX0, MY, 200, 30.92);
