@@ -7,4 +7,6 @@ Editing ideas: Pinterest / design-source research (fixed product tags, leader-li
 and the user's references 22-26 (two-tier captions, big number behind the subject, blur-in/blur-out).
 Pipeline: Whisper large-v3 -> CTC force-align (wav2vec2 Persian) -> Playwright canvas graphics (gfx.html)
 -> OpenCV compositor (comp.py: push-ins, zoom-through cuts, rembg matte for the number) -> ffmpeg mix, -14 LUFS.
+v2 (approved style): giant word behind subject, walnut-bar typed context lines, sliding glow keywords,
+frosted-glass product tags, zoom punches on keywords, number-window flash for «۳۰» (ref 22). No end card.
 No colour or light grading applied to the footage.
