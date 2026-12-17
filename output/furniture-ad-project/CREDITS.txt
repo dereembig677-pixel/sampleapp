@@ -10,3 +10,8 @@ Pipeline: Whisper large-v3 -> CTC force-align (wav2vec2 Persian) -> Playwright c
 v2 (approved style): giant word behind subject, walnut-bar typed context lines, sliding glow keywords,
 frosted-glass product tags, zoom punches on keywords, number-window flash for «۳۰» (ref 22). No end card.
 No colour or light grading applied to the footage.
+v3 (full video, Dec 17): client re-sent the full ad (lv_0_20261217084917.mp4, 27.7 s, 1080p). The first 3 shots
+(0-10.75 s) are new and edited in the approved style; the rest reuses the 4K source of v2, placed at 10.75 s
+(audio cross-correlation offset 10.737 s). Voice = the new file's audio. Script of the new part, checked by CTC
+scoring: «اینجا جاییه که قراره خونه‌ت رو خوشگل‌تر کنی، که قراره مبلمان خونه‌ت رو عوض کنی، قبلش این پیج رو فالو کن،
+که قراره با جدیدترین مدل‌های مبلمان…». Files: gfx3.html, render3.js, comp3.py, plan3.py, mkdata3.py.
