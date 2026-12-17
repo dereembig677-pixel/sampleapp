@@ -132,6 +132,8 @@ function icon(c,type,x,y,s,pop){
   if(type==='comment'){rr(c,-s*.9,-s*.7,s*1.8,s*1.25,s*.35);c.fill();c.stroke();c.beginPath();c.moveTo(-s*.35,s*.5);c.lineTo(-s*.55,s*.95);c.lineTo(0,s*.53);c.closePath();c.fill();
     c.shadowColor='transparent';c.fillStyle='#fff';for(let i=-1;i<=1;i++){c.beginPath();c.arc(i*s*.42,-s*.08,s*.12,0,7);c.fill()}c.restore();return}
   if(type==='pin'){P.moveTo(0,s*.95);P.bezierCurveTo(-s*.25,s*.45,-s*.7,s*.1,-s*.7,-s*.25);P.arc(0,-s*.25,s*.7,Math.PI,0);P.bezierCurveTo(s*.7,s*.1,s*.25,s*.45,0,s*.95);P.closePath();P.moveTo(s*.27,-s*.25);P.arc(0,-s*.25,s*.27,0,7,true)}
+  if(type==='shield'){P.moveTo(0,-s*.95);P.bezierCurveTo(s*.35,-s*.7,s*.6,-s*.68,s*.82,-s*.68);P.bezierCurveTo(s*.82,s*.15,s*.5,s*.65,0,s*.95);P.bezierCurveTo(-s*.5,s*.65,-s*.82,s*.15,-s*.82,-s*.68);P.bezierCurveTo(-s*.6,-s*.68,-s*.35,-s*.7,0,-s*.95);P.closePath();
+    c.fill(P);c.stroke(P);c.shadowColor='transparent';c.strokeStyle='#fff';c.lineWidth=s*.17;c.beginPath();c.moveTo(-s*.32,0);c.lineTo(-s*.06,s*.26);c.lineTo(s*.36,-s*.22);c.stroke();c.restore();return}
   if(type==='clock'){P.arc(0,0,s*.9,0,7);c.fill(P);c.stroke(P);c.shadowColor='transparent';c.strokeStyle='#fff';c.lineWidth=s*.16;c.beginPath();c.moveTo(0,-s*.55);c.lineTo(0,0);c.lineTo(s*.38,s*.2);c.stroke();c.restore();return}
   if(type==='cart'){c.lineWidth=s*.18;c.strokeStyle=iconFill(c,s);c.beginPath();c.moveTo(-s*.95,-s*.7);c.lineTo(-s*.6,-s*.7);c.lineTo(-s*.35,s*.3);c.lineTo(s*.7,s*.3);c.lineTo(s*.9,-s*.4);c.lineTo(-s*.5,-s*.4);c.stroke();
     c.beginPath();c.arc(-s*.2,s*.68,s*.16,0,7);c.arc(s*.55,s*.68,s*.16,0,7);c.fill();c.restore();return}
@@ -265,12 +267,12 @@ function render(t){
       staticDraw(()=>icon(C,'check',CX-235,Y.pill+105,34,prog(t,13.0,8*F)));}
     ctx.restore();
   }
-  // 5. «ما خودمون واست انجام می‌دیم / و به زمانت / بهت تحویل می‌دیم»  -> 16.433 cut
+  // 5. «ما خودمون واست انجام می‌دیم / و به ضمانت / بهت تحویل می‌دیم»  -> 16.433 cut
   if(t>=13.40&&t<16.433){
     if(t<14.90) writeOn(t,[['ما',13.38],['خودمون',13.52],['واست',13.82],['انجام',14.12],['می‌دیم',14.54]],CX,Y.kick,56,{alpha:1-prog(t,14.78,4*F)});
     if(t>=14.84){
-      const k5=writeOn(t,[['و',14.88],['به',15.00],['زمانت',15.14]],CX,Y.kick+10,56);
-      staticDraw(()=>icon(C,'clock',CX-k5.w/2-40,Y.kick+8,26,prog(t,15.20,8*F)));
+      const k5=writeOn(t,[['و',14.88],['به',15.00],['ضمانت',15.14]],CX,Y.kick+10,56);
+      staticDraw(()=>icon(C,'shield',CX-k5.w/2-40,Y.kick+8,26,prog(t,15.20,8*F)));
       if(t>=15.50){haze(CX,Y.neon+90,420,250,eOut(prog(t,15.50,10*F)));
         writeOn(t,[['بهت',15.60]],CX+255,Y.neon-30,56);
         neon(t,'تحـــویل',CX-20,Y.neon+60,146,15.72,{unlit:2});sparks(t,15.80,CX-20,Y.neon+60,280,90,16,5);
@@ -284,7 +286,7 @@ function render(t){
     flyIn(t,16.48,10,[-320,cy+40],[CX-196,cy],-.12,()=>carCard(C,IMG.pride,cw,ch,1));
     neon(t,'پراید',CX-196,cy+ch/2+64,78,16.64,{unlit:2});
     flyIn(t,16.98,10,[1400,cy+40],[CX+196,cy],.12,()=>carCard(C,IMG.lc,cw,ch,1));
-    neon(t,'لندکروزر',CX+196,cy+ch/2+64,72,17.10,{unlit:2,font:'blk'});
+    neon(t,'لندکروز',CX+196,cy+ch/2+64,72,17.10,{unlit:2,font:'blk'});
     neon(t,'=',CX,cy+ch/2+60,90,17.56,{font:'blk'});
     if(t>=17.62){haze(CX,Y.pill+150,380,150,eOut(prog(t,17.62,8*F)));
       neon(t,'هیچ فرقی',CX,Y.pill+130,108,17.70,{font:'blk',flicker:18.45});sparks(t,17.74,CX,Y.pill+130,260,80,16,6);
