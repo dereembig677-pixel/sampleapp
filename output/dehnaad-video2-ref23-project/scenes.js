@@ -137,17 +137,6 @@ const PAN=[0,1,2,3,4,5,6,2,0];
 function hook(t){
   if(t<0.2||t>5.0) return;
   const out=1-eIn(lin(t,4.82,4.98));
-  if(isB()&&t>2.4){
-    // B-roll collage wall behind the speaker (ref 1.3-4.8)
-    for(let i=0;i<9;i++){
-      const c=i%3, r=Math.floor(i/3), at=2.42+[0,2,4,1,3,5,2,4,6][i]*0.07, p=eOut(lin(t,at,at+0.35));
-      if(p<=0) continue;
-      const im=document.getElementById('p'+PAN[i]), x=c*364-4, y=r*644-4;
-      X.save(); X.globalAlpha=p*out*0.92; X.filter=`blur(${(1-p)*10}px)`;
-      X.translate(x+180,y+320); X.scale(1.06-0.06*p,1.06-0.06*p); X.drawImage(im,-180,-320,360,640);
-      X.restore();
-    }
-  }
   if(isF()){
     // ring arcs building around the hero (ref «20» intro)
     const cx=540, cy=985;

@@ -30,3 +30,4 @@ Scenes (see `scenes.js`):
 
 v2 (user corrections): original colour/light; new 9 s graphic; no background music; dark soft halos for text on white walls;
 removed stray outline circles, «کی؟»; bigger tag and pill second-line text; «دهـناد» off the frame edge.
+v3 (user correction): the staff-photo collage behind him at 2.4–5 s was removed (the matte cut the photos off around him).

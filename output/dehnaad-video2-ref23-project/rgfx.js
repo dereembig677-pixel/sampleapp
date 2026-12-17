@@ -5,7 +5,7 @@
 //   outroot/gfx/   front pass (text, stickers' labels, subtitles)
 const {chromium}=require('playwright'); const fs=require('fs');
 const W='/tmp/claude-0/s/175998105372/scratchpad/w3/';
-const inB=t=>(t>=2.4&&t<5.0)||(t>=5.25&&t<6.5);
+const inB=t=>(t>=5.25&&t<6.5);
 const inM=t=>(t>=4.3&&t<5.0);
 (async()=>{
   const [a,b,out,...times]=process.argv.slice(2);
