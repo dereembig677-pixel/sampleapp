@@ -29,6 +29,15 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
   Ask or check context before picking a pun-based interpretation. Car names/labels: use what the user says.
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
+  Also supplied later: Morabba Light/Bold/ExtraBold/Black/Heavy and Peyda Bold/Black (headlines in Morabba,
+  subtitles in Peyda Bold, card words in Peyda Black). At most two font families per video.
+- **Nothing may cover the speaker's face** (text, stickers, scribbles, badges). Put hook graphics *behind*
+  the subject with a person matte; keep labels on clear wall beside the head; run the face-overlap check.
+- **No sound effects unless asked** - the user removed all SFX from the Dehnaad reel. Voice + quiet bed.
+- List / keyword moments: premium, creative elements (frosted glass cards worked); flat glossy stickers
+  looked cheap. Strike-throughs: hand-drawn marker strokes, not a thin line.
+- Before building an effect: research it online, compare the edit with the reference side by side, and
+  watch the finished render yourself to find bugs. Details: `edit-video/persian-motion-playbook.md`.
 - Never use Gemini / Nano Banana for any asset.
 - **Independent styles stay independent.** When the user marks a reference as its own style (e.g. ref 22,
   "Mahsa media"), apply only that reference's rules - never blend in Joseph's style, rules, presets or
@@ -126,4 +135,7 @@ and 21 reusable rules: [`references/22-…breakdown.md`](references/22-mahsa-med
 - Sound: quiet music bed, only two sub-bass impacts (the reversal and the list climax), light whooshes.
 - Weak points: visible morph-cut warp in the hook, some sticker words land 0.5–0.7 s late, a 10 s graphics-free
   stretch.
+- **Applied** in the Dehnaad payroll reel (`output/dehnaad-reel-ref22-project/`). The user's corrections to this
+  style: drop the SFX; replace the glossy diamonds with frosted-glass cards; put the opening headline and the
+  sparkle stars behind the speaker; keep every label off the face; draw the strike-through as a two-stroke marker.
 

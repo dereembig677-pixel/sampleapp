@@ -11,6 +11,19 @@ Yes → load `joseph-editing-style` and follow it. No → use their standing sty
 
 Arguments (optional): the user's brief, timeline notes, fonts, references.
 
+**Also read `persian-motion-playbook.md`** (in this folder) before any Persian talking-head edit or any edit
+with designed motion graphics: the user's feedback rules, Persian type tricks, the element catalogue with exact
+recipes, the behind-subject / glass layer pipeline and the QC that catches real bugs. Working code: `toolkit/`.
+
+## Hard rules from the user's feedback
+- **Nothing over the face** - no text, sticker, scribble or badge. Run `toolkit/facecheck.py` on every render.
+- **No sound effects unless the user asks** (or the chosen style needs them - then ask). Voice + quiet music bed.
+- **Research the effect online before building it**, compare the edit side by side with the reference, cite sources.
+- **Watch your own render** (4 fps sheets of the whole video + full-res crops of each designed moment) and fix
+  bugs before delivering.
+- Opening hook graphics look best **behind the subject** (person matte); list items as **premium elements**
+  (e.g. frosted glass), not flat stickers; a strike-through is a **hand-drawn marker**, not a thin line.
+
 ## 0. Make sure the tools exist
 The cloud container is wiped between sessions. If `~/.claude/skills/ffmpeg-skill` is missing, run
 `bash scripts/install-video-skills.sh` first (installs all 15 video repos as skills, yt-dlp, Whisper,
@@ -44,11 +57,13 @@ faster-whisper, PyTorch). For Persian subtitle alignment also `pip install trans
    (check ambiguous words in context, e.g. «بکس» in a garage = socket, not boxing).
 4. **B-roll**: free licensed sources (Mixkit works from this container; Pexels/Pixabay block bots).
    Never Gemini / Nano Banana. Credit sources in `CREDITS.txt`.
-5. **Build**: graphics in an HTML canvas page with a deterministic `render(t)`, rendered with Playwright to
-   transparent PNGs; composite in Python/OpenCV (zooms, B-roll, VFX, matte); render in parallel workers.
-6. **Sound**: speech dominant and clean (limit clipping), light ducked music, sparse SFX on real moments;
-   loudness -14 LUFS, true peak ≤ -1 dB.
-7. **QC before delivering**: the graphic-design-principles checklist, full contact sheets, black/freeze detection, subtitle sync, Persian RTL/ZWNJ/
-   digits, safe zone, audio balance. Fix and re-render.
+5. **Build**: graphics in an HTML canvas page with a deterministic `render(t, pass)` (behind / mask / front),
+   rendered with Playwright to transparent PNGs; person matte with rembg `u2net_human_seg`; composite in
+   Python/OpenCV (zooms, B-roll, VFX, matte, glass frosting); render in parallel workers (`toolkit/`).
+6. **Sound**: speech dominant and clean (limit clipping), light ducked music ~19 dB under the voice; **no SFX
+   unless asked**; loudness -14 LUFS, true peak ≤ -1 dB (limit at 0.84 before AAC).
+7. **QC before delivering**: the graphic-design-principles checklist, full contact sheets (4 fps, whole video),
+   face-overlap check, black/freeze detection, subtitle sync, Persian RTL/ZWNJ/digits, text widths measured,
+   safe zone, audio balance, no long frozen ending. Fix and re-render.
 8. **Deliver**: 1080×1920 H.264 + AAC, < 100 MB if it goes into git; save the render project in
    `output/<name>-project/` (never commit licensed fonts); commit, push, send the file.
