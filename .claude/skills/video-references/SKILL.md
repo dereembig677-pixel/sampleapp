@@ -36,6 +36,10 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - **No sound effects unless asked** - the user removed all SFX from the Dehnaad reel. Voice + quiet bed.
 - List / keyword moments: premium, creative elements (frosted glass cards worked); flat glossy stickers
   looked cheap. Strike-throughs: hand-drawn marker strokes, not a thin line.
+- **A newly sent reference replaces the old one.** If the user sends a new reference in the middle of an edit and
+  says "don't use this editing template", "this template" means the one you were using (the OLD reference):
+  study the NEW video frame by frame and edit in its style (layouts, motion and palette). Ask if unsure;
+  never assume "palette only" (this mistake was made with ref 23).
 - Before building an effect: research it online, compare the edit with the reference side by side, and
   watch the finished render yourself to find bugs. Details: `edit-video/persian-motion-playbook.md`.
 - Never use Gemini / Nano Banana for any asset.
@@ -139,3 +143,45 @@ and 21 reusable rules: [`references/22-…breakdown.md`](references/22-mahsa-med
   style: drop the SFX; replace the glossy diamonds with frosted-glass cards; put the opening headline and the
   sparkle stars behind the speaker; keep every label off the face; draw the strike-through as a two-stroke marker.
 
+
+## 23-warm-espresso-orange-palette-arabic-talking-head.mp4 - STYLE reference: warm studio talking head (17.3 s, 720×1280, Arabic)
+A full editing-style reference (layouts, motion and palette). Used for the Dehnaad office video (video 2).
+Arabic woman in an armchair, dark studio, amber lamps. No running subtitles: only key words become graphics.
+Frame-by-frame timeline (y given for a 1080 × 1920 frame):
+- **0-0.85:** big number «20» (orange gradient, heavy) counts/builds at the top with a small white stacked label
+  «بعد/سنة» to its right. Behind it, 3 concentric **ring arcs** (thick translucent orange, medium, thin cream)
+  sweep and rotate in, then disappear by about 1 s.
+- **1.0-1.4:** a **white pill** grows from a blurred dot into a capsule at chest level: heavy dark text «الطب», light grey
+  edge, soft shadow. An **orange circle badge with a white plus** pops in on its top edge.
+- **1.3-4.8:** a **B-roll collage wall** (3 × 3 photo panels, warm sepia, one purple-tinted) fades in panel by panel
+  **behind the speaker** (she is matted in front). The number and the pill stay on top.
+- **2.6-4.8:** **vertical words** rotated 90° (reading bottom to top): «معلومات» in a tall frosted-glass capsule sliding
+  up from the bottom-right, and «مدرسة» top-left with a thin outline circle.
+- **4.87 cut** to a closer framing (a digital crop). One pale flash frame; the next headline is already entering, blurred.
+- **4.9-7.4:** «طريقـــة» in a **Light** weight, cream→peach with an amber glow and a long **kashida** placed so the
+  kashida passes **behind her head** (the letters sit either side). Reveal: the kashida line appears first, then the
+  letter groups at both ends. Small bold white words added above («بالتفكير») and below («بالتشخيص»).
+- **7.43 cut** to wide. «مواقـــف» heavy orange gradient with an orange underline stroke, at mid-body, with small white
+  «علمتك اشياء» below, word by word.
+- **8.8-10.4:** a big **flat orange semicircle** rises from the bottom-left with a white **line icon** (book), and
+  white **curved text** «ما بتنعطا بالكتب» runs along its arc, rotating clockwise.
+- **10.47 cut** to MCU. A **white pill** with heavy dark text «هذا هو المحتوى» plus a **grey second line**, grown from a
+  blurred dot, at chest level. Thin outline circles at the top-right and bottom-left corners.
+- **13.4 cut** to wide. A small **orange tag** (flat box with a small tail underneath, white Instagram icon and
+  «epopee.ae») grows from a thin orange bar at chest level.
+- **15.0-17.0:** «خبرتـــك» Light glowing cream behind the head, then «لاســم» large peach glow with small «بيعيش»
+  above and «اونلاين» below. **17.0** fade to black.
+- **Cuts:** only hard cuts between crops of the same take (wide / close / MCU), about every 2.5-3 s. No other transitions.
+- **Grade:** deep warm espresso, low key. Shadows `#0B0704`, base `#24170E` / `#2F1E15`, mids `#3A281C` /
+  `#5A4436`, warm highlights `#C69883` (skin) / `#CAA38F` (chair).
+- **One accent:** flat orange `#FD8C48`. Hero type: peach `#FFC39A` → orange `#FD8C48` (heavy) or cream `#FFF6EE` →
+  `#FFD3B2` (Light), with a soft amber outer glow. Secondary: white text, white pills with dark-brown text.
+- **Sound:** voice with a soft music bed.
+- **Weak points:** the pill text is small for mobile; Arabic vertical words are hard to read.
+- **Applied (Dehnaad video 2):**
+  - bright, cool office footage graded to warm beige: highlight roll-off (knee 0.42), × 0.83, gamma 1.12,
+    saturation 0.78, BGR × (0.66, 0.86, 1.14), brown shadows, and a 42 % vignette;
+  - in a walking shot the head sways ±300 px, so the kashida-behind-head trick only works in static shots;
+    the hero went to chest level there;
+  - the collage was made from the video's own B-roll frames;
+  - Morabba Light/Heavy plus Peyda only.

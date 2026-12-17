@@ -129,3 +129,34 @@ footage (zoom/blur/colour world) → bottom gradient
   show the feature being spoken about.
 - Render the graphics in 4 parallel Playwright workers. The compositor streams frames from ffmpeg readers
   (≈ 6 min for 37 s). Re-render only the changed frame ranges while iterating.
+
+## 8. Reference-23 element kit (warm studio style): `toolkit/gfx-ref23.html`
+- **A new reference replaces the old one.** "Don't use this editing template" sent with a new video means
+  "stop using the old reference's template". Study the new video frame by frame and edit in its style.
+- **Kashida headline behind the head** (`kashWord`):
+  - split the word into a right group, tatweels and a left group, and measure each with `tw`;
+  - pick the tatweel count so the head sits inside the kashida and both groups stay visible;
+  - reveal with a clip rect that grows outward from the kashida centre, plus blur → sharp;
+  - draw in the behind pass (the person matte occludes the kashida).
+  - Only in **static** shots. Measure the head span from the matte (`band=m[y0:y1]>128`). In a walking shot it
+    swung from x 190 to 830, so the word went in front at chest level instead.
+- **Light-weight glow type:** Morabba Light, fill cream `#FFF6EE` → `#FFD3B2`, drawn twice (amber shadow blur 34, then
+  a tighter blur 12 at 55 % alpha).
+- **White pill** (`pill`):
+  - grows from a blurred dot; capsule width animates from h to the full width;
+  - fill white → `#EDE7E2`, grey edge, soft shadow;
+  - optional grey second line;
+  - orange badge (white ring, orange disc, white line icon) on the top edge.
+- **Orange tag** (`tagBox`): a thin 8 px bar widens, then grows in height; a small tail underneath; white icon and text.
+- **Curved text on an orange semicircle** (`team`):
+  - render the RTL string once to an offscreen canvas (shaping stays correct);
+  - draw it in 3 px columns, each translated onto the arc and rotated by its angle, with
+    angle = rot + (x − w)/R, so the right end of the string leads;
+  - increase `rot` over time to rotate clockwise;
+  - keep only the angles that fall on screen.
+- **Vertical word on glass** (`vGlass`): a capsule in the mask pass (frosted by the compositor) and white text rotated
+  −90° in the front pass.
+- **Collage behind the speaker:** 3 × 3 panels cut from the video's own B-roll (`crop` + `scale=360:640`, JPG data
+  URLs), multiply-tinted sepia (one purple), staggered blur-in, in the behind pass.
+- **Cuts instead of effects:** in the compositor, `zc(t)` returns (zoom, centre) per segment; hard punch-ins of
+  1.08-1.15 at sentence starts imitate the reference's crop cuts.
