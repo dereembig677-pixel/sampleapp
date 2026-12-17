@@ -103,15 +103,9 @@ def source(t,f):
     z,cc=zc(t)
     img=raw.get(min(f,N-1)).astype(np.float32)
     img=scale_about(img,z,cc)
-    return np.clip(grade(img),0,255)
+    return img            # original colour and light (user: don't change them)
 
-def post(img,t,f):
-    if 24.78<=t<25.95:   # the source's red light leak -> calm dip through espresso dark (ref 23 uses no flashy transitions)
-        p=lin(t,24.78,25.95); a=math.sin(math.pi*p)**0.6*0.95
-        lum=(0.11*img[...,0]+0.59*img[...,1]+0.30*img[...,2])[...,None]
-        flat=lum*np.array([0.55,0.75,1.0],np.float32)*0.5
-        img=img*(1-a)+(flat*0.35+np.array([14,23,36],np.float32)*0.65)*a
-    return img
+def post(img,t,f): return img   # the source's own transitions (incl. its light leak) are kept as shot
 
 def layer(path):
     if not os.path.exists(path): return None,None
@@ -132,7 +126,6 @@ def frost(img,Ma):
 def frame(f):
     t=f/FPS
     img=source(t,f)
-    if t<33.07: img=img*(1-grad_a)+grad_col*grad_a
     bc,ba=layer(GR+f'gfxB/g{f:05d}.png')
     if bc is not None:
         c_=img*(1-ba)+bc*ba; m=person_matte(t,f); img=c_ if m is None else c_*(1-m)+img*m

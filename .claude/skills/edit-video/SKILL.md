@@ -17,7 +17,10 @@ recipes, the behind-subject / glass layer pipeline and the QC that catches real 
 
 ## Hard rules from the user's feedback
 - **Nothing over the face** - no text, sticker, scribble or badge. Run `toolkit/facecheck.py` on every render.
-- **No sound effects unless the user asks** (or the chosen style needs them - then ask). Voice + quiet music bed.
+- **No sound effects and no background music unless the user asks** (or the chosen style needs them - then ask).
+  Default audio = the original voice, loudness-normalised.
+- **Keep the footage's original colour and light** - no grade, vignette, colour wash or gradient over the video unless
+  asked; even a reference's "look" is applied to the graphics, not the footage. Check text contrast on the bright original.
 - **Research the effect online before building it**, compare the edit side by side with the reference, cite sources.
 - **Watch your own render** (4 fps sheets of the whole video + full-res crops of each designed moment) and fix
   bugs before delivering.
@@ -60,7 +63,7 @@ faster-whisper, PyTorch). For Persian subtitle alignment also `pip install trans
 5. **Build**: graphics in an HTML canvas page with a deterministic `render(t, pass)` (behind / mask / front),
    rendered with Playwright to transparent PNGs; person matte with rembg `u2net_human_seg`; composite in
    Python/OpenCV (zooms, B-roll, VFX, matte, glass frosting); render in parallel workers (`toolkit/`).
-6. **Sound**: speech dominant and clean (limit clipping), light ducked music ~19 dB under the voice; **no SFX
+6. **Sound**: speech dominant and clean (limit clipping), no music bed unless asked; **no SFX
    unless asked**; loudness -14 LUFS, true peak ≤ -1 dB (limit at 0.84 before AAC).
 7. **QC before delivering**: the graphic-design-principles checklist, full contact sheets (4 fps, whole video),
    face-overlap check, black/freeze detection, subtitle sync, Persian RTL/ZWNJ/digits, text widths measured,

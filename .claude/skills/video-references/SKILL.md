@@ -33,7 +33,11 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
   subtitles in Peyda Bold, card words in Peyda Black). At most two font families per video.
 - **Nothing may cover the speaker's face** (text, stickers, scribbles, badges). Put hook graphics *behind*
   the subject with a person matte; keep labels on clear wall beside the head; run the face-overlap check.
-- **No sound effects unless asked** - the user removed all SFX from the Dehnaad reel. Voice + quiet bed.
+- **No sound effects and no background music unless asked** - the user removed all SFX from the Dehnaad reel and the
+  music bed from Dehnaad video 2. Default audio = the original voice track, loudness-normalised only.
+- **Don't change the footage's colour and light** (no grade, no vignette, no colour washes, no gradient over the
+  footage) unless asked. Make graphics readable on the original image instead: soft dark halo shadows behind white
+  or cream text, heavier weights, orange instead of cream on white walls. Keep the source's own transitions.
 - List / keyword moments: premium, creative elements (frosted glass cards worked); flat glossy stickers
   looked cheap. Strike-throughs: hand-drawn marker strokes, not a thin line.
 - **A newly sent reference replaces the old one.** If the user sends a new reference in the middle of an edit and
