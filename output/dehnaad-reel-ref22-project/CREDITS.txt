@@ -1,3 +1,4 @@
 Footage: user's raw talking-head take and their app screen recording (salary.dehnaad.dev); brand logo supplied by the user.
-Music bed and all sound effects: synthesized in audio.py (no third-party samples).
+Music bed: synthesized in audio.py (no third-party samples). No sound effects (v2).
+Person matte: rembg (MIT) with the u2net_human_seg model.
 Style: reference 22 (.claude/skills/video-references/references/22-...breakdown.md) - independent style, not Joseph.

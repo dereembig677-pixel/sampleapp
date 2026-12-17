@@ -1,9 +1,10 @@
 import cv2, numpy as np, subprocess, sys, os, math
 S='/tmp/claude-0/s/175998105372/scratchpad/'
 W=S+'work/'; SRC=S+'src/'
-FPS=30; DUR=37.9; N=int(round(DUR*FPS)); H,Wd=1920,1080
+FPS=30; DUR=37.4; N=int(round(DUR*FPS)); H,Wd=1920,1080
 OUT=sys.argv[1] if len(sys.argv)>1 else W+'video_noaudio.mp4'
-ONLY=[float(x) for x in sys.argv[2:]]  # optional: render only these times to PNGs
+ONLY=[float(x) for x in sys.argv[2:]]
+GR=os.environ.get('GFX',W)  # root holding gfx/ gfxB/ gfxM/  # optional: render only these times to PNGs
 
 def clamp(v,a=0.,b=1.): return max(a,min(b,v))
 def lin(t,a,b): return clamp((t-a)/(b-a))
@@ -195,16 +196,55 @@ def post(img,t,f):
         img=img*(1-A)+np.array([238,240,244],np.float32)*A
     return img
 
+def layer(path):
+    if not os.path.exists(path): return None,None
+    gx=cv2.imread(path,cv2.IMREAD_UNCHANGED)
+    if gx is None: return None,None
+    return gx[...,:3].astype(np.float32), gx[...,3:4].astype(np.float32)/255
+
+def person_matte(t,f):
+    """rembg (u2net_human_seg) matte of the raw frame, moved by the same zoom/blur as the footage"""
+    if 14.5<=t<23.42: return None
+    mp=W+f'mattes/m{f:05d}.png'
+    if not os.path.exists(mp): return None
+    m=cv2.imread(mp,0)
+    m=m.astype(np.float32)/255
+    m=scale_about(m,zoom(t),centre(t))
+    m=cv2.GaussianBlur(m,(0,0),max(1.2,blur(t)))
+    return m[...,None]
+
+def frost(img,Ma):
+    """frosted glass inside the mask: heavy blur of what is behind + white veil + a little saturation"""
+    ys,xs=np.where(Ma>0.003)
+    if not len(ys): return img
+    y0=max(0,ys.min()-90); y1=min(H,ys.max()+90); x0=max(0,xs.min()-90); x1=min(Wd,xs.max()+90)
+    reg=img[y0:y1,x0:x1]
+    fr=cv2.GaussianBlur(reg,(0,0),22)
+    mean=fr.mean(axis=2,keepdims=True); fr=mean+(fr-mean)*1.35
+    fr=fr*0.84+255*0.14
+    a=Ma[y0:y1,x0:x1,None]
+    out=img.copy(); out[y0:y1,x0:x1]=reg*(1-a)+fr*a
+    return out
+
 def frame(f):
     t=f/FPS
     img=source(t,f)
-    # bottom gradient (palette of the shot)
+    # bottom gradient (palette of the shot); not on the 3-frame inverted glitch flash
     if 14.5<=t<23.42: img=img*(1-navy_a)+navy_col*navy_a
-    else: img=img*(1-peach_a)+peach_col*peach_a
-    gp=W+f'gfx/g{f:05d}.png'
-    gx=cv2.imread(gp,cv2.IMREAD_UNCHANGED)
-    if gx is not None:
-        a=gx[...,3:4].astype(np.float32)/255; img=img*(1-a)+gx[...,:3].astype(np.float32)*a
+    elif not (10.70<=t<10.80): img=img*(1-peach_a)+peach_col*peach_a
+    # 1) behind layer, then the person is put back on top of it
+    bc,ba=layer(GR+f'gfxB/g{f:05d}.png')
+    if bc is not None:
+        comp_=img*(1-ba)+bc*ba
+        m=person_matte(t,f)
+        img=comp_ if m is None else comp_*(1-m)+img*m
+    # 2) frosted glass cards
+    mpth=GR+f'gfxM/g{f:05d}.png'
+    gm=cv2.imread(mpth,cv2.IMREAD_UNCHANGED) if os.path.exists(mpth) else None
+    if gm is not None: img=frost(img,gm[...,3].astype(np.float32)/255)
+    # 3) front layer
+    fc,fa=layer(GR+f'gfx/g{f:05d}.png')
+    if fc is not None: img=img*(1-fa)+fc*fa
     img=post(img,t,f)
     return np.clip(img,0,255).astype(np.uint8)
 
