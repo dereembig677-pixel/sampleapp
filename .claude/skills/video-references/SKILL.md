@@ -182,6 +182,13 @@ Frame-by-frame timeline (y given for a 1080 × 1920 frame):
   `#FFD3B2` (Light), with a soft amber outer glow. Secondary: white text, white pills with dark-brown text.
 - **Sound:** voice with a soft music bed.
 - **Weak points:** the pill text is small for mobile; Arabic vertical words are hard to read.
+- **Applied (Tabriz house tour, Azerbaijani Turkish):** a real-estate fit:
+  - counting «۲۵۰» with rings plus a «متر/دوبلکس» label;
+  - an orange location tag «تبریز» (pin icon) and a room tag «سرویس مجزای مهمان» (door icon, tail pointing at the door);
+  - feature capsules with badges (house / plus / eye / doc);
+  - a Light glow «روف» on the night sky; the CTA beside the presenter.
+  - Foreign speech is shown as Persian keyword graphics (no running subtitles).
+  - Watch for camera pull-backs: a chest capsule must leave before the presenter shrinks into it.
 - **Applied (Dehnaad video 2):**
   - bright, cool office footage graded to warm beige: highlight roll-off (knee 0.42), × 0.83, gamma 1.12,
     saturation 0.78, BGR × (0.66, 0.86, 1.14), brown shadows, and a 42 % vignette;
