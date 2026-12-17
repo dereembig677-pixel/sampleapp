@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:MorL;src:url(file:///tmp/claude-0/s/175998105372/scratchpad/fonts/Morabba-Light.ttf)}
+@font-face{font-family:MorB;src:url(file:///tmp/claude-0/s/175998105372/scratchpad/fonts/Morabba-Bold.ttf)}
+@font-face{font-family:MorX;src:url(file:///tmp/claude-0/s/175998105372/scratchpad/fonts/Morabba-ExtraBold.ttf)}
+@font-face{font-family:MorK;src:url(file:///tmp/claude-0/s/175998105372/scratchpad/fonts/Morabba-Black.ttf)}
+@font-face{font-family:MorH;src:url(file:///tmp/claude-0/s/175998105372/scratchpad/fonts/Morabba-Heavy.ttf)}
+@font-face{font-family:Vaz;src:url(file:///tmp/claude-0/s/175998105372/scratchpad/fonts/vaz/fonts/ttf/Vazirmatn-Medium.ttf)}
+html,body{margin:0;background:transparent}
+</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<div style="font-family:MorL">ا</div><div style="font-family:MorB">ا</div><div style="font-family:MorX">ا</div>
+<div style="font-family:MorK">ا</div><div style="font-family:MorH">ا</div><div style="font-family:Vaz">ا</div>
+<img id="logo" src="file:///tmp/claude-0/s/175998105372/scratchpad/work/logo_disc.png">
+<script>
+const C=document.getElementById('c'), X=C.getContext('2d');
+const TW='\u0640';
+// ---------- helpers ----------
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const lin=(t,a,b)=>clamp((t-a)/(b-a));
+const eOut=p=>1-Math.pow(1-p,3);
+const eExpo=p=>p>=1?1:1-Math.pow(2,-10*p);
+const eIn=p=>p*p*p;
+const eInOut=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+function rnd(seed){let x=Math.sin(seed*12.9898+78.233)*43758.5453;return x-Math.floor(x);}
+const kash=(a,b,n)=>a+TW.repeat(Math.max(0,Math.round(n)))+b;
+// colours (from reference 22 system + footage palette)
+const ORANGE_TOP='#FFB067', ORANGE_BOT='#F0602E', CORAL='#FF5A3C', CREAM='#FFE6CC', TAG='#FFE3C8', DARK='#2A140C', RUST='#93522A', GOLD='#F2C46D', RED='#FF3B2F';
+function grad(y,size,top,bot){const g=X.createLinearGradient(0,y-size*0.8,0,y+size*0.15);g.addColorStop(0,top);g.addColorStop(1,bot);return g;}
+
+// draw text. o: {font,size,fill,align,alpha,blur,shadow:[col,blur,ox,oy],stroke:[col,w],dx,dy,scale}
+function txt(s,x,y,o){
+  X.save();
+  X.globalAlpha=(o.alpha??1);
+  X.translate(x+(o.dx||0),y+(o.dy||0));
+  if(o.rot) X.rotate(o.rot);
+  if(o.scale!=null) X.scale(o.scale,o.scale);
+  X.font=`${o.size}px ${o.font}`; X.direction='rtl'; X.textAlign=o.align||'right'; X.textBaseline='alphabetic';
+  if(o.blur>0.3) X.filter=`blur(${o.blur}px)`;
+  if(o.shadow){X.shadowColor=o.shadow[0];X.shadowBlur=o.shadow[1];X.shadowOffsetX=o.shadow[2];X.shadowOffsetY=o.shadow[3];}
+  if(o.stroke){X.lineJoin='round';X.strokeStyle=o.stroke[0];X.lineWidth=o.stroke[1];X.strokeText(s,0,0);X.shadowColor='transparent';}
+  X.fillStyle=typeof o.fill==='function'?o.fill(o.size):(o.fill||'#fff');
+  X.fillText(s,0,0);
+  X.restore();
+}
+function tw(s,font,size){X.save();X.font=`${size}px ${font}`;X.direction='rtl';const w=X.measureText(s).width;X.restore();return w;}
+function fadeIn(t,t0,d=0.13){return eOut(lin(t,t0,t0+d));}
+function fadeOut(t,t1,d=0.12){return 1-eIn(lin(t,t1,t1+d));}
+// generic "word appears": alpha + blur + small rise
+function appear(t,t0,d=0.14,rise=14){const p=eOut(lin(t,t0,t0+d));return {alpha:p,blur:(1-p)*8,dy:(1-p)*rise};}
+function rrect(x,y,w,h,r){X.beginPath();X.moveTo(x+r,y);X.arcTo(x+w,y,x+w,y+h,r);X.arcTo(x+w,y+h,x,y+h,r);X.arcTo(x,y+h,x,y,r);X.arcTo(x,y,x+w,y,r);X.closePath();}
+
+// 4-point concave sparkle star centred at 0,0
+function sparkle(R,Rw,k){X.beginPath();X.moveTo(0,-R);X.quadraticCurveTo(Rw*k,-Rw*k,Rw,0);X.quadraticCurveTo(Rw*k,Rw*k,0,R);X.quadraticCurveTo(-Rw*k,Rw*k,-Rw,0);X.quadraticCurveTo(-Rw*k,-Rw*k,0,-R);X.closePath();}
+
+function sparkleSticker(t,t0,scaleP){
+  // big orange glowing 4-point star with thin bright outline and long rays
+  const p=scaleP;
+  X.save();
+  X.scale(p,p); X.rotate((1-p)*0.7);
+  X.filter=`blur(${(1-p)*14}px)`;
+  const g=X.createRadialGradient(0,0,10,0,0,300);
+  g.addColorStop(0,'rgba(255,175,85,0.98)');g.addColorStop(0.5,'rgba(255,125,40,0.8)');g.addColorStop(1,'rgba(255,95,25,0.15)');
+  sparkle(300,300,0.16); X.fillStyle=g; X.fill();
+  X.shadowColor='rgba(255,190,110,0.95)';X.shadowBlur=18;
+  X.lineWidth=3.2;X.strokeStyle='rgba(255,215,150,0.95)';sparkle(300,300,0.16);X.stroke();
+  // twinkling long rays
+  const tw=0.75+0.25*Math.sin(t*9.0);
+  X.globalAlpha=tw; X.lineWidth=2;
+  X.beginPath();X.moveTo(-430,0);X.lineTo(430,0);X.moveTo(0,-400);X.lineTo(0,400);X.stroke();
+  X.restore();
+}
+
+// ---------- subtitles ----------
+const W=[]; // filled from words.json
+let SUBS=[];
+function subLine(t,L){
+  // L: {s,e,words:[{w,s}],color,whole}
+  const size=50, font='Vaz', y=1330;
+  const full=L.words.map(w=>w.w).join(' ');
+  const wid=tw(full,font,size);
+  const pad=40, h=84, x0=540-wid/2-pad, w=wid+pad*2;
+  const boxA=Math.min(fadeIn(t,L.s-0.06,0.1), L.boxOut?fadeOut(t,L.e,0.1):1);
+  if(boxA<=0) return;
+  // feathered box
+  X.save(); X.globalAlpha=boxA*0.55;
+  const g=X.createLinearGradient(x0,0,x0+w,0);
+  g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(0.09,'rgba(0,0,0,1)');g.addColorStop(0.91,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');
+  X.fillStyle=g; rrect(x0,y-h/2-8,w,h,14); X.fill(); X.restore();
+  const textA=fadeOut(t,L.e-0.02,0.08);
+  if(textA<=0) return;
+  // words right to left
+  let xr=540+wid/2;
+  const sp=tw(' ',font,size);
+  if(L.whole){
+    const a=appear(t,L.s,0.25,0);
+    txt(full,xr,y+16,{font,size,fill:L.color||'#fff',alpha:a.alpha*textA,blur:a.blur*1.4});
+    return;
+  }
+  for(const w of L.words){
+    const ww=tw(w.w,font,size);
+    const a=appear(t,w.s-0.02,0.12,6);
+    if(a.alpha>0) txt(w.w,xr,y+16+a.dy,{font,size,fill:L.color||'#fff',alpha:a.alpha*textA,blur:a.blur*0.6});
+    xr-=ww+sp;
+  }
+}
+
+// ---------- scene elements ----------
+function hook1(t){ // 0.00-1.75  «حقوق‌های ما / کِی واریز می‌شه؟»
+  if(t>1.78) return;
+  const out=fadeOut(t,1.60,0.14);
+  const xR=870;
+  // line 1
+  let a=appear(t,0.02,0.14,10);
+  const n=3*eOut(lin(t,0.10,0.42));
+  txt(kash('حق','وق‌های ما',n),xR,1040,{font:'MorK',size:108,fill:'#fff',alpha:a.alpha*out,blur:a.blur,dy:a.dy,shadow:['rgba(0,0,0,0.35)',14,0,4]});
+  // line 2 on dark strip
+  a=appear(t,0.66,0.22,34);
+  const s2='کِی واریز می‌شه؟', sz=96, w2=tw(s2,'MorK',sz);
+  X.save();X.globalAlpha=a.alpha*out*0.42;X.fillStyle='#000';rrect(xR-w2-26,1158-96+a.dy,w2+52,122,10);X.fill();X.restore();
+  const cp=lin(t,0.66,1.0);
+  const top=cp<1? mix('#8A2A1A',ORANGE_TOP,cp):ORANGE_TOP, bot=cp<1?mix('#5A160C',ORANGE_BOT,cp):ORANGE_BOT;
+  txt(s2,xR,1158,{font:'MorK',size:sz,fill:()=>grad(1158,sz,top,bot),alpha:a.alpha*out,blur:a.blur,dy:a.dy,shadow:['rgba(255,110,40,'+(0.35*cp)+')',22,0,0]});
+}
+function mix(c1,c2,p){const h=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16));const a=h(c1),b=h(c2);return 'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*p)).join(',')+')';}
+
+function sticker1(t){ // 1.80-6.05 sparkle sticker «اضافه‌کاری من / حساب شده؟»
+  if(t<1.78||t>6.1) return;
+  let x=300, y=300, rot=-0.2;
+  x-= Math.max(0,t-2.2)*9;
+  const ex=eIn(lin(t,5.68,6.05)); x-=ex*900; rot-=ex*0.15;
+  X.save(); X.translate(x,y); X.rotate(rot);
+  const p=eExpo(lin(t,1.80,2.22));
+  sparkleSticker(t,1.8,0.25+0.75*p);
+  X.restore();
+  // tag + big text (less rotation, like a label stuck on the star)
+  X.save(); X.translate(x+20,y); X.rotate(rot*0.55);
+  // tag
+  const tp=eOut(lin(t,2.33,2.52));
+  if(tp>0){
+    X.save(); X.globalAlpha=tp; X.scale(0.6+0.4*tp,0.6+0.4*tp); X.filter=`blur(${(1-tp)*6}px)`;
+    const s='اضافه‌کاری من', w=tw(s,'MorX',46);
+    X.shadowColor='rgba(60,20,10,0.45)';X.shadowBlur=14;X.shadowOffsetY=6;
+    X.fillStyle=TAG; rrect(-w/2-24,-28,w+48,70,20); X.fill(); X.shadowColor='transparent';
+    txt(s,w/2,22,{font:'MorX',size:46,fill:DARK});
+    X.restore();
+  }
+  const bp=lin(t,3.08,3.40);
+  if(bp>0){
+    const a=eOut(lin(t,3.08,3.24));
+    const n=3*eOut(bp);
+    const s=kash('حس','اب شده؟',n);
+    const w=tw(s,'MorK',88);
+    txt(s,w/2,128,{font:'MorK',size:88,fill:CREAM,alpha:a,blur:(1-a)*8,shadow:['rgba(70,20,5,0.7)',10,5,7]});
+  }
+  X.restore();
+}
+function glitchWord(s,xR,y,o,t,t0,t1,seed){
+  // random character-offset glitch between t0..t1, then settle
+  if(t>=t1){txt(s,xR,y,o);return;}
+  const f=Math.floor(t*30);
+  const w=tw(s,o.font,o.size);
+  const slices=5;
+  for(let i=0;i<slices;i++){
+    const r1=rnd(seed+f*7+i), r2=rnd(seed+f*13+i*3);
+    X.save();
+    X.beginPath();X.rect(xR-w-40,y-o.size+i*o.size*1.25/slices,w+80,o.size*1.25/slices);X.clip();
+    txt(s,xR+(r1-0.5)*46,y+(r2-0.5)*16,Object.assign({},o,{alpha:(o.alpha??1)*(0.75+0.25*r2)}));
+    X.restore();
+  }
+  if(rnd(seed+f)>0.5) txt(s,xR+18,y-6,Object.assign({},o,{fill:'rgba(255,140,60,0.5)',shadow:null}));
+}
+function hook3(t){ // 3.98-6.30 «من این ماه / فقط یه روز / مرخصی / رفتم، درسته؟»
+  if(t<3.95||t>6.34) return;
+  const out=fadeOut(t,6.20,0.1), xR=880;
+  let a=appear(t,4.01,0.14,8);
+  txt('من این ماه',xR,880,{font:'MorL',size:72,fill:'#fff',alpha:a.alpha*out,blur:a.blur,dy:a.dy,shadow:['rgba(0,0,0,0.35)',12,0,3]});
+  a=appear(t,4.39,0.08,0);
+  if(a.alpha>0) glitchWord('فقط یه روز',xR,990,{font:'MorK',size:104,fill:'#fff',alpha:a.alpha*out,shadow:['rgba(0,0,0,0.35)',12,0,3]},t,4.39,4.62,11);
+  a=appear(t,4.90,0.16,20);
+  const n=5*eOut(lin(t,4.98,5.30));
+  txt(kash('مرخ','صی',n),xR,1135,{font:'MorK',size:150,fill:()=>grad(1135,150,ORANGE_TOP,ORANGE_BOT),alpha:a.alpha*out,blur:a.blur,dy:a.dy,shadow:['rgba(80,20,0,0.4)',16,0,5]});
+  a=appear(t,5.37,0.14,8);
+  const w1=tw('رفتم، ','MorB',76);
+  txt('رفتم،',xR,1240,{font:'MorB',size:76,fill:'#fff',alpha:a.alpha*out,blur:a.blur,dy:a.dy,shadow:['rgba(0,0,0,0.35)',12,0,3]});
+  a=appear(t,5.71,0.14,8);
+  txt('درسته؟',xR-w1,1240,{font:'MorL',size:76,fill:'#fff',alpha:a.alpha*out,blur:a.blur,dy:a.dy,shadow:['rgba(0,0,0,0.35)',12,0,3]});
+}
+function redScene(t){ // 6.95-10.70
+  if(t<6.9||t>10.70) return;
+  const xR=880;
+  let a=appear(t,6.98,0.14,8);
+  txt('من',xR,990,{font:'MorL',size:84,fill:'#fff',alpha:a.alpha,blur:a.blur,dy:a.dy,shadow:['rgba(0,0,0,0.5)',14,0,4]});
+  // «حسابـدارم،» reveal right->left with smear
+  const p=eOut(lin(t,7.30,7.62));
+  if(p>0){
+    const s=kash('حساب','دارم،',3), sz=150, w=tw(s,'MorK',sz);
+    X.save(); X.beginPath(); X.rect(xR-w*p-30,990,w*p+60,240); X.clip();
+    txt(s,xR,1140,{font:'MorK',size:sz,fill:()=>grad(1140,sz,'#FF6A4D','#E3170F'),shadow:['rgba(40,0,0,0.85)',18,0,6]});
+    X.restore();
+    if(p<1){ // smear ghost at edge
+      X.save(); X.beginPath(); X.rect(xR-w*p-90,990,90,240); X.clip();
+      txt(s,xR,1140,{font:'MorK',size:sz,fill:'#FF5A40',alpha:0.5,blur:14});
+      X.restore();
+    }
+  }
+  // white line word by word
+  const words=[['پاسخگوی',8.46],['۲۴',9.08],['ساعته',9.63],['که',10.01],['نیستم!!',10.13]];
+  let x=xR; const sz=54, sp=tw(' ','MorB',sz);
+  for(const [w,s] of words){
+    const ww=tw(w,'MorB',sz); const b=appear(t,s,0.12,6);
+    if(b.alpha>0) txt(w,x,1245,{font:'MorB',size:sz,fill:'#fff',alpha:b.alpha,blur:b.blur*0.6,dy:b.dy,shadow:['rgba(0,0,0,0.75)',12,0,4]});
+    x-=ww+sp;
+  }
+}
+function glitchGfx(t){ // 10.55-10.82 scribble, halftone burst, pen strokes
+  if(t>=10.54&&t<10.62){ // white zigzag scribble top-left
+    X.save(); X.strokeStyle='#fff'; X.lineWidth=13; X.lineCap='round'; X.lineJoin='round';
+    X.shadowColor='rgba(0,0,0,0.3)';X.shadowBlur=8;
+    X.beginPath(); const x0=150,y0=300;
+    const pts=[[0,0],[60,-120],[40,90],[110,-110],[90,100],[160,-90],[140,80]];
+    pts.forEach(([dx,dy],i)=>i?X.lineTo(x0+dx,y0+dy):X.moveTo(x0+dx,y0+dy)); X.stroke(); X.restore();
+  }
+  if(t>=10.59&&t<10.70){ // halftone ray burst top-right
+    X.save(); X.translate(860,330); X.fillStyle='rgba(255,150,40,0.95)';
+    for(let r=0;r<12;r++){const ang=r/12*Math.PI*2+0.2;
+      for(let k=1;k<9;k++){const d=40+k*24, rad=9-k*0.8; X.beginPath(); X.arc(Math.cos(ang)*d,Math.sin(ang)*d,Math.max(1.5,rad),0,7); X.fill();}}
+    X.restore();
+  }
+  if(t>=10.69&&t<10.81){ // coloured pen strokes over the inverted frame
+    const f=Math.floor(t*30);
+    const cols=['#FF3FA4','#FFE14A','#3FE0FF','#FF7A2F'];
+    for(let i=0;i<4;i++){X.save();X.strokeStyle=cols[i];X.lineWidth=9;X.lineCap='round';X.globalAlpha=0.9;
+      X.beginPath(); const x=150+rnd(f*3+i)*780, y=200+rnd(f*5+i)*1400;
+      X.moveTo(x,y); for(let k=1;k<5;k++) X.lineTo(x+(rnd(f+i*k)-0.5)*240,y-k*60+(rnd(f*2+k)-0.5)*40); X.stroke(); X.restore();}
+  }
+}
+const logo=document.getElementById('logo');
+function brandSticker(t){ // 11.03-14.0
+  if(t<11.0||t>14.0) return;
+  let x=320,y=420,rot=-0.16;
+  x-=Math.max(0,t-11.5)*20;
+  const ex=eIn(lin(t,13.58,13.98)); x-=ex*900; rot-=ex*0.15;
+  X.save(); X.translate(x,y); X.rotate(rot);
+  sparkleSticker(t,11.03,0.25+0.75*eExpo(lin(t,11.03,11.42)));
+  X.restore();
+  X.save(); X.translate(x+20,y); X.rotate(rot*0.55);
+  // logo disc
+  const lp=eExpo(lin(t,12.22,12.55));
+  if(lp>0){
+    X.save(); X.translate(10,-150); X.rotate((1-lp)*-1.6); X.scale(lp,lp);
+    X.shadowColor='rgba(60,20,10,0.45)';X.shadowBlur=24;X.shadowOffsetY=10;
+    X.fillStyle='#fff'; X.beginPath(); X.arc(0,0,112,0,7); X.fill(); X.shadowColor='transparent';
+    X.drawImage(logo,-108,-108,216,216);
+    X.restore();
+  }
+  const tp=eOut(lin(t,11.28,11.48));
+  if(tp>0){
+    X.save(); X.globalAlpha=tp; X.translate(0,22); X.scale(0.6+0.4*tp,0.6+0.4*tp); X.filter=`blur(${(1-tp)*6}px)`;
+    const s='نرم‌افزار حقوق و دستمزد', w=tw(s,'MorX',44);
+    X.shadowColor='rgba(60,20,10,0.45)';X.shadowBlur=14;X.shadowOffsetY=6;
+    X.fillStyle=TAG; rrect(-w/2-26,-52,w+52,72,20); X.fill(); X.shadowColor='transparent';
+    txt(s,w/2,-2,{font:'MorX',size:44,fill:DARK});
+    X.restore();
+  }
+  const bp=lin(t,12.44,12.78);
+  if(bp>0){
+    const a=eOut(lin(t,12.44,12.60)), n=3*eOut(bp);
+    const s=kash('ده','ناد',n), w=tw(s,'MorK',124);
+    txt(s,w/2,170,{font:'MorK',size:124,fill:()=>grad(170,124,ORANGE_TOP,ORANGE_BOT),alpha:a,blur:(1-a)*8,shadow:['rgba(70,20,5,0.75)',12,5,8]});
+  }
+  X.restore();
+}
+function topScrim(t){ // keeps the app's top area calm under the keywords
+  if(t<14.45||t>23.45) return;
+  const a=Math.min(fadeIn(t,14.5,0.3),fadeOut(t,23.30,0.1));
+  const g=X.createLinearGradient(0,0,0,760);
+  g.addColorStop(0,'rgba(4,14,22,0.92)');g.addColorStop(0.65,'rgba(4,14,22,0.55)');g.addColorStop(1,'rgba(4,14,22,0)');
+  X.save();X.globalAlpha=a;X.fillStyle=g;X.fillRect(0,0,1080,760);X.restore();
+}
+function keyword3D(s,x,y,size,a,blur,scale){
+  X.save(); X.translate(x,y); X.scale(scale,scale);
+  for(let i=7;i>=1;i--) txt(s,0,0,{font:'MorK',size,fill:mix('#7A5A46','#B89276',1-i/7),align:'center',alpha:a,blur,dx:i*1.2,dy:i*1.6});
+  txt(s,0,0,{font:'MorK',size,fill:()=>grad(0,size,'#FFF6EC','#F1D6BC'),align:'center',alpha:a,blur,shadow:['rgba(0,0,0,0.55)',30,6,18]});
+  X.restore();
+}
+function appKeywords(t){
+  // «کارتابل» 15.38-17.60
+  if(t>15.30&&t<17.65){
+    const p=eOut(lin(t,15.38,15.62)), o=1-eIn(lin(t,17.40,17.62));
+    keyword3D('کارتابل',540,400,150,p*o,(1-p)*10+(1-o)*12,0.92+0.08*p);
+  }
+  // diamonds
+  if(t>18.55&&t<23.42){
+    diamond(t,{tin:18.62,wpop:19.06,from:[1300,330,0.9],to:[850,340,-0.2],word:['اضافه‌کاری'],seed:1});
+    diamond(t,{tin:19.42,wpop:19.88,from:[560,-260,-1.2],to:[540,330,0.16],word:['حقوق و','دستمزد'],seed:2});
+    diamond(t,{tin:21.42,wpop:21.86,from:[-260,120,-0.9],to:[232,345,-0.12],word:['بیمه و','مالیات'],seed:3});
+  }
+}
+function diamond(t,d){
+  if(t<d.tin) return;
+  const p=eExpo(lin(t,d.tin,d.tin+0.38));
+  const x=d.from[0]+(d.to[0]-d.from[0])*p, y=d.from[1]+(d.to[1]-d.from[1])*p, r=d.from[2]+(d.to[2]-d.from[2])*p;
+  const wob=Math.sin(t*2.2+d.seed)*0.03;
+  X.save(); X.translate(x,y); X.rotate(r+wob);
+  X.filter=`blur(${(1-p)*10}px)`;
+  X.shadowColor='rgba(0,0,0,0.5)';X.shadowBlur=26;X.shadowOffsetY=12;
+  const g=X.createLinearGradient(-130,-150,130,150);
+  g.addColorStop(0,'#FF8A6E');g.addColorStop(0.5,'#E8513C');g.addColorStop(1,'#A8231A');
+  sparkle(150,138,0.3); X.fillStyle=g; X.fill(); X.shadowColor='transparent';
+  // bevel highlight (upper-left edges)
+  X.lineWidth=6; X.strokeStyle='rgba(255,255,255,0.75)';
+  X.beginPath(); X.moveTo(-138,0); X.quadraticCurveTo(-138*0.3,-138*0.3,0,-150); X.stroke();
+  X.lineWidth=3; X.strokeStyle='rgba(120,10,0,0.5)';
+  X.beginPath(); X.moveTo(0,150); X.quadraticCurveTo(138*0.3,138*0.3,138,0); X.stroke();
+  X.restore();
+  // word (less rotation so it stays legible)
+  const wp=eOut(lin(t,d.wpop,d.wpop+0.16));
+  if(wp>0){
+    X.save(); X.translate(x,y); X.rotate((r+wob)*0.6); X.scale(0.5+0.5*wp,0.5+0.5*wp);
+    const sz=d.word.length>1?54:58;
+    d.word.forEach((w,i)=>{
+      const yy=d.word.length>1?(i?44:-12):18;
+      txt(w,0,yy,{font:'MorK',size:sz,fill:'#fff',align:'center',alpha:wp,blur:(1-wp)*6,stroke:['#1A0A06',10],shadow:['rgba(0,0,0,0.6)',10,3,5]});
+    });
+    X.restore();
+  }
+}
+// ragged torn-paper strip
+function tornStrip(xR,yC,w,h,p,seed){
+  if(p<=0) return;
+  const x0=xR-w*p;
+  X.save();
+  X.beginPath();
+  const n=28; const pts=[];
+  for(let i=0;i<=n;i++){pts.push([xR-(w*p)*i/n, yC-h/2+(rnd(seed+i)-0.5)*14]);}
+  for(let i=n;i>=0;i--){pts.push([xR-(w*p)*i/n, yC+h/2+(rnd(seed+50+i)-0.5)*14]);}
+  // ragged ends
+  X.moveTo(xR+8,yC-h/2);
+  pts.forEach(([x,y])=>X.lineTo(x,y));
+  X.closePath();
+  X.shadowColor='rgba(0,0,0,0.45)';X.shadowBlur=16;X.shadowOffsetY=6;
+  X.fillStyle='rgba(147,82,42,0.94)'; X.fill(); X.shadowColor='transparent';
+  X.clip();
+  // paper fibre texture
+  for(let i=0;i<420;i++){ if(i%3==0){X.fillStyle='rgba(40,15,5,0.12)';X.fillRect(x0+rnd(seed*5+i)*w*p,yC-h/2+rnd(seed*9+i)*h,2,2);}const rx=x0+rnd(seed*3+i)*w*p, ry=yC-h/2+rnd(seed*7+i)*h; X.fillStyle=`rgba(255,220,180,${0.05+rnd(i)*0.07})`; X.fillRect(rx,ry,2+rnd(i*5)*5,1.5);}
+  X.restore();
+}
+function endMonth(t){ // 30.40-33.80 on close-up C
+  if(t<30.35||t>33.85) return;
+  const xR=900;
+  const sp=eOut(lin(t,30.40,30.62));
+  X.save(); X.translate(xR,1010); X.rotate(-0.035-0.05*(1-sp)); X.translate(-xR,-1010);
+  tornStrip(xR+20,1010,430,118,sp,7);
+  let a=appear(t,30.64,0.14,6);
+  txt('آخرِ ماه',xR-14,1042,{font:'MorK',size:88,fill:CREAM,shadow:['rgba(40,10,0,0.6)',8,0,3],alpha:a.alpha,blur:a.blur,dy:a.dy});
+  X.restore();
+  a=appear(t,31.38,0.14,8);
+  txt('قرار نیست',xR,1150,{font:'MorB',size:78,fill:'#fff',alpha:a.alpha,blur:a.blur,dy:a.dy,shadow:['rgba(0,0,0,0.5)',14,0,4]});
+  a=appear(t,31.95,0.16,18);
+  const s='کلی سؤال', sz=156, w=tw(s,'MorK',sz);
+  txt(s,xR,1310,{font:'MorK',size:sz,fill:()=>grad(1310,sz,'#FF8A62',CORAL),alpha:a.alpha,blur:a.blur,dy:a.dy,shadow:['rgba(60,10,0,0.55)',16,0,6]});
+  // strike-through line drawn right->left
+  const lp=eOut(lin(t,32.24,32.66));
+  if(lp>0){X.save(); X.strokeStyle='#FFF3E6'; X.lineCap='round'; X.lineWidth=14;
+    X.shadowColor='rgba(0,0,0,0.5)';X.shadowBlur=10;X.shadowOffsetY=4;
+    X.beginPath(); X.moveTo(xR+24,1262); X.lineTo(xR+24-(w+48)*lp,1262-14*lp); X.stroke(); X.restore();}
+}
+function cta(t){ // 34.40-end on close-up D
+  if(t<34.38) return;
+  const xR=880;
+  const words=[['برای',34.42],['اطلاعات',34.70],['بیشتر',35.08]];
+  let x=xR; const sz=80, sp=tw(' ','MorL',sz);
+  for(const [w,s] of words){const ww=tw(w,'MorL',sz); const b=appear(t,s,0.14,8);
+    if(b.alpha>0) txt(w,x,1010,{font:'MorL',size:sz,fill:'#fff',alpha:b.alpha,blur:b.blur,dy:b.dy,shadow:['rgba(0,0,0,0.45)',14,0,4]}); x-=ww+sp;}
+  let a=appear(t,35.58,0.14,10);
+  txt('عدد',xR,1170,{font:'MorX',size:124,fill:'#fff',alpha:a.alpha,blur:a.blur,dy:a.dy,shadow:['rgba(0,0,0,0.45)',14,0,4]});
+  const wA=tw('عدد ','MorX',124);
+  const bp=eExpo(lin(t,35.86,36.20));
+  if(bp>0){ X.save(); X.translate(xR-wA-96,1128); X.scale(0.5+0.5*bp,0.5+0.5*bp); X.rotate((1-bp)*-0.6); X.globalAlpha=Math.min(1,bp*1.6);
+    X.filter=`blur(${(1-bp)*8}px)`; X.shadowColor='rgba(60,10,0,0.55)';X.shadowBlur=24;X.shadowOffsetY=10;
+    const g=X.createLinearGradient(-80,-80,80,80); g.addColorStop(0,'#FF8A6E');g.addColorStop(0.55,'#E8513C');g.addColorStop(1,'#B3271B');
+    X.fillStyle=g; X.beginPath(); X.arc(0,0,98,0,7); X.fill(); X.shadowColor='transparent';
+    X.lineWidth=5; X.strokeStyle='rgba(255,255,255,0.7)'; X.beginPath(); X.arc(0,0,88,3.5,5.2); X.stroke();
+    txt('۱',0,58,{font:'MorK',size:180,fill:'#fff',align:'center',shadow:['rgba(80,10,0,0.5)',8,0,4]});
+    X.restore(); }
+  a=appear(t,36.05,0.14,8);
+  txt('رو کامنت کن',xR,1320,{font:'MorK',size:112,fill:()=>grad(1320,112,'#FF8A62','#E8452C'),alpha:a.alpha,blur:a.blur,dy:a.dy,shadow:['rgba(0,0,0,0.45)',14,0,4]});
+}
+
+function render(t){
+  X.clearRect(0,0,1080,1920);
+  topScrim(t);
+  hook1(t); sticker1(t); hook3(t); redScene(t); glitchGfx(t); brandSticker(t);
+  appKeywords(t); endMonth(t); cta(t);
+  for(const L of SUBS) if(t>=L.s-0.1 && t<=L.e+0.15) subLine(t,L);
+}
+window.render=render;
+window.setSubs=s=>{SUBS=s;};
+</script></body></html>

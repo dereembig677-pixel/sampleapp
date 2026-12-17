@@ -1,0 +1,4 @@
+Two font families (user asked for at most two):
+- Morabba (Light, Bold, ExtraBold, Black, Heavy) - headlines, stickers, CTA. Provided by the user; licensed - NOT committed.
+- Vazirmatn Medium - subtitles. SIL Open Font License, from github.com/rastikerdar/vazirmatn (v33.003).
+Paths in gfx.html point to the session scratchpad; put the fonts there (or edit the @font-face urls) to re-render.
