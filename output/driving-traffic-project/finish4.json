@@ -1,0 +1,56 @@
+{
+ "memes": [
+  {
+   "t": 42.3,
+   "file": "33-Llama-Processing.mp4",
+   "in": 1.12,
+   "dur": 1.25,
+   "why": "after the question barrage (dande chand? clutch kei? tormoz chetori?) - blank 'processing' stare"
+  },
+  {
+   "t": 245.95,
+   "file": "22-Squirrel-Panic.mp4",
+   "in": 0.2,
+   "dur": 1.4,
+   "why": "car rolls back on the hill after he releases the brake; reaction in the silent beat before he explains"
+  },
+  {
+   "t": 413.85,
+   "file": "24-Squirrel-Confidence.mp4",
+   "in": 0.0,
+   "dur": 1.2,
+   "why": "payoff callback: with the handbrake trick it did not roll back even 1 cm"
+  }
+ ],
+ "sfx": [
+  {
+   "t": 42.33,
+   "file": "01-YouTube-Editing/01-Whoosh-Swoosh-07-whoosh-swish-1.wav",
+   "peak": -27,
+   "sync": "peak",
+   "why": "meme punch-in movement"
+  },
+  {
+   "t": 245.4,
+   "file": "02-Funny-SFX/01-Cartoon-Classics-07-cartoon-slide-whistle.wav",
+   "peak": -16,
+   "trim": 0.62,
+   "fade": 0.14,
+   "why": "descending pitch = the car sliding backwards, in the gap right after 'mire aghab'"
+  },
+  {
+   "t": 273.0,
+   "file": "02-Funny-SFX/01-Cartoon-Classics-04-cartoon-record-scratch.wav",
+   "peak": -22,
+   "af": "highpass=f=450",
+   "why": "abrupt reversal: 'you can take your foot off the brake... vali pishnahad nemikonam'"
+  },
+  {
+   "t": 413.88,
+   "file": "01-YouTube-Editing/01-Whoosh-Swoosh-07-whoosh-swish-1.wav",
+   "peak": -28,
+   "sync": "peak",
+   "why": "meme punch-in movement"
+  }
+ ]
+}
