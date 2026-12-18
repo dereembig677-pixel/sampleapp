@@ -42,6 +42,8 @@ subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-
                 '-af', 'alimiter=limit=0.89:attack=1:release=50:level=false', '-c:a', 'pcm_s16le', wav],
                input=mix.astype(np.float32).tobytes(), check=True)
 
+import os
+if os.environ.get('AUDIO_ONLY'): sys.exit(0)
 # ---------------- video ----------------
 memes = []
 for m in CFG['memes']:

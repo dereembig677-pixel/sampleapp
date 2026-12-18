@@ -26,7 +26,7 @@
   {
    "t": 42.33,
    "file": "01-YouTube-Editing/01-Whoosh-Swoosh-07-whoosh-swish-1.wav",
-   "peak": -27,
+   "peak": -12,
    "sync": "peak",
    "why": "meme punch-in movement"
   },
@@ -41,16 +41,9 @@
   {
    "t": 273.0,
    "file": "02-Funny-SFX/01-Cartoon-Classics-04-cartoon-record-scratch.wav",
-   "peak": -22,
+   "peak": -9,
    "af": "highpass=f=450",
    "why": "abrupt reversal: 'you can take your foot off the brake... vali pishnahad nemikonam'"
-  },
-  {
-   "t": 413.88,
-   "file": "01-YouTube-Editing/01-Whoosh-Swoosh-07-whoosh-swish-1.wav",
-   "peak": -28,
-   "sync": "peak",
-   "why": "meme punch-in movement"
   }
  ]
 }
