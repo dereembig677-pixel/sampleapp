@@ -1,0 +1,16 @@
+Paste into the YouTube description (required by the CC BY licenses of the clips used in v5)
+
+Reaction clips:
+- "Llama processing" (0:42) - excerpt from "Caminandes 3: Llamigos", (CC) Blender Foundation | studio.blender.org,
+  CC BY 3.0 https://creativecommons.org/licenses/by/3.0/ - source: https://commons.wikimedia.org/wiki/File:Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm
+  Changes: trimmed, muted, scaled to 1080p.
+- "Squirrel panic" (4:06) and "Squirrel confidence" (6:53) - excerpts from "Big Buck Bunny", (c) 2008 Blender Foundation / www.bigbuckbunny.org,
+  CC BY 3.0 https://creativecommons.org/licenses/by/3.0/ - source: https://peach.blender.org/about/
+  Changes: trimmed, muted, scaled to 1080p, slowed slightly.
+- "Cat has a plan" (6:26) - excerpt from "Wing It!", (CC) Blender Foundation | studio.blender.org,
+  CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ - source: https://studio.blender.org/projects/wing-it/pages/licensing/
+  Changes: trimmed, muted, scaled to 1080p.
+
+Sound effects (CC0 1.0, no attribution required; listed for transparency):
+- whoosh-swish-1, ding-chime-1 - alfred makes (https://alfredmakes.com/guides/starter-sound-kit/)
+- cartoon-slide-whistle - Mildly Useless (https://mildlyuseless.com/res/)

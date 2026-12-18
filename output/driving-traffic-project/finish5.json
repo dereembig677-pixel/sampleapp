@@ -1,0 +1,63 @@
+{
+ "memes": [
+  {
+   "t": 42.3,
+   "file": "33-Llama-Processing.mp4",
+   "in": 1.12,
+   "dur": 1.0,
+   "why": "INTRO punchline: end of the question barrage ('...chetori tormoz begirim' ends 42.28) - blank 'processing' stare, back on the narrator by 43.30"
+  },
+  {
+   "t": 246.25,
+   "file": "22-Squirrel-Panic.mp4",
+   "in": 0.2,
+   "dur": 1.2,
+   "why": "after '...mire | aghab' and the visible roll-back; silent beat, out before 'khob, in alan...' at 247.58"
+  },
+  {
+   "t": 386.85,
+   "file": "34-Cat-Has-a-Plan.mp4",
+   "in": 0.0,
+   "dur": 1.6,
+   "why": "after 'sari-tar in dafe tekraresh mikonam'; 2.5 s pause over static footage, out before the hill-start instruction at 389.28"
+  },
+  {
+   "t": 413.38,
+   "file": "24-Squirrel-Confidence.mp4",
+   "in": 0.0,
+   "dur": 1.62,
+   "speed": 0.8,
+   "why": "payoff callback to 4:05 after 'hatta yek sant mashinam bere aghab' (ends 413.32); out before the next instruction at 416.12"
+  }
+ ],
+ "sfx": [
+  {
+   "t": 42.32,
+   "file": "01-YouTube-Editing/01-Whoosh-Swoosh-07-whoosh-swish-1.wav",
+   "peak": -8,
+   "sync": "peak",
+   "why": "meme cut-in movement, inside the 42.28-42.70 breath"
+  },
+  {
+   "t": 245.4,
+   "file": "02-Funny-SFX/01-Cartoon-Classics-07-cartoon-slide-whistle.wav",
+   "peak": -13,
+   "trim": 0.62,
+   "fade": 0.14,
+   "why": "descending pitch = car rolling backwards, right after 'aghab' (ends 245.32), in silence"
+  },
+  {
+   "t": 386.88,
+   "file": "01-YouTube-Editing/01-Whoosh-Swoosh-07-whoosh-swish-1.wav",
+   "peak": -8,
+   "sync": "peak",
+   "why": "meme cut-in movement, in the pause"
+  },
+  {
+   "t": 413.36,
+   "file": "01-YouTube-Editing/06-Pop-Chime-04-ding-chime-1.wav",
+   "peak": -11,
+   "why": "success ding in the 413.32-413.56 gap after the payoff line"
+  }
+ ]
+}
