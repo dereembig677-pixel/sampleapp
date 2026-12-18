@@ -30,6 +30,14 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
 - Never use Gemini / Nano Banana for any asset.
+- **At most two font families per video**, and Persian RTL shaping must never break (no per-letter splitting
+  before shaping, no letter-spacing on Persian; kashida only between joining letters).
+- **Never cover faces** with in-front text; big decorative type may go *behind* the speaker (matte), but it must
+  stay readable.
+- **Never invent product claims or numbers**: on-screen text = what the speaker says (verbatim or shortened
+  by deletion); prices must match the client's sheet.
+- Analysis requests: say what the frames prove separately from the reconstruction of the technique; don't
+  guess font names, plugins or sound libraries.
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital
@@ -74,6 +82,26 @@ ONLY Claude" (cropped out of the 16:9 video, 15:49–16:42). Also saved: the who
 - Weak points: springy overshoot and green/blue text clash with this user's white+yellow / no-bounce
   preferences; text sometimes small for phone viewing; very dense SFX can feel busy; ends abruptly
   with no CTA.
+
+## 22-apple-store-royal-price-reel.mp4 (28.0 s, 720×1280, 30 fps, Persian)
+Phone-shop promo (Apple Store Royal). Full frame-accurate breakdown, annotated keyframes, timestamped contact
+sheet and a reusable playbook: [`breakdowns/22-apple-store-royal-price-reel/`](breakdowns/22-apple-store-royal-price-reel/)
+(`BREAKDOWN.md`, `PLAYBOOK.md`).
+- **Format:** 4 sections: 3 price-contrast beats at the same shop wall → medium-shot offer with a chrome
+  subtitle capsule → tight-to-wide guarantee with tracked two-line captions + a calendar illustration → exterior
+  storefront with camera-tracked 3D type and a CTA held to the end.
+- **Signature moves:** blue extruded numerals whose glyphs drop in independently (non-sequential stagger, about 8 f
+  each, ease-out, no overshoot) *behind the head*; red glowing numerals sliding in right→left *behind the neck*
+  on the spoken second price; a ×1.15 punch-in (17 f) on the pivot word «ولی», footage and text together.
+- **Subtitles:** chrome/glass pill at y≈54 % that sweeps a specular streak on each phrase change; words rise in
+  from below at partial opacity. Shot-3 captions are hard-swapped, position-tracked to the chest, cyan accent word.
+- **Transitions:** 5 exposure flashes (7–9 f, peak Y≈204–230, not pure white) hiding every cut on a sentence
+  boundary; new audio leads the cut by 4–9 f.
+- **Layer order:** person matte in the middle; numerals, headline, calendar, façade type and CTA behind it;
+  capsule and captions in front.
+- **Sound:** continuous bed under the voice, −14.1 LUFS; no SFX could be proven.
+- **Weak points:** numerals cross the right safe bound; red middle digits hidden by the neck for the whole hold;
+  see-through headline; ≥4 type looks; cyan/red/green conflict with the house white+yellow rule.
 
 ## 04–21 - Joseph's 18 reference reels (Joseph editing style)
 720×1280, 30 fps, 43–122 s each, English talking-head promos and explainers by the creator of reference 03.
