@@ -1,0 +1,51 @@
+driving-traffic-v3.mp4 format 633.322708 s 80.4 MB
+    audio aac   0/0 633.322708
+    video h264 640 360 30/1 633.300000
+Driving-Traffic-V4-Final-Sound-Pass.mp4 format 633.322000 s 164.1 MB
+    video h264 640 360 30/1 633.300000
+    audio aac   0/0 633.322000
+
+frames compared 18999 | meme frames 1281 - 1296 (42.700-43.233 s)
+  meme box mean diff on meme frames: min 40.6 max 91.6
+  meme box diff on all other frames: max 2.68
+  rest of picture (outside box) diff, all frames: mean 1.24 max 1.97 (re-encode only)
+  frames with any region diff > 8: [1281, 1282, 1283, 1284, 1285, 1286, 1287, 1288, 1289, 1290, 1291, 1292, 1293, 1294, 1295, 1296]
+
+audio samples export 30399488 (633.3227 s) vs source 30399488 (633.3227 s)
+lag export vs source (samples): 0
+export/stem-sum gain -0.209 dB
+
+SFX presence in the exported file (residual = export - original - music):
+  t        file                                   win s   residual  control  above-floor | sfx vs original in the same window: 1-5 kHz / broadband
+  0.100    06-Pop-Chime-07-pop-tiny-1.wav         0.032    -27.6    -56.8   +29.1 dB   | band +43.4 dB  broadband  +4.1 dB (sfx -27.4, orig -31.5)
+  0.440    06-Pop-Chime-07-pop-tiny-1.wav         0.032    -34.6    -46.9   +12.2 dB   | band  -8.2 dB  broadband -17.0 dB (sfx -34.4, orig -17.5)
+  0.800    05-Impact-Subdrop-13-Thud-005.wav      0.200    -27.1    -35.5    +8.4 dB   | band -12.9 dB  broadband -10.4 dB (sfx -26.8, orig -16.5)
+  1.233    01-Whoosh-Swoosh-06-whoosh-soft-1.wav  0.420    -32.1    -53.8   +21.7 dB   | band -10.3 dB  broadband -14.8 dB (sfx -31.9, orig -17.1)
+  5.016    03-Click-UI-02-ui-click-soft.wav       0.060    -33.4    -56.0   +22.6 dB   | band  +3.2 dB  broadband  -7.5 dB (sfx -33.1, orig -25.6)
+  13.080   06-Pop-Chime-01-ui-notification-pop.wa 0.120    -30.0    -38.5    +8.5 dB   | band -10.5 dB  broadband -15.4 dB (sfx -29.8, orig -14.4)
+  13.390   06-Pop-Chime-07-pop-tiny-1.wav         0.032    -32.6    -44.2   +11.6 dB   | band  -5.0 dB  broadband -14.1 dB (sfx -32.4, orig -18.3)
+  13.700   06-Pop-Chime-07-pop-tiny-1.wav         0.032    -32.6    -44.2   +11.5 dB   | band -17.0 dB  broadband -18.8 dB (sfx -32.4, orig -13.6)
+  14.020   06-Pop-Chime-01-ui-notification-pop.wa 0.120    -30.0    -54.4   +24.4 dB   | band  -3.6 dB  broadband -11.3 dB (sfx -29.8, orig -18.5)
+  21.800   06-Pop-Chime-01-ui-notification-pop.wa 0.120    -32.8    -54.9   +22.2 dB   | band -13.4 dB  broadband -15.8 dB (sfx -32.8, orig -17.0)
+  25.300   03-Click-UI-02-ui-click-soft.wav       0.060    -30.3    -57.5   +27.1 dB   | band  -9.1 dB  broadband -17.5 dB (sfx -30.1, orig -12.7)
+  31.000   03-Click-UI-02-ui-click-soft.wav       0.060    -30.3    -69.6   +39.3 dB   | band  +4.5 dB  broadband -12.9 dB (sfx -30.1, orig -17.2)
+  38.516   04-Typing-Keyboard-08-ui-typing-tick.w 0.100    -34.0    -61.4   +27.3 dB   | band -26.8 dB  broadband -18.4 dB (sfx -33.9, orig -15.5)
+  39.483   04-Typing-Keyboard-08-ui-typing-tick.w 0.100    -34.1    -50.0   +15.9 dB   | band -20.4 dB  broadband -19.2 dB (sfx -33.9, orig -14.7)
+  41.383   06-Pop-Chime-07-pop-tiny-1.wav         0.032    -28.6    -51.6   +22.9 dB   | band +10.6 dB  broadband  +2.5 dB (sfx -28.4, orig -30.9)
+  42.635   01-Cartoon-Classics-13-pop-cartoon-1.w 0.068    -32.5    -57.8   +25.3 dB   | band  +7.0 dB  broadband  +9.8 dB (sfx -32.3, orig -42.2)
+  52.067   02-Riser-Build-Up-08-ReverseCymbal-003 0.460    -33.0    -54.1   +21.2 dB   | band -17.2 dB  broadband -16.0 dB (sfx -31.7, orig -15.7)
+  211.700  01-Whoosh-Swoosh-06-whoosh-soft-1.wav  0.834    -38.6    -61.0   +22.4 dB   | band  -7.0 dB  broadband -19.4 dB (sfx -38.4, orig -19.0)
+  544.760  04-Comic-Stingers-13-Stinger-PIZZI00.w 0.350    -25.1    -53.2   +28.0 dB   | band  -8.6 dB  broadband  -0.1 dB (sfx -24.9, orig -24.8)
+  611.150  03-Click-UI-02-ui-click-soft.wav       0.060    -30.3    -53.7   +23.3 dB   | band  -0.4 dB  broadband -17.8 dB (sfx -30.1, orig -12.3)
+  628.900  06-Pop-Chime-01-ui-notification-pop.wa 0.120    -32.0    -46.8   +14.8 dB   | band  +9.8 dB  broadband  -1.8 dB (sfx -31.8, orig -30.0)
+  629.846  06-Pop-Chime-02-ui-success-chime.wav   0.220    -29.8    -58.5   +28.7 dB   | band -15.6 dB  broadband -15.2 dB (sfx -29.6, orig -14.3)
+
+Music presence (residual = export - original - sfx):
+  B01 1.45-35.27  residual -40.2 dBFS (after its end -52.3) | speech -15.2, music under speech -40.3 (25.1 dB below), in pauses -39.4 (24.2 below)
+  B02 52.55-71.85  residual -41.4 dBFS (after its end -54.5) | speech -16.0, music under speech -41.3 (25.3 dB below), in pauses -39.7 (23.6 below)
+  B03 610.87-633.30  residual -40.9 dBFS (after its end nan) | speech -16.1, music under speech -41.2 (25.1 dB below), in pauses -37.4 (21.3 below)
+  no-cue region 80-150 s: export - original residual -56.4 dBFS vs original -16.6 dBFS
+  no-cue region 250-380 s: export - original residual -53.1 dBFS vs original -16.3 dBFS
+  no-cue region 450-540 s: export - original residual -56.4 dBFS vs original -15.9 dBFS
+
+loudness (decoded export): Integrated loudness: I: -14.2 LUFS Threshold: -24.3 LUFS Loudness range: LRA: 2.5 LU Threshold: -34.3 LUFS LRA low: -15.6 LUFS LRA high: -13.1 LUFS True peak: Peak: -1.6 dBFS

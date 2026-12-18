@@ -1,0 +1,270 @@
+{
+ "_note": "Cue-sheet sound pass on driving-traffic-v3.mp4. Times are V3 elapsed seconds, anchored to the pictured event. 'at' = where the clip's alignment point lands. align: onset (first transient) | crest (loudest 10 ms) | start (file start).",
+ "music": [
+  {
+   "id": "B01",
+   "file": "01-Music/B01-Intro-Light-Keys-92BPM.mp3",
+   "at": 1.45,
+   "src_in": 0.0,
+   "fade_in": 0.15,
+   "out": 35.27,
+   "fade_out": 0.27,
+   "below_speech_db": 20,
+   "duck_db": 5
+  },
+  {
+   "id": "B02",
+   "file": "01-Music/B02-Focus-Soft-Pulse-76BPM.mp3",
+   "at": 52.55,
+   "src_in": 0.0,
+   "fade_in": 0.3,
+   "out": 71.85,
+   "fade_out": 0.35,
+   "below_speech_db": 20,
+   "duck_db": 5
+  },
+  {
+   "id": "B03",
+   "file": "01-Music/B03-Outro-Warm-Plucks-88BPM.mp3",
+   "at": 610.87,
+   "src_in": 0.0,
+   "fade_in": 0.15,
+   "out": 633.3,
+   "fade_out": 0.35,
+   "below_speech_db": 20,
+   "duck_db": 5
+  }
+ ],
+ "sfx": [
+  {
+   "t": 0.1,
+   "file": "02-Motion-SFX/06-Pop-Chime-07-pop-tiny-1.wav",
+   "align": "onset",
+   "peak": -17,
+   "why": "hook line 1 lands (pictured 0.133); placed 1 frame early so it ends before the first consonant of doostay"
+  },
+  {
+   "t": 0.44,
+   "file": "02-Motion-SFX/06-Pop-Chime-07-pop-tiny-1.wav",
+   "align": "onset",
+   "peak": -24,
+   "why": "hook line 2 (same pop, lower)"
+  },
+  {
+   "t": 0.8,
+   "file": "02-Motion-SFX/05-Impact-Subdrop-13-Thud-005.wav",
+   "align": "crest",
+   "trim": 0.2,
+   "fade": 0.04,
+   "af": "highpass=f=90",
+   "peak": -17,
+   "why": "red line hits"
+  },
+  {
+   "t": 1.233,
+   "file": "02-Motion-SFX/01-Whoosh-Swoosh-06-whoosh-soft-1.wav",
+   "align": "crest",
+   "trim_after": 0.1,
+   "fade": 0.03,
+   "peak": -19,
+   "why": "flash; tail dropped under first line"
+  },
+  {
+   "t": 5.016,
+   "file": "02-Motion-SFX/03-Click-UI-02-ui-click-soft.wav",
+   "align": "onset",
+   "peak": -18,
+   "why": "'sefr ta sad' settles"
+  },
+  {
+   "t": 13.08,
+   "file": "02-Motion-SFX/06-Pop-Chime-01-ui-notification-pop.wav",
+   "align": "onset",
+   "trim": 0.12,
+   "fade": 0.03,
+   "peak": -15,
+   "why": "comment card 1"
+  },
+  {
+   "t": 13.39,
+   "file": "02-Motion-SFX/06-Pop-Chime-07-pop-tiny-1.wav",
+   "align": "onset",
+   "peak": -22,
+   "why": "comment card 2"
+  },
+  {
+   "t": 13.7,
+   "file": "02-Motion-SFX/06-Pop-Chime-07-pop-tiny-1.wav",
+   "align": "onset",
+   "peak": -22,
+   "why": "comment card 3"
+  },
+  {
+   "t": 14.02,
+   "file": "02-Motion-SFX/06-Pop-Chime-01-ui-notification-pop.wav",
+   "align": "onset",
+   "trim": 0.12,
+   "fade": 0.03,
+   "peak": -15,
+   "why": "comment card 4"
+  },
+  {
+   "t": 21.8,
+   "file": "02-Motion-SFX/06-Pop-Chime-01-ui-notification-pop.wav",
+   "align": "onset",
+   "trim": 0.12,
+   "fade": 0.03,
+   "peak": -18,
+   "why": "single card 1"
+  },
+  {
+   "t": 25.3,
+   "file": "02-Motion-SFX/03-Click-UI-02-ui-click-soft.wav",
+   "align": "onset",
+   "peak": -15,
+   "why": "single card 2"
+  },
+  {
+   "t": 31.0,
+   "file": "02-Motion-SFX/03-Click-UI-02-ui-click-soft.wav",
+   "align": "onset",
+   "peak": -15,
+   "why": "single card 3 (pictured 31.000)"
+  },
+  {
+   "t": 38.516,
+   "file": "02-Motion-SFX/04-Typing-Keyboard-08-ui-typing-tick.wav",
+   "align": "onset",
+   "peak": -13,
+   "why": "question 1 'dande chand?'"
+  },
+  {
+   "t": 39.483,
+   "file": "02-Motion-SFX/04-Typing-Keyboard-08-ui-typing-tick.wav",
+   "align": "onset",
+   "peak": -13,
+   "why": "question 2 'kelaj key?'"
+  },
+  {
+   "t": 41.383,
+   "file": "02-Motion-SFX/06-Pop-Chime-07-pop-tiny-1.wav",
+   "align": "onset",
+   "peak": -18,
+   "why": "question 3 'tormoz chetori?'"
+  },
+  {
+   "t": 42.635,
+   "file": "03-Funny-SFX/01-Cartoon-Classics-13-pop-cartoon-1.wav",
+   "align": "onset",
+   "peak": -18,
+   "why": "bunny side-eye enters at 42.700; pop sits in the 42.62-42.70 speech gap (2 frames ahead) so the consonant of chand stays clear",
+   "trim": 0.068,
+   "fade": 0.02
+  },
+  {
+   "t": 52.067,
+   "file": "02-Motion-SFX/02-Riser-Build-Up-08-ReverseCymbal-003-1s.wav",
+   "align": "crest",
+   "src_from": 2.04,
+   "fade_in": 0.03,
+   "fade": 0.01,
+   "peak": -15,
+   "why": "last 0.46 s, crest on the POV cut"
+  },
+  {
+   "t": 211.7,
+   "file": "02-Motion-SFX/01-Whoosh-Swoosh-06-whoosh-soft-1.wav",
+   "align": "crest",
+   "fade": 0.03,
+   "peak": -23,
+   "why": "location cut into a silent gap"
+  },
+  {
+   "t": 544.76,
+   "file": "03-Funny-SFX/04-Comic-Stingers-13-Stinger-PIZZI00.wav",
+   "align": "onset",
+   "trim": 0.35,
+   "fade": 0.08,
+   "peak": -15,
+   "why": "standby card"
+  },
+  {
+   "t": 611.15,
+   "file": "02-Motion-SFX/03-Click-UI-02-ui-click-soft.wav",
+   "align": "onset",
+   "peak": -15,
+   "why": "lesson card settles"
+  },
+  {
+   "t": 628.9,
+   "file": "02-Motion-SFX/06-Pop-Chime-01-ui-notification-pop.wav",
+   "align": "onset",
+   "trim": 0.12,
+   "fade": 0.03,
+   "peak": -17,
+   "why": "red subscribe pill"
+  },
+  {
+   "t": 629.846,
+   "file": "02-Motion-SFX/06-Pop-Chime-02-ui-success-chime.wav",
+   "align": "onset",
+   "trim": 0.22,
+   "fade": 0.06,
+   "peak": -19,
+   "why": "button turns 'subscribed'"
+  }
+ ],
+ "meme": {
+  "file": "04-Memes/21-Bunny-Side-Eye.mp4",
+  "src_in": 0.7,
+  "frames": 16,
+  "start_frame": 1281,
+  "crop": [
+   300,
+   60,
+   880,
+   495
+  ],
+  "w": 141,
+  "h": 79,
+  "x": 18,
+  "y": 120,
+  "radius": 9
+ },
+ "source_peak_ceiling_dbtp": -1.5,
+ "final_ceiling_dbtp": -2.0,
+ "loudness_max_lufs": -14.2,
+ "skipped": [
+  {
+   "t": 17.567,
+   "cue": "optional low whoosh-fast-1",
+   "why": "narrator speaks straight through the flash; at a level that does not step on the word, the whoosh measured 37 dB under the speech band and was effectively inaudible"
+  },
+  {
+   "t": 37.8,
+   "cue": "warm flash",
+   "why": "left silent as the sheet allows"
+  },
+  {
+   "t": 154.33,
+   "cue": "optional whoosh-soft tail",
+   "why": "transition is not silent: engine ambience continues (about -12 dBFS)"
+  },
+  {
+   "t": 203.1,
+   "cue": "optional B02 from 00:12",
+   "why": "whoosh at the 211.7 cut chosen instead (not both)"
+  },
+  {
+   "t": 450.87,
+   "cue": "optional whoosh-soft tail",
+   "why": "ambience change already marks the street change (drops about 11-19 dB)"
+  },
+  {
+   "t": 544.7,
+   "cue": "35-Engineer-Unimpressed meme",
+   "why": "at 18-22% of a 640 px frame the clip is about 130 px wide for 0.6 s and competes with the standby card; card is clearer without it"
+  }
+ ],
+ "aac_tp_max_dbtp": -1.3
+}
