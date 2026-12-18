@@ -57,7 +57,9 @@
    "t": 413.36,
    "file": "01-YouTube-Editing/06-Pop-Chime-04-ding-chime-1.wav",
    "peak": -11,
-   "why": "success ding in the 413.32-413.56 gap after the payoff line"
+   "why": "success ding in the 413.32-413.56 gap after the payoff line; trimmed to end before 'mashinam'",
+   "trim": 0.17,
+   "fade": 0.07
   }
  ]
 }
