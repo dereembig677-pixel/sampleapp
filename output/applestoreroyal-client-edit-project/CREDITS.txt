@@ -1,0 +1,4 @@
+Music: Mixkit track #644 (Mixkit License), mixkit.co free stock music, used as a low ducked bed (offset 2 s).
+Whooshes: synthesized in code (filtered noise), no library.
+Fonts: Peyda (Black/Bold) and Morabba (Bold) — licensed, supplied by the user, NOT included in this repo.
+Footage: client video lv_0_20261218132849.mp4 — not committed.
