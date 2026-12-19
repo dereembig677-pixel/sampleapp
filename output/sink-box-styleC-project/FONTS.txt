@@ -1,0 +1,7 @@
+Fonts used (two families only, supplied by the user, licensed — NOT committed to the repo):
+  Yekan Bakh FaNum  — Black (captions, pill captions), Black Condensed (blue/teal 3D keywords «خط‌وخش», «۳۰۴»,
+                      «گوشه‌گرد», «۰٪», red label bar)
+  Morabba           — Black (tracked gold keywords «به‌جاش», «ولی», «اینجا»), ExtraBold (small helper words
+                      «هیچ ترفندی», «ضدِ», «استیل», «سود»)
+render.js serves them from $FONT_DIR at /fonts/<name>.ttf (file names: Morabba-Black.ttf, YekanBakhFaNum-BlackCondensed.ttf, ...).
+Persian digits come from the FaNum build; kashida (ـ) is used only in display words, as in the reference.

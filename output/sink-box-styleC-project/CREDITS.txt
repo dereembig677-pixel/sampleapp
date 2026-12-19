@@ -1,0 +1,8 @@
+Footage: the user's raw clip lv_0_20261219032221.mp4 (original voice kept, high-pass 70 Hz only).
+Music:   "21" by Arulo — Mixkit (https://mixkit.co/free-stock-music/hip-hop/), Mixkit Stock Music Free License.
+         Used from 5.351 s so the track's drop (14.218 s) lands on the first flash cut (8.867 s).
+SFX:     synthesised in sound.py (whooshes, pops, ticks, sub hits, riser, shimmer). No third-party samples.
+3D:      sink-box model built procedurally in three.js 0.170 (MIT).
+Matte:   rembg u2net_human_seg (MIT) + OpenCV guided filter.
+Speech alignment: faster-whisper large-v3 + jonatasgrosman/wav2vec2-large-xlsr-53-persian (CTC forced alignment).
+Nothing from the reference videos (audio or picture) is used in the edit.

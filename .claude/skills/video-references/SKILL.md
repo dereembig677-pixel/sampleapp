@@ -148,3 +148,8 @@ Shared weak points: tiny captions (22–32 px), safe-zone violations, broken Per
   - Sound: about 12–14 likely whoosh or pop SFX.
   - Weak points: captions 5–14 f late; the Persian pill builds last word first with unjoined letters; the "Down Payment" headline contradicts the "no down payment" message.
 - **Conflicts with the standing preferences above:** these reels use red, green and blue text and literal widgets (calendar, stopwatch, money). Treat them as deliberate exceptions and ask before using them.
+- **Used for:** `output/sink-box-styleC.mp4` (2026-12-19). Style C was the main style, with no Joseph style. The user chose **the reference palette (blue / gold / dark red)** for that edit. This is a **project-specific exception**, not a new standing preference: keep asking per project. Fonts were Yekan Bakh FaNum + Morabba. The build project and side-by-side QC sheets are in `output/sink-box-styleC-project/`.
+  - Persian adaptations that worked:
+    - Letter-pop runs on clusters split only at non-joining letters (e.g. «خط | و | خش»), so no letter ever shows unjoined.
+    - Captions are pre-laid out, so the line never shifts as words appear.
+    - Captions are 46–58 px.
