@@ -10,6 +10,8 @@ repo root for the steps: numbered copy + contact sheet in `references/`, a break
 preferences added, commit and push).
 
 Reference videos live in `references/` (each with a `.sheet.jpg` contact sheet, 2 frames/s).
+Persian editing playbooks with frame-by-frame analysis and rebuild recipes live in `playbook/`
+(currently `Editing-Reference-Playbook-FA.md` for references 22–24, with an attachable checklist in section ۶).
 Watch the relevant one (contact sheet + a few full-res frames) before designing an edit.
 **Take inspiration, don't copy** — the user explicitly asked for this.
 
@@ -105,3 +107,44 @@ The combined rules are in `joseph-editing-style/SKILL.md` section 9. Headline fi
 | 19 | `19-joseph-claude-replicates-my-style.mp4` | [breakdown](../joseph-editing-style/breakdowns/16-claude-replicates-my-style.md) |
 | 20 | `20-joseph-282k-secret-program-offer.mp4` | [breakdown](../joseph-editing-style/breakdowns/17-282k-secret-program-offer.md) |
 | 21 | `21-joseph-purple-set-guarantee-plan.mp4` | [breakdown](../joseph-editing-style/breakdowns/18-purple-set-guarantee-plan.md) |
+
+## 22–24 - Apple-store reseller reels (Styles A, B, C) + Persian playbook
+Three edited Persian talking-head reels from one Shiraz iPhone shop (720×1280, 30 fps, 26–28 s, −14 LUFS,
+100 % A-roll, Instagram downloads `applestoreroyal_20261218_*.mp4`). None is a Before/After. The user said
+"two" references but the Drive folder held three, so all three were studied. Full frame-by-frame analysis,
+three rebuild recipes per style, comparison, reusable-vs-one-off rules and a task checklist are in
+**`playbook/Editing-Reference-Playbook-FA.md`** (Persian). Annotated frames are in `playbook/frames/A|B|C/`,
+and the frame-by-frame sheets are in `playbook/keys/A|B|C/`. **Read the playbook before using any of these styles.**
+
+Shared family traits:
+- Few cuts (4–6 shots) but a graphic event every 1–2 s.
+- One big keyword or number per section, entering on the spoken word and held until the transition.
+- A literal 3D prop for every number or time phrase (a flip calendar in all three).
+- At least one layer behind the speaker (roto).
+- Word-by-word white captions with one accent word; they rise 8–15 px and fade in over 3–4 f.
+- Dark ~85–90 BPM beat 15–18 dB under the voice.
+- Abrupt ending.
+
+Shared weak points: tiny captions (22–32 px), safe-zone violations, broken Persian text animation and ZWNJ, several caption systems in one video, and 3-frame judder (likely a 50→30 fps conversion).
+
+- **22 `22-applestore-price-hook-behind-subject.mp4` (Style A)**
+  - Hook: three cash→instalment price pairs. Blue rounded ultra-bold digits drop in behind the head, then red glowing digits pop in right to left.
+  - Camera: a 100→113 % push-in on «ولی» (but).
+  - Transitions: an ~8 f white exposure flash in each speech pause, 5 times in total.
+  - Captions: a liquid-glass pill; later bold captions are tracked to the chest, and the speaker's hand passes in front of them. The hook caption uses a Difference blend.
+  - Ending: the address is 3D-tracked on the shop facade during a real camera walk-in.
+  - Weak points: 8 type styles, a CTA that reveals left to right, and no SFX.
+- **23 `23-applestore-typed-keyword-props-behind-subject.mp4` (Style B)**
+  - Hook: dry voice with no music for 3.45 s. Red condensed-Didone `SHIRAZ` is typed letter by letter on the spoken word.
+  - Keywords: `APPLE` is typed in blue with a red brush-script `royal` write-on. Keywords stay in front of the speaker.
+  - 3D props sit behind the speaker: a calendar on "one month", a stopwatch on "24 hours", and money rain behind both the speaker and the counter.
+  - Camera: only real moves, no digital zoom.
+  - Transitions: all three cuts are 5–7 f zoom-blurs on the music kick, and the beat drops on the first cut.
+  - Weak points: five caption looks and no SFX.
+- **24 `24-applestore-street-walkin-tracked-3d-keywords.mp4` (Style C)**
+  - Hook: a gimbal walk-in from the street with a lower-third block: `SHIRAZ` built letter by letter, a spinning 3D iPhone and a red caption pill.
+  - Keywords: blue and gold extruded 3D words ("ولی اینجا", `Down Payment`, close-up `SHIRAZ`) are world-tracked and sit behind the speaker.
+  - Transitions: light-leak flash cuts on sentence breaks. The first lands on the music drop at 9.33 s, followed by a 145→100 % settle zoom.
+  - Sound: about 12–14 likely whoosh or pop SFX.
+  - Weak points: captions 5–14 f late; the Persian pill builds last word first with unjoined letters; the "Down Payment" headline contradicts the "no down payment" message.
+- **Conflicts with the standing preferences above:** these reels use red, green and blue text and literal widgets (calendar, stopwatch, money). Treat them as deliberate exceptions and ask before using them.
