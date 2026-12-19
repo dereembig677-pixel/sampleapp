@@ -1,0 +1,26 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Lalezar;src:url(fonts/Lalezar-Regular.ttf)}
+@font-face{font-family:VazirB;src:url(fonts/Vazirmatn-Black.ttf)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transparent}
+.bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 55% at 55% 40%,#6A0A2C 0%,#4A0522 45%,#1E0610 100%)}
+.bg::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,rgba(245,196,81,.10),transparent 55%)}
+.sh{position:absolute;border-radius:26px;box-shadow:0 30px 70px rgba(10,0,5,.75),0 8px 22px rgba(10,0,5,.6);background:#140810}
+.ring{position:absolute;border-radius:26px;box-shadow:inset 0 0 0 2px rgba(178,137,89,.85)}
+.pill{position:absolute;height:60px;border-radius:30px;background:#2A0615;box-shadow:0 10px 24px rgba(0,0,0,.45),inset 0 0 0 1.5px rgba(178,137,89,.6);
+ display:flex;align-items:center;justify-content:center;gap:14px;direction:rtl;font-family:Lalezar;font-size:38px;color:#F2E8DC;padding:0 28px;box-sizing:border-box}
+.pill i{width:12px;height:12px;border-radius:50%;background:#F5C451;box-shadow:0 0 10px #F5C451;order:2}
+.h{position:absolute;left:0;right:0;text-align:center;direction:rtl;font-family:Lalezar;color:#F2E8DC;font-size:86px;line-height:1;text-shadow:0 6px 18px rgba(0,0,0,.45)}
+.g{color:#F5C451}
+body.fg .bg,body.fg .sh{display:none} body.bgl .ring,body.bgl .pill,body.bgl .h{display:none}
+</style></head><body>
+<div class="bg"></div>
+<div class="sh" style="left:110px;top:616px;width:320px;height:569px"></div>
+<div class="sh" style="left:420px;top:300px;width:556px;height:988px"></div>
+<div class="ring" style="left:110px;top:616px;width:320px;height:569px;clip-path:inset(0 10px 0 0)"></div>
+<div class="ring" style="left:420px;top:300px;width:556px;height:988px"></div>
+<div class="pill" style="left:125px;top:528px;width:130px"><span>قبل</span><i></i></div>
+<div class="pill" style="left:447px;top:220px;width:122px"><span>بعد</span><i></i></div>
+<div class="h" style="top:1345px"><span class="g">«ادیت»</span> رو کامنت کنید</div>
+<div class="h" style="top:1445px">تا ادیت ویدیوتون رو سفارش بدید</div>
+<script>document.body.className=location.hash.slice(1)</script>
+</body></html>
