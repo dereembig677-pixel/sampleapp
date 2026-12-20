@@ -203,13 +203,13 @@ function drawCaption(g, f, opt) {
 }
 
 // ---------- element geometry ----------
-const HUD = { cx: 540, kwBase: 1312, kwSize: 230, pillY: 1342, pillH: 72, capSize: 46 };
+const HUD = { cx: 540, kwBase: 1300, kwSize: 205, pillY: 1340, pillH: 54, capSize: 36 };
 const KW1_PARTS = ['خط\u200c', 'و', 'خش'];              // «خط‌وخش» split at non-joining boundaries (R→L)
-const KW1_F0 = 44, KW1_STAG = 3.5;                       // spoken 1.51 s = f45
-const SINK_F0 = 62;                                      // «سینکتو» 2.07 s
-const BEJASH = { txt: 'بــه\u200cجــاش', size: 196, cx: 522, base: 505, f0: t2f(3.36) };   // tracked, anchor f101
-const VALI = { txt: 'ولــی', size: 175, xr: 900, base: 372, f0: t2f(21.73) };              // tracked, anchor f650
-const INJA = { txt: 'اینــجا', size: 172, xr: 492, base: 632, f0: t2f(21.93) };
+const KW1_F0 = 2, KW1_STAG = 6, KW1_DUR = 9;             // builds f2–23 like the reference SHIRAZ block
+const SINK_F0 = 24;                                      // fades in f24–29 like the reference object
+const BEJASH = { txt: 'بــه\u200cجــاش', size: 150, cx: 350, base: 470, f0: t2f(3.36), out: 126 };   // tracked, anchor f101
+const VALI = { txt: 'ولــی', size: 150, xr: 430, base: 400, f0: t2f(21.73) };              // tracked, anchor f650
+const INJA = { txt: 'اینــجا', size: 150, xr: 455, base: 590, f0: t2f(21.93) };
 const N304 = { digits: ['۳', '۰', '۴'], order: [1, 2, 0], f0: 292, stag: 3.5, size: 330, cx: 540, base: 640 };
 const GOOSH = { parts: ['گو', 'شه\u200c', 'گر', 'د'], frames: [440, 444, 456, 460], size: 220, cx: 540, base: 520 };
 const BAR = { txt: 'سایز ۶۰ تا ۱۲۰', f0: 343, typeF0: 346, typeF1: 355, y: 1336, h: 72, size: 54 };
@@ -242,7 +242,7 @@ function front(f) {
     drawn = true;
     // soft darkening of the lower frame so the block reads (Style C outdoor shot)
     const gr = g.createLinearGradient(0, 1020, 0, 1920);
-    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.45, 'rgba(0,0,0,0.30)'); gr.addColorStop(1, 'rgba(0,0,0,0.50)');
+    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.45, 'rgba(0,0,0,0.42)'); gr.addColorStop(1, 'rgba(0,0,0,0.68)');
     g.fillStyle = gr; g.fillRect(0, 1020, W, 900);
 
     // rotating 3D sink: behind the letters, at the word's end (left side for RTL)
@@ -259,37 +259,37 @@ function front(f) {
     const k = kwLayer.getContext('2d'); const oy = 950;
     KW1.items.forEach((it, i) => {
       const s0 = KW1_F0 + i * KW1_STAG; if (f < s0) return;
-      const x = clamp((f - s0) / 4), e = eo(x);
+      const x = clamp((f - s0) / KW1_DUR), e = eo(x);
       const sc = lerp(0.3, 1, e), bl = lerp(10, 0, e), ga = lerp(0.9, 0.5, e);
       const cx = it.xr - it.w / 2, cy = HUD.kwBase - oy - KW1.asc * 0.45;
       k.save(); k.globalAlpha = e; k.translate(cx, cy); k.scale(sc, sc); k.translate(-cx, -cy);
       if (bl > 0.3) k.filter = `blur(${bl.toFixed(1)}px)`;
-      extruded(k, it.p, it.xr, HUD.kwBase - oy, { font: F.YBC, size: HUD.kwSize, c: BLUE, glowA: ga, glowBlur: 44 });
+      extruded(k, it.p, it.xr, HUD.kwBase - oy, { font: F.YBC, size: HUD.kwSize, c: BLUE, glowA: ga, glowBlur: 52 });
       k.restore();
     });
     // light sweep (R→L, follows reading direction): f75–98 and a short one after «ضدِ» lands
     const sweep = (fa, fb) => {
       if (f < fa || f > fb) return;
       const p = (f - fa) / (fb - fa);
-      const x = lerp(KW1.items[0].xr + 40, KW1.left - 40, eo(p));
+      const x = lerp(KW1.left - 40, KW1.items[0].xr + 40, eo(p));   // L→R as in the reference
       k.save(); k.globalCompositeOperation = 'source-atop';
       k.translate(x, 300); k.rotate(15 * Math.PI / 180);
       const sg = k.createLinearGradient(-40, 0, 40, 0);
       sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(0.5, 'rgba(255,255,255,0.6)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
       k.fillStyle = sg; k.fillRect(-40, -400, 80, 800); k.restore();
     };
-    sweep(75, 98); sweep(159, 166);
+    sweep(72, 95); sweep(97, 103);
     g.drawImage(kwLayer, 0, oy);
 
     // helper words above the keyword, right-aligned to it
     const hx = KW1.items[0].xr - 6, hy = HUD.kwBase - KW1.asc - 26;
-    const out1 = kf(f, [[78, 1], [82, 0]], lin);
+    const out1 = kf(f, [[77, 1], [81, 0]], lin);
     if (f >= 2 && f < 82) {
       // «هیــچ» at f2, «ترفنــدی» on its spoken word (0.89 s), whole helper fades out f78–82
       const a1 = kf(f, [[2, 0], [5, 1]], lin) * out1;
       helper(g, 'هیــچ', hx, hy, 64, a1);
       const w1 = metrics(g, 'هیــچ ', F.MXB, 64).w;
-      const a2 = kf(f, [[26, 0], [29, 1]], lin) * out1;
+      const a2 = a1;
       helper(g, 'ترفنــدی', hx - w1, hy, 64, a2);
     }
     // «ضــدِ» typed R→L (wipe + soft leading edge) on «ضدخش» 4.89 s
@@ -310,9 +310,8 @@ function front(f) {
       pg.addColorStop(0, '#9a0a1c'); pg.addColorStop(1, '#780816');
       g.save(); g.shadowColor = 'rgba(0,0,0,0.35)'; g.shadowBlur = 12; g.shadowOffsetY = 4;
       g.fillStyle = pg; g.beginPath(); g.roundRect(x0, HUD.pillY, pw, HUD.pillH, Math.min(HUD.pillH / 2, pw / 2)); g.fill(); g.restore();
-      g.save(); g.beginPath(); g.rect(x0, HUD.pillY, pw, HUD.pillH); g.clip();
-      drawCaption(g, f, { secs: [1], font: F.YB, size: HUD.capSize, cx: HUD.cx, y: HUD.pillY + HUD.pillH / 2 + 17, shadow: false });
-      g.restore();
+      // caption text only once the pill is fully open (no half-clipped letters)
+      if (f >= 20) drawCaption(g, f, { secs: [1], font: F.YB, size: HUD.capSize, cx: HUD.cx, y: HUD.pillY + HUD.pillH / 2 + 13, shadow: false });
     }
   }
   // ===== Section 2: red label bar «سایز ۶۰ تا ۱۲۰» (pops in 1 f, text wipes R→L over 9 f) =====
@@ -332,7 +331,7 @@ function front(f) {
     }
   }
   // ===== plain captions, sections 2–4 =====
-  if (drawCaption(g, f, { secs: [2, 3, 4], font: F.YB, size: 58, cx: 540, y: 1270, shadow: true })) drawn = true;
+  if (drawCaption(g, f, { secs: [2, 3, 4], font: F.YB, size: 50, cx: 540, y: 1300, shadow: true })) drawn = true;
   // ===== Section 3: magnifier ring over the embossed anti-scratch floor (content filled by the compositor) =====
   if (f >= LENS.f0 && f <= LENS.f1) {
     drawn = true;
@@ -355,19 +354,13 @@ function front(f) {
   if (f >= ZERO.f0) {
     drawn = true;
     const p = clamp((f - ZERO.f0) / 4), e = eo(p);
-    const y = lerp(-ZERO.size * 1.4, ZERO.base, e);
-    const vel = p < 1 ? (ZERO.base + ZERO.size * 1.4) * (eo(clamp((f - ZERO.f0 + 0.5) / 4)) - eo(clamp((f - ZERO.f0 - 0.5) / 4))) : 0;
+    const y = lerp(ZERO.base - 150, ZERO.base, e);      // short drop, never crosses the words above
     const m = metrics(g, ZERO.txt, F.YBC, ZERO.size, 'ltr');
     const xr = ZERO.x + m.w;                         // drawn rtl, right-aligned
-    if (vel > 2) {                                   // motion-blur ghosts along the fall
-      const off = document.createElement('canvas'); off.width = W; off.height = H; const o = off.getContext('2d');
-      const NG = 14;
-      for (let i = NG; i >= 1; i--) {
-        o.save(); o.globalAlpha = 0.09; extruded(o, ZERO.txt, xr, y - vel * 0.5 * i / NG, { font: F.YBC, size: ZERO.size, c: BLUE, glowA: 0, shadowA: 0 }); o.restore();
-      }
-      g.save(); g.filter = 'blur(2px)'; g.drawImage(off, 0, 0); g.restore();
-    }
+    g.save(); g.globalAlpha = clamp((f - ZERO.f0 + 1) / 2);
+    if (p < 1) g.filter = `blur(${lerp(5, 0, e).toFixed(1)}px)`;
     extruded(g, ZERO.txt, xr, y, { font: F.YBC, size: ZERO.size, c: BLUE, glowA: 0.35, glowBlur: 40 });
+    g.restore();
     const ha = kf(f, [[t2f(22.94) - 1, 0], [t2f(22.94) + 2, 1]], lin);
     if (ha > 0) helper(g, 'ســود', xr + 18 + metrics(g, 'ســود', F.MXB, 84).w, y - m.asc * 0.42, 84, ha);
   }
@@ -420,7 +413,8 @@ function trackedWord(g, f, w, align) {
   const r = f - w.f0;            // w.f0 = spoken frame
   if (r < -2) return false;
   const y = kf(r, [[-2, -40], [1, -8], [3, 0]]), s = kf(r, [[-2, 0.9], [1, 0.98], [3, 1]]);
-  const a = kf(r, [[-2, 0], [1, 0.85], [3, 1]], lin), b = kf(r, [[-2, 8], [1, 2], [3, 0]]);
+  let a = kf(r, [[-2, 0], [1, 0.85], [3, 1]], lin), b = kf(r, [[-2, 8], [1, 2], [3, 0]]);
+  if (w.out) { if (f > w.out + 4) return false; a *= kf(f, [[w.out, 1], [w.out + 4, 0]], lin); b = Math.max(b, kf(f, [[w.out, 0], [w.out + 4, 6]])); }
   const m = metrics(g, w.txt, F.MBL, w.size);
   const xr = align === 'center' ? w.cx + m.w / 2 : w.xr;
   const cx = xr - m.w / 2, cy = w.base - m.asc / 2;

@@ -54,12 +54,21 @@ LUT_R = np.clip(curve * 255 * 1.018, 0, 255).astype(np.uint8)
 LUT_B = np.clip(curve * 255 * 0.975, 0, 255).astype(np.uint8)
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
 VIG = (1 - 0.10 * np.clip(((xx - 540) / 620) ** 2 + ((yy - 960) / 1100) ** 2 - 0.35, 0, 1))[..., None].astype(np.float32)
-def grade(img):
+# indoor shots (after CUT1): darker, contrastier, warmer, richer -- closer to the reference indoor look
+xs2 = np.array([0, .06, .2, .5, .78, .93, 1.0]); ys2 = np.array([0, .012, .125, .41, .72, .885, .955])
+try: curve2 = PchipInterpolator(xs2, ys2)(np.linspace(0, 1, 256))
+except Exception: curve2 = np.interp(np.linspace(0, 1, 256), xs2, ys2)
+LUT2 = np.clip(curve2 * 255, 0, 255).astype(np.uint8)
+LUT2_R = np.clip(curve2 * 255 * 1.045, 0, 255).astype(np.uint8)
+LUT2_B = np.clip(curve2 * 255 * 0.93, 0, 255).astype(np.uint8)
+VIG2 = (1 - 0.16 * np.clip(((xx - 540) / 620) ** 2 + ((yy - 960) / 1100) ** 2 - 0.30, 0, 1))[..., None].astype(np.float32)
+def grade(img, indoor=False):
+    lb, lg, lr, sat, vig = (LUT2_B, LUT2, LUT2_R, 1.30, VIG2) if indoor else (LUT_B, LUT, LUT_R, 1.08, VIG)
     b, g, r = cv2.split(img)
-    out = cv2.merge([cv2.LUT(b, LUT_B), cv2.LUT(g, LUT), cv2.LUT(r, LUT_R)]).astype(np.float32)
+    out = cv2.merge([cv2.LUT(b, lb), cv2.LUT(g, lg), cv2.LUT(r, lr)]).astype(np.float32)
     luma = out @ np.array([0.114, 0.587, 0.299], np.float32)
-    out = luma[..., None] + (out - luma[..., None]) * 1.08
-    return np.clip(out * VIG, 0, 255)
+    out = luma[..., None] + (out - luma[..., None]) * sat
+    return np.clip(out * vig, 0, 255)
 
 # ---------- layers ----------
 def load_rgba(layer, f):
@@ -126,7 +135,7 @@ src = subprocess.Popen(cmd, stdout=subprocess.PIPE, bufsize=SW * SH * 3 * 2)
 enc = None
 if not FRAMES:
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '30', '-i', '-',
-                            '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'slow', '-crf', '15',
+                            '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17',
                             '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
                             '-movflags', '+faststart', OUT], stdin=subprocess.PIPE)
 for f in range(0, F1 + 1):          # decode from frame 0 so frame numbers are exact (trim after fps is unreliable)
@@ -140,7 +149,7 @@ for f in range(0, F1 + 1):          # decode from frame 0 so frame numbers are e
     sb = cv2.GaussianBlur(s, (0, 0), sig) if sig > 0.15 else s
     Ms = (A @ np.diag([1 / K, 1 / K, 1]))[:2]
     plate = cv2.warpAffine(sb, Ms, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
-    img = grade(plate)
+    img = grade(plate, indoor=f >= CUT1)
     graded_plate = img.copy()
     # tracked text behind the subject
     bh = load_rgba('behind', f); Mt = track_M(f)
