@@ -24,8 +24,6 @@ Final: `output/sink-box-styleC.mp4`. It is 1080×1920, 30 fps, 30.1 s (904 frame
 | Flash 4 | 715–719 | Leak from the left into the CTA clip, settle 125→108→102→100 %. |
 | 5 CTA | 717–903 | The second raw clip (added later by the user; 717–885) + an 18-frame hold on its last frame (886–903) so the CTA can be read. Red label bars «شرایط اقساط» / «لیست قیمت همه‌ی سایزها» pop on their spoken words and wipe R→L; they exit up when «این پایین» starts. A drawn comment box (bubble badge, «کامنت بذار…» placeholder, send arrow, two down chevrons) opens on «این پایین»; the helper «برام بنویــس» fades in on «بنویس»; on «سینک» the word is typed into the box one letter per frame, the send arrow turns blue and a big blue 3D «سینک» pops above the box. Music fades over the last 0.5 s. |
 
-**Flashes on «سینک»:** a soft light pop (3 f, weaker than the cut flashes) lands on each spoken «سینک»: f62 «سینکتو», f122, f863.
-
 **Captions:** CTC-aligned word starts −1 f, using `words.json` (CTA words aligned on the CTA clip and offset by 23.9 s).
 - Placement per phrase (`CAP_POS` in overlay.js) so no caption sits on the product being discussed: S2 edge close-up lower-left on the dark area, S2 drawer on the drawer front under the size bar (bar raised to y 1236), S3 bowl close-ups at the top (y 335; «گوشه‌گرد» moved down to base 600), S4 lower-right on the presenter (cx 752, y 1255), S5 at the bottom edge (y 1405). S1 stays in the hook's red pill.
 - Each word rises 10 px from 30 % opacity over 3 f. Phrases hard-cut.
