@@ -115,10 +115,10 @@ function initThree() {
   scene3.environment = pm.fromScene(new RoomEnvironment(), 0.03).texture;
   cam3 = new THREE.PerspectiveCamera(28, S3W / S3H, 0.1, 100);
   cam3.position.set(0, 3.3, 4.9); cam3.lookAt(0, -0.3, 0);
-  const steel = new THREE.MeshStandardMaterial({ color: 0x8e959e, metalness: 1, roughness: 0.22, side: THREE.DoubleSide });
-  const steelIn = new THREE.MeshStandardMaterial({ color: 0x5f666f, metalness: 1, roughness: 0.38, side: THREE.DoubleSide });
-  const gold = new THREE.MeshStandardMaterial({ color: 0xe6b45c, metalness: 1, roughness: 0.3 });
-  const goldDark = new THREE.MeshStandardMaterial({ color: 0x9a6a2a, metalness: 1, roughness: 0.4 });
+  const steel = new THREE.MeshStandardMaterial({ color: 0x9aa1a9, metalness: 0.85, roughness: 0.5, side: THREE.DoubleSide });
+  const steelIn = new THREE.MeshStandardMaterial({ color: 0x6a717a, metalness: 0.85, roughness: 0.55, side: THREE.DoubleSide });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xe6b45c, metalness: 0.85, roughness: 0.5 });
+  const goldDark = new THREE.MeshStandardMaterial({ color: 0x9a6a2a, metalness: 0.85, roughness: 0.55 });
   const white = new THREE.MeshStandardMaterial({ color: 0xf2f2f2, metalness: 0, roughness: 0.5 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x1c1e22, metalness: 0.5, roughness: 0.5 });
   sink3 = new THREE.Group();
@@ -259,7 +259,7 @@ function front(f) {
     // rotating 3D sink: behind the letters, at the word's end (left side for RTL)
     if (f >= SINK_F0) {
       const a = kf(f, [[SINK_F0, 0], [SINK_F0 + 5, 1]], lin);
-      const img = sinkImage(-25 + (f - SINK_F0) * 2);      // 60°/s at 30 fps
+      const img = sinkImage(-25 + (f - SINK_F0) * 1);      // 30°/s: slow, steady turn (satin metal, no glints)
       const sw = 440, sh = sw * S3H / S3W;
       g.save(); g.globalAlpha = a; g.shadowColor = 'rgba(0,0,0,0.45)'; g.shadowBlur = 24; g.shadowOffsetY = 10;
       g.drawImage(img, Math.max(30, KW1.left - sw * 0.6), HUD.kwBase - KW1.asc * 0.55 - sh * 0.55, sw, sh);
@@ -289,7 +289,7 @@ function front(f) {
       sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(0.5, 'rgba(255,255,255,0.6)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
       k.fillStyle = sg; k.fillRect(-40, -400, 80, 800); k.restore();
     };
-    sweep(72, 95); sweep(97, 103);
+    // light sweeps removed (read as blinking)
     g.drawImage(kwLayer, 0, oy);
 
     // helper words above the keyword, right-aligned to it
