@@ -22,7 +22,7 @@ async function loadFonts() {
 }
 
 // ---------- timing constants (frames) ----------
-const CUT1 = 266, CUT2 = 425, CUT3 = 579, LAST = 716;
+const CUT1 = 266, CUT2 = 425, CUT3 = 579, LAST = 716, CUT4 = 717, END = 903;   // CUT4 = CTA clip, 886–903 = hold
 const t2f = t => Math.round(t * FPS);
 
 // ---------- math ----------
@@ -163,7 +163,7 @@ function sinkImage(angleDeg) {
 // ---------- captions ----------
 const PH = window.PHRASES;
 // section limits: captions never on a flash frame; first clean frame of a new shot is empty
-const SEC = { 1: [0, CUT1 - 2], 2: [269, CUT2 - 2], 3: [429, CUT3 - 2], 4: [580, LAST] };
+const SEC = { 1: [0, CUT1 - 2], 2: [269, CUT2 - 2], 3: [429, CUT3 - 2], 4: [580, CUT4 - 2], 5: [CUT4 + 3, END] };
 function phraseWindow(i) {
   const p = PH[i];
   const [a, b] = SEC[p.sec];
@@ -172,11 +172,22 @@ function phraseWindow(i) {
   if (i + 1 < PH.length && PH[i + 1].sec === p.sec) e = Math.min(e, Math.max(t2f(PH[i + 1].words[0].s) - 1, SEC[p.sec][0]) - 1);
   return [s, e];
 }
+// phrase index -> placement (default: centre, y 1300). Chosen per shot from the product's position:
+// S2 edge close-up: dark area left of the gold edge | S2 drawer: drawer front under the size bar
+// S3 bowl close-ups: top of frame (bowl/floor below) | S4: lower right on the presenter, off the drawer sink | S5: bottom edge
+const CAP_POS = {
+  9: { cx: 270, y: 1405 }, 10: { cx: 270, y: 1405 }, 11: { y: 1405 }, 12: { y: 1405 },
+  13: { cx: 490, y: 335 }, 14: { cx: 490, y: 335 }, 15: { cx: 490, y: 335 }, 16: { cx: 490, y: 335 },
+  17: { cx: 752, y: 1255, size: 44 }, 18: { cx: 752, y: 1255, size: 44 }, 19: { cx: 752, y: 1255, size: 44 }, 20: { cx: 752, y: 1255, size: 44 },
+  21: { cx: 490, y: 1405 }, 22: { cx: 490, y: 1405 }, 23: { cx: 490, y: 1405 }, 24: { cx: 490, y: 1405 }, 25: { cx: 490, y: 1405 },
+};
 function drawCaption(g, f, opt) {
   for (let i = 0; i < PH.length; i++) {
     const p = PH[i]; if (!opt.secs.includes(p.sec)) continue;
     const [s, e] = phraseWindow(i);
     if (f < s || f > e) continue;
+    // per-phrase placement so the caption never sits on the product being talked about
+    const pos = CAP_POS[i] || {}; opt = { ...opt, cx: pos.cx ?? opt.cx, y: pos.y ?? opt.y, size: pos.size ?? opt.size };
     setFont(g, opt.font, opt.size);
     const sp = g.measureText(' ').width;
     const ws = p.words.map(w => g.measureText(w.w).width);
@@ -211,8 +222,8 @@ const BEJASH = { txt: 'بــه\u200cجــاش', size: 150, cx: 350, base: 470,
 const VALI = { txt: 'ولــی', size: 150, xr: 430, base: 400, f0: t2f(21.73) };              // tracked, anchor f650
 const INJA = { txt: 'اینــجا', size: 150, xr: 455, base: 590, f0: t2f(21.93) };
 const N304 = { digits: ['۳', '۰', '۴'], order: [1, 2, 0], f0: 292, stag: 3.5, size: 330, cx: 540, base: 640 };
-const GOOSH = { parts: ['گو', 'شه\u200c', 'گر', 'د'], frames: [440, 444, 456, 460], size: 220, cx: 540, base: 520 };
-const BAR = { txt: 'سایز ۶۰ تا ۱۲۰', f0: 343, typeF0: 346, typeF1: 355, y: 1336, h: 72, size: 54 };
+const GOOSH = { parts: ['گو', 'شه\u200c', 'گر', 'د'], frames: [440, 444, 456, 460], size: 220, cx: 540, base: 600 };
+const BAR = { txt: 'سایز ۶۰ تا ۱۲۰', f0: 343, typeF0: 346, typeF1: 355, y: 1236, h: 72, size: 54 };
 export const LENS = { cx: 540, cy: 880, r: 185, f0: 506, f1: CUT3 - 1 };
 const ZERO = { txt: '۰٪', f0: 685, size: 280, x: 96, base: 1075 };
 
@@ -331,7 +342,7 @@ function front(f) {
     }
   }
   // ===== plain captions, sections 2–4 =====
-  if (drawCaption(g, f, { secs: [2, 3, 4], font: F.YB, size: 50, cx: 540, y: 1300, shadow: true })) drawn = true;
+  if (drawCaption(g, f, { secs: [2, 3, 4, 5], font: F.YB, size: 50, cx: 540, y: 1300, shadow: true })) drawn = true;
   // ===== Section 3: magnifier ring over the embossed anti-scratch floor (content filled by the compositor) =====
   if (f >= LENS.f0 && f <= LENS.f1) {
     drawn = true;
@@ -351,7 +362,7 @@ function front(f) {
     g.restore();
   }
   // ===== Section 4: «۰٪» big blue drop (4 f from above the frame, motion blur) + helper «سود» =====
-  if (f >= ZERO.f0) {
+  if (f >= ZERO.f0 && f < CUT4) {
     drawn = true;
     const p = clamp((f - ZERO.f0) / 4), e = eo(p);
     const y = lerp(ZERO.base - 150, ZERO.base, e);      // short drop, never crosses the words above
@@ -364,7 +375,101 @@ function front(f) {
     const ha = kf(f, [[t2f(22.94) - 1, 0], [t2f(22.94) + 2, 1]], lin);
     if (ha > 0) helper(g, 'ســود', xr + 18 + metrics(g, 'ســود', F.MXB, 84).w, y - m.asc * 0.42, 84, ha);
   }
+  if (cta(g, f)) drawn = true;
   return drawn;
+}
+// ===== Section 5: CTA (comment «سینک») — its own treatment: offer bars -> comment box -> typed keyword =====
+const CTA = {
+  cx: 490,                                   // centre of the safe zone (x 60–900)
+  bar1: { txt: 'شرایط اقساط', y: 300, f0: t2f(23.9 + 0.36) - 1 },
+  bar2: { txt: 'لیست قیمت همه‌ی سایزها', y: 392, f0: t2f(23.9 + 1.50) - 1 },
+  barsOut: t2f(23.9 + 3.87) - 3,
+  box: { y: 860, w: 720, h: 124, f0: t2f(23.9 + 3.87) - 1 },
+  helperF0: t2f(23.9 + 4.56) - 1,            // «بنویس»
+  kwF0: t2f(23.9 + 4.88) - 1,                // «سینک»
+  kw: 'سینک', kwSize: 300, kwBase: 790,
+};
+function labelBar(g, txt, cx, y, f, f0, outA, outDy) {
+  if (f < f0) return;
+  const size = 56, h = 80;
+  const m = metrics(g, txt, F.YBC, size); const bw = m.w + 64, x0 = cx - bw / 2;
+  g.save(); g.globalAlpha = outA; g.translate(0, outDy);
+  g.shadowColor = 'rgba(0,0,0,0.35)'; g.shadowBlur = 14; g.shadowOffsetY = 5;
+  g.fillStyle = RED_BAR; g.fillRect(x0, y, bw, h); g.shadowColor = 'transparent';
+  const p = clamp((f - f0 - 2) / 9);                       // bar pops in 1 f, text wipes R→L over 9 f
+  if (p > 0) {
+    const xr = cx + m.w / 2;
+    g.beginPath(); g.rect(xr - m.w * p - 2, y, m.w * p + 40, h); g.clip();
+    setFont(g, F.YBC, size); const by = y + h / 2 + 20;
+    g.lineWidth = 6; g.lineJoin = 'round'; g.strokeStyle = '#000'; g.strokeText(txt, xr, by);
+    g.fillStyle = '#fff'; g.fillText(txt, xr, by);
+  }
+  g.restore();
+}
+function bubbleIcon(g, cx, cy, r, col) {          // speech bubble (drawn, no asset)
+  g.save(); g.fillStyle = col; g.beginPath(); g.ellipse(cx, cy - 2, r, r * 0.8, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.moveTo(cx - r * 0.55, cy + r * 0.45); g.lineTo(cx - r * 0.85, cy + r * 1.0); g.lineTo(cx - r * 0.05, cy + r * 0.7); g.closePath(); g.fill();
+  g.fillStyle = '#fff'; for (const dx of [-0.42, 0, 0.42]) { g.beginPath(); g.arc(cx + dx * r, cy - 2, r * 0.12, 0, Math.PI * 2); g.fill(); }
+  g.restore();
+}
+function sendIcon(g, cx, cy, s, col) {             // paper plane, pointing left (RTL send)
+  g.save(); g.fillStyle = col; g.translate(cx, cy); g.beginPath();
+  g.moveTo(-s, 0); g.lineTo(s * 0.8, -s * 0.8); g.lineTo(s * 0.35, 0); g.lineTo(s * 0.8, s * 0.8); g.closePath(); g.fill(); g.restore();
+}
+function cta(g, f) {
+  if (f < CUT4) return false;
+  const C = CTA;
+  // offer bars (Style C red label component), exit up + fade when the CTA starts
+  const oa = kf(f, [[C.barsOut, 1], [C.barsOut + 5, 0]], lin), od = kf(f, [[C.barsOut, 0], [C.barsOut + 5, -30]]);
+  if (oa > 0) { labelBar(g, C.bar1.txt, C.cx, C.bar1.y, f, C.bar1.f0, oa, od); labelBar(g, C.bar2.txt, C.cx, C.bar2.y, f, C.bar2.f0, oa, od); }
+  // comment box
+  const B = C.box;
+  if (f >= B.f0) {
+    const e = eo((f - B.f0) / 6), a = clamp((f - B.f0) / 3);
+    const x0 = C.cx - B.w / 2;
+    g.save(); g.globalAlpha = a; g.translate(C.cx, B.y + B.h / 2); g.scale(lerp(0.9, 1, e), lerp(0.9, 1, e)); g.translate(-C.cx, -(B.y + B.h / 2));
+    g.shadowColor = 'rgba(0,0,0,0.45)'; g.shadowBlur = 30; g.shadowOffsetY = 10;
+    g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(x0, B.y, B.w, B.h, B.h / 2); g.fill();
+    g.shadowColor = 'transparent';
+    g.lineWidth = 4; g.strokeStyle = BLUE.bot; g.beginPath(); g.roundRect(x0 + 2, B.y + 2, B.w - 4, B.h - 4, B.h / 2 - 2); g.stroke();
+    // right: blue bubble badge; left: send button
+    g.fillStyle = BLUE.bot; g.beginPath(); g.arc(x0 + B.w - B.h / 2, B.y + B.h / 2, B.h / 2 - 12, 0, Math.PI * 2); g.fill();
+    bubbleIcon(g, x0 + B.w - B.h / 2, B.y + B.h / 2, 26, '#ffffff');
+    const sent = f >= C.kwF0 + 6;
+    sendIcon(g, x0 + B.h / 2 + 4, B.y + B.h / 2, 26, sent ? BLUE.bot : '#c3c8d0');
+    // text field
+    const tx = x0 + B.w - B.h - 14, ty = B.y + B.h / 2 + 17;
+    setFont(g, F.YB, 50);
+    if (f < C.helperF0) { g.fillStyle = '#9aa0aa'; setFont(g, F.YB, 44); g.fillText('کامنت بذار…', tx, ty - 2); }
+    else {
+      const n = f < C.kwF0 ? 0 : Math.min(C.kw.length, f - C.kwF0 + 1);      // typed one letter per frame
+      const typed = C.kw.slice(0, n);
+      g.fillStyle = '#111'; g.fillText(typed, tx, ty);
+      const caretOn = n < C.kw.length ? true : (Math.floor((f - C.kwF0) / 8) % 2 === 1);
+      if (caretOn) { const cw = typed ? g.measureText(typed).width : 0; g.fillStyle = BLUE.bot; g.fillRect(tx - cw - 10, B.y + 32, 4, B.h - 64); }
+    }
+    g.restore();
+    // two down chevrons under the box (point to the comments), alternate linearly, no bounce
+    for (let i = 0; i < 2; i++) {
+      const ph = ((f - B.f0) / 18 + i * 0.5) % 1, ca = a * (0.35 + 0.65 * Math.sin(ph * Math.PI));
+      const cy = B.y + B.h + 46 + i * 34;
+      g.save(); g.globalAlpha = ca; g.lineWidth = 9; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#fff';
+      g.shadowColor = 'rgba(0,0,0,0.5)'; g.shadowBlur = 10;
+      g.beginPath(); g.moveTo(C.cx - 34, cy - 14); g.lineTo(C.cx, cy + 14); g.lineTo(C.cx + 34, cy - 14); g.stroke(); g.restore();
+    }
+  }
+  // helper «برام بنویس» + big blue 3D «سینک» (pop: scale 30→100 %, blur 10→0, 9 f, like the hook keyword)
+  const m = metrics(g, C.kw, F.YBC, C.kwSize); const xr = C.cx + m.w / 2;
+  if (f >= C.helperF0) helper(g, 'برام بنویــس', xr, C.kwBase - m.asc - 26, 64, kf(f, [[C.helperF0, 0], [C.helperF0 + 3, 1]], lin));
+  if (f >= C.kwF0) {
+    const e = eo((f - C.kwF0) / 9), sc = lerp(0.3, 1, e), bl = lerp(10, 0, e);
+    const cx = C.cx, cy = C.kwBase - m.asc * 0.45;
+    g.save(); g.globalAlpha = e; g.translate(cx, cy); g.scale(sc, sc); g.translate(-cx, -cy);
+    if (bl > 0.3) g.filter = `blur(${bl.toFixed(1)}px)`;
+    extruded(g, C.kw, xr, C.kwBase, { font: F.YBC, size: C.kwSize, c: BLUE, glowA: lerp(0.9, 0.5, e), glowBlur: 52 });
+    g.restore();
+  }
+  return true;
 }
 function lensScale(f) { return f >= LENS.f1 ? 1 : kf(f, [[LENS.f0, 0.6], [LENS.f0 + 4, 1]]); }
 function lensAlpha(f) { return kf(f, [[LENS.f0, 0], [LENS.f0 + 2, 1]], lin); }
@@ -427,7 +532,7 @@ function trackedWord(g, f, w, align) {
 function behind(f) {
   const g = ctx; let drawn = false;
   if (f >= 99 && f <= 215) drawn = trackedWord(g, f, BEJASH, 'center') || drawn;
-  if (f >= 579) { drawn = trackedWord(g, f, VALI, 'right') || drawn; drawn = trackedWord(g, f, INJA, 'right') || drawn; }
+  if (f >= 579 && f < CUT4) { drawn = trackedWord(g, f, VALI, 'right') || drawn; drawn = trackedWord(g, f, INJA, 'right') || drawn; }
   return drawn;
 }
 

@@ -6,7 +6,8 @@ import sys, subprocess, re, numpy as np, wave
 from scipy import signal
 
 VOICE, MUSIC, OUT = sys.argv[1:4]
-SR = 48000; DUR = 717 / 30; N = int(round(DUR * SR))
+import os
+SR = 48000; NFR = int(os.environ.get('NFRAMES', 904)); DUR = NFR / 30; N = int(round(DUR * SR))   # 717 main + 169 CTA + 18 hold
 CUT1 = 266 / 30
 MUSIC_OFFSET = 14.218 - CUT1          # the track's drop (14.218 s) -> edit 8.867 s
 
@@ -40,7 +41,7 @@ g_pre = db((Lv - 25) - Lpre); g_post = db((Lv - 13) - Lpost)
 gain = np.where(t < CUT1, g_pre, g_post).astype(np.float32)
 ramp = (t >= CUT1 - 0.95) & (t < CUT1)                              # level rises with the build into the drop
 gain[ramp] = g_pre * (g_post / g_pre) ** (((t[ramp] - (CUT1 - 0.95)) / 0.95) ** 2 * 0.6)
-fade = np.clip((DUR - t) / 0.35, 0, 1)
+fade = np.clip((DUR - t) / 0.5, 0, 1)
 music = np.where(t[:, None] < CUT1, pre, m) * (gain * fade)[:, None]
 
 # no sound effects: voice + music only (user request)

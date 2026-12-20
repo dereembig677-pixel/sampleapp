@@ -1,4 +1,5 @@
 # composite.py RAW.mp4 OVDIR TRACK.json MATTEDIR OUT.mp4 [F0 F1 | --frames a,b,c --jpg DIR]
+# env CTA=cta.mp4: the CTA clip is appended after frame 716 (+ an 18-frame hold on its last frame)
 # Per output frame (1080x1920, 30 fps):
 #   plate (read at 1620x2880 from the 4K source) -> digital zoom/settle -> grade
 #   -> 'behind' text (tracked: anchor coords -> track -> zoom) under the subject matte
@@ -10,10 +11,11 @@ args = sys.argv[6:]
 FRAMES = None; JPG = None
 if args and args[0] == '--frames':
     FRAMES = [int(x) for x in args[1].split(',')]; JPG = args[3] if len(args) > 3 else None
-F0, F1 = (int(args[0]), int(args[1])) if args and args[0] != '--frames' else (0, 716)
+F0, F1 = (int(args[0]), int(args[1])) if args and args[0] != '--frames' else (0, 903)
 if FRAMES: F0, F1 = min(FRAMES), max(FRAMES)
 W, H, SW, SH, K = 1080, 1920, 1620, 2880, 1.5
 CUT1, CUT2, CUT3, LAST = 266, 425, 579, 716
+CUT4, END = 717, 903          # CTA clip 717–885, hold 886–903
 
 def eo(x): x = min(max(x, 0.0), 1.0); return 1 - (1 - x) ** 3
 def kf(f, keys, ease=eo):
@@ -35,6 +37,9 @@ def zoom(f):
     if f < CUT3:   # slow linear push ~6.5 % across the close-up section
         return 1.0 + 0.065 * lin((f - CUT2) / (CUT3 - 1 - CUT2)), 0.0
     # final section: gentle push, then ~7.5 % linear zoom-out over the last 1.8 s
+    if f >= CUT4:   # CTA: short settle into the cut (125 -> 108 -> 102 -> 100 %), then a slow push through the hold
+        if f <= CUT4 + 24: return kf(f, [(CUT4, 1.25), (CUT4 + 8, 1.08), (CUT4 + 16, 1.02), (CUT4 + 24, 1.0)]), 0.0
+        return 1.0 + 0.06 * lin((f - CUT4 - 24) / (END - CUT4 - 24)), 0.0
     if f < 662: return 1.06 + 0.015 * lin((f - CUT3) / (661 - CUT3)), 0.0
     return 1.075 - 0.075 * lin((f - 662) / (LAST - 662)), 0.0
 
@@ -108,6 +113,11 @@ FLASH = {
     CUT1: dict(src=(1250, 760), keys={-2: (0.6, 0.6), -1: (1.0, 4.0), 0: (0.85, 0.9), 1: (0.7, 0.4), 2: (0.35, 0.1), 3: (0.0, 0.0)}),
     CUT2: dict(src=(-150, 250), keys={-2: (0.45, 0.4), -1: (1.0, 3.5), 0: (0.8, 0.8), 1: (0.55, 0.3), 2: (0.3, 0.1), 3: (0.1, 0.0), 4: (0.0, 0.0)}),
     CUT3: dict(src=(1250, 500), keys={-2: (0.5, 0.5), -1: (1.0, 3.5), 0: (0.45, 0.3), 1: (0.0, 0.0)}),
+    CUT4: dict(src=(-150, 400), keys={-2: (0.5, 0.5), -1: (1.0, 3.8), 0: (0.7, 0.6), 1: (0.35, 0.15), 2: (0.0, 0.0)}),
+    # flash pops on the spoken word «سینک» (f62 «سینکتو», f122, f863), timed to the word start, softer than the cut flashes
+    62: dict(src=(1250, 760), keys={-1: (0.35, 0.4), 0: (0.75, 1.4), 1: (0.4, 0.5), 2: (0.15, 0.1), 3: (0.0, 0.0)}),
+    122: dict(src=(-150, 300), keys={-1: (0.35, 0.4), 0: (0.75, 1.4), 1: (0.4, 0.5), 2: (0.15, 0.1), 3: (0.0, 0.0)}),
+    863: dict(src=(540, -250), keys={-1: (0.35, 0.4), 0: (0.75, 1.4), 1: (0.4, 0.5), 2: (0.15, 0.1), 3: (0.0, 0.0)}),
 }
 LEAK = {}
 for c, d in FLASH.items():
@@ -129,8 +139,15 @@ def flash(img, f):
     return img
 
 # ---------- main loop ----------
-cmd = ['ffmpeg', '-v', 'error', '-i', RAW, '-vf', f'fps=30,scale={SW}:{SH}:flags=lanczos', '-frames:v', str(F1 + 1),
-       '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-']
+CTA = os.environ.get('CTA')
+if CTA:
+    fc = (f'[0:v]fps=30,scale={SW}:{SH}:flags=lanczos,setsar=1,trim=end_frame={CUT4},setpts=PTS-STARTPTS[a];'
+          f'[1:v]fps=30,scale={SW}:{SH}:flags=lanczos,setsar=1,tpad=stop_mode=clone:stop={END - 885},setpts=PTS-STARTPTS[b];[a][b]concat=n=2:v=1:a=0[v]')
+    cmd = ['ffmpeg', '-v', 'error', '-i', RAW, '-i', CTA, '-filter_complex', fc, '-map', '[v]', '-frames:v', str(F1 + 1),
+           '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-']
+else:
+    cmd = ['ffmpeg', '-v', 'error', '-i', RAW, '-vf', f'fps=30,scale={SW}:{SH}:flags=lanczos', '-frames:v', str(F1 + 1),
+           '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-']
 src = subprocess.Popen(cmd, stdout=subprocess.PIPE, bufsize=SW * SH * 3 * 2)
 enc = None
 if not FRAMES:
