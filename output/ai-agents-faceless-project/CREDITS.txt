@@ -1,0 +1,7 @@
+Credits - "کدوم ایجنت هوش مصنوعی به درد تو می‌خوره؟" (faceless YouTube video)
+
+Voiceover: provided by the user (Google Drive, 1.m4a)
+Music: "Voxscape" - Mixkit (https://mixkit.co/free-stock-music/), Mixkit Free License
+        https://assets.mixkit.co/music/584/584.mp3
+Font: Vazirmatn by Saber Rastikerdar - SIL Open Font License 1.1 (fonts/OFL.txt)
+Graphics, icons, motion and sound effects: generated in code for this project (no third-party assets)
