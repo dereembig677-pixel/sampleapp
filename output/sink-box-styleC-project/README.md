@@ -18,14 +18,14 @@ Final: `output/sink-box-styleC.mp4`. It is 1080×1920, 30 fps, 30.1 s (904 frame
 | Flash 1 | 264–269 | The cut at 266 sits under a light leak: −2 lift, −1 full, 0 cut, +1 85 %, +2 40 %. The new shot settles 145→118→106→100 % (+13/+23/+33 f) and starts 60 px high. The music drop lands on the cut. |
 | 2 Steel | 266–424 | «استیــل» helper + gold «۳۰۴» echoing the SUS304 engraving. The digits drop 40 px in random order (f292–306) inside the plate pre-comp. Push-in 100→108 % (f330–380). Red label bar «سایز ۶۰ تا ۱۲۰» pops at f343 (1 f) and its text wipes R→L over 9 f. |
 | Flash 2 | 423–429 | 7 f leak from the top-left. |
-| 3 Close-up | 425–578 | Blue «گوشه‌گرد» parts land from above, R→L, on «گوشه‌هاش / گرده». Linear 6.5 % push. A 2.3× magnifier pops on «کفشم ضدخشه» to show the embossed anti-scratch floor (a cut-out made from the plate). |
+| 3 Close-up | 425–578 | Blue «گوشه‌های کرو» parts land from above, R→L, on «گوشه‌هاش / کرو» (corrected by the user; CTC confirms «کرو»). Linear 6.5 % push. A 2.3× magnifier pops on «کفشم ضدخشه» to show the embossed anti-scratch floor (a cut-out made from the plate). |
 | Flash 3 | 577–580 | 3 f. |
 | 4 Offer | 579–716 | Gold «ولــی» / «اینــجا» tracked behind the subject, word by word on speech (f650/f656), stacked upper-left so the head never covers them. Blue «۰٪» makes a short 150 px drop in 4 f (fade + blur, no ghost trail) under the words, with helper «ســود». The last 1.8 s zoom out by 7.5 % into flash 4. |
 | Flash 4 | 715–719 | Leak from the left into the CTA clip, settle 125→108→102→100 %. |
 | 5 CTA | 717–903 | The second raw clip (added later by the user; 717–885) + an 18-frame hold on its last frame (886–903) so the CTA can be read. Red label bars «شرایط اقساط» / «لیست قیمت همه‌ی سایزها» pop on their spoken words and wipe R→L; they exit up when «این پایین» starts. A drawn comment box (bubble badge, «کامنت بذار…» placeholder, send arrow, two down chevrons) opens on «این پایین»; the helper «برام بنویــس» fades in on «بنویس»; on «سینک» the word is typed into the box one letter per frame, the send arrow turns blue and a big blue 3D «سینک» pops above the box. Music fades over the last 0.5 s. |
 
 **Captions:** CTC-aligned word starts −1 f, using `words.json` (CTA words aligned on the CTA clip and offset by 23.9 s).
-- Placement per phrase (`CAP_POS` in overlay.js) so no caption sits on the product being discussed: S2 edge close-up lower-left on the dark area, S2 drawer on the drawer front under the size bar (bar raised to y 1236), S3 bowl close-ups at the top (y 335; «گوشه‌گرد» moved down to base 600), S4 lower-right on the presenter (cx 752, y 1255), S5 at the bottom edge (y 1405). S1 stays in the hook's red pill.
+- Placement per phrase (`CAP_POS` in overlay.js) so no caption sits on the product being discussed: S2 edge close-up lower-left on the dark area, S2 drawer on the drawer front under the size bar (bar raised to y 1236), S3 bowl close-ups at the top (y 335; «گوشه‌های کرو» at base 600), S4 lower-right on the presenter (cx 752, y 1255), S5 at the bottom edge (y 1405). S1 stays in the hook's red pill.
 - Each word rises 10 px from 30 % opacity over 3 f. Phrases hard-cut.
 - No captions on flash frames. The first clean frame of a new shot is empty.
 - Pre-laid-out, so the line never shifts as words appear (fixes C's jitter).

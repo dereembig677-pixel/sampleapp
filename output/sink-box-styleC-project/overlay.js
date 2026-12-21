@@ -1,6 +1,6 @@
 // Deterministic overlay renderer: window.renderFrame(f, layer) draws frame f (30 fps) of one layer.
 // Layers: 'front'  = screen-locked HUD (captions, HUD block, label bar, lens ring, 0% drop)
-//         'plate'  = moves with the digital zoom of the plate (S2 «۳۰۴», S3 «گوشه‌گرد»)
+//         'plate'  = moves with the digital zoom of the plate (S2 «۳۰۴», S3 «گوشه‌های کرو»)
 //         'behind' = tracked to the scene, drawn in anchor-frame coordinates, composited behind the subject matte
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -222,7 +222,7 @@ const BEJASH = { txt: 'بــه\u200cجــاش', size: 150, cx: 350, base: 470,
 const VALI = { txt: 'ولــی', size: 150, xr: 430, base: 400, f0: t2f(21.73) };              // tracked, anchor f650
 const INJA = { txt: 'اینــجا', size: 150, xr: 455, base: 590, f0: t2f(21.93) };
 const N304 = { digits: ['۳', '۰', '۴'], order: [1, 2, 0], f0: 292, stag: 3.5, size: 330, cx: 540, base: 640 };
-const GOOSH = { parts: ['گو', 'شه\u200c', 'گر', 'د'], frames: [440, 444, 456, 460], size: 220, cx: 540, base: 600 };
+const GOOSH = { parts: ['گو', 'شه\u200c', 'ها', 'ی ', 'کر', 'و'], frames: [440, 442, 444, 446, 457, 459], size: 172, cx: 490, base: 600 };   // «گوشه‌های کرو» (split at non-joining letters)
 const BAR = { txt: 'سایز ۶۰ تا ۱۲۰', f0: 343, typeF0: 346, typeF1: 355, y: 1236, h: 72, size: 54 };
 export const LENS = { cx: 540, cy: 880, r: 185, f0: 506, f1: CUT3 - 1 };
 const ZERO = { txt: '۰٪', f0: 685, size: 280, x: 96, base: 1075 };
@@ -496,7 +496,7 @@ function plate(f) {
     });
     helper(g, 'استیــل', N304.cx + tw / 2, N304.base - m.asc - 22, 70, kf(f, [[286, 0], [289, 1]], lin));
   }
-  // ===== Section 3: blue «گوشه‌گرد», parts land from above R→L =====
+  // ===== Section 3: blue «گوشه‌های کرو», parts land from above R→L =====
   if (f >= GOOSH.frames[0] && f < CUT3) {
     drawn = true;
     const full = metrics(g, GOOSH.parts.join(''), F.YBC, GOOSH.size);
