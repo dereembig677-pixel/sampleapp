@@ -1,0 +1,8 @@
+/* Inter Display + Italianno (both OFL) */
+@font-face{font-family:IT;font-weight:300;src:url(fonts/InterDisplay-Light.otf)}
+@font-face{font-family:IT;font-weight:400;src:url(fonts/InterDisplay-Regular.otf)}
+@font-face{font-family:IT;font-weight:500;src:url(fonts/InterDisplay-Medium.otf)}
+@font-face{font-family:IT;font-weight:800;src:url(fonts/InterDisplay-ExtraBold.otf)}
+@font-face{font-family:IT;font-weight:900;src:url(fonts/InterDisplay-Black.otf)}
+@font-face{font-family:Script;src:url(fonts/Italianno-Regular.ttf)}
+.script{-webkit-text-stroke:.7px #e6f51a}.pr{letter-spacing:-.035em}.tl{letter-spacing:-.04em}

@@ -1,0 +1,1 @@
+cd "$(dirname "$0")"; ffmpeg -v error -y -framerate 30 -i R/out/%03d.png -i ref/ref.mp4 -map 0:v -map 1:a -c:v libx264 -preset slow -crf 14 -pix_fmt yuv420p -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -c:a copy -movflags +faststart "$1"

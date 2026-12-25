@@ -1,0 +1,7 @@
+/* Peyda + Hediyeh, copied into scene/fonts/ by get_fonts.sh. No letter-spacing: it breaks joined letters. */
+@font-face{font-family:IT;font-weight:300;src:url(fonts/peyda-light.ttf)}
+@font-face{font-family:IT;font-weight:400;src:url(fonts/Peyda-Regular.ttf)}
+@font-face{font-family:IT;font-weight:500;src:url(fonts/Peyda-Medium.ttf)}
+@font-face{font-family:IT;font-weight:900;src:url(fonts/Peyda-Black.ttf)}
+@font-face{font-family:Script;src:url(fonts/Hediyeh.ttf)}
+.w,.pr,.tl{direction:rtl}.r8{font-weight:900}.script{-webkit-text-stroke:1.1px #e6f51a}
