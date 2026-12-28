@@ -1,7 +1,7 @@
 # Lesson breakdown: 02-Kallaway-Editing-Style
 
 Source: Joseph's course file `02-Kallaway-Editing-Style.mp4` (426x240, 21:13), studied from start to end: full transcript plus frame sheets, key moments frame by frame.
-Watch it: in the owner's private Drive (link left out of this public copy). Times are minutes:seconds in that file.
+Watch it: https://drive.google.com/file/d/1Fyo30SpWa6kn8bjjaObdIyDRGZiIE2O_/view (the owner's Drive; may stop working). Times are minutes:seconds in that file.
 **Evidence**: a time stamp = heard or seen there. "measured" = read frame by frame. "estimate", "assumption" or "claim" = not verified. Everything without a mark in SKILL.md about commands and parameters is this skill's own implementation, tested as written in `../DEMO-RESULTS.md`.
 The course video itself is not copied here. The visual style of the *lesson video* is not the goal; only what it teaches.
 

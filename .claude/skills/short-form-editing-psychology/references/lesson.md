@@ -1,7 +1,7 @@
 # Lesson breakdown: 01-Short-Form-Editing-Psychology
 
 Source: Joseph's course file `01-Short-Form-Editing-Psychology.mp4` (1280x720, 12:13), studied from start to end: full transcript plus frame sheets, key moments frame by frame.
-Watch it: in the owner's private Drive (link left out of this public copy). Times are minutes:seconds in that file.
+Watch it: https://drive.google.com/file/d/1i0bhaIBev7G3-EdQ6HXfUXlsTTRt5x6j/view (the owner's Drive; may stop working). Times are minutes:seconds in that file.
 **Evidence**: a time stamp = heard or seen there. "measured" = read frame by frame. "estimate", "assumption" or "claim" = not verified. Everything without a mark in SKILL.md about commands and parameters is this skill's own implementation, tested as written in `../DEMO-RESULTS.md`.
 The course video itself is not copied here. The visual style of the *lesson video* is not the goal; only what it teaches.
 

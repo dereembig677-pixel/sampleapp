@@ -1,7 +1,7 @@
 # Lesson breakdown: 06-17-Design-Tips
 
 Source: Joseph's course file `06-17-Design-Tips.mp4` (1920x1080, 12:25), studied from start to end: full transcript plus frame sheets, key moments frame by frame.
-Watch it: in the owner's private Drive (link left out of this public copy). Times are minutes:seconds in that file.
+Watch it: https://drive.google.com/file/d/1KvUF0ip-78hX2u4qXGWZrKGtI-uF7im-/view (the owner's Drive; may stop working). Times are minutes:seconds in that file.
 **Evidence**: a time stamp = heard or seen there. "measured" = read frame by frame. "estimate", "assumption" or "claim" = not verified. Everything without a mark in SKILL.md about commands and parameters is this skill's own implementation, tested as written in `../DEMO-RESULTS.md`.
 The course video itself is not copied here. The visual style of the *lesson video* is not the goal; only what it teaches.
 
