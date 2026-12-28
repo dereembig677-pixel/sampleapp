@@ -14,6 +14,10 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
 **Take inspiration, don't copy** — the user explicitly asked for this.
 
 ## The user's standing preferences (learned from feedback)
+- **Pixel-square hook effect** (approved look, motif of ref 01): chains of small square blocks run from point A
+  to point B like a comet; each square starts turning pale the moment it lands (no hold), domino order, fast and
+  smooth. Values: 60 px cells, 60 fps, A to B 0.42 s, appear 0.035 s, fade 0.36 s. **Colour always follows the
+  edit's palette**, never fixed red. Skill: `pixel-square-hook`. Never over the face or text.
 - **Text colours: white and yellow only** (yellow `#FFD60A`). No neon, no red/green/cyan text.
   **Exception - Joseph editing style:** text is **white + blue** (blue highlights), not yellow.
 - **Respect the YouTube Shorts safe zone** (1080×1920): keep all text inside x 60–900, y 250–1420

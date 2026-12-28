@@ -29,6 +29,7 @@ faster-whisper, PyTorch). For Persian subtitle alignment also `pip install trans
    - `ghost-editor` (talking-head reels: best takes, pauses, captions, text-behind-subject matte),
    - `shorts` (long video → shorts), `sound-effects`, `soundtrack`, `video-delivery-specs`,
    - `threejs-*` / `3dviz-pro-max` only when 3D is really needed.
+   - `pixel-square-hook` for square-pixel trails in the hook (approved by the user; colour from the edit's palette).
    - `voicestudio` for voice-over / narration / dubbing (local TTS; check the model licence first — OmniVoice is non-commercial).
    - `joseph-editing-style` when the user said yes to the Joseph style (or asks for a planning
      document per script line, or a sound cue sheet).
