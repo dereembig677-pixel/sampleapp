@@ -60,7 +60,8 @@ faster-whisper, PyTorch). For Persian subtitle alignment also `pip install trans
    - `voicestudio` for voice-over / narration / dubbing (local TTS; check the model licence first — OmniVoice is non-commercial).
    - `joseph-editing-style` when the user said yes to the Joseph style (or asks for a planning
      document per script line, or a sound cue sheet).
-6. If the user gives a reference video: follow CLAUDE.md — save it into `video-references` first.
+6. If the user gives a reference video: follow CLAUDE.md — save it into `video-references` first. Then analyse it with
+   `toolkit/refscan.py` and the method in `persian-motion-playbook.md` §8, and measure instead of guessing.
 
 <!-- joseph-8:start -->
 ## 1b. The 8 Joseph-course skills: choose and combine automatically
@@ -84,6 +85,15 @@ For clinic or doctor Reels, or «ادیت دکتر», load `client-reference-sty
 The hard rules of this file still win.
 <!-- client-reference:end -->
 
+<!-- kadr:start -->
+## 1d. Kadr style (سبک کادر): `kadr-glow-style`
+Load it, and only it, when the user says «سبک کادر», "Kadr style", "reference 25" or «سبک سؤال و جواب فونت». The style is then named, so skip the Joseph question.
+- Fits: question → answer → "but…" → recommendation scripts (comparisons, "which X for Y", tips by a single expert, plain dark clothes).
+  If the user has not named a style and the script has this shape, you may suggest it in one line; never apply it unasked.
+- Its orange / red / green text and visible overshoot are part of the look and win over white + yellow and "no bounce". Face, safe zone, RTL and sync rules still apply.
+- It has its own renderer (`kit/`): do not build it with the Joseph engine.
+<!-- kadr:end -->
+
 ## 2. Workflow (do the edit, don't just plan it)
 1. **Watch first**: probe, contact sheets with timestamps, cut/scene detection, audio loudness and pauses.
 2. **Transcript**: Whisper large-v3 with a domain-vocabulary `initial_prompt`; correct the text by context.
@@ -100,7 +110,7 @@ The hard rules of this file still win.
 6. **Sound**: speech dominant and clean (limit clipping), light ducked music ~19 dB under the voice; **no SFX [SFX rule replaced by MASTER WORKFLOW 5]
    unless asked**; loudness -14 LUFS, true peak ≤ -1 dB (limit at 0.84 before AAC).
 7. **QC before delivering**: the graphic-design-principles checklist, full contact sheets (4 fps, whole video),
-   face-overlap check, black/freeze detection, subtitle sync, Persian RTL/ZWNJ/digits, text widths measured,
+   face-overlap check, `toolkit/safecheck.py` on the text layer, black/freeze detection, subtitle sync, Persian RTL/ZWNJ/digits, text widths measured,
    safe zone, audio balance, no long frozen ending. Fix and re-render.
 8. **Deliver**: 1080×1920 H.264 + AAC, < 100 MB if it goes into git; save the render project in
    `output/<name>-project/` (never commit licensed fonts); commit, push, send the file.

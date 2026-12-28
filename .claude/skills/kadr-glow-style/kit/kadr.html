@@ -1,0 +1,77 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face{font-family:Est;font-weight:900;src:url(fonts/estedad-Black.woff2)}
+@font-face{font-family:Est;font-weight:800;src:url(fonts/estedad-ExtraBold.woff2)}
+@font-face{font-family:Est;font-weight:500;src:url(fonts/estedad-Medium.woff2)}
+@font-face{font-family:Est;font-weight:400;src:url(fonts/estedad-Regular.woff2)}
+body{margin:0;background:transparent}canvas{display:block}
+</style><canvas id="c"></canvas>
+<script>
+// Kadr glow style: deterministic text + badge renderer. setup(spec) once, render(t) per frame -> transparent canvas.
+// All pixel values are for 1080x1920. Spring constants were fitted on the reference (rms < 1 px): 2.0 Hz, decay 3.0/s.
+const W=1080,H=1920,c=document.getElementById('c');c.width=W;c.height=H;const g=c.getContext('2d');
+const FREQ=2.0,DECAY=3.0,LEAD=.12,STAG=.05;           // LEAD: 3 f slide-in before the ring; STAG: delay per word
+const COL={key:'#F05A0B',crit:'#D5000A',white:'#FFFFFF',cta:'#FFFFFF',hot:'#F0604A'};
+const GLOW={key:'255,80,10',crit:'225,0,14',white:'255,255,255',cta:'255,255,255',hot:'255,40,20'};
+const BADGE={known:['#2F9079','#5FA08A','#3E8B77'],pick:['#A85F38','#C07C58','#A8401C']};
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,k)=>a+(b-a)*k,eo=x=>1-Math.pow(1-cl(x),3);
+let S={cues:[]};
+// ring(t): 0 at t=0, first peak +.707 at 2.6 f, then -.33, +.16 ... ; amp scales the whole overshoot
+const ring=t=>t<=0?0:Math.sin(2*Math.PI*FREQ*t)*Math.exp(-DECAY*t);
+const slide=(t,from)=>t<LEAD?mix(from,0,eo(t/LEAD)):0;
+const font=(l)=>`${l.weight||(l.role==='white'?400:900)} ${l.size}px ${l.font||'Est'}`;
+function words(l){                                     // RTL layout: right edge -> left
+  g.font=font(l);g.direction='rtl';const sp=l.size*(l.space??.19),ws=l.text.split(' ').map(w=>({w:w.replace(/^[*]/,''),hot:w[0]==='*'}));
+  ws.forEach(o=>o.wd=g.measureText(o.w).width);const total=ws.reduce((a,o)=>a+o.wd,0)+sp*(ws.length-1);
+  let r=l.align==='right'?l.x:l.align==='left'?l.x+total:l.x+total/2;const mid=r-total/2;
+  ws.forEach(o=>{o.cx=r-o.wd/2;r-=o.wd+sp});return{ws,total,mid};
+}
+function drawLine(l,t0,t){
+  const t1=t-t0;if(t1<0)return;const{ws,mid}=words(l),amp=(l.amp??1),bob=l.bob??(l.role==='cta'?0:1),A=((l.dir||(l.role==='cta'?'in':'out'))==='in'?-1:1)*(l.stretch??.33)*amp;
+  ws.forEach((o,i)=>{const u=t1-i*(l.stag??STAG);if(u<0)return;
+    const a=eo(u/.14),bl=(1-eo(u/.22))*16,role=o.hot?'hot':l.role,r=ring(u-LEAD);
+    const y=l.y+bob*(slide(u,-60*amp)+(l.role==='white'?38:76)*amp*r),k=1+A*ring(t1-LEAD);   // word drops through, whole line breathes
+    const x=mid+(o.cx-mid)*k+slide(u,(l.role==='white'?20:l.role==='cta'?30:90)*amp),sx=1+(k-1)*.45;
+    const cta=l.role==='cta',q=cl(u/.28);                                              // CTA words ignite: dark teal -> mint -> white
+    let col=COL[role],gl=GLOW[role];if(cta&&!o.hot&&q<1){const f=q<.5?[mix(18,90,q*2),mix(80,225,q*2),mix(72,196,q*2)]:[mix(90,255,q*2-1),mix(225,255,q*2-1),mix(196,255,q*2-1)];col=`rgb(${f})`;gl=f.map(Math.round).join()}
+    const dim=l.dim!=null&&t>l.dimAt?mix(1,l.dim,cl((t-l.dimAt)/.25)):1;
+    g.save();g.translate(x,y);g.scale(sx,1);g.font=font(l);g.textAlign='center';g.textBaseline='alphabetic';g.direction='rtl';
+    const put=(f,al,cc,dx=0,dy=0)=>{g.save();g.filter=f;g.globalAlpha=al*a*dim;g.fillStyle=cc;g.fillText(o.w,dx,dy);g.restore()};
+    if(l.role!=='white'||cta){
+      put(`blur(${l.size*.32}px)`,.55,'#000',0,l.size*.1);                             // soft dark bed: keeps the word readable on cloth prints
+      put(`blur(${l.size*.42}px)`,.55,`rgb(${gl})`);put(`blur(${l.size*.12}px)`,.6,`rgb(${gl})`);
+      put(`blur(2px)`,.75,cta?'rgba(0,0,0,.4)':'#4A0E00',3,5);                          // thin dark side = the slight 3D edge
+    }else put(`blur(8px)`,.45,'#000',0,3);
+    put(bl>.4?`blur(${bl}px)`:'none',1,l.role==='white'&&l.dimAt&&t>l.dimAt?'#F8E2DC':col);
+    g.restore();
+  });
+}
+function drawSpill(l,t0,t){                             // coloured light that the word throws on the chest
+  if(l.role==='white')return;const a=eo((t-t0)/.2)*(l.role==='cta'?.10:.26);if(a<=0)return;const{total,mid}=words(l);
+  g.save();g.globalCompositeOperation='destination-over';g.translate(mid,l.y+l.size*.9);g.scale(1,.62);
+  const R=Math.max(total*.85,420),q=g.createRadialGradient(0,0,0,0,0,R);q.addColorStop(0,`rgba(${GLOW[l.role]},${a})`);q.addColorStop(.5,`rgba(${GLOW[l.role]},${a*.42})`);q.addColorStop(1,`rgba(${GLOW[l.role]},0)`);
+  g.fillStyle=q;g.fillRect(-R,-R,2*R,2*R);g.restore();
+}
+function drawBadge(b,t0,t){                             // tumbles in from a dot, overshoots +15 % / +20 deg, settles upright
+  const u=t-t0;if(u<0)return;const k=eo(u/.2),s=b.size*(k+.21*ring(u-.2)),rot=((1-k)*-160+28*ring(u-.2)+(b.rot||0))*Math.PI/180;if(s<2)return;
+  const ox=(b.fromX??b.x),oy=(b.fromY??b.y+80),x=mix(ox,b.x,k),y=mix(oy,b.y,k),[c0,c1,c2]=BADGE[b.kind],bl=(1-eo(u/.26))*12;
+  g.save();g.translate(x,y);g.rotate(rot);if(bl>.4)g.filter=`blur(${bl}px)`;const R=s*.20,p=s*.06;
+  g.save();g.shadowColor=b.kind==='pick'?'rgba(255,150,90,.55)':'rgba(120,255,215,.45)';g.shadowBlur=s*.35;g.beginPath();g.roundRect(-s/2-p,-s/2-p,s+2*p,s+2*p,R+p);g.fillStyle='rgba(28,24,26,.62)';g.fill();g.restore();
+  g.lineWidth=Math.max(2,s*.013);g.strokeStyle='rgba(255,240,235,.92)';g.beginPath();g.roundRect(-s/2-p,-s/2-p,s+2*p,s+2*p,R+p);g.stroke();
+  const q=g.createLinearGradient(-s/2,-s/2,s/2,s/2);q.addColorStop(0,c0);q.addColorStop(.3,c1);q.addColorStop(.5,c0);q.addColorStop(.74,c1);q.addColorStop(1,c2);
+  g.beginPath();g.roundRect(-s/2,-s/2,s,s,R);g.fillStyle=q;g.fill();g.save();g.clip();g.lineWidth=s*.05;g.strokeStyle='rgba(255,255,255,.35)';g.filter=`blur(${s*.02}px)`;g.beginPath();g.roundRect(-s/2,-s/2,s*1.1,s*1.1,R);g.stroke();g.restore();
+  const L=b.label.split('\n');let fs=s*.3;const ff=()=>g.font=`${b.weight||900} ${fs}px ${b.font||'Est'}`;ff();while(Math.max(...L.map(x=>g.measureText(x).width))>s*.82){fs*=.96;ff()}
+  g.textAlign='center';g.textBaseline='middle';g.direction='ltr';L.forEach((x,i)=>{const yy=(i-(L.length-1)/2)*fs*.92;g.fillStyle='rgba(0,0,0,.35)';g.fillText(x,2,yy+3);g.fillStyle='#FFF3EE';g.fillText(x,0,yy)});
+  g.restore();
+}
+function drawIcon(b,t0,t){                              // white line icon (SVG path on a 100x100 box), same tumble, warm halo
+  const u=t-t0;if(u<0)return;const k=eo(u/.2),s=b.size*(k+.21*ring(u-.2))/100,rot=((1-k)*-160+28*ring(u-.2))*Math.PI/180;if(s<.02)return;
+  g.save();g.translate(b.x,b.y);g.rotate(rot);g.scale(s,s);g.translate(-50,-50);const p=new Path2D(b.path);g.lineWidth=b.stroke||3;g.lineCap=g.lineJoin='round';g.strokeStyle='#FFEFE8';
+  g.save();g.filter=`blur(${10}px)`;g.globalAlpha=.6;g.lineWidth*=2.4;g.strokeStyle='#FFB890';g.stroke(p);g.restore();g.stroke(p);g.restore();
+}
+async function setup(s){S=s;await Promise.all([400,500,800,900].map(w=>document.fonts.load(`${w} 80px Est`,'سلام')));for(const f of s.fonts||[]){const x=new FontFace(f.family,`url(${f.url})`,{weight:String(f.weight||400)});await x.load();document.fonts.add(x)}await document.fonts.ready}
+function render(t){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);
+  for(const q of S.cues){if(t<q.in||t>=q.out)continue;                                  // hard cut out on the next phrase
+    for(const l of q.lines)drawLine(l,l.in??q.in,t);if(q.badge)drawBadge(q.badge,q.badge.in??q.in,t);if(q.icon)drawIcon(q.icon,q.icon.in??q.in,t);
+    for(const l of q.lines)drawSpill(l,l.in??q.in,t)}}
+</script>

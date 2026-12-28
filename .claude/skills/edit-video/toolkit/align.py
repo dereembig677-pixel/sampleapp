@@ -1,10 +1,13 @@
-import json, numpy as np, torch, scipy.io.wavfile as w
+# python3 align.py audio_16k_mono.wav segs.json words.json     segs.json = [[start, end, "corrected text"], ...] (rough times are enough, +-0.3 s)
+# With no arguments it runs the original Dehnaad job below. Spell numbers out in the text (or add them to `spoken`).
+import sys, json, numpy as np, torch, scipy.io.wavfile as w
+CLI=sys.argv[1:4] if len(sys.argv)>3 else None
 from transformers import Wav2Vec2ForCTC, Wav2Vec2Processor
 S='/tmp/claude-0/s/175998105372/scratchpad/'
 M='jonatasgrosman/wav2vec2-large-xlsr-53-persian'
 proc=Wav2Vec2Processor.from_pretrained(M); model=Wav2Vec2ForCTC.from_pretrained(M).eval()
 vocab=proc.tokenizer.get_vocab(); blank=proc.tokenizer.pad_token_id
-sr,a=w.read(S+'src/raw16k.wav'); a=a.astype(np.float32)/32768
+sr,a=w.read(CLI[0] if CLI else S+'src/raw16k.wav'); a=a.astype(np.float32)/32768
 # corrected segments (start,end,text) - times from whisper, text corrected
 segs=[(0.0,1.76,"حقوق‌های ما کی واریز می‌شه؟"),
 (1.76,3.74,"اضافه‌کاری من حساب شده؟"),
@@ -16,6 +19,7 @@ segs=[(0.0,1.76,"حقوق‌های ما کی واریز می‌شه؟"),
 (23.48,29.0,"و دیگه نیاز ندارن که بابت هر کدوم از این مسائل به سمت حسابدار برن و از حسابدار درخواست کنن"),
 (29.0,33.8,"اینم بهتون بگم، دیگه آخر ماه قرار نیست کلی سؤال از حسابدار پرسیده بشه"),
 (33.8,36.70,"برای اطلاعات بیشتر عدد ۱ رو کامنت کن")]
+if CLI: segs=[tuple(x) for x in json.load(open(CLI[1]))]
 spoken={'۲۴':'بیست و چهار','۱':'یک'}
 def norm(word):
     t=spoken.get(word.strip('،؟!'),word)
@@ -59,5 +63,5 @@ for s,e,text in segs:
     for i,wd in enumerate(words):
         if i in ws: out.append(dict(w=wd,s=round(s0+ws[i][0]*fd,3),e=round(s0+(ws[i][1]+1)*fd,3)))
         else: out.append(dict(w=wd,s=None,e=None))
-json.dump(out,open(S+'work/words.json','w'),ensure_ascii=False,indent=0)
+json.dump(out,open(CLI[2] if CLI else S+'work/words.json','w'),ensure_ascii=False,indent=0)
 for o in out: print(o['w'],o['s'],o['e'])

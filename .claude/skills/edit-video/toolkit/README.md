@@ -4,7 +4,9 @@ adapt the paths (`S=` / `W=` at the top of each file, the `@font-face` urls in g
 
 | file | what it does |
 |---|---|
-| `align.py` | Persian CTC forced alignment (wav2vec2-large-xlsr-53-persian, hand-written Viterbi; no torchaudio needed) → word times |
+| `align.py` | Persian CTC forced alignment (wav2vec2-large-xlsr-53-persian, hand-written Viterbi; no torchaudio needed) → word times. `python3 align.py audio16k.wav segs.json words.json`, no path editing needed |
+| `refscan.py` | analyse a reference: frames, overview, strips around cuts, spectrogram, loudness, `strip` (zoom on an event), `fit` (spring or ease?). Usage in its header |
+| `safecheck.py` | QC: solid text outside the safe zone, on transparent PNG frames; exit code 1 on a real violation |
 | `mkmatte.py` | rembg `u2net_human_seg` person matte for chosen frame ranges → `mattes/mNNNNN.png` |
 | `gfx.html` | canvas renderer, `render(t, pass)` with passes `behind` / `mask` / `front`; all elements of the playbook (kashida draw, sparkle sticker, glitch word, brand sticker, 3D keyword, glass cards, torn strip, marker strike, CTA badge, RTL word-by-word subtitles) |
 | `rgfx.js` | Playwright: `node rgfx.js startFrame endFrame outroot` → `gfx/ gfxB/ gfxM/` PNG sequences (run 4 in parallel) |

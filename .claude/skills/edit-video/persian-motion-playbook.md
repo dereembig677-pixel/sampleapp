@@ -129,3 +129,36 @@ footage (zoom/blur/colour world) → bottom gradient
   show the feature being spoken about.
 - Render the graphics in 4 parallel Playwright workers. The compositor streams frames from ffmpeg readers
   (≈ 6 min for 37 s). Re-render only the changed frame ranges while iterating.
+
+---
+
+## 8. Learned from reference 25 (Dec 2026): technique only, valid in any style
+The *look* of that video stays in `kadr-glow-style`. What follows is craft that does not carry its look.
+
+**Analysing a reference**
+- `python3 -I toolkit/refscan.py ref.mp4 outdir` (≈ 10 s): every frame, stamped overview, a frame-by-frame strip for each cut, spectrogram, loudness.
+  Read all strips. At 2-4 fps the 1-frame negatives, the entrance blur and the stagger were invisible.
+- **Measure motion, do not describe it.** Track one value per frame (word Y, line width, badge size) and run `refscan.py fit`. In reference 25 all
+  text gave the same 2.0 Hz / 3.0 per s spring: one preset explained dozens of entrances. If it says "not a spring", use an ease-out.
+- Look for what a colour, badge or light change *means* in the script before noting how it looks. A style is mostly its assignment rules.
+- Prove it: rebuild 3-4 moments, put them under the reference frames at matching times, fix the differences, only then write the rule.
+- Separate measured from guessed in the notes. Font names, plug-ins and SFX types cannot be proven from an MP4.
+
+**Persian type in motion**
+- **Never animate letter-spacing on Persian**: it opens gaps in joined letters and turns a kashida into dashes. For a "breathing" line, move whole words
+  apart and scale each word by up to ≈ 10 % horizontally.
+- Word-by-word entrances run right to left, 1-2 frames apart. The delay alone makes a wave; no extra effect is needed.
+
+**Making text belong to the picture**
+- Glowing or coloured text needs three layers under it: a blurred dark bed (also hides prints on clothes), the bloom, and a faint coloured light over the body.
+  Without the last one it looks pasted on. Use it only in styles that have glowing text.
+- White text that crosses a moving hand becomes unreadable: move the block, or matte the hand to the front.
+- A hit or shake belongs **on top of the finished composite**, text included. Shaking the footage alone makes the text look detached.
+- Negative flash: invert lightness and keep the hue. A plain 255 − x gives cheap blue faces. One frame is enough, and never strobe it.
+
+**Sync and safety**
+- Whisper large-v3 word starts for Persian came out up to 0.3 s early. Use them only as rough segments and take the final times from
+  `python3 toolkit/align.py audio16k.wav segs.json words.json`.
+- `python3 -I toolkit/safecheck.py pngdir fps` measures the solid text of every frame against x 60-900, y 250-1420. It caught two lines in our own example
+  that looked fine by eye. Overshoots under 0.35 s are reported as brief, not as errors.
+- Check the reference for mistakes before copying it: typos, missing half-spaces, text under the buttons, clipped audio, abrupt ending.

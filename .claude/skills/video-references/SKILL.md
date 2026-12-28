@@ -146,3 +146,16 @@ and 21 reusable rules: [`references/22-…breakdown.md`](references/22-mahsa-med
 
 ## 23-24 Shiraz shop reels
 Rules: `shiraz-mobile-store-edit` skill
+
+## 25-kadr-persian-spring-glow-font-qa.mp4 - Kadr style, independent (37.5 s, 720×1280, 25 fps, Persian)
+**Not Joseph, not Neon Glow - never mix.** Full rulebook + working kit: **`kadr-glow-style`** skill («سبک کادر»); timeline and measurements in its `breakdown.md`.
+Q&A reel: which font suits which kind of page. 4 s hook skit → 4 rounds of question / known answer / flaw / recommendation → comment CTA.
+- Picture: teal low-key set, bottom fades to black. Question = tight and ~50 % exposure; answer = wider and full exposure.
+- Layout: 2-3 line glowing block on the dark hoodie, light spill on the chest, text in front of the hands, never on the face.
+- Typography: light white line + Black orange keyword; red = flaw; each font name is set in its own font; kashida on short words.
+- Badges: green app icon = common choice, orange-brown = recommendation; white line icon on questions.
+- Subtitles: designed blocks only, word by word RTL, hard-cut off; coloured words ~1 frame before the voice.
+- Motion: one spring everywhere, 2.0 Hz / decay 3.0 per s (measured).
+- Transitions: negative flash into questions, exposure pop or glitch into answers, vertical impact smear on recommendations, light leak on hook and CTA.
+- Sound: bass bed from the first question, digital glitch hits on cuts and impacts, -14.1 LUFS.
+- Weak points: «بین» typo, missing half-spaces, text to x≈980, white text over hands, strobing opening, clipping at +1.0 dBTP, abrupt end.
