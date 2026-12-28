@@ -1,0 +1,135 @@
+{
+ "lang": "en",
+ "fps": 30,
+ "words": "minimal.words.json",
+ "scenesFile": [
+  "minimal.js"
+ ],
+ "theme": {
+  "palette": {
+   "vibrant": "#0B35F0",
+   "rich": "#0B2A9E",
+   "special": "#FFFFFF",
+   "light": "#F4F3F1",
+   "dark": "#141415"
+  }
+ },
+ "footage": {
+  "speaker": {
+   "file": "speaker.mp4",
+   "local": true
+  }
+ },
+ "scenes": [
+  {
+   "type": "lineword",
+   "w": 0,
+   "word": "Progress",
+   "at": 0.02,
+   "textY": 1150,
+   "pages": [
+    {
+     "w": 1,
+     "text": "{54}is not a|_{84}straight line."
+    }
+   ]
+  },
+  {
+   "type": "staircase",
+   "w": 6,
+   "in": "up",
+   "steps": [
+    {
+     "label": "up",
+     "t": "@8"
+    },
+    {
+     "label": "and up",
+     "t": "@10"
+    },
+    {
+     "label": "and up again",
+     "t": "@12",
+     "big": 1
+    }
+   ]
+  },
+  {
+   "type": "glowgraph",
+   "w": 14,
+   "in": "zoom",
+   "ground": "dark",
+   "shape": "peak",
+   "at": 0,
+   "draw": 1.1,
+   "textY": 470,
+   "pages": [
+    {
+     "w": 14,
+     "text": "{54}and then it|#{120}falls."
+    }
+   ]
+  },
+  {
+   "type": "aroll",
+   "w": 18,
+   "dark": 0.7,
+   "pages": [
+    {
+     "w": 18,
+     "text": "{54}That is the part|#{84}nobody shows you."
+    }
+   ]
+  },
+  {
+   "type": "textcard",
+   "w": 25,
+   "ground": "paper",
+   "in": "pan",
+   "textY": 780,
+   "pages": [
+    {
+     "w": 25,
+     "text": "{60}Most people"
+    }
+   ],
+   "box": {
+    "text": "quit",
+    "t": "@27",
+    "y": 940,
+    "size": 170
+   }
+  },
+  {
+   "type": "illustration",
+   "w": 30,
+   "in": "pan",
+   "art": "head",
+   "inner": "sparkles",
+   "innerAt": "@34-0.1",
+   "at": 0,
+   "draw": 0.8,
+   "y": 800,
+   "scale": 1.15,
+   "textY": 1290,
+   "pages": [
+    {
+     "w": 30,
+     "text": "{54}So keep the habit|_{120}small."
+    }
+   ]
+  },
+  {
+   "type": "textcard",
+   "w": 35,
+   "in": "pan",
+   "quote": 1,
+   "pages": [
+    {
+     "w": 35,
+     "text": "{58}Small enough|{58}that you can't|_{150}say no."
+    }
+   ]
+  }
+ ]
+}

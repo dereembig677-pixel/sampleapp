@@ -1,0 +1,174 @@
+{
+ "lang": "en",
+ "fps": 30,
+ "words": "premium.words.json",
+ "scenesFile": [
+  "premium.js"
+ ],
+ "theme": {
+  "palette": {
+   "vibrant": "#B85323",
+   "rich": "#75381A",
+   "special": "#FAC689",
+   "light": "#F6EFEB",
+   "dark": "#13100E",
+   "grad": [
+    "#FADEAF",
+    "#FAC689"
+   ]
+  }
+ },
+ "footage": {
+  "speaker": {
+   "file": "speaker.mp4",
+   "local": true
+  },
+  "work": {
+   "file": "work.mp4",
+   "local": true
+  }
+ },
+ "scenes": [
+  {
+   "type": "aroll",
+   "w": 0,
+   "pages": [
+    {
+     "w": 0,
+     "text": "{60}Focus|{60}is not a|*{150}talent.",
+     "anim": "glitch"
+    }
+   ],
+   "open": true,
+   "srcIn": 4,
+   "name": {
+    "name": "Demo Speaker",
+    "role": "Stock footage, demo voice",
+    "out": 2.6,
+    "y": 1415
+   },
+   "textY": 1180
+  },
+  {
+   "type": "circles",
+   "w": 5,
+   "in": "pan",
+   "items": [
+    {
+     "icon": "moon",
+     "label": "Sleep",
+     "t": "@10-0.15"
+    },
+    {
+     "icon": "dumbbell",
+     "label": "Movement",
+     "t": "@11-0.2"
+    },
+    {
+     "icon": "sparkles",
+     "label": "Daylight",
+     "t": "@13-0.35"
+    }
+   ],
+   "pages": [
+    {
+     "w": 5,
+     "text": "{54}It rests on|*{104}three things."
+    }
+   ]
+  },
+  {
+   "type": "threshold",
+   "w": 14,
+   "lead": -0.1,
+   "in": "pan",
+   "at": 0.1,
+   "label": "Threshold",
+   "pillAt": "@19-0.1",
+   "balls": [
+    {
+     "x": 300,
+     "to": 1030,
+     "t": "@19"
+    },
+    {
+     "x": 790,
+     "to": 1010,
+     "t": "@19+0.2"
+    }
+   ],
+   "pages": [
+    {
+     "w": 14,
+     "text": "{54}The real|*{104}problem is"
+    }
+   ]
+  },
+  {
+   "type": "broll",
+   "w": 20,
+   "in": "pan",
+   "src": "work",
+   "fx": 0.85,
+   "focus": [
+    0.5,
+    0.42
+   ],
+   "textY": 1330,
+   "pages": [
+    {
+     "w": 20,
+     "text": "{54}When you are|*{110}tired,"
+    },
+    {
+     "w": 24,
+     "text": "{54}getting started takes|*{84}far more effort."
+    }
+   ]
+  },
+  {
+   "type": "aroll",
+   "w": 30,
+   "pages": [
+    {
+     "w": 30,
+     "text": "{54}But here's the|*{100}good news."
+    }
+   ],
+   "zoomFrom": 1.1,
+   "textY": 1230,
+   "srcIn": 7.4
+  },
+  {
+   "type": "personring",
+   "w": 35,
+   "in": "pan",
+   "src": "speaker",
+   "fy": 0.05,
+   "tags": [
+    {
+     "text": "Sleep earlier",
+     "t": "@40",
+     "a": -125
+    },
+    {
+     "text": "Walk 10 minutes",
+     "t": "@42",
+     "a": 128
+    },
+    {
+     "text": "One task",
+     "t": "@47",
+     "a": 52
+    }
+   ],
+   "pages": [
+    {
+     "w": 35,
+     "text": "{54}You can learn to|*{120}focus."
+    }
+   ],
+   "srcIn": 2
+  }
+ ]
+}

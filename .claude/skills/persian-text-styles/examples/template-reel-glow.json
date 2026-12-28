@@ -1,0 +1,9 @@
+{"w":1080,"h":1920,"textStyle":"reel-glow","cues":[
+ {"style":"glow-caption","lines":["اگر اون *ایده *ای *که","به ذهنت رسیده"],"t":0.2,"dur":3.0},
+ {"style":"chips","items":["تمرین کردن","چکش کاری"],"t":1.2,"dur":2.0},
+ {"style":"glow-caption","lines":[{"text":"!علـت !اصلی","big":true}],"t":3.4,"dur":2.4,"size":116},
+ {"style":"script","text":"و با آنالیز","t":3.9,"dur":1.9,"y":0.515,"x":0.4},
+ {"style":"bg-word","text":"CHECK LIST","t":6.0,"dur":3.0},
+ {"style":"glow-caption","lines":["حالا من برات","یک *چک *لیست آماده کردم"],"t":6.0,"dur":3.0},
+ {"style":"banner","text":"تورو به موفقیت تو سوشال مدیا برسونه","t":7.0,"dur":2.0}
+]}

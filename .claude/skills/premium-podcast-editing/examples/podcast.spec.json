@@ -1,0 +1,156 @@
+{
+ "lang": "en",
+ "fps": 30,
+ "words": "podcast.words.json",
+ "scenesFile": [
+  "podcast.js",
+  "premium.js"
+ ],
+ "theme": {
+  "palette": {
+   "vibrant": "#B87143",
+   "rich": "#753E1A",
+   "special": "#FACD89",
+   "light": "#F6EFEB",
+   "dark": "#13100E",
+   "grad": [
+    "#FAE3AF",
+    "#FACD89"
+   ]
+  }
+ },
+ "footage": {
+  "host": {
+   "file": "host.mp4",
+   "local": true
+  },
+  "guest": {
+   "file": "guest.mp4",
+   "local": true
+  },
+  "read": {
+   "file": "read.mp4",
+   "local": true
+  }
+ },
+ "scenes": [
+  {
+   "type": "aroll",
+   "w": 0,
+   "pages": [
+    {
+     "w": 0,
+     "text": "{54}Everyone says|*{110}they are busy."
+    },
+    {
+     "w": 5,
+     "text": "{50}So why does nobody|*{92}finish anything?"
+    }
+   ],
+   "src": "host",
+   "open": true,
+   "name": {
+    "name": "Demo Host",
+    "role": "Stock footage, demo voice",
+    "kind": "line",
+    "t": 0.1,
+    "out": 2.2,
+    "y": 1330
+   },
+   "textY": 1130
+  },
+  {
+   "type": "aroll",
+   "w": 11,
+   "pages": [
+    {
+     "w": 11,
+     "text": "{54}Because busy|*{84}is not the same"
+    },
+    {
+     "w": 17,
+     "text": "{54}as|_{120}productive."
+    }
+   ],
+   "src": "guest",
+   "name": {
+    "name": "Demo Guest",
+    "role": "Stock footage, demo voice",
+    "kind": "line",
+    "t": 0.1,
+    "side": "right",
+    "out": 2.2,
+    "y": 1390
+   },
+   "zoomFrom": 1.08,
+   "textY": 1160,
+   "srcIn": 4
+  },
+  {
+   "type": "bars",
+   "w": 19,
+   "in": "pan",
+   "bars": [
+    {
+     "label": "Stress",
+     "from": 30,
+     "to": 95,
+     "t": "@26",
+     "up": "up"
+    },
+    {
+     "label": "Focus",
+     "from": 90,
+     "to": 28,
+     "t": "@30",
+     "up": "down"
+    }
+   ],
+   "pages": [
+    {
+     "w": 19,
+     "text": "{50}When you check|*{84}your phone all day,"
+    },
+    {
+     "w": 26,
+     "text": "{54}stress goes up,|{54}and focus|*{100}goes down."
+    }
+   ]
+  },
+  {
+   "type": "aroll",
+   "w": 33,
+   "pages": [
+    {
+     "w": 33,
+     "text": "{54}The people who win|*{84}do something simple."
+    }
+   ],
+   "src": "guest",
+   "textY": 1215,
+   "srcIn": 7
+  },
+  {
+   "type": "broll",
+   "w": 40,
+   "in": "pan",
+   "src": "read",
+   "fx": 0.5,
+   "focus": [
+    0.5,
+    0.4
+   ],
+   "textY": 1330,
+   "pages": [
+    {
+     "w": 40,
+     "text": "{54}They protect|*{96}two quiet hours,"
+    },
+    {
+     "w": 45,
+     "text": "{54}every single|_{130}morning."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "lang": "fa",
+ "fps": 30,
+ "words": "persian.words.json",
+ "scenesFile": [
+  "reels.js",
+  "psychology.js"
+ ],
+ "theme": {
+  "palette": {
+   "vibrant": "#2F6BFF",
+   "special": "#8FB4FF",
+   "rich": "#123A9E",
+   "light": "#F4F6FA",
+   "dark": "#0E1013"
+  }
+ },
+ "footage": {
+  "speaker": {
+   "file": "speaker.mp4",
+   "local": true
+  }
+ },
+ "scenes": [
+  {
+   "type": "aroll",
+   "w": 0,
+   "open": true,
+   "textY": 1190,
+   "name": {
+    "name": "مهمان نمونه",
+    "role": "ویدیوی استوک، صدای آزمایشی",
+    "out": 2.5,
+    "y": 1400
+   },
+   "pages": [
+    {
+     "w": 0,
+     "text": "سه اشتباه ساده،"
+    },
+    {
+     "w": 3,
+     "text": "ویدیوی تو رو|*{120}خراب می‌کنه."
+    }
+   ]
+  },
+  {
+   "type": "aroll",
+   "w": 8,
+   "srcIn": 3,
+   "zoomFrom": 1.08,
+   "textY": 1335,
+   "ui": {
+    "type": "steps",
+    "active": 1,
+    "at": "@9",
+    "y": 1180
+   },
+   "pages": [
+    {
+     "w": 8,
+     "text": "اول از همه،|*{110}شروع کُند."
+    }
+   ]
+  },
+  {
+   "type": "timeline",
+   "w": 13,
+   "in": "pan",
+   "rows": [
+    {
+     "label": "ویدیویی که دیده می‌شه",
+     "t": 0.2,
+     "parts": [
+      [
+       0.2,
+       "value",
+       "۵ ثانیه"
+      ],
+      [
+       0.8,
+       "context",
+       "بقیه"
+      ]
+     ]
+    }
+   ],
+   "pages": [
+    {
+     "w": 13,
+     "text": "پنج ثانیه اول|*{110}همه‌چیزه."
+    }
+   ]
+  }
+ ]
+}

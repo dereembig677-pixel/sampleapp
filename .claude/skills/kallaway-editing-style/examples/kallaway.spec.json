@@ -1,0 +1,177 @@
+{
+ "lang": "en",
+ "fps": 30,
+ "words": "kallaway.words.json",
+ "scenesFile": [
+  "kallaway.js"
+ ],
+ "theme": {
+  "palette": {
+   "vibrant": "#E5322D",
+   "rich": "#7A1512",
+   "special": "#FFFFFF",
+   "light": "#EFEFEC",
+   "dark": "#0E0E10"
+  }
+ },
+ "footage": {
+  "speaker": {
+   "file": "speaker.mp4",
+   "local": true
+  },
+  "me": {
+   "file": "me.mp4",
+   "local": true
+  }
+ },
+ "scenes": [
+  {
+   "type": "kfunnel",
+   "w": 0,
+   "split": 1,
+   "fy": 0.12,
+   "at": 1.1,
+   "title": {
+    "small": "The easiest way to grow",
+    "big": "fix your funnel",
+    "t": 0,
+    "t2": "@6-0.15"
+   },
+   "items": [
+    {
+     "label": "Views"
+    },
+    {
+     "label": "Leads"
+    },
+    {
+     "label": "Sales"
+    }
+   ],
+   "caps": [
+    {
+     "w": "the easiest way",
+     "t": 0
+    },
+    {
+     "w": "to grow",
+     "t": "@3"
+    },
+    {
+     "w": "is to fix",
+     "t": "@5"
+    },
+    {
+     "w": "your funnel",
+     "t": "@8"
+    }
+   ]
+  },
+  {
+   "type": "kring",
+   "w": 10,
+   "src": "me",
+   "photo": "me",
+   "cy": 960,
+   "at": "@13",
+   "greenAt": "@21",
+   "moneyAt": "@23",
+   "title": {
+    "small": "One good video",
+    "big": "the right people",
+    "t": 0,
+    "t2": "@14",
+    "y": 330
+   },
+   "srcIn": 12
+  },
+  {
+   "type": "kword",
+   "w": 24,
+   "word": "THE THING",
+   "above": "Now here's",
+   "at": "@24",
+   "srcIn": 4.2
+  },
+  {
+   "type": "kpipeline",
+   "title": {
+    "small": "From one view",
+    "big": "to a sale",
+    "t": 0,
+    "t2": 0.3
+   },
+   "w": 28,
+   "in": "pan",
+   "ground": "kwhite",
+   "cy": 860,
+   "nodes": [
+    {
+     "icon": "video",
+     "label": "They watch",
+     "t": "@29"
+    },
+    {
+     "button": "Get it free",
+     "t": "@33"
+    },
+    {
+     "icon": "mail",
+     "label": "They open",
+     "t": "@37"
+    },
+    {
+     "icon": "dollar-sign",
+     "green": 1,
+     "label": "Money comes in",
+     "t": "@42"
+    }
+   ]
+  },
+  {
+   "type": "kcrowd",
+   "w": 45,
+   "in": "pan",
+   "cy": 1050,
+   "at": 0.1,
+   "greenAt": "@50-0.1",
+   "title": {
+    "small": "The hardest part is",
+    "big": "traffic",
+    "accent": 1,
+    "t": 0,
+    "t2": "@50-0.2"
+   }
+  },
+  {
+   "type": "kcta",
+   "w": 51,
+   "split": 1,
+   "fy": 0.12,
+   "at": "@54",
+   "cy": 760,
+   "word": "FUNNEL",
+   "before": "Comment the word",
+   "after": "I'll send it to you",
+   "caps": [
+    {
+     "w": "comment the word",
+     "t": 0
+    },
+    {
+     "w": "FUNNEL",
+     "t": "@54"
+    },
+    {
+     "w": "and I'll send it",
+     "t": "@55"
+    },
+    {
+     "w": "to you",
+     "t": "@59"
+    }
+   ],
+   "srcIn": 2
+  }
+ ]
+}

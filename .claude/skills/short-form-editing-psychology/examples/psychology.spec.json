@@ -1,0 +1,219 @@
+{
+ "lang": "en",
+ "fps": 30,
+ "words": "psychology.words.json",
+ "scenesFile": [
+  "psychology.js"
+ ],
+ "theme": {
+  "palette": {
+   "vibrant": "#2F6BFF",
+   "rich": "#113273",
+   "special": "#8FB4FF",
+   "light": "#EBEFF6",
+   "dark": "#0E1013",
+   "grad": [
+    "#C4D7FF",
+    "#8FB4FF"
+   ]
+  }
+ },
+ "footage": {
+  "speaker": {
+   "file": "speaker.mp4",
+   "local": true
+  }
+ },
+ "scenes": [
+  {
+   "type": "aroll",
+   "w": 0,
+   "pages": [
+    {
+     "w": 0,
+     "text": "{52}Your video|*{104}loses people"
+    },
+    {
+     "w": 4,
+     "text": "{52}in the first|*{104}five seconds."
+    }
+   ],
+   "open": true,
+   "end": 1
+  },
+  {
+   "type": "timeline",
+   "w": 9,
+   "pages": [
+    {
+     "w": 9,
+     "text": "{50}and it's not because|*{84}of your topic."
+    }
+   ],
+   "textY": 520,
+   "rows": [
+    {
+     "label": "Most videos",
+     "t": 0.15,
+     "parts": [
+      [
+       5,
+       "context",
+       "slow start"
+      ],
+      [
+       4,
+       "value",
+       "value"
+      ]
+     ]
+    },
+    {
+     "label": "Videos people finish",
+     "t": 0.75,
+     "parts": [
+      [
+       1.4,
+       "value",
+       "hook"
+      ],
+      [
+       7.6,
+       "value",
+       "value"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "type": "aroll",
+   "w": 16,
+   "pages": [
+    {
+     "w": 16,
+     "text": "{56}Here's|#{104}the thing."
+    }
+   ],
+   "srcIn": 3.4
+  },
+  {
+   "type": "attention",
+   "w": 19,
+   "in": "pan",
+   "ground": "kwhite",
+   "textY": 470,
+   "pages": [
+    {
+     "w": 19,
+     "text": "{52}Attention drops|*{80}after every idea.",
+     "end": "@24"
+    },
+    {
+     "w": 24,
+     "text": "{52}So plant|*{84}a small hook,"
+    },
+    {
+     "w": 29,
+     "text": "{52}every|*{84}few seconds."
+    }
+   ],
+   "at": 0.05,
+   "draw": 1.4,
+   "hooks": [
+    {
+     "t": "@27",
+     "label": "question"
+    },
+    {
+     "t": "@29",
+     "label": "example"
+    },
+    {
+     "t": "@31",
+     "label": "reveal"
+    }
+   ]
+  },
+  {
+   "type": "chapters",
+   "w": 32,
+   "in": "up",
+   "active": 0,
+   "at": "@34",
+   "items": [
+    {
+     "title": "Show the promise"
+    },
+    {
+     "title": "Cut the slow start"
+    },
+    {
+     "title": "Give people a break"
+    }
+   ]
+  },
+  {
+   "type": "hookflow",
+   "w": 34,
+   "at": 0,
+   "pages": [
+    {
+     "w": 34,
+     "text": "{52}show|*{92}the promise,"
+    },
+    {
+     "w": 37,
+     "text": "{52}don't just|*{104}say it."
+    }
+   ]
+  },
+  {
+   "type": "chapters",
+   "w": 41,
+   "in": "up",
+   "active": 1,
+   "at": "@43",
+   "items": [
+    {
+     "title": "Show the promise"
+    },
+    {
+     "title": "Cut the slow start"
+    },
+    {
+     "title": "Give people a break"
+    }
+   ]
+  },
+  {
+   "type": "chapters",
+   "w": 47,
+   "active": 2,
+   "in0": -1,
+   "at": "@48+0.2",
+   "items": [
+    {
+     "title": "Show the promise"
+    },
+    {
+     "title": "Cut the slow start"
+    },
+    {
+     "title": "Give people a break"
+    }
+   ]
+  },
+  {
+   "type": "aroll",
+   "w": 50,
+   "pages": [
+    {
+     "w": 50,
+     "text": "{52}people|*{120}a break."
+    }
+   ],
+   "srcIn": 6.6
+  }
+ ]
+}

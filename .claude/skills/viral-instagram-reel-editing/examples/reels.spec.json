@@ -1,0 +1,275 @@
+{
+ "lang": "en",
+ "fps": 30,
+ "words": "reels.words.json",
+ "scenesFile": [
+  "reels.js"
+ ],
+ "theme": {
+  "palette": {
+   "vibrant": "#2F6BFF",
+   "rich": "#112473",
+   "special": "#5B8CFF",
+   "light": "#F5F1EA",
+   "dark": "#0E0F13",
+   "grad": [
+    "#AFBDFA",
+    "#91A5FA"
+   ]
+  }
+ },
+ "footage": {
+  "speaker": {
+   "file": "speaker.mp4",
+   "local": true
+  },
+  "edit": {
+   "file": "edit.mp4",
+   "local": true
+  }
+ },
+ "scenes": [
+  {
+   "type": "aroll",
+   "w": 0,
+   "pages": [
+    {
+     "w": 0,
+     "text": "={50}These _three _habits|{50}make your videos look",
+     "anim": "write"
+    },
+    {
+     "w": 7,
+     "text": "_{120}cheap.",
+     "anim": "write"
+    }
+   ],
+   "open": true,
+   "ui": {
+    "type": "steps",
+    "warn": 1,
+    "at": "@1",
+    "every": 0.18,
+    "y": 1350
+   },
+   "textY": 1190
+  },
+  {
+   "type": "aroll",
+   "w": 8,
+   "pages": [
+    {
+     "w": 8,
+     "text": "{50}Here's how to go",
+     "anim": "write"
+    },
+    {
+     "w": 12,
+     "text": "={50}from beginner|={50}to _professional.",
+     "anim": "write"
+    }
+   ],
+   "ui": {
+    "type": "slider",
+    "left": "Beginner",
+    "right": "Professional",
+    "at": "@12",
+    "dur": 1.0,
+    "y": 1360
+   },
+   "textY": 1180,
+   "zoomFrom": 1.08,
+   "srcIn": 2.6
+  },
+  {
+   "type": "aroll",
+   "w": 16,
+   "pages": [
+    {
+     "w": 16,
+     "text": "{50}Number one|_{76}Stop making everything huge.",
+     "anim": "write"
+    }
+   ],
+   "ui": {
+    "type": "steps",
+    "active": 1,
+    "at": "@17",
+    "y": 1210
+   },
+   "textY": 1368,
+   "srcIn": 7.7
+  },
+  {
+   "type": "track",
+   "w": 22,
+   "in": "pan",
+   "asset": "edit",
+   "ta": 0.1,
+   "pages": [
+    {
+     "w": 22,
+     "text": "{50}The next time you|_{92}design a scene,",
+     "anim": "write"
+    }
+   ]
+  },
+  {
+   "type": "half",
+   "captionOn": "top",
+   "w": 29,
+   "close": 1,
+   "fy": 0.1,
+   "top": {
+    "type": "shrink",
+    "at": "@34-0.1",
+    "tag": "-25%"
+   },
+   "pages": [
+    {
+     "w": 29,
+     "text": "{50}make every element|_{84}25 percent smaller.",
+     "anim": "write"
+    }
+   ],
+   "srcIn": 0.5
+  },
+  {
+   "type": "aroll",
+   "w": 35,
+   "pages": [
+    {
+     "w": 35,
+     "text": "{50}Number two|_{76}Stop overusing effects.",
+     "anim": "write"
+    }
+   ],
+   "ui": {
+    "type": "steps",
+    "active": 2,
+    "at": "@36",
+    "y": 1210
+   },
+   "textY": 1368,
+   "srcIn": 8.6
+  },
+  {
+   "type": "half",
+   "captionOn": "top",
+   "w": 40,
+   "close": 1,
+   "fy": 0.1,
+   "top": {
+    "type": "meter",
+    "at": "@48-0.05"
+   },
+   "pages": [
+    {
+     "w": 40,
+     "text": "={50}The _less you use|{50}an effect,",
+     "anim": "write"
+    },
+    {
+     "w": 46,
+     "text": "={50}the more _special|{50}it is.",
+     "anim": "write"
+    }
+   ],
+   "srcIn": 2.7
+  },
+  {
+   "type": "aroll",
+   "w": 51,
+   "pages": [
+    {
+     "w": 51,
+     "text": "{50}Number three|_{84}Use softer colors.",
+     "anim": "write"
+    }
+   ],
+   "ui": {
+    "type": "steps",
+    "active": 3,
+    "at": "@52",
+    "y": 1210
+   },
+   "textY": 1368,
+   "srcIn": 0.2
+  },
+  {
+   "type": "half",
+   "captionOn": "top",
+   "w": 56,
+   "fy": 0.1,
+   "close": 1,
+   "top": {
+    "type": "swatches",
+    "items": [
+     {
+      "color": "#000000",
+      "label": "Harsh black",
+      "t": "@57"
+     },
+     {
+      "color": "#FFFFFF",
+      "label": "Harsh white",
+      "t": "@59"
+     },
+     {
+      "color": "#EE1010",
+      "label": "Bright red",
+      "t": "@61"
+     }
+    ]
+   },
+   "pages": [
+    {
+     "w": 56,
+     "text": "={50}harsh _blacks,",
+     "anim": "write"
+    },
+    {
+     "w": 58,
+     "text": "={50}harsh _whites,",
+     "anim": "write"
+    },
+    {
+     "w": 60,
+     "text": "={50}and _bright _reds",
+     "anim": "write"
+    },
+    {
+     "w": 63,
+     "text": "={50}always look _cheap.",
+     "anim": "write"
+    }
+   ],
+   "srcIn": 7.7
+  },
+  {
+   "type": "aroll",
+   "w": 66,
+   "pages": [
+    {
+     "w": 66,
+     "text": "{50}Fix these|_{92}three things,",
+     "anim": "write"
+    },
+    {
+     "w": 70,
+     "text": "{50}and your edit looks|_{120}expensive.",
+     "anim": "write"
+    }
+   ],
+   "ui": {
+    "type": "steps",
+    "all": 1,
+    "at": "@68",
+    "every": 0.16,
+    "y": 1405
+   },
+   "textY": 1265,
+   "srcIn": 2.6
+  }
+ ]
+}

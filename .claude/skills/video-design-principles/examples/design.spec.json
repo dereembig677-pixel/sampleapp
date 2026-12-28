@@ -1,0 +1,113 @@
+{
+ "lang": "en",
+ "fps": 30,
+ "words": "design.words.json",
+ "scenesFile": [
+  "design.js"
+ ],
+ "theme": {
+  "palette": {
+   "vibrant": "#C2553A",
+   "rich": "#5B2A1E",
+   "special": "#FFC9A8",
+   "light": "#F6EFE8",
+   "dark": "#14100E"
+  }
+ },
+ "footage": {},
+ "scenes": [
+  {
+   "type": "oneobject",
+   "w": 0,
+   "dots": 1,
+   "obj": {
+    "icon": "lightbulb"
+   },
+   "pages": [
+    {
+     "w": 0,
+     "text": "{56}Good design|{56}is just|_{120}five rules."
+    }
+   ]
+  },
+  {
+   "type": "thirds",
+   "w": 6,
+   "in": "pan",
+   "icon": "target",
+   "focalAt": "@12-0.1",
+   "pages": [
+    {
+     "w": 6,
+     "text": "{54}Put the main thing|_{104}in the center."
+    }
+   ]
+  },
+  {
+   "type": "twodiag",
+   "w": 13,
+   "in": "pan",
+   "a": {
+    "icon": "smartphone",
+    "label": "Left",
+    "round": 0
+   },
+   "b": {
+    "icon": "mail",
+    "label": "Right",
+    "color": "#5B2A1E"
+   },
+   "ta": 0,
+   "tb": "@14",
+   "textY": 310,
+   "pages": [
+    {
+     "w": 13,
+     "text": "{54}Two objects need|_{110}balance."
+    }
+   ]
+  },
+  {
+   "type": "contrast",
+   "w": 17,
+   "in": "pan",
+   "by": "color",
+   "at": "@21-0.15",
+   "pages": [
+    {
+     "w": 17,
+     "text": "{54}Use contrast|{54}to say"
+    },
+    {
+     "w": 21,
+     "text": "_{130}look here."
+    }
+   ]
+  },
+  {
+   "type": "ratio",
+   "w": 23,
+   "in": "up",
+   "labels": [
+    "60",
+    "30",
+    "10"
+   ]
+  },
+  {
+   "type": "oneobject",
+   "w": 26,
+   "in": "pan",
+   "depth": true,
+   "obj": {
+    "icon": "sparkles"
+   },
+   "pages": [
+    {
+     "w": 26,
+     "text": "{54}and blur the edges|_{120}for depth."
+    }
+   ]
+  }
+ ]
+}

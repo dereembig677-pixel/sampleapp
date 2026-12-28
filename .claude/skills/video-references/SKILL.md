@@ -33,7 +33,20 @@ Watch the relevant one (contact sheet + a few full-res frames) before designing 
   Ask or check context before picking a pun-based interpretation. Car names/labels: use what the user says.
 - Persian text: correct RTL, ZWNJ (half-space), Persian digits. User-provided fonts: Peyda (ExtraBold) for
   main text, Morabba (UltraLight) for light secondary text — fonts are licensed, never commit them.
+  Also supplied later: Morabba Light/Bold/ExtraBold/Black/Heavy and Peyda Bold/Black (headlines in Morabba,
+  subtitles in Peyda Bold, card words in Peyda Black). At most two font families per video.
+- **Nothing may cover the speaker's face** (text, stickers, scribbles, badges). Put hook graphics *behind*
+  the subject with a person matte; keep labels on clear wall beside the head; run the face-overlap check.
+- **No sound effects unless asked** - the user removed all SFX from the Dehnaad reel. Voice + quiet bed. [SFX rule replaced by MASTER WORKFLOW 5]
+- List / keyword moments: premium, creative elements (frosted glass cards worked); flat glossy stickers
+  looked cheap. Strike-throughs: hand-drawn marker strokes, not a thin line.
+- Before building an effect: research it online, compare the edit with the reference side by side, and
+  watch the finished render yourself to find bugs. Details: `edit-video/persian-motion-playbook.md`.
 - Never use Gemini / Nano Banana for any asset.
+- **Independent styles stay independent.** When the user marks a reference as its own style (e.g. ref 22,
+  "Mahsa media"), apply only that reference's rules - never blend in Joseph's style, rules, presets or
+  references, and never blend it into Joseph edits. A reference-specific palette (e.g. ref 22's orange/red)
+  applies only when the user picks that style.
 
 ## 01-red-kinetic-talking-head.mp4 (9.7 s, 720×1280, English)
 Talking head on a light grey seamless studio, one locked-off take; all variety comes from digital
@@ -109,3 +122,27 @@ The combined rules are in `joseph-editing-style/SKILL.md` section 9. Headline fi
 | 19 | `19-joseph-claude-replicates-my-style.mp4` | [breakdown](../joseph-editing-style/breakdowns/16-claude-replicates-my-style.md) |
 | 20 | `20-joseph-282k-secret-program-offer.mp4` | [breakdown](../joseph-editing-style/breakdowns/17-282k-secret-program-offer.md) |
 | 21 | `21-joseph-purple-set-guarantee-plan.mp4` | [breakdown](../joseph-editing-style/breakdowns/18-purple-set-guarantee-plan.md) |
+
+## 22-mahsa-media-warm-sticker-persian-talking-head.mp4 - independent style (52.7 s, 720×1280, Persian)
+**Not Joseph - never mix the two.** A portfolio "RAW vs FINAL RESULT" showcase; only the FINAL RESULT card
+is the edit (cropped copy: `22-…edited-card-crop.mp4`). Full frame-by-frame analysis, colour values, timeline
+and 21 reusable rules: [`references/22-…breakdown.md`](references/22-mahsa-media-warm-sticker-persian-talking-head.breakdown.md).
+- One garden talking-head take, re-cropped (medium / wider / tight CTA close-up); every reframe hidden in a
+  6–18 f transition, each one a different type (light leak, doodle+glitch, glow bloom + defocus pull, fog,
+  blur→white→3D, RGB split + liquid warp).
+- Calm baseline (small white subtitles in a 50 % black feathered box, words fill right-to-left) punctuated by
+  ~5 designed moments, one per script beat: orange "DANGER" sparkle sticker + orange grade wash; red
+  monochrome blur + push-in for the false belief; cream/red kinetic stack for the reversal; glossy red diamond
+  stickers for a spoken list + torn-paper strip; a cream 3D staircase metaphor B-roll; coral CTA headline.
+- Type: heavy Persian display sans, 3 weights in one stack (Heavy keyword, Regular connector, oversized Light
+  «تو»), **kashida strokes animated as drawing lines**; warm palette (orange, coral red, deep red, gold, cream).
+- Sound: quiet music bed, only two sub-bass impacts (the reversal and the list climax), light whooshes.
+- Weak points: visible morph-cut warp in the hook, some sticker words land 0.5–0.7 s late, a 10 s graphics-free
+  stretch.
+- **Applied** in the Dehnaad payroll reel (`output/dehnaad-reel-ref22-project/`). The user's corrections to this
+  style: drop the SFX; replace the glossy diamonds with frosted-glass cards; put the opening headline and the
+  sparkle stars behind the speaker; keep every label off the face; draw the strike-through as a two-stroke marker.
+
+
+## 23-24 Shiraz shop reels
+Rules: `shiraz-mobile-store-edit` skill

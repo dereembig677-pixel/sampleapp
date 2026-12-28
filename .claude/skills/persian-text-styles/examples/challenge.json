@@ -1,0 +1,7 @@
+{"w":1920,"h":1080,"cues":[
+ {"style":"slam","text":"چالش!","t":0.2,"dur":1.8,"preset":"red","y":0.45,"size":260},
+ {"style":"countdown","from":3,"go":"شروع!","t":2.2,"dur":4.2,"preset":"yellow","y":0.45,"size":300},
+ {"style":"timer","seconds":5,"t":6.6,"dur":5.3,"preset":"chrome","x":0.84,"y":0.14,"size":120},
+ {"style":"score","label":"امتیاز","values":[[0,0],[1.2,1],[2.4,2],[3.6,3]],"t":6.6,"dur":5.3,"preset":"purple","x":0.16,"y":0.17,"size":130},
+ {"style":"result","text":"برنده شد!","t":12.1,"dur":3.0,"preset":"gold","y":0.47,"size":230}
+]}
